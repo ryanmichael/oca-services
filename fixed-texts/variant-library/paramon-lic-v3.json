@@ -1,0 +1,59 @@
+{
+  "key": "paramon-lic-v3",
+  "_version": 1,
+  "_label": "Lord-I-Call sticheron at verse (3), Martyr Paramon and the 370 Martyrs (11-29)",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 11,
+      "day": 29,
+      "title": "Martyr Paramon and 370 Martyrs in Bithynia"
+    },
+    "hymn": {
+      "table": "stichera",
+      "section": "lordICall",
+      "order": 1
+    },
+    "expect": [
+      "92b20d014dc88ffe2491e81ecb8f9d7ef066765309550da122224839eb5d5cba"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "First of the three Paramon stichera on the packet (sung at verse 3). The Raphaela parish layer already gives St John's the you/your wording; the director's sheet adds one word the corpus lacks: \"When your time had come, O most blessed one\". An explicit pick wins over the Raphaela layer (menaion-overrides.js overridesFrom), so this variant carries the whole sheet text.",
+  "variants": [
+    {
+      "id": "raphaela-base",
+      "label": "Mother Raphaela Menaion (current base row)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-11-28",
+        "source_citation": "oca.db stichera.id=9467 (source=raphaela)",
+        "translation_family": "raphaela",
+        "family_note": "Identical to the stichera row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Manifestly illumined by the brightness of the Spirit of God,\nmost blessed Paramon,\nthou didst despise the total darkness of idolatry.\nWhen thy time had come, most blessed one,\nthou didst approach the suffering before thee with a courageous mind!\nRevealed as victorious, thou didst cast down the prideful enemy of all mortals,\nas thou didst magnify Christ!//\nEntreat Him to save and enlighten our souls!"
+      }
+    },
+    {
+      "id": "st-john-packet",
+      "label": "As the parish sings it (director's sheet)",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-11-28",
+        "source_citation": "docs/choir-packets/2026-11-25/pdf/great-vespers-2026-11-28.pdf p.4, heading \"November 29: Martyr Paramon and his companions in Bithynia (250)\", \"Lord I Call...\" Tone 4 \"To the special melody Called From On High\", first of three (\"Manifestly illumined\"). Read VISUALLY from the scan 2026-11-28, not from the OCR sidecar. Chant marks (//) kept as printed; pencil underlay and stress marks are melodic, not textual, and are not transcribed.",
+        "translation_family": "raphaela",
+        "family_note": "Mother Raphaela's text in the you/your register, with the director's added vocative \"O\" (memory project_tyler_raphaela_layer: \"Connie's own edits (adds 'O' in places)\")."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Manifestly illumined by the brightness of the Spirit of God,\nmost blessed Paramon,\nyou despised the total darkness of idolatry.\nWhen your time had come, O most blessed one,\nyou approached the suffering before you with a courageous mind!\nRevealed as victorious, you cast down the prideful enemy of all mortals,\nas you magnified Christ!//\nEntreat Him to save and enlighten our souls!"
+      }
+    }
+  ]
+}

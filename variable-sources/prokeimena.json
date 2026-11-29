@@ -2,15 +2,16 @@
   "_meta": {
     "description": "Evening Prokeimena for Vespers — weekday, great feast, and special occasions",
     "source": "OCA Office of Vespers, 2021-11-19",
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "_wording": "2026-11-29: the Saturday refrain, the Wednesday and Friday verses, and all of great.ourGodIsInHeaven now follow the OCA service-text bulletins (reference/scrape/*.docx, e.g. 2024-05-07, 2024-03-14, 2024-03-16), which print them; the Saturday verses already matched. The Saturday refrain had been 'The Lord is king. In beauty has he robed himself.' since 78d350f (2026-05), a garbled copy of St John's (Tyler) wording, which is Abp Dmitri (Royster)'s and now lives in variable-sources/translations/dmitri-royster/prokeimena.json (choir director confirmed 2026-11-29). Sunday, Monday, Tuesday and Thursday have no OCA printing in the repo and are unchanged."
   },
 
   "weekday": {
     "saturdayGreatVespers": {
       "tone": 6,
-      "label": "The Lord is king",
+      "label": "The Lord is King",
       "note": "Sung at Saturday Great Vespers (Saturday evening, entering Sunday). Tone 6, from Psalm 92.",
-      "refrain": "The Lord is king. In beauty has he robed himself.",
+      "refrain": "The Lord is King; He is robed in majesty!",
       "psalmRef": "Ps. 92:1a",
       "verses": [
         { "text": "The Lord is robed, He is girded with strength.", "psalmRef": "Ps. 92:1b" },
@@ -63,7 +64,7 @@
       "refrain": "Save me, O God, by Thy Name, and judge me by Thy strength.",
       "psalmRef": "Ps. 53:1",
       "verses": [
-        { "text": "Hear my prayer, O God: hearken unto the words of my mouth.", "psalmRef": "Ps. 53:2" }
+        { "text": "Hear my prayer, O God; give ear to the words of my mouth!", "psalmRef": "Ps. 53:2" }
       ]
     },
     "thursday": {
@@ -81,7 +82,7 @@
       "refrain": "Thou, O God, art my helper, and Thy mercy shall go before me.",
       "psalmRef": "Ps. 58:9b-10a",
       "verses": [
-        { "text": "Rescue me from mine enemies, O God: and deliver me from them that rise up against me.", "psalmRef": "Ps. 58:1" }
+        { "text": "Deliver me from mine enemies, O God! Save me from those that rise up against me!", "psalmRef": "Ps. 58:1" }
       ]
     },
     "holyFriday": {
@@ -114,12 +115,12 @@
       "_note": "Sung on the evenings of 14 September, 6 January, Holy Ascension, and 6 August, and Bright Tuesday. Exception: if these fall on Saturday, the usual Saturday prokeimenon is used and this is sung the previous evening.",
       "tone": 7,
       "label": "Our God is in heaven",
-      "refrain": "Our God is in heaven and on earth: He hath done whatsoever He hath pleased.",
+      "refrain": "Our God is in heaven and earth; He does whatever He pleases.",
       "psalmRef": "Ps. 113:11",
       "verses": [
-        { "text": "When Israel came out of Egypt, the house of Jacob from among a strange people;", "psalmRef": "Ps. 113:1" },
-        { "text": "The sea saw it and fled: Jordan was driven back.", "psalmRef": "Ps. 113:3" },
-        { "text": "What aileth thee, O thou sea, that thou fleddest? thou Jordan, that thou wast driven back?", "psalmRef": "Ps. 113:5" }
+        { "text": "When Israel went forth from Egypt, the house of Jacob from a people of strange language, Judah became His sanctuary, Israel His dominion.", "psalmRef": "Ps. 113:1-2" },
+        { "text": "The sea looked and fled; Jordan turned back.", "psalmRef": "Ps. 113:3" },
+        { "text": "What ailed thee, O sea, that thou fleddest? O Jordan, that thou didst turn back?", "psalmRef": "Ps. 113:5" }
       ],
       "usedOn": ["sep14-eve", "jan6-eve", "ascension-eve", "aug6-eve", "brightTuesday-eve"]
     },

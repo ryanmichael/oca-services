@@ -14,6 +14,10 @@
   --muted:   var(--ink-2);
   --gold:    var(--rule);
   --panel-w: 70vw;
+  /* Reading column: a book-page line (~34em of the prayer text). It grows
+     with the type on wide screens, so a bigger page gets bigger type rather
+     than wider margins. */
+  --measure: 544px;
 }
 
 /* Lamplight: the evening reading theme, for a dim nave at Vespers.
@@ -435,8 +439,10 @@ body.dev-mode .src-tag { display: inline; }
 @media print { .src-tag { display: none !important; } }
 
 .panel-scroll { display: contents; }
-.panel-body { flex: 1; overflow-y: auto; padding: 24px max(22px, calc((100% - 34em) / 2)) 48px; }
-.panel-head { padding-left: max(20px, calc((100% - 34em) / 2)); padding-right: max(20px, calc((100% - 34em) / 2)); }
+.panel-body { flex: 1; overflow-y: auto; padding: 24px max(22px, calc((100% - var(--measure)) / 2)) 48px; }
+.panel-head { padding-left: max(20px, calc((100% - var(--measure)) / 2)); padding-right: max(20px, calc((100% - var(--measure)) / 2)); }
+
+
 
 .panel-loading {
   font-family: 'EB Garamond', serif;
@@ -770,6 +776,25 @@ body.dev-mode .src-tag { display: inline; }
 }
 .cal-close-bottom button:hover { border-color: var(--rubric); color: var(--rubric); }
 
+/* Wide screens: larger reading type, and the column widens with it
+   (34em of the prayer size). Everything in the service text scales together
+   so rubrics, verses and speaker labels keep their proportion to the prayer. */
+@media (min-width: 1280px) {
+  :root { --measure: 646px; }
+  .prayer         { font-size: 19px; line-height: 1.8; }
+  .prayer.compact { font-size: 16.5px; }
+  .prayer.fine    { font-size: 14.5px; }
+  .prayer.cue     { font-size: 15.5px; }
+  .rubric, .instruction, .verse { font-size: 16.5px; }
+  .stich-label    { font-size: 15.5px; }
+  .spk            { font-size: 15px; }
+  .svc-head       { font-size: 11.5px; }
+  .service-title  { font-size: 26px; }
+}
+@media (min-width: 1600px) {
+  :root { --measure: 680px; }
+  .prayer         { font-size: 20px; }
+}
 /* ── RESPONSIVE ────────────────────────────────────────────────────────────── */
 
 /* Stacked date bar at narrower widths */

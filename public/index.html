@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FBFAF6" />
   <!-- Reading light, applied before first paint so Lamplight never flashes white. -->
-  <script>try{var t=localStorage.getItem('theme');if(t==='day'||t==='lamp')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('theme')||'day';if(t==='day'||t==='lamp')document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='day';}</script>
   <title>Gladsome Light</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
@@ -424,10 +424,10 @@
 
       <div class="settings-group" id="theme-group">
         <div class="settings-label">READING LIGHT</div>
-        <div class="settings-desc">Lamplight sets beeswax text on a dark page, for reading in a dim church at Vespers. Automatic follows your device's dark mode.</div>
+        <div class="settings-desc">Day is the default. Lamplight sets beeswax text on a dark page, for reading in a dim church at Vespers. Automatic follows your device's dark mode.</div>
         <div class="settings-segmented" id="theme-toggle">
-          <button class="seg-btn active" data-theme-opt="auto">Automatic</button>
-          <button class="seg-btn" data-theme-opt="day">Day</button>
+          <button class="seg-btn" data-theme-opt="auto">Automatic</button>
+          <button class="seg-btn active" data-theme-opt="day">Day</button>
           <button class="seg-btn" data-theme-opt="lamp">Lamplight</button>
         </div>
       </div>

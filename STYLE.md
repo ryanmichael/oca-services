@@ -44,7 +44,7 @@ Contrast against `--bg`: text 16.2, cinnabar 6.7, iron-gall 9.8 (all AA; text an
 
 ### Lamplight (evening)
 
-The same two inks for a dim nave at Vespers: beeswax on smoked walnut. It applies on screen only (print is always the day palette) and only on app pages (`html.app`). Automatic follows the device's dark mode; Settings → Reading light pins Day or Lamplight (`html[data-theme]`, saved in `localStorage.theme`).
+The same two inks for a dim nave at Vespers: beeswax on smoked walnut. It applies on screen only (print is always the day palette) and only on app pages (`html.app`). **Day is the default** (2026-11-29): with nothing saved, the page pins `data-theme="day"` even on a dark-mode device. Settings → Reading light offers Day, Lamplight, or Automatic (follows the device's dark mode); the choice is saved in `localStorage.theme`.
 
 ```css
 --bg: #14110E;  --surface: #1A1612;  --text: #ECE4D6;  --rubric: #E27461;

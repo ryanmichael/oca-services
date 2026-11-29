@@ -13,9 +13,10 @@ let activeRow = null;
 let activeDate = null;
 let activeSvcType = null;
 let activePronoun = localStorage.getItem('pronoun') || 'tt';  // 'tt' or 'yy'
-// Reading light: 'auto' (follow device dark mode), 'day', or 'lamp'. The
-// inline script in index.html applies a pinned choice before first paint.
-let activeTheme = (() => { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } })();
+// Reading light: 'day' (the default), 'lamp', or 'auto' (follow the device's
+// dark mode). The inline script in index.html applies it before first paint;
+// with nothing saved it pins Day, so a dark-mode device still opens in Day.
+let activeTheme = (() => { try { return localStorage.getItem('theme') || 'day'; } catch (e) { return 'day'; } })();
 let activeMode    = localStorage.getItem('mode') || 'laity';  // 'laity' or 'choir'
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
 // Translation source order: URL `?translation=` param wins (used by the

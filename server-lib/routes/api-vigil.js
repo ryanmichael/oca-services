@@ -33,7 +33,7 @@ function handle(req, res, ctx) {
     getCalendarEntry, getNextDateStr,
     buildMatinsSpec, fetchOrthocalDay,
     getOverlayFixed, getOverlayRubrics,
-    resolveTranslation, resolveStyle, resolveOctoechos,
+    resolveTranslation, resolveStyle, resolveOctoechos, resolveProkeimena,
     assembleForDate, assembleMatins, applyYouYour, resolvePronoun,
     getDayLabel, renderServiceHTML,
     getLiturgicalSeason, getDayOfWeek, getTone,
@@ -45,7 +45,8 @@ function handle(req, res, ctx) {
   const translation = resolveTranslation(q);
   const pronoun     = resolvePronoun(q, getOverlayRubrics(translation));
   const style       = resolveStyle(q, translation);
-  const reqSources  = { ...sources, octoechos: resolveOctoechos(sources, translation) };
+  const reqSources  = { ...sources, octoechos: resolveOctoechos(sources, translation),
+                           prokeimena: resolveProkeimena(sources, translation) };
 
   res.setHeader('Access-Control-Allow-Origin', '*');
 

@@ -16,3 +16,9 @@ translation (same convention as `fixed-texts/translations/`).
 so an overlay naming `troparia` substitutes the entire list. Diff a proposed
 array against what the base already renders before authoring it — a cue-sheet
 transcription once deleted Ps 102:3-21 this way.
+
+**Only files whose read site goes through the cascade are overridable.** An
+overlay for any other file is silently inert. Routed today: the Menaion
+day-files and feast-canons that feed the Beatitudes blend, and `prokeimena.json`
+(weekday Evening Prokeimena, via `resolveProkeimena`). The list of what is not
+yet routed is in `features/variable-source-cascade.md`.

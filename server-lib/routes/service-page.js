@@ -25,7 +25,7 @@ function handle(req, res, ctx) {
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
     getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle,
-    resolveOctoechos,
+    resolveOctoechos, resolveProkeimena,
     assembleForDate, applyYouYour, resolvePronoun, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -67,7 +67,8 @@ function handle(req, res, ctx) {
       const overlayRubrics = getOverlayRubrics(translation);
       const pronoun = resolvePronoun(q, overlayRubrics);
       const style   = resolveStyle(q, translation);
-      const reqSources = { ...sources, octoechos: resolveOctoechos(sources, translation) };
+      const reqSources = { ...sources, octoechos: resolveOctoechos(sources, translation),
+                           prokeimena: resolveProkeimena(sources, translation) };
       const vespersFixedResolved = translation
         ? (getOverlayFixed('vespers', translation) || fixedTexts)
         : fixedTexts;

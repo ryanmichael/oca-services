@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "description": "Evening Prokeimena of the week in the translation of Archbishop Dmitri (Royster). Sparse overlay onto variable-sources/prokeimena.json — names only the seven weekday entries; great, Lenten and Soul-Saturday prokeimena fall through to the base.",
+    "_source": "Archbishop Dmitri (Royster), The Priest's Service Book (Diocese of the South, OCA), Great Vespers — 'And then the prokeimenon of the day is said'. Reproduced with his blessing at https://www.ponomar.net/data/royster/Gvespers.htm (fetched 2026-11-29).",
+    "_transcription": "Wording, capitalization and punctuation as printed, including the book's lowercase 'thy'/'thou'/'who' house style and its 'For he hath established' (lowercase) in the Saturday verses. ONE correction: the Monday verse is printed 'heartened unto me' on the web reproduction; stored as 'hearkened unto me' — the Greek (εἰσήκουσέν μου) and the Monday refrain ('will hearken unto me') both say hearken, so this reads as a transcription slip. Tones and psalm references are unchanged from the base; the book's tones agree with it for all seven evenings.",
+    "_parish": "St John of Damascus, Tyler inherits this layer (extends_chain [oca, dmitri-royster]). The parish reports its Saturday refrain as 'The Lord has become King. In beauty hath he robed Himself.' — close to, but not identical to, this text. That difference is NOT authored here; if confirmed by the choir director it belongs in variable-sources/translations/st-john-damascus-tyler/prokeimena.json."
+  },
+  "weekday": {
+    "saturdayGreatVespers": {
+      "refrain": "The Lord hath become King; with beauty hath He clothed Himself.",
+      "verses": [
+        { "text": "The Lord hath clothed Himself with power and hath girded Himself.", "psalmRef": "Ps. 92:1b" },
+        { "text": "For he hath established the world, which shall not be moved.", "psalmRef": "Ps. 92:2" },
+        { "text": "Holiness belongeth to thy house, O Lord, unto length of days.", "psalmRef": "Ps. 92:7b" }
+      ]
+    },
+    "sunday": {
+      "refrain": "Behold now, bless the Lord, all ye servants of the Lord.",
+      "verses": [
+        { "text": "That stand in the house of the Lord, in the courts of the house of our God.", "psalmRef": "Ps. 133:2" }
+      ]
+    },
+    "monday": {
+      "refrain": "The Lord will hearken unto me, when I shall call unto Him.",
+      "verses": [
+        { "text": "When I called, the God of my righteousness hearkened unto me.", "psalmRef": "Ps. 4:1a" }
+      ]
+    },
+    "tuesday": {
+      "refrain": "Thy mercy, O Lord, shall follow me all the days of my life.",
+      "verses": [
+        { "text": "The Lord tendeth me as a shepherd, and He shall make me to want nothing; in a green place there hath He set me down.", "psalmRef": "Ps. 22:1-2a" }
+      ]
+    },
+    "wednesday": {
+      "refrain": "O God, save me in thy name, and in thy power thou shalt judge me.",
+      "verses": [
+        { "text": "O God, hearken unto my prayer; give heed to the sayings of my mouth.", "psalmRef": "Ps. 53:2" }
+      ]
+    },
+    "thursday": {
+      "refrain": "My help is from the Lord, who hath made heaven and earth.",
+      "verses": [
+        { "text": "I lifted up mine eyes unto the mountains, from whence cometh my help.", "psalmRef": "Ps. 120:1" }
+      ]
+    },
+    "friday": {
+      "refrain": "O God, thou art my Helper, and thy mercy goeth before me.",
+      "verses": [
+        { "text": "Redeem me from mine enemies, O God, and from them that rise up against me, deliver me.", "psalmRef": "Ps. 58:1" }
+      ]
+    }
+  }
+}

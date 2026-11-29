@@ -102,15 +102,21 @@ translation (same convention as `fixed-texts/translations/`).
   globbing `variable-sources/octoechos-*.json` rather than enumerated in a
   hardcoded `['myrrhbearers']` list.
 - `variable-sources/translations/README.md` — the authoring rules.
+- `server-lib/sources/prokeimena-overlay.js` — `resolveProkeimena(sources,
+  stack)`, the Evening Prokeimena read through the cascade (2026-11-29).
+  `api-service.js`, `service-page.js` and `api-vigil.js` put it on their
+  request sources next to `resolveOctoechos`. First overlay:
+  `variable-sources/translations/dmitri-royster/prokeimena.json` (Abp Dmitri's
+  seven weekday prokeimena), inherited by Tyler. Pinned by
+  `test/contracts/dmitri-royster-overlay.test.js` INV-7..9.
 
 ### Not yet routed
 
 `api-pascha-collection.js` resolves no translation and passes bare `sources`;
-it yields base text, which is its current behaviour. `sources.prokeimena` is
-read from the boot singleton, so the Saturday Vespers Prokeimenon refrain named
-in `project_overlay_variable_sources_gap` still needs its read site moved onto
-`loadVariableSourceJSON` before an overlay there will take effect. The loader
-is generic and ready for it.
+it yields base text, which is its current behaviour. `api-kneeling-vespers.js`
+and `api-presanctified.js` still pass the boot `sources.prokeimena`; neither
+reads the weekday prokeimena, so no current overlay is affected — route them
+before authoring a `great`, `lenten` or Kneeling-Vespers prokeimenon overlay.
 
 ## Invariants (tested)
 

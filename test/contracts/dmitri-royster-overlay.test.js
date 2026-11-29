@@ -202,4 +202,87 @@ describe('Feature contract: Archbishop Dmitri (Royster) translation layer', () =
     assert.doesNotMatch(oca, /Blessed are the clean of heart/,      'Royster text leaked into oca');
     assert.match(oca, /Blessed are the pure in heart/,              'oca lost its own Beatitudes');
   });
+
+  // ── Evening Prokeimena (variable-sources/translations/dmitri-royster/prokeimena.json)
+  //
+  // `sources.prokeimena` was a boot singleton, so before 2026-11-29 no stack
+  // could change it. These pin the BLOCK AT EACH POSITION — refrain at
+  // `prok-refrain`, verse N at `prok-vN` — not a substring anywhere in the
+  // service, so a text that landed in the wrong slot (or on the wrong evening)
+  // fails. Falsified 2026-11-29 by moving the overlay file aside: INV-7/9 fail,
+  // INV-8 still passes.
+
+  const ROYSTER_PROK = require(path.join(ROOT, 'variable-sources', 'translations',
+    'dmitri-royster', 'prokeimena.json')).weekday;
+  const BASE_PROK = require(path.join(ROOT, 'variable-sources', 'prokeimena.json')).weekday;
+  // Civil evening (the API date) → the weekday key whose prokeimenon is sung.
+  // Friday is covered by INV-9's Vigil date: ordinary Friday evenings currently
+  // render the Saturday prokeimenon (a separate, open generator defect).
+  const PROK_EVENINGS = {
+    '2026-11-28': 'saturdayGreatVespers',
+    '2026-11-29': 'sunday',
+    '2026-11-30': 'monday',
+    '2026-12-01': 'tuesday',
+    '2026-12-02': 'wednesday',
+    '2026-12-03': 'thursday',
+  };
+
+  function prokSlots(blocks) {
+    const at = id => blocks.find(b => b.section === 'Evening Prokeimenon' && b.id === id)?.text;
+    const verses = [];
+    for (let i = 0; at(`prok-v${i}`) !== undefined; i++) verses.push(at(`prok-v${i}`));
+    return { refrain: at('prok-refrain'), verses };
+  }
+  const expected = p => ({ refrain: p.refrain, verses: p.verses.map(v => v.text) });
+
+  async function vespersProk(date, translation) {
+    const q = translation ? `&translation=${translation}` : '';
+    const { status, json } = await get(`/api/service?date=${date}${q}`);
+    assert.equal(status, 200, `/api/service ${date} ${translation || '(none)'}`);
+    return prokSlots(json.blocks);
+  }
+
+  it('INV-7: Royster and Tyler sing the Royster prokeimenon of each evening', async () => {
+    for (const stack of ['dmitri-royster', TYLER]) {
+      for (const [date, key] of Object.entries(PROK_EVENINGS)) {
+        assert.deepEqual(await vespersProk(date, stack), expected(ROYSTER_PROK[key]),
+          `${stack} ${date} (${key})`);
+      }
+    }
+  });
+
+  it('INV-8: the prokeimena are unchanged for stacks that do not extend the layer', async () => {
+    for (const [date, key] of Object.entries(PROK_EVENINGS)) {
+      // Precondition — otherwise "unchanged" cannot be told from "overlaid".
+      // Whole prokeimenon, not the refrain: Tuesday's refrain is identical in
+      // both translations and only its verse differs.
+      assert.notDeepEqual(expected(ROYSTER_PROK[key]), expected(BASE_PROK[key]),
+        `precondition: Royster ${key} must differ from base`);
+      for (const stack of [null, 'oca']) {
+        assert.deepEqual(await vespersProk(date, stack), expected(BASE_PROK[key]),
+          `${stack || '(no translation)'} ${date} (${key})`);
+      }
+    }
+  });
+
+  it('INV-9: the service page and the Vigil route carry the layer too', async () => {
+    // All three Vespers read sites build their own request sources; a route
+    // that forgets resolveProkeimena silently serves the base text.
+    const page = await get(`/service?date=2026-11-28&translation=${TYLER}`);
+    assert.equal(page.status, 200);
+    assert.ok(page.body.includes(ROYSTER_PROK.saturdayGreatVespers.refrain),
+      '/service lost the Royster Saturday refrain');
+    assert.ok(!page.body.includes(BASE_PROK.saturdayGreatVespers.refrain),
+      '/service still renders the base Saturday refrain');
+
+    // 2026-11-20 (Friday evening) is a Vigil for the Entry of the Theotokos.
+    // Bare `dmitri-royster`, not Tyler: Tyler's greatVespersAloneOn rubric
+    // serves that evening as Great Vespers alone, so /api/vigil rightly 404s.
+    const { status, body } = await get('/api/vigil?date=2026-11-20&translation=dmitri-royster');
+    assert.equal(status, 200, '/api/vigil 2026-11-20');
+    assert.ok(body.includes(JSON.stringify(ROYSTER_PROK.friday.refrain)),
+      '/api/vigil lost the Royster Friday refrain');
+    assert.ok(!body.includes(JSON.stringify(BASE_PROK.friday.refrain)),
+      '/api/vigil still renders the base Friday refrain');
+  });
 });

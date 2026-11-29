@@ -321,4 +321,53 @@ describe('Feature contract: Vespers Assembly', () => {
       assert.match(at(id)?.label || '', /For the Martyrs/, `03-06 ${id} must be an Octoechos martyrs sticheron`);
     }
   });
+
+  // INV-12 — great evening prokeimena sound on the EVENING of the feast.
+  //
+  // prokeimena.json `great.*._note`: "Sung on the evenings of 14 September,
+  // 6 January, Holy Ascension, and 6 August" / "25 December and Thomas
+  // Sunday". The API date is the civil evening, so the feast's evening is the
+  // API date of the feast itself (content from feast+1). Until 2026-11-29
+  // nothing routed 1-06 / 8-06 / 9-14 / 12-25, and Thomas Sunday and the
+  // Ascension carried theirs on the feast's own calendar entry — i.e. at the
+  // eve's vigil (04-18, 05-20) — while the feast evening got the daily one.
+  // Fixed in calendar/entry.js attachGreatEveningProkeimenon. Falsified
+  // 2026-11-29: reverting entry.js + pentecostarion.js to the old code fails
+  // every FEAST_EVENINGS date and the 04-18 / 05-20 vigils; dropping the
+  // hook's `dow !== 'sunday'` guard (the Saturday exception) fails 2029-01-06
+  // and 2027-12-25.
+  const FEAST_EVENINGS = {
+    '2026-01-06': 'ourGodIsInHeaven',   // Theophany
+    '2026-04-19': 'whoIsSoGreat',       // Thomas Sunday
+    '2026-05-21': 'ourGodIsInHeaven',   // Ascension
+    '2026-08-06': 'ourGodIsInHeaven',   // Transfiguration
+    '2026-09-14': 'ourGodIsInHeaven',   // Elevation of the Cross
+    '2026-12-25': 'whoIsSoGreat',       // Nativity
+    '2029-01-05': 'ourGodIsInHeaven',   // Theophany on a SATURDAY: sung the previous evening
+  };
+  // The eve's vigil keeps its ordinary prokeimenon; so does a Saturday
+  // evening, which belongs to the Sunday.
+  const VIGIL_EVES = {
+    '2026-04-18': prokeimena.weekday.saturdayGreatVespers,  // Thomas Sunday vigil
+    '2026-05-20': prokeimena.weekday.wednesday,             // Ascension vigil
+    '2029-01-06': prokeimena.weekday.saturdayGreatVespers,  // Theophany (Sat) evening
+    '2027-12-25': prokeimena.weekday.saturdayGreatVespers,  // Nativity on a Saturday
+  };
+
+  it('INV-12: great evening prokeimena render on the feast\'s own evening, not its eve', async () => {
+    for (const [date, key] of Object.entries(FEAST_EVENINGS)) {
+      const { json } = await get(`/api/service?date=${date}`);
+      const at = id => json.blocks.find(b => b.id === id);
+      assert.match(at('prok-announce')?.text || '', /^The great prokeimenon in Tone 7\./,
+        `${date}: prok-announce must announce the great prokeimenon`);
+      assert.equal(at('prok-refrain')?.text, prokeimena.great[key].refrain, `${date}: prok-refrain must be great.${key}`);
+      assert.equal(at('prok-refrain-final')?.text, prokeimena.great[key].refrain, `${date}: great prokeimenon closes with the refrain`);
+    }
+    for (const [date, prok] of Object.entries(VIGIL_EVES)) {
+      const { json } = await get(`/api/service?date=${date}`);
+      const at = id => json.blocks.find(b => b.id === id);
+      assert.doesNotMatch(at('prok-announce')?.text || '', /great/i, `${date}: no great prokeimenon`);
+      assert.equal(at('prok-refrain')?.text, prok.refrain, `${date}: ordinary prokeimenon of the evening`);
+    }
+  });
 });

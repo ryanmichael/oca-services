@@ -578,8 +578,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -1462,8 +1462,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "friday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -12340,8 +12340,8 @@
       "paschalAposticha": true,
       "paschalOpening": true,
       "prokeimenon": {
-        "key": "whoIsSoGreat",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "saturdayGreatVespers"
       },
       "rubricNote": "Thomas Sunday (Antipascha)",
       "serviceType": "greatVespers",
@@ -12458,8 +12458,8 @@
       "paschalAposticha": false,
       "paschalOpening": true,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (monday)",
       "serviceType": "dailyVespers",
@@ -15854,8 +15854,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "key": "ourGodIsInHeaven",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "wednesday"
       },
       "rubricNote": "The Ascension of our Lord",
       "serviceType": "all-night-vigil",
@@ -15956,8 +15956,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (friday)",
       "serviceType": "dailyVespers",
@@ -17105,8 +17105,8 @@
         }
       ],
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -22008,8 +22008,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "monday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -25231,8 +25231,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "friday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -33807,8 +33807,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "tuesday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -34731,8 +34731,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -44226,8 +44226,8 @@
       "paschalAposticha": true,
       "paschalOpening": true,
       "prokeimenon": {
-        "key": "whoIsSoGreat",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "saturdayGreatVespers"
       },
       "rubricNote": "Thomas Sunday (Antipascha)",
       "serviceType": "greatVespers",
@@ -44328,8 +44328,8 @@
       "paschalAposticha": false,
       "paschalOpening": true,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (monday)",
       "serviceType": "dailyVespers",
@@ -47797,8 +47797,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "key": "ourGodIsInHeaven",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "wednesday"
       },
       "rubricNote": "The Ascension of our Lord",
       "serviceType": "all-night-vigil",
@@ -47899,8 +47899,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (friday)",
       "serviceType": "dailyVespers",
@@ -48990,8 +48990,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -55088,8 +55088,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "tuesday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -58188,8 +58188,8 @@
         }
       ],
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "friday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "All-Night Vigil — Great Vespers with Entrance — elevation",
       "serviceType": "all-night-vigil",
@@ -66842,8 +66842,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "wednesday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -67806,8 +67806,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "monday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -76656,8 +76656,8 @@
       "paschalAposticha": true,
       "paschalOpening": true,
       "prokeimenon": {
-        "key": "whoIsSoGreat",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "saturdayGreatVespers"
       },
       "rubricNote": "Thomas Sunday (Antipascha)",
       "serviceType": "greatVespers",
@@ -76758,8 +76758,8 @@
       "paschalAposticha": false,
       "paschalOpening": true,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (monday)",
       "serviceType": "dailyVespers",
@@ -80178,8 +80178,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "key": "ourGodIsInHeaven",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "wednesday"
       },
       "rubricNote": "The Ascension of our Lord",
       "serviceType": "all-night-vigil",
@@ -80280,8 +80280,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (friday)",
       "serviceType": "dailyVespers",
@@ -81428,8 +81428,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -88210,8 +88210,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "wednesday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -91428,8 +91428,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -99964,8 +99964,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -100928,8 +100928,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "tuesday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -111456,8 +111456,8 @@
       "paschalAposticha": true,
       "paschalOpening": true,
       "prokeimenon": {
-        "key": "whoIsSoGreat",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "saturdayGreatVespers"
       },
       "rubricNote": "Thomas Sunday (Antipascha)",
       "serviceType": "greatVespers",
@@ -111558,8 +111558,8 @@
       "paschalAposticha": false,
       "paschalOpening": true,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (monday)",
       "serviceType": "dailyVespers",
@@ -114970,8 +114970,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "key": "ourGodIsInHeaven",
-        "pattern": "great"
+        "pattern": "weekday",
+        "weekday": "wednesday"
       },
       "rubricNote": "The Ascension of our Lord",
       "serviceType": "all-night-vigil",
@@ -115072,8 +115072,8 @@
       "paschalAposticha": false,
       "paschalOpening": false,
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Pentecostarion (friday)",
       "serviceType": "dailyVespers",
@@ -116204,8 +116204,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "sunday"
+        "key": "whoIsSoGreat",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -121286,8 +121286,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "thursday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",
@@ -124544,8 +124544,8 @@
         "totalStichera": 6
       },
       "prokeimenon": {
-        "pattern": "weekday",
-        "weekday": "monday"
+        "key": "ourGodIsInHeaven",
+        "pattern": "great"
       },
       "rubricNote": "Daily Vespers",
       "serviceType": "dailyVespers",

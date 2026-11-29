@@ -121,8 +121,10 @@ bugs shipped without it.
 - **INV-4** — the booklet builds in this document. **No popup is opened**, every
   spread reaches the DOM, and each spread is exactly two half-pages.
 - **INV-5** — the booklet stylesheet does not restyle the live service panel.
-- **INV-6** — a phone has a print control, ≥44px, anchored bottom-right, with an
-  accessible name.
+- **INV-6** — a phone has a print control, ≥44px, with an accessible name, in
+  the pinned reading bar at the top right (2026-11-29; it was a floating action
+  bottom-right, which sat on top of the prayer text). The test file numbers
+  this INV-7.
 - **INV-7** — Booklet is the first and primary option; Standard is subordinated,
   never hidden.
 - **INV-8** — duplex defaults **off** on a phone and **on** at a desk.

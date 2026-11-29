@@ -212,30 +212,35 @@ describe('Booklet printing', () => {
     await page.close();
   });
 
-  it('INV-7: a phone has a print control at all, as a floating action', async function () {
+  it('INV-7: a phone has a print control at all, in the pinned reading bar', async function () {
     if (!chromium) return;
     // It was `display: none` below 768px — printing was absent, not degraded.
+    // Then it was a floating red action bottom-right, which covered the prayer
+    // text. Since 2026-11-29 it is a labelled text control in the slim reading
+    // bar pinned to the top of the panel (spec INV-6).
     const page = await browser.newPage(PHONE);
     await openService(page);
-    const fab = await page.evaluate(() => {
+    const ctl = await page.evaluate(() => {
       const el = document.getElementById('btn-print');
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
+      const bar = el.closest('.panel-top-row');
       return {
-        display: cs.display, position: cs.position,
+        display: cs.display,
+        barPosition: bar ? getComputedStyle(bar).position : null,
         w: Math.round(r.width), h: Math.round(r.height),
         right: Math.round(window.innerWidth - r.right),
-        bottom: Math.round(window.innerHeight - r.bottom),
+        top: Math.round(r.top),
         labelled: el.getAttribute('aria-label'),
-        iconShown: getComputedStyle(el.querySelector('.btn-print-icon')).display !== 'none',
+        labelShown: getComputedStyle(el.querySelector('.btn-print-label')).display !== 'none',
       };
     });
-    assert.notEqual(fab.display, 'none', 'the print control must exist on a phone');
-    assert.equal(fab.position, 'fixed');
-    assert.ok(fab.w >= 44 && fab.h >= 44, `touch target ${fab.w}x${fab.h} must clear 44px`);
-    assert.ok(fab.right >= 0 && fab.right < 60, `anchored right, got ${fab.right}`);
-    assert.ok(fab.bottom >= 0 && fab.bottom < 80, `anchored bottom, got ${fab.bottom}`);
-    assert.ok(fab.labelled && fab.iconShown, 'icon-only control needs an accessible name');
+    assert.notEqual(ctl.display, 'none', 'the print control must exist on a phone');
+    assert.equal(ctl.barPosition, 'fixed', 'the reading bar holding it is pinned');
+    assert.ok(ctl.w >= 44 && ctl.h >= 44, `touch target ${ctl.w}x${ctl.h} must clear 44px`);
+    assert.ok(ctl.right >= 0 && ctl.right < 60, `anchored right, got ${ctl.right}`);
+    assert.ok(ctl.top >= 0 && ctl.top < 60, `in the top bar, got top ${ctl.top}`);
+    assert.ok(ctl.labelled && ctl.labelShown, 'the control says "Print" and has an accessible name');
     await page.close();
   });
 

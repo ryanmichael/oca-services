@@ -104,15 +104,23 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
   const injectSeasons = ['ordinaryTime', 'pentecostarion', 'preLenten', 'greatLent'];
   const isGreatVespers      = calendarEntry.vespers?.serviceType === 'greatVespers' ||
                               calendarEntry.vespers?.serviceType === 'all-night-vigil';
-  // "Resurrectional injection" means the Vespers spec already carries
-  // Octoechos resurrectional slots that the Menaion stichera should be
-  // split alongside (not replaced wholesale). This applies to:
-  //   - Sat liturgical day (vespers spec is built on resurrectional Octoechos)
-  //   - Sun liturgical day when Great Vespers (Sat-eve service entering Sunday)
-  // Lenten Sundays and Pentecostarion Sundays use db/triodion sources rather
-  // than resurrectional Octoechos, so they fall out via the source-key check.
-  const isSaturdayInjection = (calendarEntry.dayOfWeek === 'saturday' || calendarEntry.dayOfWeek === 'sunday')
-                              && calendarEntry.vespers?.lordICall?.slots?.[0]?.source === 'octoechos';
+  // "Saturday injection" means the Vespers spec leads with an Octoechos slot
+  // from the Saturday-evening part of the book (`<tone>.saturday.vespers.
+  // lordICall.<set>`) that the Menaion stichera should be split alongside
+  // (not replaced wholesale). That is:
+  //   - Sunday Great Vespers (Sat-eve service entering Sunday) — `.resurrectional`
+  //   - Lenten Soul Saturdays — `.martyrs`, with the departed Glory
+  // Lenten Sundays use db/triodion sources and fall out here as before.
+  //
+  // Decided by the slot's KEY, not by the day. It used to be `dayOfWeek in
+  // {saturday, sunday}` + any Octoechos slot, which also matched an ordinary
+  // liturgical Saturday (Friday evening) once that became a weekday spec: the
+  // weekday generator leads with a plain `<tone>.<eve>.vespers.lordICall` slot,
+  // so it would take the Sunday split and skip the weekday Theotokion and
+  // Aposticha branches below. Found 2026-11-29.
+  const isSaturdayInjection = calendarEntry.vespers?.lordICall?.slots?.[0]?.source === 'octoechos'
+    && /^tone\d\.saturday\.vespers\.lordICall\.\w+$/.test(
+         calendarEntry.vespers.lordICall.slots[0].key || '');
   const isWeekdayInjection  = !isSaturdayInjection;
   // Skip Menaion injection when the service already has complete Triodion content
   // (lordICall slots are DB-sourced, meaning a special observance like Meatfare Saturday)

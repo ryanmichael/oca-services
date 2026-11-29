@@ -1,14 +1,15 @@
 /**
  * Ordinary-time Vespers entry generators.
  *
- *   - generateOrdinaryTimeWeekday — Mon–Fri Daily Vespers
- *   - generateOrdinaryTimeSaturday — Saturday + Sunday Great Vespers
+ *   - generateOrdinaryTimeWeekday — Mon–Sat Daily Vespers (Saturday is the
+ *     Friday-evening service). The pre-lent generator reuses it and mutates
+ *     liturgicalContext.season to 'preLenten'.
+ *   - generateOrdinaryTimeSaturday — Sunday Great Vespers (sung Saturday
+ *     evening). Named for the evening it is sung, not the day it opens.
  *
- * generateOrdinaryTimeSaturday is reused by pre-lent and pentecostarion
- * generators for their Saturday entries. CAUTION: those callers mutate the
- * returned object's liturgicalContext.season to mark it as preLenten /
- * pentecostarion. If a future change freezes the output here, those mutations
- * break silently. See Track-D risk register, item #4.
+ * Until 2026-11-29 generateOrdinaryTimeSaturday also built the liturgical-
+ * SATURDAY entry, i.e. Friday evening, which therefore rendered as Sunday
+ * Great Vespers in ordinary time, pre-Lent and the Pentecostarion.
  *
  * Extracted from calendar-rules.js as Track D Step 8c.
  */
@@ -23,7 +24,9 @@ const {
 } = require('../vespers-shared');
 
 /**
- * Generates a weekday (Mon–Fri) or Sunday evening Daily Vespers for ordinary time.
+ * Generates a weekday (Mon–Sat) Daily Vespers for ordinary time. `dow` is the
+ * liturgical day, so 'saturday' is the service sung on Friday evening and
+ * 'monday' the one sung on Sunday evening.
  *
  * Structure:
  *   - Lord I Call: up to 3 stichera from the Menaion (server injects at runtime);
@@ -80,25 +83,24 @@ function generateOrdinaryTimeWeekday(dateStr, dow, tone) {
 }
 
 /**
- * Generates a Great Vespers entry (resurrectional Octoechos) for ordinary time.
- * Used for both Saturday and Sunday calendar entries — each owns the Vespers
- * served on its corresponding civil evening:
- *   - Saturday entry → Vespers served Fri eve (opens Sat liturgical day)
- *   - Sunday entry   → Vespers served Sat eve (opens Sun liturgical day; Great Vespers)
- * Uses 6 resurrectional stichera from the Octoechos + dogmatikon.
+ * Generates the Sunday Great Vespers entry (resurrectional Octoechos) for
+ * ordinary time: the SUNDAY calendar entry, whose Vespers is sung on Saturday
+ * evening. Sunday only — the liturgical-Saturday entry (Friday evening) is a
+ * weekday; see generateOrdinaryTimeWeekday.
+ *
+ * OCA 10-stichera pattern (7 Octoechos resurrectional + 3 Menaion/feast) +
+ * dogmatikon.
  */
-function generateOrdinaryTimeSaturday(dateStr, tone, dow = 'saturday') {
-  const tk = `tone${tone}`;
-  // Sunday Great Vespers (Sat-eve service entering Sun) follows the OCA
-  // 10-stichera pattern (7 Octoechos resurrectional + 3 Menaion/feast).
-  // Saturday's vespers (Fri-eve service entering Sat liturgical day) uses 6.
-  const totalStichera = dow === 'sunday' ? 10 : 6;
-  const verses        = dow === 'sunday' ? [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] : [6, 5, 4, 3, 2, 1];
+function generateOrdinaryTimeSaturday(dateStr, tone) {
+  const tk  = `tone${tone}`;
+  const dow = 'sunday';
+  const totalStichera = 10;
+  const verses        = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
   return {
     _meta: {
       generated:   true,
       generatedAt: nowIso(),
-      note:        `Auto-generated ${dow === 'sunday' ? 'Sunday' : 'Saturday'} Great Vespers. Tone ${tone}. ` +
+      note:        `Auto-generated Sunday Great Vespers. Tone ${tone}. ` +
                    `Menaion commemorations not included.`,
     },
     date:      dateStr,
@@ -107,9 +109,7 @@ function generateOrdinaryTimeSaturday(dateStr, tone, dow = 'saturday') {
     commemorations: [],
     vespers: {
       serviceType: 'greatVespers',
-      rubricNote:  dow === 'sunday'
-        ? 'Great Vespers with Entrance (sung on Saturday evening)'
-        : 'Great Vespers with Entrance (sung on Friday evening)',
+      rubricNote:  'Great Vespers with Entrance (sung on Saturday evening)',
       lordICall: {
         tone,
         totalStichera,

@@ -187,9 +187,16 @@ describe('Feature contract: translation-mix detection', () => {
     // OCA. Of the 46, twelve were simply clean and 34 were real findings of a
     // DIFFERENT kind (festal services not on OCA), which the miscategorisation
     // had hidden.
-    const r = await get('/api/service?date=2026-01-02');   // a Friday-evening Great Vespers
+    //
+    // Re-pointed 2026-11-29. This used 01-02, an ordinary Friday evening, and
+    // most of those 45 "Friday-evening Great Vespers" were themselves the
+    // defect: liturgical Saturday was built as Sunday Great Vespers until
+    // vespers-assembly INV-10. An ordinary Friday evening IS Daily Vespers and
+    // IS held to the weekday book. 02-13 is the Great Vespers of Meatfare
+    // (Soul) Saturday — genuinely not the weekday book.
+    const r = await get('/api/service?date=2026-02-13');   // Meatfare Saturday Great Vespers
     assert.match(r.json.serviceName || '', /Great Vespers/, 'precondition: a festal service');
-    const found = RULE.check({ service: 'vespers', date: '2026-01-02', assembled: r.json });
+    const found = RULE.check({ service: 'vespers', date: '2026-02-13', assembled: r.json });
     for (const f of found) {
       assert.ok(!/Weekday cycle is/.test(f.message),
         `a festal service must not be held to the weekday book: ${f.message}`);

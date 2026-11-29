@@ -211,8 +211,15 @@ function dispatchCalendarEntry(dateStr, style = 'new', opts = {}) {
 
   // ── Ordinary time ──────────────────────────────────────────────────────────
   if (season === 'ordinaryTime') {
-    if (dow === 'saturday') return generateOrdinaryTimeSaturday(dateStr, tone, 'saturday');
-    if (dow === 'sunday')   return generateOrdinaryTimeSaturday(dateStr, tone, 'sunday');
+    // Liturgical Saturday = Friday-evening Vespers: a weekday Daily Vespers on
+    // the `friday` Octoechos keys (martyrs/departed stichera, the Dogmatikon
+    // of the tone at "Now and ever", "Thou, O God, art my helper" Tone 7).
+    // It used to go through the Sunday Great Vespers generator — a leftover
+    // from before the Vespers date-shift, when the 'saturday' entry WAS the
+    // Saturday-evening service — so every ordinary Friday evening rendered as
+    // Sunday Great Vespers. Found 2026-11-29. A Saturday saint of vigil rank
+    // is caught above by generateVigilFeastVespers and never reaches here.
+    if (dow === 'sunday') return generateOrdinaryTimeSaturday(dateStr, tone);
     return generateOrdinaryTimeWeekday(dateStr, dow, tone);
   }
 
@@ -241,14 +248,8 @@ function dispatchCalendarEntry(dateStr, style = 'new', opts = {}) {
     // Named Triodion days have liturgical keys and full DB texts
     if (litKey) return generatePreLentenDay(dateStr, dow, tone, litKey);
 
-    // Ordinary Saturdays in the Triodion use the same Octoechos structure
-    if (dow === 'saturday') {
-      const entry = generateOrdinaryTimeSaturday(dateStr, tone);
-      entry.liturgicalContext.season = 'preLenten';
-      return entry;
-    }
-
-    // Weekdays: same structure as ordinary-time Daily Vespers
+    // Weekdays — Saturday included (Friday-evening Vespers; see ordinary time
+    // above): same structure as ordinary-time Daily Vespers
     const entry = generateOrdinaryTimeWeekday(dateStr, dow, tone);
     entry.liturgicalContext.season = 'preLenten';
     return entry;

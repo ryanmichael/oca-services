@@ -325,7 +325,10 @@ describe('API routes', () => {
   });
 
   it('Vespers — Saturday Great Vespers uses resurrectional dismissal', async () => {
-    const res = await get('/api/service?date=2026-06-12');
+    // 2026-06-13 is a Saturday evening. This used 06-12 — a FRIDAY evening —
+    // and passed only because Friday evening was wrongly built as Sunday Great
+    // Vespers until 2026-11-29 (vespers-assembly INV-10).
+    const res = await get('/api/service?date=2026-06-13');
     assert.equal(res.status, 200);
     const disProper = res.json.blocks.find(b => b.id === 'dis-proper');
     assert.ok(disProper.text.startsWith('May He Who rose from the dead'),

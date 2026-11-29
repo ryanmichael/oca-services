@@ -248,4 +248,77 @@ describe('Feature contract: Vespers Assembly', () => {
     assert.deepEqual(dups, [],
       `Lenten Saturday Troparia must have no duplicate block ids; dup ids: ${dups.join(', ')}`);
   });
+
+  // INV-10 — Friday evening is a weekday Daily Vespers, not Sunday Great Vespers.
+  //
+  // The liturgical-SATURDAY entry (Vespers sung Friday evening) used to be
+  // built by the Sunday Great Vespers generator, a leftover from before the
+  // date-shift. Every ordinary Friday evening — ordinary time, pre-Lent and the
+  // Pentecostarion — rendered resurrectional stichera, the Entrance, "Blessed
+  // is the man", "The Lord is King" Tone 6, Psalm 92 aposticha verses and the
+  // "Who rose from the dead" dismissal. Found 2026-11-29; it passed every
+  // existing check because each block was well-formed and correctly labelled.
+  //
+  // Asserted by POSITION: the block at each id, compared with the source text
+  // that belongs there. Falsified 2026-11-29 by restoring the old Saturday
+  // dispatch in calendar/entry.js — every assertion below fails.
+  const octoechos  = require(path.join(__dirname, '..', '..', 'variable-sources', 'octoechos.json'));
+  const prokeimena = require(path.join(__dirname, '..', '..', 'variable-sources', 'prokeimena.json'));
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+  const FRIDAY_EVENINGS = {
+    '2026-11-27': 'ordinaryTime',
+    '2026-02-06': 'preLenten',
+    '2026-05-08': 'pentecostarion',
+  };
+
+  it('INV-10: Friday evening renders Daily Vespers on the Friday-evening Octoechos', async () => {
+    for (const [date, season] of Object.entries(FRIDAY_EVENINGS)) {
+      const { json } = await get(`/api/service?date=${date}`);
+      const at = id => json.blocks.find(b => b.id === id);
+      const tag = `${date} (${season})`;
+
+      assert.equal(json.season, season, `precondition: ${tag} season`);
+      assert.equal(json.serviceType, 'dailyVespers', `${tag}: serviceType`);
+      assert.ok(!json.blocks.some(b => b.section === 'The Entrance'), `${tag}: no Entrance at Daily Vespers`);
+
+      // Lord, I Call: the first three stichera are the Friday-evening Octoechos
+      // (martyrs / departed), in order — not the Saturday-evening resurrectional.
+      const friLic = octoechos[`tone${json.tone}`].friday.vespers.lordICall.hymns;
+      ['lic-hymn-v6', 'lic-hymn-v5', 'lic-hymn-v4'].forEach((id, i) => {
+        assert.equal(norm(at(id)?.text), norm(friLic[i].text),
+          `${tag}: ${id} must be Friday-evening Octoechos sticheron ${i + 1}`);
+      });
+
+      // Prokeimenon: Friday evening's, Tone 7.
+      assert.match(at('prok-announce')?.text || '', /Tone 7\b/, `${tag}: prokeimenon tone`);
+      assert.equal(at('prok-refrain')?.text, prokeimena.weekday.friday.refrain, `${tag}: prokeimenon refrain`);
+
+      // Kathisma 18 read — not the "Blessed is the man" antiphon.
+      assert.ok(at('k18-rubric'), `${tag}: Kathisma 18 is appointed`);
+      assert.ok(!blocksIn(json.blocks, 'Kathisma').some(b => /^Blessed is the man/i.test(b.text || '')),
+        `${tag}: "Blessed is the man" belongs to Saturday evening`);
+
+      // Aposticha verses: Ps 122, not Ps 92.
+      assert.match(at('apost-verse-1')?.text || '', /To Thee I lift up mine eyes/, `${tag}: aposticha verse 1`);
+
+      // Weekday dismissal, not the resurrectional one.
+      assert.doesNotMatch(at('dis-proper')?.text || '', /rose from the dead/i, `${tag}: dismissal`);
+    }
+  });
+
+  // INV-11 — the Saturday stichera split still fires where it belongs.
+  //
+  // INV-10's fix re-keyed `isSaturdayInjection` (server-lib/assemble/for-date.js)
+  // from the day of the week to the shape of the leading Octoechos slot. The
+  // Lenten Soul Saturday leads with `.saturday.vespers.lordICall.martyrs`, not
+  // `.resurrectional`; a first draft of that gate matched only the latter and
+  // the 03-06 service silently lost both "For the Martyrs" stichera.
+  it('INV-11: Lenten Soul Saturday keeps its Octoechos martyrs stichera at Lord, I Call', async () => {
+    const { json } = await get('/api/service?date=2026-03-06');
+    const at = id => json.blocks.find(b => b.id === id);
+    assert.equal(json.season, 'greatLent', 'precondition: 03-06 is in Lent');
+    for (const id of ['lic-hymn-v6', 'lic-hymn-v5']) {
+      assert.match(at(id)?.label || '', /For the Martyrs/, `03-06 ${id} must be an Octoechos martyrs sticheron`);
+    }
+  });
 });

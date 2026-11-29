@@ -2,11 +2,10 @@
  * Pentecostarion day Vespers generator.
  *
  * Pascha → Pentecost period:
- *   - Saturdays:  reuse generateOrdinaryTimeSaturday; mutate season to
- *                 'pentecostarion' (see Track-D risk register item #4)
  *   - Sundays + Ascension + Pentecost: Great Vespers with Pentecostarion
  *     texts and a per-week named-feast prokeimenon
- *   - Mon–Fri: Daily Vespers with weekday prokeimenon
+ *   - Mon–Sat: Daily Vespers with weekday prokeimenon (Saturday = Friday
+ *     evening; it was special-cased onto the Sunday shape until 2026-11-29)
  *
  * Extracted from calendar-rules.js as Track D Step 8g.
  */
@@ -21,7 +20,6 @@ const {
   SATURDAY_GREAT_VESPERS_PROKEIMENON,
   vespersDailyProkeimenon,
 } = require('../vespers-shared');
-const { generateOrdinaryTimeSaturday } = require('./ordinary-time');
 
 function generatePentecostarionDay(dateStr, dow, tone, litKey) {
   // ── Fixed tones for Pentecostarion Sundays ─────────────────────────────────
@@ -49,14 +47,11 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
   const daysSincePascha = Math.floor((dateObj - pascha) / DAY_MS);
   const isPaschalGreeting = daysSincePascha >= 0 && daysSincePascha <= 38;
 
-  // ── Saturday: ordinary-time Great Vespers ──────────────────────────────────
-  if (dow === 'saturday') {
-    const entry = generateOrdinaryTimeSaturday(dateStr, tone);
-    entry.liturgicalContext.season = 'pentecostarion';
-    entry._meta.note = entry._meta.note.replace('ordinaryTime', 'pentecostarion');
-    if (isPaschalGreeting) entry.vespers.paschalOpening = true;
-    return entry;
-  }
+  // Saturday (Friday-evening Vespers) is NOT special-cased: it is a weekday
+  // and takes the weekday path below on the `friday` Octoechos keys. It used to
+  // return the ordinary-time Sunday Great Vespers shape — resurrectional
+  // stichera, "The Lord is King", Psalm 92 aposticha — on a Friday evening.
+  // Found 2026-11-29 (calendar/entry.js has the full note).
 
   // ── Named feast labels ──────────────────────────────────────────────────────
   const FEAST_NAMES = {

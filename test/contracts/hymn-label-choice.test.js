@@ -95,16 +95,21 @@ describe('Feature contract: hymn label choice (row label vs slot label)', () => 
   });
 
   it('INV-3: a bare descriptor never displaces the principal\'s own title', async () => {
-    // 2026-10-16 (Vespers for 10-17): the slot mixes Prophet Hosea's stichera
-    // with a venerable martyr's. Hosea's must keep his NAME — "the holy
-    // prophet" is correct but strictly less informative, and handing it to the
-    // principal's own hymns is the downgrade this rule exists to avoid.
-    const { json } = await get(`/api/service?date=2026-10-16&translation=${TYLER}`);
+    // 2026-07-21 (Vespers for 07-22): the slot mixes Mary Magdalene's
+    // stichera with a hieromartyr's. Hers must keep her NAME — a bare
+    // descriptor is correct but strictly less informative, and handing it to
+    // the principal's own hymns is the downgrade this rule exists to avoid.
+    //
+    // Re-pointed 2026-11-29 from 10-16 (Hosea + "the venerable martyr"): that
+    // mixed slot only existed because Friday evening was wrongly built as
+    // Great Vespers, which took six Menaion stichera. As Daily Vespers it sings
+    // 3 Octoechos + 3 of the principal — the shape St John's packets show.
+    const { json } = await get(`/api/service?date=2026-07-21&translation=${TYLER}`);
     const hs = hymnsIn(json.blocks, /Lord, I/);
     const labels = hs.map(b => b.label || '');
-    assert.ok(labels.some(l => /Hosea/.test(l)),
-      `expected Hosea's own hymns to keep his name; got: ${labels.join(' | ')}`);
-    assert.ok(labels.some(l => /venerable martyr/i.test(l)),
+    assert.ok(labels.some(l => /Mary Magdalene/.test(l)),
+      `expected Mary Magdalene's own hymns to keep her name; got: ${labels.join(' | ')}`);
+    assert.ok(labels.some(l => /^the hieromartyr$/i.test(l.trim())),
       `expected the other saint's hymns to carry their own descriptor; got: ${labels.join(' | ')}`);
   });
 

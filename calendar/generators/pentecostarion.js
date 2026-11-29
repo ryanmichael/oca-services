@@ -84,19 +84,23 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
   const tk           = `tone${tone}`;
 
   // ── Prokeimenon ────────────────────────────────────────────────────────────
-  // Thomas Sunday uses "Who is so great a God" (great prokeimenon).
-  // Ascension uses "Our God is in heaven" (great prokeimenon).
+  // The great prokeimena of Thomas Sunday ("Who is so great a God") and of the
+  // Ascension ("Our God is in heaven") belong to the EVENING of the feast —
+  // the calendar entry of the day after — and are attached there by
+  // attachGreatEveningProkeimenon (calendar/entry.js). They used to be set on
+  // the feast's own entry, which after the Vespers date-shift is the eve's
+  // vigil: the Saturday-evening Thomas vigil sang "Who is so great a God"
+  // instead of "The Lord is King", the Wednesday-evening Ascension vigil sang
+  // "Our God is in heaven" instead of Wednesday's prokeimenon, and both feast
+  // evenings got the plain daily one. Fixed 2026-11-29.
   // Pentecost Vigil (Saturday evening) uses the regular Saturday Great
-  // Prokeimenon "The Lord is King" Tone 6 per the OCA service-text bulletin;
-  // "Who is so great a god as our God" Tone 7 is served at the SUNDAY-evening
-  // Kneeling Vespers (/api/kneeling-vespers), not at this Saturday-eve vigil.
+  // Prokeimenon "The Lord is King" Tone 6 per the OCA service-text bulletin.
   // Other Sundays / named feasts: Saturday Great Prokeimenon (from Octoechos)
-  // Regular weekdays: appointed weekday prokeimenon
+  // Regular weekdays (and the Ascension vigil, Wednesday evening): appointed
+  // weekday prokeimenon
   let prokeimenon;
-  if (litKey === 'pentecostarion.week.2.sunday') {
-    prokeimenon = { pattern: 'great', key: 'whoIsSoGreat' };
-  } else if (litKey === 'pentecostarion.ascension') {
-    prokeimenon = { pattern: 'great', key: 'ourGodIsInHeaven' };
+  if (litKey === 'pentecostarion.ascension') {
+    prokeimenon = vespersDailyProkeimenon(dow);
   } else if (isGreat) {
     prokeimenon = { ...SATURDAY_GREAT_VESPERS_PROKEIMENON };
   } else {

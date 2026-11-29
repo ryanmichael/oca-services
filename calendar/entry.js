@@ -20,6 +20,9 @@ const {
 } = require('./seasons');
 const { getTone } = require('./cycle');
 const { getGreatFeastKey, getFeastRank, fixedFeastDate } = require('./fixed-feasts');
+const { calculatePascha } = require('./computus');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const fs   = require('fs');
 const path = require('path');
@@ -110,6 +113,62 @@ function attachPolyeleosParemias(entry, date, style) {
   return entry;
 }
 
+// Great evening prokeimena (variable-sources/prokeimena.json → `great`) are
+// sung on the EVENING of the feast — Vespers served on the feast day itself,
+// which opens the next liturgical day. After the Vespers date-shift that is the
+// calendar entry of the day AFTER the feast; the feast's own entry is its eve's
+// vigil, which keeps its ordinary prokeimenon.
+//
+// Nothing routed these to the feast evening until 2026-11-29: 1-06, 8-06, 9-14
+// and 12-25 evenings rendered the plain daily prokeimenon, and the two that
+// were wired (Thomas Sunday, Ascension) sat on the feast's own entry, so they
+// sounded at the eve's vigil instead.
+//
+// Exceptions, from the entries' own `_note`s:
+//   - "Our God is in heaven": if the feast falls on Saturday, the Saturday
+//     evening keeps "The Lord is King" and this is sung the PREVIOUS evening
+//     (the feast's own entry, Friday evening).
+//   - "Who is so great a God": if Christmas falls on Saturday the usual
+//     Saturday prokeimenon is used — it simply drops.
+// Bright Week's daily great prokeimena are set in bright-week.js (keyed by
+// liturgical day, i.e. already on the evening that opens it).
+const GREAT_EVENING_PROKEIMENA = {
+  nativity:        'whoIsSoGreat',
+  thomasSunday:    'whoIsSoGreat',
+  pentecost:       'whoIsSoGreat',   // Kneeling Vespers, Sunday evening
+  theophany:       'ourGodIsInHeaven',
+  transfiguration: 'ourGodIsInHeaven',
+  elevation:       'ourGodIsInHeaven',
+  ascension:       'ourGodIsInHeaven',
+};
+const SATURDAY_FEAST_MOVES_TO_EVE = new Set(['ourGodIsInHeaven']);
+
+function greatEveningFeastKey(date, style) {
+  const key = getGreatFeastKey(date, style);
+  if (key) return key;
+  const pascha = calculatePascha(date.getUTCFullYear());
+  if (Math.floor((date - pascha) / DAY_MS) === 7) return 'thomasSunday';
+  return null;
+}
+
+function attachGreatEveningProkeimenon(entry, date, style) {
+  if (!entry?.vespers) return entry;
+  const dow = getDayOfWeek(date);
+
+  // The feast was yesterday: this entry is the feast's own evening — unless
+  // that evening is Saturday's, which belongs to the Sunday.
+  const prevKey = GREAT_EVENING_PROKEIMENA[greatEveningFeastKey(new Date(date.getTime() - DAY_MS), style)];
+  let key = dow !== 'sunday' ? prevKey : null;
+
+  // The feast is today and falls on Saturday: sung the previous evening.
+  const todayKey = GREAT_EVENING_PROKEIMENA[greatEveningFeastKey(date, style)];
+  if (!key && dow === 'saturday' && SATURDAY_FEAST_MOVES_TO_EVE.has(todayKey)) key = todayKey;
+
+  if (!key) return entry;
+  entry.vespers = { ...entry.vespers, prokeimenon: { pattern: 'great', key } };
+  return entry;
+}
+
 const {
   generateOrdinaryTimeWeekday,
   generateOrdinaryTimeSaturday,
@@ -142,11 +201,14 @@ const { generatePentecostarionDay } = require('./generators/pentecostarion');
 // untouched; this only chooses which service is generated.
 function generateCalendarEntry(dateStr, style = 'new', opts = {}) {
   const [y0, m0, d0] = dateStr.split('-').map(Number);
+  const date = new Date(Date.UTC(y0, m0 - 1, d0));
   // A Daily Vespers has no Old Testament lessons, whatever the saint's rank.
-  if (opts.skipVigil) return dispatchCalendarEntry(dateStr, style, opts);
-  return attachPolyeleosParemias(
-    dispatchCalendarEntry(dateStr, style, opts),
-    new Date(Date.UTC(y0, m0 - 1, d0)),
+  if (opts.skipVigil) {
+    return attachGreatEveningProkeimenon(dispatchCalendarEntry(dateStr, style, opts), date, style);
+  }
+  return attachGreatEveningProkeimenon(
+    attachPolyeleosParemias(dispatchCalendarEntry(dateStr, style, opts), date, style),
+    date,
     style,
   );
 }

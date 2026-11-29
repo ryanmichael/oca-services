@@ -33,7 +33,7 @@ const CSS = `
     text-align: center;
     margin-bottom: 40px;
     padding-bottom: 24px;
-    border-bottom: 2px solid #8b1a1a;
+    border-bottom: 2px solid #A3261C;
   }
 
   .service-title h1 {
@@ -41,7 +41,7 @@ const CSS = `
     font-weight: bold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #8b1a1a;
+    color: #A3261C;
     margin: 0 0 6px;
   }
 
@@ -59,7 +59,7 @@ const CSS = `
     font-weight: bold;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #8b1a1a;
+    color: #A3261C;
     margin: 36px 0 16px;
     padding: 8px 0;
     border-top: 1px solid #c8a0a0;
@@ -73,7 +73,7 @@ const CSS = `
     font-weight: bold;
     letter-spacing: 0.10em;
     text-transform: uppercase;
-    color: #8b1a1a;
+    color: #A3261C;
     margin-bottom: 1px;
   }
 
@@ -83,7 +83,7 @@ const CSS = `
   }
 
   p.rubric {
-    color: #8b1a1a;
+    color: #A3261C;
     font-style: italic;
     font-size: 11pt;
     margin: 6px 0 6px 0;
@@ -162,16 +162,16 @@ const CSS = `
   .btn-print {
     font-family: "Georgia", serif; font-size: 9pt;
     letter-spacing: 0.12em; text-transform: uppercase;
-    color: #8b1a1a; background: #fff;
-    border: 1.5px solid #8b1a1a; padding: 6px 16px;
+    color: #A3261C; background: #fff;
+    border: 1.5px solid #A3261C; padding: 6px 16px;
     cursor: pointer; transition: background .12s, color .12s;
   }
-  .btn-print:hover { background: #8b1a1a; color: #fff; }
+  .btn-print:hover { background: #A3261C; color: #fff; }
 
   /* ── Print dialog ── */
   dialog.print-dialog {
     border: none; padding: 36px 32px 28px;
-    width: 420px; border-top: 2px solid #8b1a1a;
+    width: 420px; border-top: 2px solid #A3261C;
     box-shadow: 0 8px 40px rgba(0,0,0,0.25);
     font-family: "Georgia", "Times New Roman", serif;
   }
@@ -181,7 +181,7 @@ const CSS = `
   .print-modal-title {
     font-size: 10pt; font-weight: bold; letter-spacing: .16em;
     text-transform: uppercase;
-    color: #8b1a1a; text-align: center; margin-bottom: 24px;
+    color: #A3261C; text-align: center; margin-bottom: 24px;
   }
   .print-options { display: flex; gap: 14px; margin-bottom: 20px; }
   .print-option {
@@ -189,11 +189,11 @@ const CSS = `
     cursor: pointer; background: none; text-align: left;
     transition: border-color .12s, background .12s;
   }
-  .print-option:hover { border-color: #8b1a1a; background: rgba(139,26,26,.04); }
+  .print-option:hover { border-color: #A3261C; background: rgba(163,38,28,.04); }
   .print-option-name {
     font-size: 9pt; font-weight: bold; letter-spacing: .14em;
     text-transform: uppercase;
-    color: #8b1a1a; display: block; margin-bottom: 7px;
+    color: #A3261C; display: block; margin-bottom: 7px;
   }
   .print-option-desc {
     font-size: 11pt; font-style: italic;
@@ -205,7 +205,7 @@ const CSS = `
     color: #888; background: none; border: 1px solid #ddd;
     cursor: pointer; transition: color .12s, border-color .12s;
   }
-  .print-modal-cancel:hover { color: #8b1a1a; border-color: #8b1a1a; }
+  .print-modal-cancel:hover { color: #A3261C; border-color: #A3261C; }
 
   /* ── Print ── */
   @media print {
@@ -455,9 +455,9 @@ function renderService(blocks, options = {}) {
         '.bk-page:first-child { border-right: 0.5pt dashed #ccc; }\\n' +
         '.bk-page-num { position: absolute; bottom: 0.4in; font-size: 9pt; color: #666; }\\n' +
         '.pg-left { left: 0.5in; } .pg-right { right: 0.5in; }\\n' +
-        '.section-head { font-size: 8pt; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: #8b1a1a; text-align: center; margin: 18px 0 8px; padding: 5px 0; border-top: 1px solid #c8a0a0; border-bottom: 1px solid #c8a0a0; }\\n' +
-        '.speaker { display: inline-block; font-size: 7.5pt; font-weight: bold; letter-spacing: .10em; text-transform: uppercase; color: #8b1a1a; margin-bottom: 1px; }\\n' +
-        'p.rubric { color: #8b1a1a; font-style: italic; font-size: 10pt; margin: 4px 0; }\\n' +
+        '.section-head { font-size: 8pt; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: #A3261C; text-align: center; margin: 18px 0 8px; padding: 5px 0; border-top: 1px solid #c8a0a0; border-bottom: 1px solid #c8a0a0; }\\n' +
+        '.speaker { display: inline-block; font-size: 7.5pt; font-weight: bold; letter-spacing: .10em; text-transform: uppercase; color: #A3261C; margin-bottom: 1px; }\\n' +
+        'p.rubric { color: #A3261C; font-style: italic; font-size: 10pt; margin: 4px 0; }\\n' +
         'p.instruction { color: #666; font-style: italic; font-size: 10pt; margin: 4px 0; }\\n' +
         'p.prayer, p.hymn, p.response { margin: 0 0 7px; font-size: 11pt; }\\n' +
         'p.verse { font-style: italic; color: #444; margin: 3px 0 3px 1em; font-size: 10pt; white-space: pre-line; }\\n' +
@@ -467,8 +467,8 @@ function renderService(blocks, options = {}) {
         'p.prayer.fine, p.response.fine { font-style: italic; color: #444; font-size: 8pt; line-height: 1.35; }\\n' +
         'div.glory-line { font-weight: bold; margin: 8px 0 3px; }\\n' +
         '.source-tag { display: none; }\\n' +
-        '.service-title { text-align: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #8b1a1a; }\\n' +
-        '.service-title h1 { font-size: 14pt; font-weight: bold; text-transform: uppercase; color: #8b1a1a; margin: 0 0 4px; }\\n' +
+        '.service-title { text-align: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #A3261C; }\\n' +
+        '.service-title h1 { font-size: 14pt; font-weight: bold; text-transform: uppercase; color: #A3261C; margin: 0 0 4px; }\\n' +
         '.service-title h2 { font-size: 11pt; font-weight: normal; color: #555; margin: 0; }\\n' +
         '@page { size: letter landscape; margin: 0; }\\n' +
         '@media screen { body { background: #eee; padding: 20px; } .spread { background: white; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.2); } }\\n' +

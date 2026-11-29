@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--
+  Gladsome Light — rebrand + refinement mockup (2026-11-29).
+  Static design board, not app code. Real Vespers text from the 11-21 service.
+  Frames: A desktop service view (Day), B phone home (Day),
+          C phone service (Lamplight), D identity.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Gladsome Light — design board</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=block" rel="stylesheet" />
+<style>
+  /* ── Tokens ─────────────────────────────────────────────────────────── */
+  .day {
+    --bg:#F5F0E8; --surface:#FAF7F2; --text:#1A1209; --rubric:#8B1A1A;
+    --gold:#C9A84C; --muted:#6B6358; --border:#DDD5C4; --hover:#EFE8DC;
+  }
+  .lamp {                     /* Lamplight: beeswax on smoked walnut */
+    --bg:#17120D; --surface:#1E1812; --text:#EADFC8; --rubric:#D4705A;
+    --gold:#A88A45; --muted:#A1957F; --border:#342A1F; --hover:#272017;
+  }
+
+  html,body { margin:0; background:#E4DED3; }
+  body { font-family:'EB Garamond',serif; color:#1A1209; padding:56px 64px 72px; width:2060px; }
+  .board-title { font-family:'Cinzel',serif; font-weight:600; font-size:28px; letter-spacing:.14em; margin:0 0 6px; }
+  .board-sub { font-style:italic; font-size:20px; color:#6B6358; margin:0 0 40px; }
+  .row { display:flex; gap:48px; align-items:flex-start; }
+  figure { margin:0; }
+  figcaption { font-size:17px; line-height:1.45; color:#4A4238; margin-top:16px; max-width:34em; }
+  figcaption b { font-family:'Cinzel',serif; font-weight:600; font-size:13px; letter-spacing:.12em; color:#1A1209; display:block; margin-bottom:4px; }
+  .frame { background:var(--bg); color:var(--text); box-shadow:0 0 0 1px rgba(26,18,9,.14); overflow:hidden; position:relative; }
+
+  /* ── App chrome ─────────────────────────────────────────────────────── */
+  .hdr { display:flex; align-items:center; gap:12px; height:56px; padding:0 32px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .mark { color:var(--rubric); font-size:19px; line-height:1; transform:translateY(-1px); }
+  .wordmark { font-family:'Cinzel',serif; font-weight:600; font-size:15px; letter-spacing:.2em; }
+  .hdr-nav { margin-left:auto; display:flex; gap:26px; font-size:17px; color:var(--muted); }
+  .hdr-nav span { border-bottom:1px solid transparent; }
+
+  /* ── Desktop service view ───────────────────────────────────────────── */
+  .desk { width:1180px; height:820px; }
+  .desk .body { display:grid; grid-template-columns:330px 1fr; height:764px; }
+  .rail { border-right:1px solid var(--border); padding:26px 28px; overflow:hidden; }
+  .rail-week { font-size:16px; font-style:italic; color:var(--muted); margin:0 0 20px; }
+  .dayhead { display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:baseline; padding-bottom:8px; border-bottom:1px solid var(--border); }
+  .dayhead .dow { font-family:'Cinzel',serif; font-size:12.5px; letter-spacing:.14em; }
+  .dayhead .dow.red { color:var(--rubric); }
+  .dayhead .dt { font-family:'Cinzel',serif; font-size:12.5px; letter-spacing:.14em; color:var(--muted); }
+  .dayhead .comm { grid-column:1 / -1; font-style:italic; font-size:16px; color:var(--muted); margin-top:2px; }
+  .svcs { list-style:none; margin:8px 0 26px; padding:0; }
+  .svcs li { font-size:18px; padding:7px 0 7px 14px; border-left:2px solid transparent; }
+  .svcs li.on { border-left-color:var(--rubric); background:var(--hover); }
+
+  .reader { overflow:hidden; padding:34px 0 0; background:var(--surface); }
+  .col { max-width:34em; margin:0 auto; padding:0 40px; font-size:19px; line-height:1.8; }
+  .svc-title { font-family:'Cinzel',serif; font-weight:600; font-size:24px; letter-spacing:.12em; color:var(--rubric); margin:0; }
+  .svc-meta { font-style:italic; color:var(--muted); font-size:17px; line-height:1.5; margin:6px 0 0; }
+  .svc-tools { display:flex; gap:22px; margin:14px 0 0; font-size:16px; color:var(--muted); padding-bottom:22px; border-bottom:1px solid var(--gold); }
+  .svc-tools span { border-bottom:1px solid var(--border); }
+  .section { font-family:'Cinzel',serif; font-size:12.5px; letter-spacing:.24em; text-align:center; color:var(--muted); margin:30px 0 14px; }
+  .who { color:var(--rubric); font-size:15.5px; font-style:italic; margin:18px 0 0; line-height:1.4; }
+  .txt { margin:2px 0 0; }
+  .doxa { font-style:italic; color:var(--muted); margin:16px 0 0; }
+
+  /* ── Phone frames ───────────────────────────────────────────────────── */
+  .phone { width:390px; height:820px; border-radius:0; }
+  .phone .hdr { height:52px; padding:0 20px; }
+  .phone .wordmark { font-size:13px; letter-spacing:.18em; }
+  .phone .hdr-nav { gap:18px; font-size:16px; }
+  .p-bar { display:flex; align-items:baseline; justify-content:space-between; padding:16px 20px 12px; }
+  .p-week { font-style:italic; color:var(--muted); font-size:17px; }
+  .p-acts { display:flex; gap:18px; font-size:17px; }
+  .p-acts span { border-bottom:1px solid var(--border); }
+  .p-list { padding:6px 20px 0; }
+  .p-list .dayhead { margin-top:18px; }
+  .p-list .svcs li { font-size:20px; padding:10px 0; display:flex; justify-content:space-between; }
+  .p-list .svcs li i { font-style:normal; color:var(--muted); opacity:.55; font-size:22px; }
+  .today-tag { font-style:italic; font-size:15px; color:var(--rubric); }
+
+  .read-bar { display:flex; align-items:center; gap:14px; height:50px; padding:0 18px; border-bottom:1px solid var(--border); background:var(--surface); font-size:17px; }
+  .read-bar .back { color:var(--muted); }
+  .read-bar .t { font-family:'Cinzel',serif; font-size:12px; letter-spacing:.16em; color:var(--rubric); margin:0 auto; }
+  .read-bar .act { color:var(--muted); }
+  .phone .col { padding:0 22px; font-size:20px; line-height:1.85; }
+  .phone .reader { padding-top:20px; height:100%; }
+
+  /* ── Identity ──────────────────────────────────────────────────────── */
+  .ident { width:1180px; background:#FAF7F2; box-shadow:0 0 0 1px rgba(26,18,9,.14); padding:44px 48px; display:grid; grid-template-columns:1.25fr 1fr; gap:48px; align-items:center; }
+  .lockup { text-align:left; }
+  .lockup .big { display:flex; align-items:center; gap:22px; }
+  .lockup .big .mark { font-size:58px; }
+  .lockup .big .wordmark { font-size:44px; letter-spacing:.16em; white-space:nowrap; }
+  .lockup .big .mark { color:#8B1A1A; }
+  .lockup .desc { font-style:italic; font-size:24px; color:#6B6358; margin:12px 0 0 78px; }
+  .lockup .rule { border-top:1px solid #DDD5C4; margin:34px 0 22px; }
+  .lockup .small { display:flex; align-items:center; gap:28px; }
+  .icon { width:72px; height:72px; display:grid; place-items:center; font-size:46px; color:#8B1A1A; background:#F5F0E8; box-shadow:0 0 0 1px #DDD5C4; }
+  .icon.dark { background:#17120D; color:#D4705A; box-shadow:none; }
+  .icon.sm { width:32px; height:32px; font-size:22px; }
+  .swatches { display:grid; grid-template-columns:repeat(4, 1fr); gap:0; }
+  .sw { height:74px; display:flex; align-items:flex-end; padding:8px 10px; font-size:14px; }
+  .sw-label { grid-column:1 / -1; font-size:16px; font-style:italic; color:#6B6358; margin:14px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1 class="board-title">GLADSOME LIGHT</h1>
+<p class="board-sub">Rebrand and refinement. Same palette and typefaces as STYLE.md, set with more discipline, plus one new mode for evening.</p>
+
+<div class="row">
+  <!-- A: desktop service view -->
+  <figure>
+    <div class="frame desk day">
+      <div class="hdr"><span class="mark">☩</span><span class="wordmark">GLADSOME LIGHT</span>
+        <div class="hdr-nav"><span>Search</span><span>Date</span><span>Overview</span><span>Settings</span></div></div>
+      <div class="body">
+        <aside class="rail">
+          <p class="rail-week">November 21 to 25, 2026</p>
+          <div class="dayhead"><span class="dow red">SATURDAY</span><span class="dt">NOV 21</span><span class="comm">Entry of the Theotokos into the Temple</span></div>
+          <ul class="svcs"><li class="on">Great Vespers</li><li>Matins</li><li>Divine Liturgy</li></ul>
+          <div class="dayhead"><span class="dow red">SUNDAY</span><span class="dt">NOV 22</span><span class="comm">25th Sunday after Pentecost</span></div>
+          <ul class="svcs"><li>Matins</li><li>Divine Liturgy</li><li>Daily Vespers</li></ul>
+          <div class="dayhead"><span class="dow">MONDAY</span><span class="dt">NOV 23</span><span class="comm">St. Alexander Nevsky</span></div>
+          <ul class="svcs"><li>Matins</li><li>Divine Liturgy</li></ul>
+        </aside>
+        <main class="reader">
+          <div class="col">
+            <h2 class="svc-title">GREAT VESPERS</h2>
+            <p class="svc-meta">Saturday evening, November 21, 2026<br/>Tone 8. Twenty-fifth Sunday after Pentecost</p>
+            <div class="svc-tools"><span>10 commemorations</span><span>Default version</span><span>Print</span></div>
+            <div class="section">OPENING</div>
+            <p class="who">Priest</p>
+            <p class="txt">Blessed is our God always, now and ever and unto ages of ages.</p>
+            <p class="who">Reader</p>
+            <p class="txt">Amen.</p>
+            <p class="who">Reader</p>
+            <p class="txt">O Heavenly King, the Comforter, the Spirit of truth, Who art everywhere and fillest all things; Treasury of blessings and Giver of life: come and abide in us and cleanse us from every impurity, and save our souls, O Good One.</p>
+            <p class="who">Reader</p>
+            <p class="txt">Holy God, Holy Mighty, Holy Immortal, have mercy on us. <span style="color:var(--rubric);font-style:italic;font-size:16px">(Thrice)</span></p>
+            <p class="doxa">Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption><b>A. Reading view, desktop</b>The text column is capped at a book-page width (about 70 characters) instead of running 150 characters across the screen. Metadata loses its middle dots, and Print joins the quiet tool links instead of a red button. Sundays and feasts carry red day names, as in a printed church calendar.</figcaption>
+  </figure>
+
+  <!-- B: phone home -->
+  <figure>
+    <div class="frame phone day">
+      <div class="hdr"><span class="mark">☩</span><span class="wordmark">GLADSOME LIGHT</span>
+        <div class="hdr-nav"><span>☰</span></div></div>
+      <div class="p-bar"><span class="p-week">November 28 to December 2</span><span class="p-acts"><span>Search</span><span>Date</span></span></div>
+      <div class="p-list">
+        <div class="dayhead"><span class="dow red">SATURDAY</span><span class="dt">NOV 28</span><span class="comm">Martyr and Confessor Stephen the New</span></div>
+        <ul class="svcs"><li>Great Vespers <i>›</i></li><li>Matins <i>›</i></li><li>Divine Liturgy <i>›</i></li></ul>
+        <div class="dayhead"><span class="dow red">SUNDAY</span><span class="dt">NOV 29</span><span class="comm">26th Sunday after Pentecost <span class="today-tag">today</span></span></div>
+        <ul class="svcs"><li>Matins <i>›</i></li><li>Divine Liturgy <i>›</i></li><li>Daily Vespers <i>›</i></li></ul>
+        <div class="dayhead"><span class="dow">MONDAY</span><span class="dt">NOV 30</span><span class="comm">Venerable Sebastian Dabovich</span></div>
+        <ul class="svcs"><li>Matins <i>›</i></li><li>Divine Liturgy <i>›</i></li></ul>
+      </div>
+    </div>
+    <figcaption><b>B. Week, phone</b>Search and Date become text links, not boxed buttons. "VIEW →" is gone from every row: the row is the link, and a hairline chevron is enough. "Today" is a word in red italic, not a capitalised label.</figcaption>
+  </figure>
+
+  <!-- C: phone Lamplight -->
+  <figure>
+    <div class="frame phone lamp">
+      <div class="read-bar"><span class="back">‹ Week</span><span class="t">GREAT VESPERS</span><span class="act">Aa</span></div>
+      <div class="reader">
+        <div class="col">
+          <div class="section" style="margin-top:6px">PSALM 103</div>
+          <p class="who">Reader</p>
+          <p class="txt" style="font-style:italic">Come, let us worship God our King. Come, let us worship and fall down before Christ, our King and our God.</p>
+          <p class="who">Priest</p>
+          <p class="txt">For Thine is the Kingdom, and the power, and the glory of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.</p>
+          <p class="who">Reader</p>
+          <p class="txt">Lord, have mercy. <span style="color:var(--rubric);font-style:italic;font-size:17px">(12 times)</span></p>
+          <p class="doxa">Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen.</p>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>C. Lamplight, phone</b>The one bold move. It turns on with the phone's dark mode or from Settings: beeswax text on smoked walnut, red softened just enough to read in a dim church. The floating Print and × buttons are replaced by a slim bar that tucks away as you scroll, so nothing ever sits on top of the prayer.</figcaption>
+  </figure>
+</div>
+
+<div class="row" style="margin-top:56px">
+  <figure>
+    <div class="ident">
+      <div class="lockup">
+        <div class="big"><span class="mark">☩</span><span class="wordmark">GLADSOME LIGHT</span></div>
+        <p class="desc">The daily services of the Orthodox Church</p>
+        <div class="rule"></div>
+        <div class="small">
+          <div class="icon">☩</div><div class="icon dark">☩</div><div class="icon sm">☩</div>
+          <span style="font-size:17px;color:#6B6358;font-style:italic;max-width:22em;line-height:1.4">The cross glyph stays as the only mark. No flame, no rays, no lamp drawing: the name already says light.</span>
+        </div>
+      </div>
+      <div>
+        <div class="swatches">
+          <div class="sw-label">Day</div>
+          <div class="sw" style="background:#F5F0E8">Parchment</div>
+          <div class="sw" style="background:#1A1209;color:#F5F0E8">Ink</div>
+          <div class="sw" style="background:#8B1A1A;color:#F5F0E8">Rubric</div>
+          <div class="sw" style="background:#C9A84C">Gilt rule</div>
+          <div class="sw-label">Lamplight</div>
+          <div class="sw" style="background:#17120D;color:#EADFC8">Walnut</div>
+          <div class="sw" style="background:#EADFC8">Beeswax</div>
+          <div class="sw" style="background:#D4705A">Ember rubric</div>
+          <div class="sw" style="background:#A88A45">Old gilt</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>D. Identity</b>Cinzel SemiBold wordmark with wide tracking, as STYLE.md asks: a frontispiece, not a logo. "Orthodox Daily Services" moves into the descriptor line, so new visitors still learn what the site is.</figcaption>
+  </figure>
+</div>
+
+</body>
+</html>

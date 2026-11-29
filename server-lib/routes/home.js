@@ -3,6 +3,8 @@
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
+const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
+const { homeShareInfo } = require('../_shared/share-meta');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -41,7 +43,9 @@ function handle(req, res, ctx) {
     renderService, renderVespers, getMatinsKathismata, deduplicateBySource,
   } = ctx;
 
-      serveStatic(res, path.join(ROOT, 'public', 'index.html'), 'text/html', req);
+      // Link previews: a shared /?date=…&svc=… names the service and day.
+      serveHtmlWithShareMeta(res, path.join(ROOT, 'public', 'index.html'), req,
+        homeShareInfo(new URLSearchParams(url.split('?')[1] || '')));
 
 }
 

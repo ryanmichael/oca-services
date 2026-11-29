@@ -1,4 +1,4 @@
-# Orthodox Daily Services — Claude Code Instructions
+# Gladsome Light (oca-services) — Claude Code Instructions
 
 ## Project Goal
 
@@ -6,7 +6,7 @@ Web application that generates daily Orthodox Christian service texts
 (Vespers, Matins, Divine Liturgy, and special services) for any date,
 served via an HTTP API with HTML rendering.
 
-Production: `https://oca-services-production.up.railway.app/`
+Production: `https://gladsomelight.org/` (Railway service `oca-services`; `oca-services-production.up.railway.app` also serves it)
 
 ---
 

@@ -1,13 +1,18 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:      #F5F0E8;
-  --surface: #FAF7F2;
-  --text:    #1A1209;
-  --rubric:  #8B1A1A;
-  --gold:    #C9A84C;
-  --muted:   #6B6358;
-  --border:  #DDD5C4;
+  /* Two Inks (2026-11-29): the colours of a printed service book.
+     Black and cinnabar on rag paper; no grey, no gold. See STYLE.md. */
+  --bg:      #F6F4EF;   /* rag paper: page */
+  --surface: #FBFAF6;   /* the reading sheet, header, panels */
+  --text:    #1C1714;   /* lampblack: reading text */
+  --rubric:  #A3261C;   /* cinnabar: rubrics, day names, active state */
+  --ink-2:   #4A3A33;   /* iron-gall: secondary text, set apart by italic/size, not by greying */
+  --rule:    #D3A49D;   /* red hairline rules and dividers */
+  --border:  #E9D3CD;   /* faint red-tinted structural lines (inputs, buttons) */
+  /* Historical names, kept so ~160 references need no edit. */
+  --muted:   var(--ink-2);
+  --gold:    var(--rule);
   --panel-w: 70vw;
 }
 
@@ -70,7 +75,7 @@ header,
 }
 
 .header-cross { color: var(--rubric); font-size: 18px; }
-.header-title { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: .14em; }
+.header-title { font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; letter-spacing: .2em; }
 .header-about {
   margin-left: auto;
   font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .1em;
@@ -147,8 +152,8 @@ header,
   cursor: pointer; text-align: left; width: 100%;
   transition: border-color .12s, background .12s;
 }
-.svc-row:hover  { border-left-color: var(--gold);   background: rgba(201,168,76,.07); }
-.svc-row.active { border-left-color: var(--rubric); background: rgba(139,26,26,.06); }
+.svc-row:hover  { border-left-color: var(--gold);   background: rgba(163,38,28,.04); }
+.svc-row.active { border-left-color: var(--rubric); background: rgba(163,38,28,.06); }
 .svc-row .name  { font-family: 'EB Garamond', serif; font-size: 16px; color: var(--text); }
 .svc-row .arrow {
   font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .1em;
@@ -265,7 +270,7 @@ header,
   cursor: pointer; background: none; text-align: left;
   transition: border-color .12s, background .12s;
 }
-.pd-option:hover { border-color: var(--gold); background: rgba(201,168,76,.06); }
+.pd-option:hover { border-color: var(--gold); background: rgba(163,38,28,.04); }
 .pd-option-name {
   font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: .16em;
   color: var(--rubric); display: block; margin-bottom: 8px;
@@ -537,7 +542,7 @@ body.dev-mode .src-tag { display: inline; }
   color: var(--muted); padding: 6px 14px; cursor: pointer;
   transition: border-color .15s, color .15s, background .15s;
 }
-.hint-tag:hover { border-color: var(--rubric); color: var(--rubric); background: rgba(139,26,26,.04); }
+.hint-tag:hover { border-color: var(--rubric); color: var(--rubric); background: rgba(163,38,28,.04); }
 
 /* Spinner */
 .search-spinner-wrap {
@@ -579,7 +584,7 @@ body.dev-mode .src-tag { display: inline; }
 }
 .result-row:last-child { border-bottom: none; }
 .result-row.in  { opacity: 1; transform: translateY(0); }
-.result-row:hover { background: rgba(139,26,26,.04); border-left-color: var(--gold); }
+.result-row:hover { background: rgba(163,38,28,.04); border-left-color: var(--gold); }
 .result-row.unavailable { opacity: .38; pointer-events: none; }
 
 .result-date {
@@ -678,7 +683,7 @@ body.dev-mode .src-tag { display: inline; }
 .cal-week-day.has-svc .cwd-num { color: var(--text); }
 .cal-week-day.has-svc .cwd-dot { background: var(--rubric); }
 .cal-week-day.has-svc:hover {
-  background: rgba(139,26,26,.05); border-color: var(--gold);
+  background: rgba(163,38,28,.05); border-color: var(--gold);
 }
 
 .cal-week-day.today { border-color: var(--rubric); }
@@ -710,7 +715,7 @@ body.dev-mode .src-tag { display: inline; }
   width: 100%; text-align: left;
   transition: background .12s, border-left-color .15s;
 }
-.css-row:hover { background: rgba(139,26,26,.04); border-left-color: var(--gold); }
+.css-row:hover { background: rgba(163,38,28,.04); border-left-color: var(--gold); }
 .css-row.unavail { opacity: .38; cursor: default; pointer-events: none; }
 .css-date { font-family: 'EB Garamond', serif; font-size: 14px; font-style: italic; color: var(--muted); min-width: 80px; flex-shrink: 0; }
 .css-name { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); flex: 1; }
@@ -767,7 +772,7 @@ body.dev-mode .src-tag { display: inline; }
     border: none; border-radius: 50%;
     background: var(--rubric); color: var(--surface);
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 10px rgba(26,18,9,.26), 0 1px 2px rgba(26,18,9,.18);
+    box-shadow: 0 3px 10px rgba(28,23,20,.26), 0 1px 2px rgba(28,23,20,.18);
   }
   .btn-print:hover { background: var(--rubric); color: var(--surface); }
   .btn-print-label { display: none; }
@@ -888,7 +893,7 @@ body.dev-mode .src-tag { display: inline; }
     width: 44px; height: 44px; padding: 0;
     display: flex; align-items: center; justify-content: center;
     font-size: 20px; color: var(--text);
-    background: rgba(250,247,242,.88); border-radius: 50%;
+    background: rgba(251,250,246,.9); border-radius: 50%;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     box-shadow: 0 0 0 1px var(--border);
   }
@@ -907,7 +912,7 @@ body.dev-mode .src-tag { display: inline; }
   .pdt-label-m {
     display: block; flex: 1;
     font-family: 'EB Garamond', serif; font-size: 15px; font-style: italic;
-    line-height: 1.4; color: #5A5247;
+    line-height: 1.4; color: var(--ink-2);
   }
   .pdt-chev { display: block; flex-shrink: 0; color: var(--muted); transition: transform .2s ease, color .15s; }
   .panel-detail-toggle.open .pdt-chev { transform: rotate(180deg); color: var(--rubric); }
@@ -920,7 +925,7 @@ body.dev-mode .src-tag { display: inline; }
   .pd-row {
     display: flex; align-items: center; gap: 12px; min-height: 44px;
     background: none; border: none; padding: 0; width: 100%; text-align: left;
-    border-bottom: 1px solid #EEE8DB; cursor: default; color: var(--text);
+    border-bottom: 1px solid var(--border); cursor: default; color: var(--text);
   }
   .pd-row[hidden] { display: none; }
   button.pd-row { cursor: pointer; }
@@ -1250,9 +1255,9 @@ body.mode-choir .choir-toggles { display: flex; }
   .view-search, .view-cal, .view-settings, header, .center-bar, .service-list-body, .panel-head { display: none !important; }
   .choir-toggles { display: none !important; }
   .tone-badge { border-color: #333; color: #333; }
-  .choir-svc-divider { border-color: #8B1A1A; color: #8B1A1A; }
+  .choir-svc-divider { border-color: #A3261C; color: #A3261C; }
   .print-header { display: block; margin-bottom: 1.5em; }
-  .print-header-svc { font-family: var(--font-sans, sans-serif); font-size: 10pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8B1A1A; }
+  .print-header-svc { font-family: var(--font-sans, sans-serif); font-size: 10pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A3261C; }
   .print-header-date { font-family: var(--font-sans, sans-serif); font-size: 9pt; color: #555; margin-top: 2px; }
   .view-main { position: static; }
   .layout { display: block; }
@@ -1272,7 +1277,7 @@ body.mode-choir .choir-toggles { display: flex; }
   /* Keep short content units together; allow long blocks (psalm, litany) to split */
   .prayer, .rubric, .instruction { break-inside: avoid; }
   .stich-label { break-after: avoid; }
-  .svc-rule { background: none; border-top: 1px solid #8B1A1A; }
+  .svc-rule { background: none; border-top: 1px solid #A3261C; }
 }
 
 /* ── PARISH ADMIN FORM PATTERNS ──
@@ -1301,10 +1306,10 @@ body.mode-choir .choir-toggles { display: flex; }
 .pa-field-input:focus,
 .pa-field-textarea:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(201,168,76,.18);
+  box-shadow: 0 0 0 2px rgba(163,38,28,.16);
 }
 .pa-field-input:disabled {
-  color: var(--muted); background: rgba(221,213,196,.25); cursor: not-allowed;
+  color: var(--muted); background: rgba(233,211,205,.3); cursor: not-allowed;
 }
 .pa-field-help {
   font-family: 'EB Garamond', serif;
@@ -1329,7 +1334,7 @@ body.mode-choir .choir-toggles { display: flex; }
 }
 .bar-btn--primary:hover,
 .bar-btn--primary:focus {
-  background: #6b1414; color: var(--surface); border-color: #6b1414;
+  background: #7E1C14; color: var(--surface); border-color: #7E1C14;
 }
 .bar-btn--primary:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -1399,7 +1404,7 @@ body.mode-choir .choir-toggles { display: flex; }
 }
 .pa-typeahead-row:last-child { border-bottom: none; }
 .pa-typeahead-row:hover, .pa-typeahead-row.is-active {
-  background: rgba(201,168,76,.10); color: var(--text);
+  background: rgba(163,38,28,.06); color: var(--text);
 }
 .pa-typeahead-row .pa-feast { color: var(--muted); font-style: italic; font-size: 12px; flex-shrink: 0; }
 .pa-typeahead-empty {
@@ -1589,7 +1594,7 @@ body.mode-choir .choir-toggles { display: flex; }
 #bk-root .edu-module {
   margin: 8px 0; padding: 12px 14px 10px;
   border: 0.5pt solid var(--gold); border-left: 2pt solid var(--rubric);
-  background: #faf8f4;
+  background: var(--surface);
 }
 #bk-root .edu-module-title {
   font-family: 'Cinzel', serif; font-size: 9pt; letter-spacing: .06em;

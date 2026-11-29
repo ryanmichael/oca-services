@@ -15,7 +15,7 @@ function renderServiceHTML(res, blocks, title, date, pronoun) {
   const pronounLabel = pronoun === 'yy' ? ' (You/Your)' : ' (Thee/Thy)';
   const html = renderService(blocks, { title, date: `${date}${pronounLabel}` });
   const backBar = `<div style="font-family:sans-serif;font-size:10pt;padding:10px 40px;background:#f5f0ec;border-bottom:1px solid #ddd;">
-  <a href="/" style="color:#8b1a1a;text-decoration:none;">← Back</a>
+  <a href="/" style="color:#A3261C;text-decoration:none;">← Back</a>
 </div>`;
   const rawWarnings = blocks._warnings || [];
   const warningMessages = rawWarnings.map(w => formatAssemblyWarning(w.source, w.key)).filter(Boolean);

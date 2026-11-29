@@ -24,10 +24,20 @@ function serveStatic(res, filePath, contentType, req) {
   if (!fs.existsSync(filePath)) {
     res.writeHead(404); res.end('Not found'); return;
   }
-  const buf  = fs.readFileSync(filePath);
+  serveBuffer(res, fs.readFileSync(filePath), contentType, req);
+}
+
+/**
+ * Same revalidation contract as serveStatic, for bytes built in memory (an
+ * HTML file with per-request link-preview tags spliced in). The ETag hashes
+ * the bytes actually sent, so two URLs with different previews never share a
+ * 304. Text types get `; charset=utf-8`; binary types (image/png) do not.
+ */
+function serveBuffer(res, buf, contentType, req) {
   const etag = '"' + crypto.createHash('sha1').update(buf).digest('base64') + '"';
   const headers = {
-    'Content-Type':  contentType + '; charset=utf-8',
+    'Content-Type':  /^(text\/|image\/svg\+xml|application\/(json|javascript))/.test(contentType)
+                       ? contentType + '; charset=utf-8' : contentType,
     'ETag':          etag,
     'Cache-Control': 'no-cache',
   };
@@ -42,4 +52,14 @@ function serveStatic(res, filePath, contentType, req) {
   res.end(buf);
 }
 
-module.exports = { serveStatic };
+/** Serve an HTML file with Open Graph / Twitter tags for this request. */
+function serveHtmlWithShareMeta(res, filePath, req, shareOpts) {
+  if (!fs.existsSync(filePath)) {
+    res.writeHead(404); res.end('Not found'); return;
+  }
+  const { injectShareMeta } = require('./share-meta');
+  const html = injectShareMeta(fs.readFileSync(filePath, 'utf8'), req, shareOpts);
+  serveBuffer(res, Buffer.from(html, 'utf8'), 'text/html', req);
+}
+
+module.exports = { serveStatic, serveBuffer, serveHtmlWithShareMeta };

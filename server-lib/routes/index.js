@@ -8,6 +8,9 @@
 // any uncaught error inside a route gets converted to an HTML error page.
 
 const { captureException, requestLogger } = require('../observability');
+const { serveStatic } = require('../_shared/serve-static');
+// Link-preview card; rebuild with `node scripts/share-image/build.js`.
+const OG_IMAGE = require('path').resolve(__dirname, '..', '..', 'public', 'og-image.png');
 
 const home                = require('./home');
 const favicon             = require('./favicon');
@@ -85,6 +88,7 @@ function dispatch(req, res, ctx) {
   try {
     if (pathname === '/')                                         return home(req, res, ctx);
     if (pathname === '/favicon.svg')                              return favicon(req, res, ctx);
+    if (pathname === '/og-image.png')                             return serveStatic(res, OG_IMAGE, 'image/png', req);
     if (pathname === '/booklet')                                  return bookletPage(req, res, ctx);
     if (pathname === '/parish-book' || pathname === '/api/parish-book' || pathname.startsWith('/api/parish-book/'))
                                                                   return parishBook(req, res, ctx);

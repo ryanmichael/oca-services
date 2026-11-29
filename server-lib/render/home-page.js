@@ -34,7 +34,7 @@ const HOME_CSS = `
     font-weight: bold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #8b1a1a;
+    color: #A3261C;
     margin: 0 0 6px;
     text-align: center;
   }
@@ -94,7 +94,7 @@ const HOME_CSS = `
   button {
     width: 100%;
     padding: 11px;
-    background: #8b1a1a;
+    background: #A3261C;
     color: #fff;
     font-family: inherit;
     font-size: 11.5pt;
@@ -129,7 +129,7 @@ const HOME_CSS = `
     text-decoration: none;
     font-size: 11pt;
   }
-  .date-list a:hover { background: #faf7f4; color: #8b1a1a; }
+  .date-list a:hover { background: #faf7f4; color: #A3261C; }
   .date-list .badge {
     float: right;
     font-size: 8.5pt;

@@ -1,7 +1,7 @@
 /**
  * app.js
  *
- * Main frontend application for the Orthodox Daily Services browser.
+ * Main frontend application for Gladsome Light (the daily services browser).
  */
 
 'use strict';

@@ -74,9 +74,9 @@ function renderErrorPage(message, detail = '') {
   <title>Error — OCA Service Texts</title>
   <style>
     body { font-family: Georgia, serif; padding: 60px; color: #1a1a1a; max-width: 640px; margin: 0 auto; }
-    h1 { color: #8b1a1a; font-size: 16pt; }
+    h1 { color: #A3261C; font-size: 16pt; }
     p { font-size: 12pt; line-height: 1.6; }
-    a { color: #8b1a1a; }
+    a { color: #A3261C; }
     .detail { font-size: 10.5pt; color: #666; font-style: italic; }
   </style>
 </head>

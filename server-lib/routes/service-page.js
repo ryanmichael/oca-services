@@ -1,5 +1,7 @@
 'use strict';
 
+const { injectShareMeta } = require('../_shared/share-meta');
+
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -104,7 +106,7 @@ function handle(req, res, ctx) {
             date:  formatDate(date),
           });
           const backBar = `<div style="font-family:sans-serif;font-size:10pt;padding:10px 40px;background:#f5f0ec;border-bottom:1px solid #ddd;">
-  <a href="/" style="color:#8b1a1a;text-decoration:none;">← Back</a>
+  <a href="/" style="color:#A3261C;text-decoration:none;">← Back</a>
 </div>`;
           const notice = `<div style="font-family:sans-serif;font-size:9.5pt;padding:8px 40px;background:#e8f4fb;border-bottom:1px solid #a0c8e0;color:#1a4a6a;">
   ℹ Showing collected variable texts only — fixed liturgy (litanies, psalms, prayers) not yet available for this season.
@@ -139,7 +141,7 @@ function handle(req, res, ctx) {
       });
 
       const backBar = `<div style="font-family:sans-serif;font-size:10pt;padding:10px 40px;background:#f5f0ec;border-bottom:1px solid #ddd;">
-  <a href="/" style="color:#8b1a1a;text-decoration:none;">← Back</a>
+  <a href="/" style="color:#A3261C;text-decoration:none;">← Back</a>
 </div>`;
 
       // Format assembly warnings into human-readable messages
@@ -154,7 +156,11 @@ function handle(req, res, ctx) {
            </div>`
         : '';
 
-      const injected = html.replace('<body>', '<body>' + backBar + warningBanner);
+      const injected = injectShareMeta(html, req, {
+        title: `${serviceTitle} · ${formatDate(date)}`,
+        description: `${serviceTitle} for ${formatDate(date)}${toneLabel}: the full text of the service.`,
+        pathAndQuery: req.url,
+      }).replace('<body>', '<body>' + backBar + warningBanner);
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(injected);

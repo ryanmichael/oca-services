@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!--
+  Gladsome Light — palette alternatives (2026-11-29).
+  Replaces the grey (--muted #6B6358, 88 uses) and yellow (--gold #C9A84C,
+  17 rules; plus the yellow-leaning parchment) with colours drawn from where
+  Orthodox liturgical colour actually comes from. Same specimen in each column.
+  Contrast = WCAG ratio against the page background.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Gladsome Light — palettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=block" rel="stylesheet" />
+<style>
+  /* Tokens: --bg page, --surface reading sheet, --text ink, --rubric red,
+     --second secondary text (was grey), --rule hairlines (was gold),
+     --sel selected-row wash */
+  .cur      { --bg:#F5F0E8; --surface:#FAF7F2; --text:#1A1209; --rubric:#8B1A1A; --second:#6B6358; --rule:#C9A84C; --sel:#EFE8DC; }
+  .inks     { --bg:#F6F4EF; --surface:#FBFAF6; --text:#1C1714; --rubric:#A3261C; --second:#4A3A33; --rule:#D3A49D; --sel:#F3E6E1; }
+  .inks-n   { --bg:#14110E; --surface:#1A1612; --text:#ECE4D6; --rubric:#E27461; --second:#BDAF9C; --rule:#5C3029; --sel:#2A1C18; }
+  .lapis    { --bg:#F6F4EF; --surface:#FBFAF6; --text:#191A22; --rubric:#A8322A; --second:#2D4A78; --rule:#AEB9CB; --sel:#E9EDF3; }
+  .lapis-n  { --bg:#0F1219; --surface:#131722; --text:#E7E3DA; --rubric:#E57C6E; --second:#94ADD8; --rule:#2B3A55; --sel:#1B2233; }
+  .s-blue   { --bg:#F6F4EF; --surface:#FBFAF6; --text:#1C1714; --rubric:#A3261C; --second:#2B5A8C; --rule:#A9BDD3; --sel:#E8EEF4; }
+  .s-violet { --bg:#F6F4EF; --surface:#FBFAF6; --text:#1C1714; --rubric:#A3261C; --second:#5B3A6E; --rule:#C3B2CC; --sel:#EFE8F1; }
+  .s-green  { --bg:#F6F4EF; --surface:#FBFAF6; --text:#1C1714; --rubric:#A3261C; --second:#3C6444; --rule:#AFC3B2; --sel:#E9F0EA; }
+
+  html,body { margin:0; background:#E9E6E0; }
+  body { font-family:'EB Garamond',serif; color:#1C1714; padding:56px 60px 64px; width:1960px; }
+  h1 { font-family:'Cinzel',serif; font-weight:600; font-size:28px; letter-spacing:.14em; margin:0 0 8px; }
+  .lede { font-size:21px; line-height:1.5; max-width:58em; margin:0 0 40px; color:#3A302A; }
+  .cols { display:grid; grid-template-columns:repeat(4, 1fr); gap:36px; }
+  .col h2 { font-family:'Cinzel',serif; font-weight:600; font-size:17px; letter-spacing:.14em; margin:0 0 4px; }
+  .col .src { font-style:italic; font-size:17px; color:#5A4E46; margin:0 0 14px; min-height:2.9em; line-height:1.4; }
+  .col.rec h2::after { content:'Recommended'; font-family:'EB Garamond',serif; font-style:italic; font-weight:400; letter-spacing:0; font-size:16px; color:#A3261C; margin-left:10px; }
+  .why { font-size:17px; line-height:1.5; margin:14px 0 0; color:#2E2622; }
+  .why b { font-weight:500; }
+
+  /* Specimen */
+  .spec { background:var(--bg); color:var(--text); box-shadow:0 0 0 1px rgba(28,23,20,.14); }
+  .spec + .spec { margin-top:14px; }
+  .s-hdr { display:flex; align-items:center; gap:9px; padding:13px 18px; border-bottom:1px solid var(--rule); background:var(--surface); }
+  .s-hdr .m { color:var(--rubric); font-size:16px; }
+  .s-hdr .w { font-family:'Cinzel',serif; font-weight:600; font-size:12px; letter-spacing:.2em; }
+  .s-body { padding:14px 18px 16px; }
+  .dh { display:flex; gap:9px; align-items:baseline; }
+  .dh .d { font-family:'Cinzel',serif; font-size:11.5px; letter-spacing:.14em; color:var(--rubric); }
+  .dh .t { font-family:'Cinzel',serif; font-size:11.5px; letter-spacing:.14em; color:var(--second); }
+  .cm { font-style:italic; font-size:16px; color:var(--second); margin:1px 0 8px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+  .li { font-size:17.5px; padding:5px 0 5px 11px; border-left:2px solid transparent; }
+  .li.on { border-left-color:var(--rubric); background:var(--sel); }
+  .read { background:var(--surface); margin:12px -18px -16px; padding:14px 18px 16px; border-top:1px solid var(--rule); }
+  .sec { font-family:'Cinzel',serif; font-size:11px; letter-spacing:.22em; text-align:center; color:var(--second); }
+  .who { font-style:italic; color:var(--rubric); font-size:14.5px; margin:8px 0 0; }
+  .tx { font-size:17.5px; line-height:1.7; margin:0; }
+  .dx { font-style:italic; font-size:17px; line-height:1.6; color:var(--second); margin:6px 0 0; }
+  .night-label { font-style:italic; font-size:15px; color:#5A4E46; margin:10px 0 4px; }
+
+  /* Swatches */
+  .sw { display:grid; grid-template-columns:repeat(5, 1fr); margin-top:14px; box-shadow:0 0 0 1px rgba(28,23,20,.12); }
+  .sw div { height:66px; padding:6px 7px; font-size:12.5px; line-height:1.25; display:flex; flex-direction:column; justify-content:flex-end; }
+  .sw small { font-size:11.5px; opacity:.85; }
+  .ratio { font-size:14.5px; color:#4A3F38; margin:8px 0 0; line-height:1.45; }
+
+  .chips { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:15px; }
+  .chip i { width:16px; height:16px; display:inline-block; }
+</style>
+</head>
+<body>
+
+<h1>GLADSOME LIGHT · COLOUR</h1>
+<p class="lede">The grey is <code>--muted</code>, used 88 times for dates, saints, section heads and the doxology. The yellow is the gold on 17 rules, plus a parchment that leans yellow. Each option below replaces both with colour taken from where Orthodox liturgical colour actually comes from. All four columns show the same specimen: Great Vespers for the Entry of the Theotokos.</p>
+
+<div class="cols">
+
+  <!-- CURRENT -->
+  <div class="col">
+    <h2>CURRENT</h2>
+    <p class="src">Parchment, warm grey, gold rules</p>
+    <div class="spec cur">
+      <div class="s-hdr"><span class="m">☩</span><span class="w">GLADSOME LIGHT</span></div>
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <div class="li on">Great Vespers</div><div class="li">Matins</div>
+        <div class="read">
+          <div class="sec">LORD, I HAVE CRIED</div>
+          <p class="who">Choir</p>
+          <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+          <p class="dx">Glory to the Father, and to the Son, and to the Holy Spirit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sw">
+      <div style="background:#F5F0E8">Parchment<small>#F5F0E8</small></div>
+      <div style="background:#1A1209;color:#F5F0E8">Ink<small>#1A1209</small></div>
+      <div style="background:#8B1A1A;color:#F5F0E8">Rubric<small>#8B1A1A</small></div>
+      <div style="background:#6B6358;color:#F5F0E8">Muted<small>#6B6358</small></div>
+      <div style="background:#C9A84C">Gold<small>#C9A84C</small></div>
+    </div>
+    <p class="ratio">Contrast: ink 16.3, rubric 8.2, muted 5.2. The muted grey is the weakest reading colour and carries the saints' names.</p>
+    <p class="why">Every element sits in the same warm-grey-yellow band, so nothing is clearly secondary. It just reads as faded.</p>
+  </div>
+
+  <!-- TWO INKS -->
+  <div class="col rec">
+    <h2>I. TWO INKS</h2>
+    <p class="src">Printed Slavonic and Greek service books: black and cinnabar on white rag paper</p>
+    <div class="spec inks">
+      <div class="s-hdr"><span class="m">☩</span><span class="w">GLADSOME LIGHT</span></div>
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <div class="li on">Great Vespers</div><div class="li">Matins</div>
+        <div class="read">
+          <div class="sec">LORD, I HAVE CRIED</div>
+          <p class="who">Choir</p>
+          <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+          <p class="dx">Glory to the Father, and to the Son, and to the Holy Spirit.</p>
+        </div>
+      </div>
+    </div>
+    <p class="night-label">Lamplight</p>
+    <div class="spec inks-n">
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <p class="who">Choir</p>
+        <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+      </div>
+    </div>
+    <div class="sw">
+      <div style="background:#F6F4EF">Rag paper<small>#F6F4EF</small></div>
+      <div style="background:#1C1714;color:#F6F4EF">Lampblack<small>#1C1714</small></div>
+      <div style="background:#A3261C;color:#F6F4EF">Cinnabar<small>#A3261C</small></div>
+      <div style="background:#4A3A33;color:#F6F4EF">Iron-gall<small>#4A3A33</small></div>
+      <div style="background:#D3A49D">Red rule<small>#D3A49D</small></div>
+    </div>
+    <p class="ratio">Contrast: ink 16.2, cinnabar 6.7, iron-gall 9.8 (was 5.2). Lamplight: 14.9 / 6.2 / 8.8.</p>
+    <p class="why"><b>No grey and no yellow at all.</b> Secondary text becomes a brown-black iron-gall ink, set apart by italic and size, as in a printed Typikon. Rules become hairlines of the same red. The paper is whiter and cooler, so it reads as a page rather than a parchment-effect background. This is the smallest change with the clearest result.</p>
+  </div>
+
+  <!-- LAPIS -->
+  <div class="col">
+    <h2>II. LAPIS</h2>
+    <p class="src">Byzantine manuscripts and icons: ultramarine ground with vermilion and lampblack</p>
+    <div class="spec lapis">
+      <div class="s-hdr"><span class="m">☩</span><span class="w">GLADSOME LIGHT</span></div>
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <div class="li on">Great Vespers</div><div class="li">Matins</div>
+        <div class="read">
+          <div class="sec">LORD, I HAVE CRIED</div>
+          <p class="who">Choir</p>
+          <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+          <p class="dx">Glory to the Father, and to the Son, and to the Holy Spirit.</p>
+        </div>
+      </div>
+    </div>
+    <p class="night-label">Lamplight</p>
+    <div class="spec lapis-n">
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <p class="who">Choir</p>
+        <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+      </div>
+    </div>
+    <div class="sw">
+      <div style="background:#F6F4EF">Rag paper<small>#F6F4EF</small></div>
+      <div style="background:#191A22;color:#F6F4EF">Lampblack<small>#191A22</small></div>
+      <div style="background:#A8322A;color:#F6F4EF">Vermilion<small>#A8322A</small></div>
+      <div style="background:#2D4A78;color:#F6F4EF">Lapis<small>#2D4A78</small></div>
+      <div style="background:#AEB9CB">Lapis rule<small>#AEB9CB</small></div>
+    </div>
+    <p class="ratio">Contrast: ink 15.8, vermilion 6.1, lapis 8.1. Lamplight (night-blue ground): 14.6 / 6.6 / 8.2.</p>
+    <p class="why">Blue takes over every structural job: dates, saints, section heads, rules. Red stays for rubrics only. It's calmer and more distinctive than the current palette, but it's a second accent colour, which STYLE.md currently rules out, and blue leans Theotokos-specific.</p>
+  </div>
+
+  <!-- SEASONS -->
+  <div class="col">
+    <h2>III. VESTMENTS</h2>
+    <p class="src">Two Inks, plus the second colour following the vestment colour of the day (Russian usage)</p>
+    <div class="spec s-blue">
+      <div class="s-hdr"><span class="m">☩</span><span class="w">GLADSOME LIGHT</span></div>
+      <div class="s-body">
+        <div class="dh"><span class="d">SATURDAY</span><span class="t">NOV 21</span></div>
+        <div class="cm">Entry of the Most Holy Theotokos into the Temple</div>
+        <div class="li on">Great Vespers</div><div class="li">Matins</div>
+        <div class="read">
+          <div class="sec">LORD, I HAVE CRIED</div>
+          <p class="who">Choir</p>
+          <p class="tx">Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice.</p>
+          <p class="dx">Glory to the Father, and to the Son, and to the Holy Spirit.</p>
+        </div>
+      </div>
+    </div>
+    <p class="night-label">The same page in Great Lent and at Pentecost</p>
+    <div class="spec s-violet">
+      <div class="s-body">
+        <div class="dh"><span class="d">WEDNESDAY</span><span class="t">MAR 4</span></div>
+        <div class="cm" style="margin-bottom:0">Presanctified Liturgy, second week of Great Lent</div>
+      </div>
+    </div>
+    <div class="spec s-green">
+      <div class="s-body">
+        <div class="dh"><span class="d">SUNDAY</span><span class="t">MAY 31</span></div>
+        <div class="cm" style="margin-bottom:0">Holy Pentecost</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><i style="background:#2B5A8C"></i>Theotokos</span>
+      <span class="chip"><i style="background:#5B3A6E"></i>Lent, the Cross</span>
+      <span class="chip"><i style="background:#3C6444"></i>Pentecost, ascetics</span>
+      <span class="chip"><i style="background:#4A3A33"></i>Otherwise, Two Inks</span>
+    </div>
+    <p class="ratio">Contrast for the seasonal colour: blue 6.5, violet 8.4, green 6.2 (all pass AA).</p>
+    <p class="why">The liturgical year becomes visible: the page colour changes when the vestments do. It fits STYLE.md's "the liturgical year is the classification system" best of the three. It's also the most work: the app needs a reliable colour for every day, and customs differ by jurisdiction. Best added later, on top of Two Inks.</p>
+  </div>
+
+</div>
+</body>
+</html>

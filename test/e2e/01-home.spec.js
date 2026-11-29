@@ -5,8 +5,8 @@ const { test, expect } = require('@playwright/test');
 test('home loads and renders the service list', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle(/Orthodox Daily Services/i);
-  await expect(page.locator('.header-title')).toHaveText(/ORTHODOX DAILY SERVICES/i);
+  await expect(page).toHaveTitle(/Gladsome Light/i);
+  await expect(page.locator('.header-title')).toHaveText(/GLADSOME LIGHT/i);
 
   // The service list is populated asynchronously from /api/days.
   // Wait for at least one clickable .svc-row to appear.

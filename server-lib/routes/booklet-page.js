@@ -11,12 +11,26 @@
 // popup this replaces.
 
 const path = require('path');
-const { serveStatic } = require('../_shared/serve-static');
+const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
+// Booklet links carry the service name and date line as `title` / `sub`
+// (see printBooklet in public/scripts/app.js); previews reuse them.
+function bookletShareInfo(req) {
+  const q = new URLSearchParams(String(req.url || '').split('?')[1] || '');
+  const clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const title = clip(q.get('title'), 90);
+  const sub   = clip(q.get('sub'), 160);
+  return {
+    title: title ? `${title} · Booklet` : 'Service Booklet',
+    description: sub || 'A printable booklet of the service text.',
+    pathAndQuery: req.url || '/booklet',
+  };
+}
+
 function handle(req, res) {
-  serveStatic(res, path.join(ROOT, 'public', 'booklet.html'), 'text/html', req);
+  serveHtmlWithShareMeta(res, path.join(ROOT, 'public', 'booklet.html'), req, bookletShareInfo(req));
 }
 
 module.exports = handle;

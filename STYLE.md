@@ -1,6 +1,6 @@
 # Design Philosophy
 
-The design language for Orthodox Daily Services. The point of this document is to make it easy to recognize when a contribution is *aligned* and easy to refuse contributions that aren't — without having to argue about taste.
+The design language for Gladsome Light (formerly Orthodox Daily Services). The point of this document is to make it easy to recognize when a contribution is *aligned* and easy to refuse contributions that aren't — without having to argue about taste.
 
 The engineering spec that implements this philosophy lives at `front-end/frontend-requirements.md`. The strategic frame that justifies it lives at `ASSESSMENT.md`.
 
@@ -26,19 +26,23 @@ The engineering spec that implements this philosophy lives at `front-end/fronten
 
 ---
 
-## Color tokens
+## Color tokens: Two Inks
+
+Adopted 2026-11-29. The colours of a printed Slavonic or Greek service book: black and cinnabar on rag paper. There is no grey and no gold. Secondary text is set apart the way a Typikon does it, by italic and size, not by fading it.
 
 ```css
---bg:      #F5F0E8;  /* warm parchment — page background */
---surface: #FAF7F2;  /* slightly lighter — header, panel */
---text:    #1A1209;  /* near-black warm — body text */
---rubric:  #8B1A1A;  /* liturgical red — accents, active states */
---gold:    #C9A84C;  /* rule dividers, hover borders */
---muted:   #6B6358;  /* metadata, labels, placeholder text */
---border:  #DDD5C4;  /* structural lines */
+--bg:      #F6F4EF;  /* rag paper: page background */
+--surface: #FBFAF6;  /* the reading sheet: header, panel */
+--text:    #1C1714;  /* lampblack: reading text */
+--rubric:  #A3261C;  /* cinnabar: rubrics, day names, active states */
+--ink-2:   #4A3A33;  /* iron-gall: dates, saints, labels, doxologies (alias --muted) */
+--rule:    #D3A49D;  /* red hairline rules and dividers (alias --gold) */
+--border:  #E9D3CD;  /* faint red-tinted structural lines */
 ```
 
-Restraint is part of the brand. There is no roadmap to add a third or fourth accent color. The liturgical red at `#8B1A1A` is plenty.
+Contrast against `--bg`: text 16.2, cinnabar 6.7, iron-gall 9.8 (all AA; text and iron-gall AAA).
+
+Restraint is part of the brand: two inks and the paper. Do not reintroduce a warm grey for "secondary" text or a gold for rules. If a future layer adds the vestment colour of the day, it replaces `--rule` and `--ink-2` by season; it never adds a third ink alongside them. The board that chose this palette is `front-end/mockups/gladsome-light-palettes-2026-11-29.png`.
 
 ---
 

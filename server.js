@@ -26,7 +26,7 @@ process.on('unhandledRejection', (err) => { captureException(err, { kind: 'unhan
 
 http.createServer((req, res) => dispatch(req, res, ctx))
     .listen(PORT, () => {
-      console.log(`OCA Service Browser running at http://localhost:${PORT}`);
+      console.log(`Gladsome Light running at http://localhost:${PORT}`);
       console.log('Press Ctrl+C to stop.');
       log.info('boot.ready', { port: PORT });
     });

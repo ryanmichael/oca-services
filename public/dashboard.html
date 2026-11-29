@@ -11,13 +11,15 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:      #F5F0E8;
-  --surface: #FAF7F2;
-  --text:    #1A1209;
-  --rubric:  #8B1A1A;
-  --gold:    #C9A84C;
-  --muted:   #6B6358;
-  --border:  #DDD5C4;
+  --bg:      #F6F4EF;
+  --surface: #FBFAF6;
+  --text:    #1C1714;
+  --rubric:  #A3261C;
+  --ink-2:   #4A3A33;
+  --rule:    #D3A49D;
+  --border:  #E9D3CD;
+  --muted:   var(--ink-2);
+  --gold:    var(--rule);
 }
 
 html, body {
@@ -101,7 +103,7 @@ header {
   transition: border-color .15s, color .15s, background .15s;
 }
 .filter-btn:hover { border-color: var(--gold); color: var(--text); }
-.filter-btn.active { border-color: var(--rubric); color: var(--rubric); background: rgba(139,26,26,.06); }
+.filter-btn.active { border-color: var(--rubric); color: var(--rubric); background: rgba(163,38,28,.06); }
 
 /* ── FILTER STATUS ── */
 .filter-status {
@@ -188,12 +190,12 @@ header {
 .level-0 { background: #EDE8DD; }
 .level-1 { background: #E8D9A8; }
 .level-2 { background: #D4BC6A; }
-.level-3 { background: #C9A84C; }
+.level-3 { background: #D3A49D; }
 .level-4 { background: #8B7328; }
 
 /* Source color scale */
 .src-none    { background: #EDE8DD; }
-.src-oca     { background: #C9A84C; }
+.src-oca     { background: #D3A49D; }
 .src-mixed   { background: #B8884A; }
 .src-other   { background: #8B6538; }
 .src-generic { background: #9B8B78; }
@@ -492,7 +494,7 @@ header {
 <header>
   <a href="/" class="header-logo">
     <span class="header-cross">☩</span>
-    <span class="header-title">ORTHODOX DAILY SERVICES</span>
+    <span class="header-title">GLADSOME LIGHT</span>
   </a>
   <a href="/" class="header-back">Back to Services</a>
 </header>

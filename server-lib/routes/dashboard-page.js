@@ -3,6 +3,7 @@
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
+const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -41,7 +42,10 @@ function handle(req, res, ctx) {
     renderService, renderVespers, getMatinsKathismata, deduplicateBySource,
   } = ctx;
 
-      serveStatic(res, path.join(ROOT, 'public', 'dashboard.html'), 'text/html', req);
+      serveHtmlWithShareMeta(res, path.join(ROOT, 'public', 'dashboard.html'), req, {
+        title: 'Overview · Gladsome Light',
+        description: 'Which services, seasons, and saints the texts cover, and how complete each one is.',
+      });
 
 }
 

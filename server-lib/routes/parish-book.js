@@ -15,7 +15,7 @@
 // derivation would produce today. Drift is a build-time check.
 
 const path = require('path');
-const { serveStatic } = require('../_shared/serve-static');
+const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
 const E = require('../parish-book/editions');
 const { splitService } = require('../parish-book/split');
 const { getService } = require('../parish-book/service-source');
@@ -94,7 +94,10 @@ function handle(req, res, ctx) {
   const parish = p.get('parish') || '';
 
   if (pathname === '/parish-book') {
-    return serveStatic(res, path.join(ROOT, 'public', 'parish-book.html'), 'text/html', req);
+    return serveHtmlWithShareMeta(res, path.join(ROOT, 'public', 'parish-book.html'), req, {
+      title: 'Parish Book',
+      description: 'The pew book of the Divine Liturgy, with a weekly insert of the hymns that change.',
+    });
   }
 
   if (pathname === '/api/parish-book') {

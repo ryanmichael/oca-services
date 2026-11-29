@@ -107,7 +107,7 @@ Verified working (2026-03-11). `/api/service?date=YYYY-MM-DD` already returns `s
 
 ### Server & Deployment
 - HTTP API (`server.js`): `/api/service`, `/api/days`, `/api/search`, `/api/menaion`, `/api/stichera`
-- Production server live at https://oca-services-production.up.railway.app/
+- Production server live at https://gladsomelight.org/ (also https://oca-services-production.up.railway.app/)
 - Project on GitHub (`ryanmichael/oca-services`)
 
 ---

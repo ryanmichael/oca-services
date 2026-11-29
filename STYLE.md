@@ -42,6 +42,21 @@ Adopted 2026-11-29. The colours of a printed Slavonic or Greek service book: bla
 
 Contrast against `--bg`: text 16.2, cinnabar 6.7, iron-gall 9.8 (all AA; text and iron-gall AAA).
 
+### Lamplight (evening)
+
+The same two inks for a dim nave at Vespers: beeswax on smoked walnut. It applies on screen only (print is always the day palette) and only on app pages (`html.app`). Automatic follows the device's dark mode; Settings → Reading light pins Day or Lamplight (`html[data-theme]`, saved in `localStorage.theme`).
+
+```css
+--bg: #14110E;  --surface: #1A1612;  --text: #ECE4D6;  --rubric: #E27461;
+--ink-2: #BDAF9C;  --rule: #5C3029;  --border: #33261F;
+```
+
+Contrast: text 14.9, cinnabar 6.2, iron-gall 8.8.
+
+### Nothing over the prayer
+
+On phones the only pinned chrome is the slim reading bar (‹ Week, the service name, Print). It slides away while reading down and returns on scroll up. Do not reintroduce floating buttons, discs or FABs over the text.
+
 Restraint is part of the brand: two inks and the paper. Do not reintroduce a warm grey for "secondary" text or a gold for rules. If a future layer adds the vestment colour of the day, it replaces `--rule` and `--ink-2` by season; it never adds a third ink alongside them. The board that chose this palette is `front-end/mockups/gladsome-light-palettes-2026-11-29.png`.
 
 ---

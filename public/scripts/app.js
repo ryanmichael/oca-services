@@ -13,6 +13,9 @@ let activeRow = null;
 let activeDate = null;
 let activeSvcType = null;
 let activePronoun = localStorage.getItem('pronoun') || 'tt';  // 'tt' or 'yy'
+// Reading light: 'auto' (follow device dark mode), 'day', or 'lamp'. The
+// inline script in index.html applies a pinned choice before first paint.
+let activeTheme = (() => { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } })();
 let activeMode    = localStorage.getItem('mode') || 'laity';  // 'laity' or 'choir'
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
 // Translation source order: URL `?translation=` param wins (used by the
@@ -160,6 +163,8 @@ function setPanelTitle(label, print = label) {
   const tail = rest.join(' \u2014 ').trim();
   document.getElementById('p-svc').textContent = label;
   document.getElementById('p-svc-short').textContent = short.trim();
+  const barTitle = document.getElementById('p-bar-title');
+  if (barTitle) barTitle.textContent = short.trim();
   document.getElementById('print-header-svc').textContent = print;
   const row = document.getElementById('pd-liturgy-row');
   document.getElementById('pd-liturgy-val').textContent = tail ? toTitleCase(tail) : '';
@@ -383,15 +388,16 @@ function renderServiceList(daysList) {
     if (!shouldShowDay(day)) continue;
 
     const isToday  = day.date === today;
-    const dowLabel = isToday ? `TODAY \u2014 ${day.displayDay}` : day.displayDay;
-    const dowStyle = isToday ? 'style="color:var(--text)"' : '';
     const feastLabel = day.liturgicalLabel || day.feast || '';
 
+    // Day name, date, and "today" as a word; the commemoration takes its own
+    // line (no leading middle dot), as in a printed church calendar.
     const headingHtml = `
       <div class="date-heading">
-        <span class="dow" ${dowStyle}>${dowLabel}</span>
+        <span class="dow">${day.displayDay}</span>
         <span class="date-d">${day.displayDate}</span>
-        ${feastLabel ? `<span class="feast">\u00B7 ${feastLabel}</span>` : ''}
+        ${isToday ? '<span class="today-tag">today</span>' : ''}
+        ${feastLabel ? `<span class="feast">${feastLabel}</span>` : ''}
       </div>`;
 
     const rowsHtml = getServiceRows(day).map(row => {
@@ -618,6 +624,7 @@ function resetPanelScroll() {
   document.getElementById('p-body').scrollTop = 0;
   const wrap = document.querySelector('.panel-scroll');
   if (wrap) wrap.scrollTop = 0;
+  resetReadingBar();
 }
 
 // ─── Panel detail toggle ──────────────────────────────────────────────────────
@@ -870,7 +877,15 @@ function renderWeek(sunday) {
 function jumpToDate(dateStr) {
   const el     = document.getElementById(`date-${dateStr}`);
   const center = document.getElementById('center');
-  if (el && center) center.scrollTo({ top: el.offsetTop - 56, behavior: 'smooth' });
+  // Land the day's heading just below the sticky bar, whatever height the bar
+  // has at this width (it was a fixed 56px, which hid headings on phones).
+  // Measured against the scrolling list itself: offsetTop counts from the
+  // page and so included the app header, which a magic -56 used to cancel.
+  if (!el || !center) return;
+  const bar = center.querySelector('.center-bar');
+  const clearance = (bar ? bar.offsetHeight : 44) + 12;
+  const top = el.getBoundingClientRect().top - center.getBoundingClientRect().top + center.scrollTop;
+  center.scrollTo({ top: top - clearance, behavior: 'smooth' });
 }
 
 // ─── Search ───────────────────────────────────────────────────────────────────
@@ -1087,6 +1102,7 @@ async function pickResult(dateStr, svcType) {
 async function init() {
   // Panel
   document.getElementById('btn-close').addEventListener('click', closePanel);
+  initReadingBar();
   // At a desk, print goes straight to the booklet page: it shows the spreads,
   // carries its own settings, and offers Standard print as a link, so a screen
   // whose only job was to ask "booklet or standard?" was a stop on the way to
@@ -1524,6 +1540,10 @@ function syncSettingsUI() {
   document.querySelectorAll('#pronoun-toggle .seg-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.pron === activePronoun);
   });
+  // Reading light
+  document.querySelectorAll('#theme-toggle .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.themeOpt === activeTheme);
+  });
   // Education toggle — disabled when choir mode is active
   const eduGroup = document.getElementById('education-group');
   if (eduGroup) {
@@ -1736,6 +1756,49 @@ async function getEducationModulesVespers() {
   }
 }
 
+/**
+ * Phone reading bar (≤640px). The bar holds ‹ Week, the service name and
+ * Print; it slides away while you read down and returns the moment you
+ * scroll back up, so nothing sits on top of the prayer text. Desktop never
+ * sees these classes take effect (the CSS lives in the ≤640px block).
+ */
+function initReadingBar() {
+  const panel  = document.getElementById('panel');
+  const scroll = panel && panel.querySelector('.panel-scroll');
+  if (!scroll) return;
+  let lastY = 0;
+  scroll.addEventListener('scroll', () => {
+    const y = scroll.scrollTop;
+    if (y < 56)              panel.classList.remove('bar-away');
+    else if (y > lastY + 6)  panel.classList.add('bar-away');
+    else if (y < lastY - 6)  panel.classList.remove('bar-away');
+    panel.classList.toggle('bar-titled', y > 140);
+    if (Math.abs(y - lastY) > 6 || y < 56) lastY = y;
+  }, { passive: true });
+}
+
+/** A newly opened service starts with the bar showing and untitled. */
+function resetReadingBar() {
+  const panel = document.getElementById('panel');
+  if (panel) panel.classList.remove('bar-away', 'bar-titled');
+}
+
+function setTheme(theme) {
+  activeTheme = theme;
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+  if (theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  syncThemeColor();
+  syncSettingsUI();
+}
+
+/** Browser chrome (phone status bar) follows the page surface. */
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FBFAF6';
+}
+
 function setPronoun(pron) {
   activePronoun = pron;
   localStorage.setItem('pronoun', pron);
@@ -1753,6 +1816,13 @@ function initSettingsToggles() {
   document.querySelectorAll('#pronoun-toggle .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => setPronoun(btn.dataset.pron));
   });
+  document.querySelectorAll('#theme-toggle .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setTheme(btn.dataset.themeOpt));
+  });
+  syncThemeColor();
+  try {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeColor);
+  } catch (e) {}
   document.querySelectorAll('#education-toggle .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => setEducation(btn.dataset.edu));
   });

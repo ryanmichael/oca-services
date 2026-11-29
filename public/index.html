@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="app">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FBFAF6" />
+  <!-- Reading light, applied before first paint so Lamplight never flashes white. -->
+  <script>try{var t=localStorage.getItem('theme');if(t==='day'||t==='lamp')document.documentElement.dataset.theme=t;}catch(e){}</script>
   <title>Gladsome Light</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
@@ -36,7 +38,7 @@
       <div class="center-bar">
         <span class="week-label" id="week-label">LOADING…</span>
         <div class="bar-btns">
-          <button class="bar-btn" id="search-btn">SEARCH</button>
+          <button class="bar-btn" id="search-btn">Search</button>
           <button class="bar-btn" id="date-btn">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex-shrink:0;display:block">
               <rect x="1" y="2" width="10" height="9" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/>
@@ -44,7 +46,7 @@
               <line x1="4" y1="1" x2="4" y2="3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
               <line x1="8" y1="1" x2="8" y2="3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
             </svg>
-            DATE
+            Date
           </button>
         </div>
       </div>
@@ -62,9 +64,12 @@
         <div class="panel-scroll">
         <div class="panel-head">
           <div class="panel-top-row">
-            <button class="btn-close" id="btn-close">✕</button>
+            <button class="btn-close" id="btn-close" aria-label="Close and return to the week"><span class="bc-x">✕</span><span class="bc-m">‹ Week</span></button>
+            <!-- Phones: the service name rides in the reading bar once the head
+                 has scrolled away. Hidden on wider screens. -->
+            <span class="ptr-title" id="p-bar-title" aria-hidden="true"></span>
             <button class="btn-print" id="btn-print" aria-label="Print this service">
-              <span class="btn-print-label">PRINT</span>
+              <span class="btn-print-label">Print</span>
               <svg class="btn-print-icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
@@ -414,6 +419,16 @@
         <div class="settings-segmented" id="pronoun-toggle">
           <button class="seg-btn active" data-pron="tt">Thee / Thy</button>
           <button class="seg-btn" data-pron="yy">You / Your</button>
+        </div>
+      </div>
+
+      <div class="settings-group" id="theme-group">
+        <div class="settings-label">READING LIGHT</div>
+        <div class="settings-desc">Lamplight sets beeswax text on a dark page, for reading in a dim church at Vespers. Automatic follows your device's dark mode.</div>
+        <div class="settings-segmented" id="theme-toggle">
+          <button class="seg-btn active" data-theme-opt="auto">Automatic</button>
+          <button class="seg-btn" data-theme-opt="day">Day</button>
+          <button class="seg-btn" data-theme-opt="lamp">Lamplight</button>
         </div>
       </div>
 

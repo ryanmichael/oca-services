@@ -115,7 +115,11 @@ header,
   flex-shrink: 0;
 }
 
-.header-cross { color: var(--rubric); font-size: 18px; }
+/* The mark is an inline SVG (a cross potent, as the ☩ glyph drew it), not
+   the character: no shipped font has ☩, so it fell back to whatever the OS
+   had and sat ~1.7px below the capitals. Sized to the wordmark's cap height
+   and centred on the capitals, not on the text box. */
+.header-cross { display: block; flex: none; width: 11px; height: 11px; color: var(--rubric); }
 .header-title { font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; letter-spacing: .2em; }
 .header-about {
   margin-left: auto;
@@ -852,6 +856,7 @@ body.dev-mode .src-tag { display: inline; }
 @media (max-width: 767px) {
   header, .search-hdr, .cal-hdr { padding: 0 16px; }
   .header-title { font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
+  .header-cross { width: 9px; height: 9px; }   /* the 11px wordmark's cap height */
   .header-about { font-size: 9px; }
   .header-settings { padding: 10px; margin-right: -10px; }
   .center-bar { padding: 10px 16px; }

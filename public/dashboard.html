@@ -42,7 +42,7 @@ header {
   transition: opacity .15s;
 }
 .header-logo:hover { opacity: .7; }
-.header-cross { color: var(--rubric); font-size: 18px; }
+.header-cross { display: block; flex: none; width: 11px; height: 11px; color: var(--rubric); }
 .header-title { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: .14em; }
 .header-back {
   margin-left: auto;
@@ -493,7 +493,7 @@ header {
 
 <header>
   <a href="/" class="header-logo">
-    <span class="header-cross">☩</span>
+    <svg class="header-cross" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2v16M2 10h16M6.5 2h7M6.5 18h7M2 6.5v7M18 6.5v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
     <span class="header-title">GLADSOME LIGHT</span>
   </a>
   <a href="/" class="header-back">Back to Services</a>

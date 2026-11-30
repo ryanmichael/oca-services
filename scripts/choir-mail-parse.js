@@ -57,6 +57,12 @@ const SERVICE_PATTERNS = [
   { re: /\b(?:all[-\s]?night\s+)?vigil\b/i,       key: 'allNightVigil',    label: 'All-Night Vigil' },
   { re: /\bgreat\s+vespers\b/i,                   key: 'greatVespers',     label: 'Great Vespers' },
   { re: /\bdaily\s+vespers\b/i,                   key: 'dailyVespers',     label: 'Daily Vespers' },
+  // The director's abbreviations: "12.03 GV wLitya St John of Damascus.pdf"
+  // (11/30 blast, filed UNRESOLVED until 2026-11-30) and "DV (Wed 10.01)" in
+  // email bodies. Case-SENSITIVE and whole-token only, so "Gvozdev" or a
+  // lowercase "dv" never becomes a service.
+  { re: /\bGV\b/,                                 key: 'greatVespers',     label: 'Great Vespers' },
+  { re: /\bDV\b/,                                 key: 'dailyVespers',     label: 'Daily Vespers' },
   { re: /\bvespers\b/i,                           key: 'greatVespers',     label: 'Vespers', ambiguous: true },
   { re: /\bmatins\b/i,                            key: 'matins',           label: 'Matins' },
   // "Feastal" is the director's habitual spelling of "Festal"; both accepted.

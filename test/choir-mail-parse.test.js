@@ -24,6 +24,14 @@ const { canonicalOrder, revisionName } = require('../scripts/choir-mail-fetch.js
 
 // ── the real history ────────────────────────────────────────────────────────
 const CORPUS = [
+  // 11/30 blast (Google Site Drive links, not attachments). "GV wLitya" is the
+  // director's abbreviation; the parser filed it UNRESOLVED until 2026-11-30,
+  // and the patronal Great Vespers is a THURSDAY eve, not a Saturday.
+  { emailDate: '2026-11-30', files: [
+    '12.02.26 Daily Vespers.pdf',
+    '12.03 GV wLitya St John of Damascus.pdf',
+    '12.04 Festal Liturgy St John of Damascus.pdf',
+  ] },
   { emailDate: '2026-09-24', files: [
     'Daily Vespers 10.01.26.pdf',
     'Daily Vespers 10.01.26 (1).pdf',
@@ -187,7 +195,7 @@ test('a "(1)" re-download classifies and stores identically to the original', ()
 
 test('the whole real corpus parses without throwing', () => {
   const all = parseAll();
-  assert.equal(all.length, 18, '8 + 3 + 4 + 1 + 2 across the five blasts');
+  assert.equal(all.length, 21, '3 + 8 + 3 + 4 + 1 + 2 across the six blasts');
   for (const r of all) {
     assert.ok(['service', 'tone', 'unclassified'].includes(r.kind), r.original);
     assert.ok(typeof r.stored === 'string' && r.stored.length > 0, r.original);
@@ -224,6 +232,9 @@ test('every resolved service names a real endpoint and a sane date window', () =
  * earlier draft of this test had it.
  */
 const EXPECTED_DATES = {
+  '12.02.26 Daily Vespers.pdf':                        ['2026-12-02', '2026-12-03'],
+  '12.03 GV wLitya St John of Damascus.pdf':           ['2026-12-03', '2026-12-04'],
+  '12.04 Festal Liturgy St John of Damascus.pdf':      ['2026-12-04', '2026-12-04'],
   'Daily Vespers 10.01.26.pdf':                        ['2026-10-01', '2026-10-02'],
   'Daily Vespers 10.01.26 (1).pdf':                    ['2026-10-01', '2026-10-02'],
   'Great Vespers 09.26.26.pdf':                        ['2026-09-26', '2026-09-27'],
@@ -251,15 +262,36 @@ test('every service packet hits its hand-written (apiDate, contentDate) pair', (
   }
 });
 
-test('each Great Vespers packet sits on a Saturday and draws from the Sunday', () => {
+// Great Vespers on a weekday eve: a feast, never the standing Saturday service.
+// Named, not inferred, so a misread Saturday cannot hide behind this list.
+const WEEKDAY_GREAT_VESPERS = new Set([
+  '12.03 GV wLitya St John of Damascus.pdf',   // patronal feast, Thursday eve
+]);
+
+test('each Great Vespers packet draws from the next day; the weekly ones sit on a Saturday', () => {
   // The shift is only correct if the weekday relationship holds. Checking the
   // weekday, not the table, is what makes this independent.
   for (const r of parseAll().filter((x) => x.service === 'greatVespers')) {
     const eve = new Date(`${r.apiDate}T12:00:00Z`).getUTCDay();
     const content = new Date(`${r.contentDate}T12:00:00Z`).getUTCDay();
-    assert.equal(eve, 6, `${r.original}: Great Vespers eve should be Saturday`);
-    assert.equal(content, 0, `${r.original}: its content should come from Sunday`);
+    assert.equal(content, (eve + 1) % 7, `${r.original}: content should come from the following day`);
+    if (!WEEKDAY_GREAT_VESPERS.has(r.original)) {
+      assert.equal(eve, 6, `${r.original}: a weekly Great Vespers eve should be Saturday`);
+    }
   }
+});
+
+test('"GV" / "DV" abbreviations name the service; lowercase or embedded letters do not', () => {
+  const gv = parseAttachment('12.03 GV wLitya St John of Damascus.pdf', '2026-11-30');
+  assert.equal(gv.kind, 'service');
+  assert.equal(gv.service, 'greatVespers');
+  assert.equal(gv.apiDate, '2026-12-03');
+  const dv = parseAttachment('DV 10.01.26.pdf', '2026-09-24');
+  assert.equal(dv.service, 'dailyVespers');
+  // Only the bare upper-case token counts: a saint's name or a lowercase run
+  // of letters must not become a service.
+  assert.notEqual(parseAttachment('12.03 Gvozdev hymn.pdf', '2026-11-30').service, 'greatVespers');
+  assert.notEqual(parseAttachment('12.03 dv notes.pdf', '2026-11-30').service, 'dailyVespers');
 });
 
 // ── canonical ordering: the original must beat its "(1)" re-download ───────

@@ -231,6 +231,16 @@ the driver into a borderless mode, which commonly disables duplex; the real
 booklet has white margins inside each half-page. Worth revisiting with real
 printers rather than more spiking.
 
+## Title block and escaping (2026-11-29)
+
+Page 1 opens with an optional parish line (`/booklet?parish=`, from the app's
+Print while a parish is active), then the title and subtitle. `paginate` and
+`prepare` take these as **HTML**: the Parish Book passes a `<br>` in its
+subtitle, so each caller escapes its own text. `booklet.html` escapes the
+`title`, `sub` and `parish` it reads from the query string; before 2026-11-29 it
+did not, and a crafted `/booklet` link could run script on the site. Contract:
+`test/contracts/parish-switcher.test.js` INV-9.
+
 ## Still open
 
 - **Pagination is still measured in JavaScript at print time** and depends on

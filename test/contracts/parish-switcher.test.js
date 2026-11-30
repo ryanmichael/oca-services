@@ -211,6 +211,45 @@ describe('Parish switcher', () => {
     await page.context().close();
   });
 
+  it('INV-9: a parish\'s printed booklet names the parish on page 1; the booklet escapes its link', async function () {
+    if (!chromium) return;
+    // From the app: Print with a parish active carries the parish to /booklet.
+    const page = await freshPage(DESK, { translation: PARISH });
+    await page.goto(`${BASE}/?date=2026-11-29&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('p-body').innerHTML.trim().length > 500, { timeout: 25000 });
+    await page.waitForFunction(() => document.getElementById('hp-place').textContent.trim().length > 0);
+    await Promise.all([page.waitForURL(/\/booklet\?/, { timeout: 15000 }), page.click('#btn-print')]);
+    assert.equal(new URL(page.url()).searchParams.get('parish'), 'St. John of Damascus · Tyler, TX');
+    await page.waitForFunction(() => /sheet/.test(document.getElementById('bk-sub').textContent), { timeout: 40000 });
+    const first = await page.evaluate(() => {
+      const p = document.querySelector('#bk-root .bk-parish');
+      const t = document.querySelector('#bk-root .bk-title');
+      return { parish: p && p.textContent, before: !!(p && t && (p.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)), count: document.querySelectorAll('#bk-root .bk-parish').length };
+    });
+    assert.equal(first.parish, 'St. John of Damascus · Tyler, TX');
+    assert.ok(first.before, 'the parish line heads the title');
+    assert.equal(first.count, 1, 'page 1 only');
+    await page.context().close();
+
+    // Without a parish there is no line, and query values are text, not HTML.
+    const raw = await freshPage(DESK);
+    const src = encodeURIComponent('/api/service?date=2026-10-10&pronoun=tt');
+    const evil = encodeURIComponent('<img src=x onerror="window.__pwned=1">');
+    await raw.goto(`${BASE}/booklet?src=${src}&title=${evil}&sub=${evil}`, { waitUntil: 'domcontentloaded' });
+    await raw.waitForFunction(() => /sheet/.test(document.getElementById('bk-sub').textContent), { timeout: 40000 });
+    const r = await raw.evaluate(() => ({
+      parishLines: document.querySelectorAll('#bk-root .bk-parish').length,
+      injected: document.querySelectorAll('#bk-root .bk-title img, #bk-root .bk-subtitle img').length,
+      pwned: !!window.__pwned,
+      title: document.querySelector('#bk-root .bk-title').textContent,
+    }));
+    assert.equal(r.parishLines, 0, 'no parish, no line');
+    assert.equal(r.injected, 0, 'a crafted title is not parsed as HTML');
+    assert.ok(!r.pwned);
+    assert.ok(r.title.includes('<img'), 'it prints as the text it is');
+    await raw.context().close();
+  });
+
   it('INV-8: parish links resolve by id or short name, and nothing else', () => {
     const listed = [PARISH];
     assert.equal(resolveParishLink(PARISH, listed), PARISH);

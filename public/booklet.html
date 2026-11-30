@@ -188,8 +188,13 @@
     return;
   }
 
-  var title = q.get('title') || 'Service';
-  var sub   = q.get('sub')   || '';
+  var title  = q.get('title')  || 'Service';
+  var sub    = q.get('sub')    || '';
+  var parish = q.get('parish') || '';
+  // These come from the query string and the paginator takes HTML, so they
+  // are escaped here; unescaped, a crafted /booklet link ran script on this
+  // origin (where a parish admin's session cookie lives).
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
   document.getElementById('bk-title').childNodes[0].nodeValue = title + ' ';
   document.getElementById('bk-sub').textContent = sub || 'Preparing…';
 
@@ -221,7 +226,7 @@
     printBtn.disabled = true;
     return B.prepare({
       sourceEl: document.getElementById('bk-source'),
-      svc: title, subtitle: sub,
+      svc: esc(title), subtitle: esc(sub), parish: esc(parish),
       duplex: duplexCb.checked, rotateBack: rotateCb.checked,
     }).then(function (c) {
       statusEl.textContent =

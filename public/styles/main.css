@@ -1345,6 +1345,8 @@ body.mode-choir .choir-toggles { display: flex; }
   .tone-badge { border-color: #333; color: #333; }
   .choir-svc-divider { border-color: #A3261C; color: #A3261C; }
   .print-header { display: block; margin-bottom: 1.5em; }
+  .print-header-parish { font-family: 'Cinzel', serif; font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; color: #4A3A33; margin-bottom: 4px; }
+  .print-header-parish[hidden] { display: none; }
   .print-header-svc { font-family: var(--font-sans, sans-serif); font-size: 10pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A3261C; }
   .print-header-date { font-family: var(--font-sans, sans-serif); font-size: 9pt; color: #555; margin-top: 2px; }
   .view-main { position: static; }
@@ -1584,6 +1586,13 @@ body.mode-choir .choir-toggles { display: flex; }
   text-align: center; color: var(--text); text-transform: uppercase;
   margin-bottom: 4px; padding-top: 0.15in;
 }
+/* The parish heads page 1 when one is chosen (features/parish-switcher.md). */
+#bk-root .bk-parish {
+  font-family: 'Cinzel', serif; font-size: 7.5pt; letter-spacing: .18em;
+  text-align: center; color: var(--rubric); text-transform: uppercase;
+  padding-top: 0.15in; margin-bottom: 6px;
+}
+#bk-root .bk-parish + .bk-title { padding-top: 0; }
 #bk-root .bk-subtitle {
   font-family: 'EB Garamond', Georgia, serif; font-size: 9pt;
   text-align: center; color: var(--muted);

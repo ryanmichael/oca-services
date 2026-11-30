@@ -79,11 +79,15 @@
   // ── Pagination + rendering ──
 
   // ── Pagination ────────────────────────────────────────────────────────────
-  function paginate(measure, host, TITLE_SVC, TITLE_SUB) {
+  // TITLE_* are HTML: callers escape their own text (the Parish Book passes a
+  // <br> in its subtitle). TITLE_PARISH, when given, heads page 1 so a printed
+  // booklet says whose service it is (features/parish-switcher.md).
+  function paginate(measure, host, TITLE_SVC, TITLE_SUB, TITLE_PARISH) {
     var allItems = [];
 
     // Title is a real measured item so page 1 accounts for its height
-    var titleHtml = '<div class="bk-title">' + TITLE_SVC + '</div><div class="bk-subtitle">' + TITLE_SUB + '</div>';
+    var titleHtml = (TITLE_PARISH ? '<div class="bk-parish">' + TITLE_PARISH + '</div>' : '') +
+      '<div class="bk-title">' + TITLE_SVC + '</div><div class="bk-subtitle">' + TITLE_SUB + '</div>';
     allItems.push({ html: titleHtml, isHead: false, keepWithNext: true });
 
     Array.from(measure.children).forEach(function (el) {
@@ -318,7 +322,7 @@
     // Web fonts must be in before measuring or every height is wrong.
     var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     return ready.then(function () {
-      var pages = paginate(measure, root, opts.svc || '', opts.subtitle || '');
+      var pages = paginate(measure, root, opts.svc || '', opts.subtitle || '', opts.parish || '');
       var counts = renderSpreads(pages, duplex, rotateBack);
       counts.pages = pages;
       return counts;

@@ -1572,11 +1572,21 @@ function versionLabel(id) {
   return { name: t.name, place: '', isParish: false };
 }
 
+/** "St. John of Damascus · Tyler, TX" while a parish is active, else ''.
+ *  Heads the printed booklet and the standard print header. */
+function parishPrintLine() {
+  const label = versionLabel(activeTranslation);
+  if (!label || !label.isParish) return '';
+  return label.place ? `${label.name} \u00b7 ${label.place}` : label.name;
+}
+
 function syncHeaderParish() {
   const btn = document.getElementById('header-parish');
   if (!btn) return;
   const label = versionLabel(activeTranslation);
   if (!label) return;   // list still loading; loadTranslations() re-runs this
+  const printLine = document.getElementById('print-header-parish');
+  if (printLine) { printLine.textContent = parishPrintLine(); printLine.hidden = !printLine.textContent; }
   document.getElementById('hp-name').textContent = label.name;
   const place = document.getElementById('hp-place');
   place.textContent = label.place;
@@ -2089,6 +2099,8 @@ function printBooklet() {
     title: svc,
     sub: date + (saintName ? ' | ' + saintName : ''),
   });
+  const parish = parishPrintLine();
+  if (parish) params.set('parish', parish);
   location.href = '/booklet?' + params.toString();
 }
 

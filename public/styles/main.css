@@ -278,6 +278,25 @@ header,
 }
 .btn-close:hover, .btn-close:focus-visible { color: var(--rubric); }
 .btn-close svg { display: block; }
+/* Share: the ×'s twin, one target to its left. "Link copied" appears under
+   it when the device has no share sheet. */
+.btn-share {
+  position: absolute; z-index: 2;
+  top: 16px; right: calc(max(8px, calc((100% - var(--measure)) / 2 - 12px)) + 44px);
+  width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center;
+  background: none; border: none; cursor: pointer;
+  color: var(--ink-2); transition: color .12s;
+}
+.btn-share:hover, .btn-share:focus-visible { color: var(--rubric); }
+.btn-share svg { display: block; }
+.share-status {
+  position: absolute; z-index: 2;
+  top: 60px; right: max(8px, calc((100% - var(--measure)) / 2 - 12px));
+  font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: var(--rubric);
+  white-space: nowrap; pointer-events: none;
+}
+.share-status:empty { display: none; }
 
 /* Print: the primary action, in the reader's footer. A flex row after the
    scroller, so it takes its own space and never covers the text. */
@@ -374,7 +393,7 @@ header,
 
 .panel-svc {
   font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; letter-spacing: .12em; color: var(--rubric);
-  margin-bottom: 4px; padding-right: 52px;
+  margin-bottom: 4px; padding-right: 96px;   /* clear of Share and × */
 }
 
 .panel-date-str {
@@ -490,7 +509,7 @@ header,
   text-transform: uppercase; margin-left: 8px; font-weight: 400;
 }
 body.dev-mode .src-tag { display: inline; }
-@media print { .src-tag { display: none !important; } .panel-foot, .btn-close { display: none !important; } }
+@media print { .src-tag { display: none !important; } .panel-foot, .btn-close, .btn-share, .share-status { display: none !important; } }
 
 .panel-scroll { display: contents; }
 .panel-body { flex: 1; overflow-y: auto; padding: 24px max(22px, calc((100% - var(--measure)) / 2)) 48px; }
@@ -998,6 +1017,8 @@ body.dev-mode .src-tag { display: inline; }
   .panel-body { flex: none; overflow: visible; padding: 20px 20px 32px; }
   .panel-head { padding: 18px 16px 0; }
   .btn-close { top: 8px; right: 6px; }
+  .btn-share { top: 8px; right: 50px; }
+  .share-status { top: 52px; right: 10px; }
   .panel-meta-line { display: block; margin: 0; }
   .panel-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
   .pf-what { display: none; }
@@ -1016,8 +1037,8 @@ body.dev-mode .src-tag { display: inline; }
   /* Progressive disclosure: three rows — short title, date, one tap line
      ("Settings • N Commemorations") — and everything else in the drawer. */
   .panel-svc { display: none; }
-  .panel-svc-short { display: block; font-size: 15px; line-height: 1.5; padding-right: 48px; }
-  .panel-date-str { font-size: 15px; line-height: 1.4; padding-right: 48px; }
+  .panel-svc-short { display: block; font-size: 15px; line-height: 1.5; padding-right: 92px; }
+  .panel-date-str { font-size: 15px; line-height: 1.4; padding-right: 92px; }
   .panel-meta-row { display: none; }
 
   .panel-detail-toggle {

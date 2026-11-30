@@ -364,6 +364,147 @@ describe('Parish switcher', () => {
       'an unknown sub-path is not a QR; it falls back like any bad link');
   });
 
+  // ── Shared service links carry the parish (2026-11-29) ─────────────────────
+  // A parishioner copying a service from the address bar used to send
+  // /?date=…&svc=… alone, and a recipient who had never chosen St. John's got
+  // the default OCA texts. The link now carries &parish=<id>.
+
+  const SHARED = `/?date=2026-12-06&svc=liturgy&parish=${PARISH}`;
+  const searchOf = page => new URL(page.url()).searchParams;
+  // The requests that fetch texts: the week list and the service itself.
+  const textRequest = u => /\/api\/(days|liturgy|service)\b/.test(u);
+  const liturgyText = page => page.waitForFunction(
+    () => document.getElementById('p-body').innerHTML.trim().length > 500, { timeout: 25000 });
+
+  it('INV-14: while a parish is active the address bar carries it, on services, days, Back and Panikhida; without one it never does', async function () {
+    if (!chromium) return;
+    const page = await freshPage(DESK, { translation: PARISH });
+    await page.goto(`${BASE}/?date=2026-12-06`, { waitUntil: 'domcontentloaded' });
+    await weekReady(page);
+    await page.waitForFunction(p => new URLSearchParams(location.search).get('parish') === p, PARISH, { timeout: 10000 });
+    await page.click('.svc-row[data-date="2026-12-06"][data-svc="liturgy"]');
+    await liturgyText(page);
+    assert.equal(new URL(page.url()).search, `?date=2026-12-06&svc=liturgy&parish=${PARISH}`,
+      'the URL a parishioner copies names the parish');
+    await page.goBack();
+    await page.waitForFunction(() => !document.getElementById('panel').classList.contains('open'));
+    assert.equal(searchOf(page).get('parish'), PARISH, 'Back to the week keeps it');
+
+    // Leaving the parish drops it from the address at once.
+    await page.click('#header-parish');
+    await page.locator('.ps-option', { hasText: 'No parish' }).click();
+    await page.waitForFunction(() => !new URLSearchParams(location.search).has('parish'), null, { timeout: 5000 });
+    assert.equal(searchOf(page).get('date'), '2026-12-06', 'only the parish is dropped');
+    await page.context().close();
+
+    const pk = await freshPage(DESK, { translation: PARISH });
+    await pk.goto(`${BASE}/?svc=panikhida&names=John`, { waitUntil: 'domcontentloaded' });
+    await pk.waitForFunction(p => new URLSearchParams(location.search).get('parish') === p, PARISH, { timeout: 15000 });
+    assert.equal(searchOf(pk).get('names'), 'John', 'a Panikhida keeps its names beside the parish');
+    await pk.context().close();
+
+    const none = await freshPage(DESK);
+    await none.goto(`${BASE}/?date=2026-12-06`, { waitUntil: 'domcontentloaded' });
+    await weekReady(none);
+    await none.click('.svc-row[data-date="2026-12-06"][data-svc="liturgy"]');
+    await liturgyText(none);
+    await none.waitForTimeout(500);
+    assert.equal(new URL(none.url()).search, '?date=2026-12-06&svc=liturgy', 'no parish, no parameter');
+    await none.context().close();
+  });
+
+  it('INV-15: someone who never chose a parish opens a shared service link in that parish, and it becomes their choice', async function () {
+    if (!chromium) return;
+    const page = await freshPage(DESK);
+    const asked = [];
+    page.on('request', r => { if (textRequest(r.url())) asked.push(r.url()); });
+    await page.goto(`${BASE}${SHARED}`, { waitUntil: 'domcontentloaded' });
+    await liturgyText(page);
+    await page.waitForFunction(() => document.getElementById('hp-name').textContent.trim() === 'St. John of Damascus');
+    assert.ok(asked.length && asked.every(u => u.includes(`translation=${PARISH}`)), `the service is asked for in the parish: ${asked}`);
+    assert.match(await page.textContent('#p-body'), /Bishop Gerasim/, 'the parish\'s texts: its own bishop in the litanies');
+    assert.equal(await page.evaluate(() => localStorage.getItem('translation')), PARISH, 'saved as their parish');
+    assert.equal(new URL(page.url()).search, SHARED.slice(1), 'the address still names the parish, so it can be passed on');
+    assert.ok(await page.isHidden('#parish-sheet'), 'the service comes first: no welcome');
+    await page.context().close();
+  });
+
+  it('INV-16: someone who chose another parish sees the shared parish for that visit; their own choice is untouched', async function () {
+    if (!chromium) return;
+    const OTHER = 'test-second-parish';
+    const page = await freshPage(DESK, { translation: OTHER });
+    await withTwoParishes(page);
+    const asked = [];
+    page.on('request', r => { if (textRequest(r.url())) asked.push(r.url()); });
+    for (const step of ['open', 'reload']) {
+      if (step === 'open') await page.goto(`${BASE}${SHARED}`, { waitUntil: 'domcontentloaded' });
+      else await page.reload({ waitUntil: 'domcontentloaded' });
+      await liturgyText(page);
+      await page.waitForFunction(() => document.getElementById('hp-name').textContent.trim() === 'St. John of Damascus', null, { timeout: 10000 });
+      assert.ok(asked.length && asked.every(u => u.includes(`translation=${PARISH}`)), `${step}: the shared parish's texts: ${asked}`);
+      assert.match(await page.textContent('#p-body'), /Bishop Gerasim/, `${step}: its bishop`);
+      assert.equal(await page.evaluate(() => localStorage.getItem('translation')), OTHER, `${step}: their saved parish is unchanged`);
+      assert.equal(searchOf(page).get('parish'), PARISH, `${step}: the address keeps the shared parish`);
+      asked.length = 0;
+    }
+    // Back on the plain site they are in their own parish again.
+    await page.goto(`${BASE}/?date=2026-12-06`, { waitUntil: 'domcontentloaded' });
+    await weekReady(page);
+    await page.waitForFunction(() => document.getElementById('hp-name').textContent.trim() === 'Holy Trinity', null, { timeout: 10000 });
+    await page.context().close();
+  });
+
+  it('INV-17: a shared service link previews as the service, the day and the parish', async function () {
+    const html = await (await fetch(`${BASE}${SHARED}`)).text();
+    const og = name => (html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)"`)) || [])[1];
+    assert.equal(og('title'), 'Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus');
+    assert.ok(og('url').endsWith(`/?date=2026-12-06&amp;svc=liturgy&amp;parish=${PARISH}`), `og:url keeps the parish: ${og('url')}`);
+    assert.match(og('description'), /as prayed at St\. John of Damascus, Tyler, TX/);
+    const day = await (await fetch(`${BASE}/?date=2026-12-06&parish=${PARISH}`)).text();
+    assert.match(day, /<meta property="og:title" content="Services for Sunday, December 6, 2026 · St\. John of Damascus"/);
+    const unlisted = await (await fetch(`${BASE}/?date=2026-12-06&svc=liturgy&parish=no-such-parish`)).text();
+    assert.match(unlisted, /<meta property="og:title" content="Divine Liturgy · Sunday, December 6, 2026"/, 'an unlisted id adds nothing');
+    assert.doesNotMatch(unlisted, /no-such-parish/, 'and never reaches a tag');
+  });
+
+  it('INV-18: the reader\'s Share, beside the ×, shares the address with its parish: the share sheet, else a copy', async function () {
+    if (!chromium) return;
+    for (const opts of [DESK, PHONE]) {
+      const page = await freshPage(opts, { translation: PARISH });
+      await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+      await liturgyText(page);
+      await page.waitForFunction(p => new URLSearchParams(location.search).get('parish') === p, PARISH, { timeout: 10000 });
+      const pos = await page.evaluate(() => {
+        const s = document.getElementById('btn-share'), c = document.getElementById('btn-close');
+        const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        return { inHead: !!s.closest('.panel-head'), w: sr.width, h: sr.height,
+          level: Math.abs((sr.top + sr.bottom) / 2 - (cr.top + cr.bottom) / 2), leftOfClose: sr.right <= cr.left + 1,
+          name: s.getAttribute('aria-label') };
+      });
+      assert.ok(pos.inHead && pos.leftOfClose && pos.level < 2, `in the head, level with and left of the × (${opts.viewport.width}px)`);
+      assert.ok(pos.w >= 44 && pos.h >= 44, 'a 44px target');
+      assert.equal(pos.name, 'Share this service');
+
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async d => { window.__shared = d; } });
+      });
+      await page.click('#btn-share');
+      const shared = await page.waitForFunction(() => window.__shared).then(h => h.jsonValue());
+      assert.equal(shared.url, `${BASE}/?date=2026-12-06&svc=liturgy&parish=${PARISH}`, 'the share sheet gets the parish link');
+      assert.equal(shared.title, 'Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus');
+
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        Object.defineProperty(navigator, 'clipboard', { configurable: true,
+          value: { writeText: async t => { window.__copied = t; } } });
+      });
+      await page.click('#btn-share');
+      await page.waitForFunction(() => document.getElementById('share-status').textContent === 'Link copied');
+      assert.equal(await page.evaluate(() => window.__copied), shared.url, 'no share sheet: the same link is copied');
+      await page.context().close();
+    }
+  });
+
   it('INV-8: parish links resolve by id or short name, and nothing else', () => {
     const listed = [PARISH];
     assert.equal(resolveParishLink(PARISH, listed), PARISH);

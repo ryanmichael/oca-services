@@ -2,7 +2,7 @@
 
 **Status:** on staging 2026-11-29; not yet promoted to production
 **Contract test:** `test/contracts/parish-switcher.test.js`
-**Last verified:** 2026-11-29, npm test + e2e + test:contracts green
+**Last verified:** 2026-11-29 (shared service links + Share added), npm test + e2e + test:contracts green
 **Design record:** `front-end/mockups/version-placement/` (options A–D, mocked on the live app; the user chose A + D)
 
 ## Purpose
@@ -32,12 +32,15 @@ Change. Settings only names the texts in use.
 | Surface | What |
 |---|---|
 | `GET /p/<slug>` | 302 → `/?parish=<id>`; unknown slug → `/`. `<slug>` = parish id or a short name in `SHORT_LINKS` (`server-lib/parishes/links.js`), e.g. `/p/tyler`. |
-| `?parish=<id>` | Saved as the visitor's choice (`localStorage.translation`), marks the welcome answered, then stripped from the address. |
+| `?parish=<id>` (bare, from `/p/`) | Saved as the visitor's choice (`localStorage.translation`), marks the welcome answered, then stripped from the address. |
+| `?date=…&svc=…&parish=<id>` (shared service link) | While a parish is active every service, day and Panikhida address carries `&parish=<id>`, so a link copied from the address bar opens in that parish. A recipient with nothing saved gets it saved (as a `/p/` link does); a recipient who has chosen anything else sees it for that visit only (it survives reloads of that link), their own choice untouched. The address keeps the parameter. |
+| Reader **Share** (`#btn-share`) | Beside the × in the reader head. Shares the address (with its parish) through `navigator.share`; without a share sheet it copies the link and shows "Link copied". Share title: "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus". |
 | `?translation=<id>` | Unchanged: a non-persisting pin (the parish-admin preview iframe). |
 | `localStorage.parishAsked` | Set by any pick or any exit from the welcome. |
 | `localStorage.welcomeUnderAutomation` | Test opt-in: the welcome is skipped under `navigator.webdriver` otherwise. |
 | `/api/translations` | Parish entries now carry `city` (from `parish_settings.city`). |
 | `/?parish=<id>` share tags | og:title "<parish name> · Gladsome Light", og:url `/p/<short>`; an unlisted id previews as the site. |
+| `/?date=…&svc=…&parish=<id>` share tags | og:title "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus" (city dropped), og:url keeps `&parish=`; a date without a service: "Services for <date> · <parish>". An unlisted id adds nothing. |
 | Retired host | `oca-services-production.up.railway.app` 301s (308 for non-GET) to `https://gladsomelight.org` + path; `/healthz` still answers there; staging's host is untouched. |
 | Parish admin | `GET /parish-admin/<slug>/settings` carries `parish_link` ("/p/tyler") and `parish_url` (always `https://gladsomelight.org/p/tyler`); the page shows the URL with Copy, and its QR code with SVG and GIF downloads. |
 | `GET /p/<slug>/qr.svg`, `/qr.gif` | The parish link as a QR code (black on white, 4-module quiet zone, error correction M), always encoding the production URL. Unknown parish → 404. Library: `qrcode-generator` 2.0.4, pinned, MIT, no dependencies. |
@@ -54,6 +57,8 @@ Change. Settings only names the texts in use.
 | Nothing chosen, first visit, bare URL, 2+ parishes listed | "Orthodox Church in America" | **yes, once** |
 | Same, but only one parish listed (today) | "Orthodox Church in America" | no (it would read as that parish's app) |
 | Nothing chosen, link opens a service (`svc=`) | "Orthodox Church in America" | no (the service comes first) |
+| Nothing chosen, shared service link with `&parish=` | the shared parish (now saved) | no |
+| Another parish or translation chosen, shared service link with `&parish=` | the shared parish, for that visit | no |
 | Arrived by `/p/<slug>` | the parish | no |
 | Inside an iframe (parish-admin preview) | the pinned parish | no |
 | Browser automation without the opt-in | as above | no |
@@ -73,6 +78,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - `server-lib/parishes/links.js` `CANONICAL_ORIGIN`, `parishUrl`, `parishQr` + the `/p/<slug>/qr.*` branch of `handleParishLink`; `package.json` `qrcode-generator`.
 - `server-lib/_shared/share-meta.js` `homeShareInfo(query, parishes)`; `server-lib/routes/home.js` `listedParishes`; `server-lib/routes/index.js` `redirectRetiredHost`; `server-lib/routes/parish-admin.js` `parish_link`; `public/parish-admin.html` + `public/scripts/parish-admin.js` `renderParishLink`/`copyParishLink`.
 - `public/scripts/app.js` `WELCOME_MIN_PARISHES`, `syncTranslationSummary` (replaced `populateTranslationSelect`/`setJurisdiction`), footer `#pf-parish` in `syncHeaderParish`.
+- `public/scripts/app.js` `PARISH_LINK_BARE`, `urlParish`, `parishSuffix`, `syncUrlParish` (called from `syncHeaderParish` and popstate), `setUrlState`, `showPanikhidaPanel`; Share: `shareService`, `copyText`, `showShareStatus`; `public/index.html` `#btn-share` + `#share-status`; `.btn-share`/`.share-status` in `main.css`; `server-lib/_shared/share-meta.js` `parishShortName`; `server-lib/routes/home.js` passes `city`.
 - `public/scripts/app.js` `parishPrintLine` + `printBooklet`; `public/booklet.html` (reads `parish`, escapes `title`/`sub`/`parish`); `public/scripts/booklet.js` `paginate(…, TITLE_PARISH)`; `.bk-parish` and `.print-header-parish` in `main.css`.
 
 ## Invariants
@@ -89,6 +95,11 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **INV-11** The retired production Railway host redirects to gladsomelight.org keeping path and query; `/healthz` there, and staging's host, are not redirected.
 - **INV-12** On a phone, with a parish active, the reader footer shows "SERVICE · Parish" above a still full-width Print; without one, no line.
 - **INV-13** `/p/<slug>/qr.svg` and `.gif` encode `https://gladsomelight.org/p/<short>` whatever host serves them; an unknown parish is a 404.
+- **INV-14** While a parish is active the address carries `&parish=<id>` on a service, a day, after Back, and on a Panikhida; leaving the parish drops it at once; with no parish it is never there.
+- **INV-15** A visitor with nothing chosen who opens a shared service link gets that parish's texts (requests carry `translation=<id>`, its bishop in the litanies), saved as their choice, no welcome, and the address still names the parish.
+- **INV-16** A visitor who chose another parish opens a shared service link in the shared parish, again after a reload; their saved choice is unchanged, and the plain site opens in their own parish.
+- **INV-17** A shared service link previews as "<service> · <date> · <parish short name>", og:url keeping `&parish=`; an unlisted id adds nothing and never reaches a tag.
+- **INV-18** The reader's Share sits in the head, level with and left of the ×, a 44px target; it hands the share sheet the address with its parish and a "<service> · <date> · <parish>" title, and without a share sheet copies the same link and says "Link copied".
 - **INV-9** Print with a parish active sends the parish to `/booklet`, whose page 1 (and only page 1) opens with the parish line above the title; with no parish there is no line; the booklet's query values print as text, never as HTML.
 
 ## Edge cases
@@ -96,6 +107,9 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **Long parish names** truncate with an ellipsis on desktop (the button is capped at 52% of the header); the city never truncates.
 - **Phone reader** covers the header; the footer line (INV-12) names the parish there instead.
 - **The welcome tests** add a second, fake parish by stubbing `/api/translations`, since production lists one.
+- **A shared link is not a `/p/` link.** Only a bare `/?parish=<id>` (no `date`, no `svc`) is treated as choosing; that is what `/p/` redirects to. The app never writes a bare `?parish=`: an address with no date or service carries no parish.
+- **The parish-admin preview iframe** shares the admin's storage, so a service URL with `&parish=` reloaded there pins and never saves.
+- **Back after a parish change**: history entries keep the parish they were pushed with; popstate rewrites the address to the parish in use before anything reloads.
 - **Short names are permanent** once printed in a bulletin: never point one at a different parish.
 - **Sheet search** is deliberately absent while there is one parish; add a filter field when the list grows past a screenful.
 

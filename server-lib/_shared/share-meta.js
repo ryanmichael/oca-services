@@ -83,35 +83,48 @@ function requestOrigin(req) {
   return `${proto === 'http' ? 'http' : 'https'}://${host}`;
 }
 
+/** "St. John of Damascus, Tyler, TX" with city "Tyler, TX" → "St. John of
+ *  Damascus" (the app header's parishDisplayName, server-side). */
+function parishShortName(p) {
+  const name = p.name || p.id;
+  if (p.city && name.endsWith(`, ${p.city}`)) return name.slice(0, -(p.city.length + 2));
+  return name;
+}
+
 /** Title + description for a home-page URL (`/?date=…&svc=…`, or a parish
- *  link's `/?parish=<id>`). `parishes` is [{ id, name, linkPath }] for the
- *  listed parishes; only an id found there is used, so request input never
- *  reaches a tag unchecked. */
+ *  link's `/?parish=<id>`, or a shared service link carrying both). `parishes`
+ *  is [{ id, name, city, linkPath }] for the listed parishes; only an id found
+ *  there is used, so request input never reaches a tag unchecked. */
 function homeShareInfo(query, parishes = []) {
   const rawDate = query.get('date');
   const rawSvc  = query.get('svc');
   const date = longDate(rawDate);
   const svc  = serviceName(rawSvc);
   const parish = parishes.find(p => p.id === query.get('parish'));
-  if (parish && !(date && svc)) {
+  if (parish && !date) {
     return {
       pathAndQuery: parish.linkPath,
       title: `${parish.name} · ${SITE_NAME}`,
       description: `The daily services as prayed at ${parish.name}: Vespers, Matins, and the Divine Liturgy, with the hymns and readings appointed for each day.`,
     };
   }
+  // A service or day shared from a parish keeps the parish on og:url, so the
+  // link a messaging app opens is the one that was shared.
+  const withParish = parish ? `&parish=${parish.id}` : '';
+  const atParish   = parish ? ` · ${parishShortName(parish)}` : '';
+  const asPrayed   = parish ? `, as prayed at ${parish.name}` : '';
   if (date && svc) {
     return {
-      pathAndQuery: `/?date=${rawDate}&svc=${rawSvc}`,
-      title: `${svc} · ${date}`,
-      description: `${svc} for ${date}: the full text, with the hymns and readings appointed for the day.`,
+      pathAndQuery: `/?date=${rawDate}&svc=${rawSvc}${withParish}`,
+      title: `${svc} · ${date}${atParish}`,
+      description: `${svc} for ${date}${asPrayed}: the full text, with the hymns and readings appointed for the day.`,
     };
   }
   if (date) {
     return {
-      pathAndQuery: `/?date=${rawDate}`,
-      title: `Services for ${date}`,
-      description: `Vespers, Matins, and the Divine Liturgy for ${date}, with the hymns and readings appointed for the day.`,
+      pathAndQuery: `/?date=${rawDate}${withParish}`,
+      title: `Services for ${date}${atParish}`,
+      description: `Vespers, Matins, and the Divine Liturgy for ${date}${asPrayed}, with the hymns and readings appointed for the day.`,
     };
   }
   return { pathAndQuery: '/', title: SITE_NAME, description: DEFAULT_DESCRIPTION };

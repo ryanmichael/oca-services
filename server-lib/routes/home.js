@@ -50,12 +50,12 @@ function handle(req, res, ctx) {
 
 }
 
-/** [{ id, name, linkPath }] for the parish-link preview. */
+/** [{ id, name, city, linkPath }] for the parish-link preview. */
 function listedParishes(getTranslationManifests) {
   try {
     return getTranslationManifests()
       .filter(t => t.kind === 'parish' && t.listed !== false)
-      .map(t => ({ id: t.id, name: t.name, linkPath: parishLinkPath(t.id) }));
+      .map(t => ({ id: t.id, name: t.name, city: t.city || '', linkPath: parishLinkPath(t.id) }));
   } catch (_) { return []; }
 }
 

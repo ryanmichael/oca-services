@@ -23,16 +23,28 @@ let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'of
 // parish-admin preview iframe so it can pin a specific parish without
 // touching this tab's localStorage), then localStorage, then default.
 //
-// `?parish=<id>` is different: it arrives from a /p/<slug> parish link
-// (server-lib/parishes/links.js) and is the visitor's CHOICE, so it is saved
-// like a pick from the header switcher. init() strips it from the address.
+// `?parish=<id>` arrives two ways (features/parish-switcher.md):
+//  - bare, `/?parish=<id>`, from a /p/<slug> parish link
+//    (server-lib/parishes/links.js). That is the visitor's CHOICE, saved like
+//    a pick from the header switcher; init() strips it from the address.
+//  - on a shared service link, `/?date=…&svc=…&parish=<id>` (setUrlState
+//    adds it while a parish is active). It is saved only for someone who has
+//    chosen nothing; anyone who has chosen sees that parish for this visit,
+//    their own choice untouched, as `?translation=` pins.
 const INITIAL_PARAMS = new URLSearchParams(location.search);
+const PARISH_LINK_BARE = !INITIAL_PARAMS.has('date') && !INITIAL_PARAMS.has('svc');
 const LINKED_PARISH = (() => {
   const linked = INITIAL_PARAMS.get('parish');
   if (!linked || !/^[a-z0-9][a-z0-9-]{1,49}$/.test(linked)) return '';
   try {
-    localStorage.setItem('translation', linked);
-    localStorage.setItem('parishAsked', '1');
+    const saved = localStorage.getItem('translation');
+    // The parish-admin preview iframe shares the admin's storage: a service
+    // URL reloaded there must not choose a parish for them.
+    const save = PARISH_LINK_BARE || (!saved && window.self === window.top);
+    if (save) {
+      localStorage.setItem('translation', linked);
+      localStorage.setItem('parishAsked', '1');
+    }
   } catch (e) { /* private mode: still applies for this visit, below */ }
   return linked;
 })();
@@ -434,11 +446,106 @@ function getUrlParams() {
   };
 }
 
+/** The parish a shared URL should carry: the active translation when it is a
+ *  listed parish, else ''. While /api/translations is still loading, an id
+ *  that arrived in this page's own URL is trusted (it gets re-checked by
+ *  syncUrlParish once the list is in). */
+function urlParish() {
+  if (!activeTranslation) return '';
+  const label = versionLabel(activeTranslation);
+  if (label) return label.isParish ? activeTranslation : '';
+  return activeTranslation === LINKED_PARISH ? activeTranslation : '';
+}
+
+/** `&parish=<id>` for a service or date URL while a parish is active, so a
+ *  link copied from the address bar opens in the sharer's parish. A bare
+ *  address never carries it: `/?parish=` alone is a /p/ link, which saves. */
+function parishSuffix() {
+  const p = urlParish();
+  return p ? `&parish=${encodeURIComponent(p)}` : '';
+}
+
+/** Brings the address's `parish=` in line with the active parish after a pick
+ *  or once the translation list loads, without adding a history entry. */
+function syncUrlParish() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('date') && !q.has('svc')) return;
+  const want = urlParish();
+  if ((q.get('parish') || '') === want) return;
+  q.delete('parish');
+  if (want) q.set('parish', want);
+  history.replaceState(history.state, '', `?${q}`);
+}
+
 function setUrlState(date, svcType, replace = false) {
-  const url   = svcType ? `?date=${date}&svc=${svcType}` : (date ? `?date=${date}` : location.pathname);
+  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}`
+              : (date ? `?date=${date}${parishSuffix()}` : location.pathname);
   const state = { date, svcType: svcType || null };
   if (replace) history.replaceState(state, '', url);
   else         history.pushState(state, '', url);
+}
+
+// ─── Share ────────────────────────────────────────────────────────────────────
+//
+// The reader's Share button shares the address bar's URL, which carries the
+// date, the service and (while one is active) the parish. The device's share
+// sheet where it has one; otherwise the link is copied and "Link copied"
+// shows under the button.
+
+/** "DIVINE LITURGY" → "Divine Liturgy", for the share sheet's title. */
+function titleCase(s) {
+  return String(s || '').toLowerCase()
+    .replace(/(^|[\s\-(])([a-z])/g, (m, pre, c) => pre + c.toUpperCase())
+    .replace(/ (Of|The|And|In|At) /g, w => w.toLowerCase());
+}
+
+function shareUrl() {
+  syncUrlParish();
+  return location.href;
+}
+
+let shareStatusTimer = null;
+function showShareStatus(text) {
+  const el = document.getElementById('share-status');
+  el.textContent = text;
+  clearTimeout(shareStatusTimer);
+  shareStatusTimer = setTimeout(() => { el.textContent = ''; }, 2500);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    // No async clipboard (http, or permission refused): the old way.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+
+async function shareService() {
+  const url = shareUrl();
+  const svc = titleCase(document.getElementById('p-svc-short').textContent.trim());
+  const parish = urlParish() ? versionLabel(activeTranslation)?.name : '';
+  const title = [svc, activeDate ? formatLong(activeDate) : '', parish].filter(Boolean).join(' · ');
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;   // the visitor closed the sheet
+      // Any other refusal falls through to copying.
+    }
+  }
+  showShareStatus(await copyText(url) ? 'Link copied' : 'Copy the address to share');
 }
 
 // ─── Panel ────────────────────────────────────────────────────────────────────
@@ -1132,6 +1239,7 @@ async function init() {
     if (isPhoneViewport()) { window.print(); return; }
     printBooklet();
   });
+  document.getElementById('btn-share').addEventListener('click', shareService);
 
   // Liturgy variant picker
   document.getElementById('p-meta-type-btn').addEventListener('click', openLiturgyVariantView);
@@ -1209,8 +1317,9 @@ async function init() {
   });
 
   // A /p/<slug> link's ?parish= was saved at load; drop it from the address
-  // so the visitor is left on the plain app URL.
-  if (INITIAL_PARAMS.has('parish')) {
+  // so the visitor is left on the plain app URL. A service link keeps it:
+  // setUrlState below writes it back while that parish is active.
+  if (INITIAL_PARAMS.has('parish') && PARISH_LINK_BARE) {
     const clean = new URLSearchParams(location.search);
     clean.delete('parish');
     const qs = clean.toString();
@@ -1268,6 +1377,9 @@ async function init() {
 
   window.addEventListener('popstate', async e => {
     const state = e.state || {};
+    // An entry pushed before a parish change carries the old parish; the
+    // address follows the parish in use (and so does the reload below).
+    syncUrlParish();
     if (state.svcType === 'panikhida') {
       await showPanikhidaPanel(state.panikhida || {}, /*replace=*/true, /*skipHistory=*/true);
       return;
@@ -1374,7 +1486,7 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
   pkLast = { ...opts };
   const q = panikhidaQuery(opts);
   if (!skipHistory) {
-    const url = `?svc=panikhida${q.toString() ? '&' + q.toString() : ''}`;
+    const url = `?svc=panikhida${q.toString() ? '&' + q.toString() : ''}${parishSuffix()}`;
     const state = { date: null, svcType: 'panikhida', panikhida: { names: opts.names || '', gender: opts.gender, canon: opts.canon, psalm90: opts.psalm90 !== false } };
     if (replace) history.replaceState(state, '', url); else history.pushState(state, '', url);
   }
@@ -1608,6 +1720,7 @@ function syncHeaderParish() {
   if (!btn) return;
   const label = versionLabel(activeTranslation);
   if (!label) return;   // list still loading; loadTranslations() re-runs this
+  syncUrlParish();
   const printLine = document.getElementById('print-header-parish');
   if (printLine) { printLine.textContent = parishPrintLine(); printLine.hidden = !printLine.textContent; }
   const footParish = document.getElementById('pf-parish');

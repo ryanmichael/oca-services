@@ -155,17 +155,22 @@ const LITURGY_TYPE_BY_KEY = Object.fromEntries(
 const LITURGY_VARIANT_LABELS = Object.fromEntries(
   LITURGY_SERVICE_TYPES.map(t => [t.key, t.chip]));
 
-/** Sets the panel title everywhere it appears. Desktop shows the full label;
- *  phones show only the part before the em-dash and carry the remainder
- *  ("Liturgy of St. John Chrysostom") into the details drawer as LITURGY.
+/** Sets the panel title everywhere it appears. The title is the part before
+ *  the em-dash; desktop shows the remainder ("Liturgy of St. John
+ *  Chrysostom") as a subtitle, phones carry it into the details drawer as
+ *  LITURGY, and the print footer names the service.
  *  Pass `print` when the print header should read differently. */
 function setPanelTitle(label, print = label) {
   const [short, ...rest] = label.split(' \u2014 ');
   const tail = rest.join(' \u2014 ').trim();
-  document.getElementById('p-svc').textContent = label;
+  // Desktop: the title is the part before the em-dash and the rest is an
+  // italic subtitle, so a long name never wraps into two red lines.
+  document.getElementById('p-svc').textContent = short.trim();
+  const sub = document.getElementById('p-svc-sub');
+  sub.textContent = tail ? toTitleCase(tail) : '';
+  sub.hidden = !tail;
   document.getElementById('p-svc-short').textContent = short.trim();
-  const barTitle = document.getElementById('p-bar-title');
-  if (barTitle) barTitle.textContent = short.trim();
+  document.getElementById('pf-svc').textContent = short.trim();
   document.getElementById('print-header-svc').textContent = print;
   const row = document.getElementById('pd-liturgy-row');
   document.getElementById('pd-liturgy-val').textContent = tail ? toTitleCase(tail) : '';
@@ -198,16 +203,16 @@ function updateMetaRow(translationId, svcType, date) {
   const pdVersion = document.getElementById('pd-version-val');
   if (hasOverlay) {
     const fromCache = translationsCache?.translations?.find(t => t.id === translationId);
-    ovName.textContent = (fromCache?.name || translationId).toUpperCase();
+    ovName.textContent = fromCache?.name || translationId;
     pdVersion.textContent = fromCache?.name || translationId;
     if (!fromCache) {
       loadTranslations().then(() => {
         const t = translationsCache?.translations?.find(t => t.id === translationId);
-        if (t) { ovName.textContent = t.name.toUpperCase(); pdVersion.textContent = t.name; }
+        if (t) { ovName.textContent = t.name; pdVersion.textContent = t.name; }
       });
     }
   } else {
-    ovName.textContent = 'DEFAULT';
+    ovName.textContent = 'Default';
     pdVersion.textContent = 'Default';
   }
   ovWrap.hidden = false;
@@ -216,7 +221,7 @@ function updateMetaRow(translationId, svcType, date) {
   const hasType = svcType in LITURGY_VARIANT_LABELS;
   const pdType = document.getElementById('pd-type-btn');
   if (hasType) {
-    typeNm.textContent = LITURGY_VARIANT_LABELS[svcType];
+    typeNm.textContent = toTitleCase(LITURGY_VARIANT_LABELS[svcType]);
     document.getElementById('pd-type-val').textContent = toTitleCase(LITURGY_VARIANT_LABELS[svcType]);
     typeBtn.dataset.date = date;
     typeBtn.dataset.svc  = svcType;   // read back by the picker to mark .active
@@ -625,7 +630,6 @@ function resetPanelScroll() {
   document.getElementById('p-body').scrollTop = 0;
   const wrap = document.querySelector('.panel-scroll');
   if (wrap) wrap.scrollTop = 0;
-  resetReadingBar();
 }
 
 // ─── Panel detail toggle ──────────────────────────────────────────────────────
@@ -642,12 +646,12 @@ function updateDetailLabel() {
   const saints = document.querySelectorAll('#p-saints .p-saint');
   const count  = saints.length;
   const parts  = [];
-  if (count) parts.push(`${count} COMMEMORATION${count > 1 ? 'S' : ''}`);
+  if (count) parts.push(`${count} commemoration${count > 1 ? 's' : ''}`);
   if (activeMode === 'choir' && choirData && choirData.services) {
     const svcCount = choirData.services.length;
-    parts.push(`${svcCount} SERVICE${svcCount > 1 ? 'S' : ''}`);
+    parts.push(`${svcCount} service${svcCount > 1 ? 's' : ''}`);
   }
-  document.getElementById('p-detail-label').textContent = parts.length ? parts.join(' \u00B7 ') : 'DETAILS';
+  document.getElementById('p-detail-label').textContent = parts.length ? parts.join(', ') : 'Details';
 
   // Phone tap line reads "Settings • 10 Commemorations" — the same words on
   // every service so the drawer is always in the same place under the same name.
@@ -1102,8 +1106,8 @@ async function pickResult(dateStr, svcType) {
 
 async function init() {
   // Panel
-  document.getElementById('btn-close').addEventListener('click', closePanel);
-  initReadingBar();
+  document.getElementById('btn-close').addEventListener('click', () => closePanel());
+  initPrintFooterDate();
   // At a desk, print goes straight to the booklet page: it shows the spreads,
   // carries its own settings, and offers Standard print as a link, so a screen
   // whose only job was to ask "booklet or standard?" was a stop on the way to
@@ -1177,6 +1181,12 @@ async function init() {
   // Keyboard
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    // Close the reader only when no full-screen view sits over it; otherwise
+    // Escape closes that view first, as before.
+    const layered = ['view-panikhida', 'view-settings', 'view-search', 'view-cal',
+      'view-liturgy-variant', 'view-service-text']
+      .some(id => document.getElementById(id)?.classList.contains('visible'));
+    if (!layered && document.getElementById('panel').classList.contains('open')) { closePanel(); return; }
     if (document.getElementById('view-panikhida').classList.contains('visible')) closePanikhidaView();
     if (document.getElementById('view-settings').classList.contains('visible')) closeSettings();
     if (document.getElementById('view-search').classList.contains('visible'))  closeSearch();
@@ -1757,31 +1767,16 @@ async function getEducationModulesVespers() {
   }
 }
 
-/**
- * Phone reading bar (≤640px). The bar holds ‹ Week, the service name and
- * Print; it slides away while you read down and returns the moment you
- * scroll back up, so nothing sits on top of the prayer text. Desktop never
- * sees these classes take effect (the CSS lives in the ≤640px block).
- */
-function initReadingBar() {
-  const panel  = document.getElementById('panel');
-  const scroll = panel && panel.querySelector('.panel-scroll');
-  if (!scroll) return;
-  let lastY = 0;
-  scroll.addEventListener('scroll', () => {
-    const y = scroll.scrollTop;
-    if (y < 56)              panel.classList.remove('bar-away');
-    else if (y > lastY + 6)  panel.classList.add('bar-away');
-    else if (y < lastY - 6)  panel.classList.remove('bar-away');
-    panel.classList.toggle('bar-titled', y > 140);
-    if (Math.abs(y - lastY) > 6 || y < 56) lastY = y;
-  }, { passive: true });
-}
-
-/** A newly opened service starts with the bar showing and untitled. */
-function resetReadingBar() {
-  const panel = document.getElementById('panel');
-  if (panel) panel.classList.remove('bar-away', 'bar-titled');
+/** The print footer repeats the service's date (the first part of the date
+ *  line, before " · Tone…"), so the button says exactly what it will print.
+ *  #p-date is written from several places; one observer keeps them in step. */
+function initPrintFooterDate() {
+  const src = document.getElementById('p-date');
+  const out = document.getElementById('pf-date');
+  if (!src || !out) return;
+  const sync = () => { out.textContent = src.textContent.split(' \u00B7 ')[0].trim(); };
+  new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+  sync();
 }
 
 function setTheme(theme) {

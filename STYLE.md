@@ -53,9 +53,13 @@ The same two inks for a dim nave at Vespers: beeswax on smoked walnut. It applie
 
 Contrast: text 14.9, cinnabar 6.2, iron-gall 8.8.
 
-### Nothing over the prayer
+### Nothing over the prayer; Print is the primary action
 
-On phones the only pinned chrome is the slim reading bar (‹ Week, the service name, Print). It slides away while reading down and returns on scroll up. Do not reintroduce floating buttons, discs or FABs over the text.
+Most people open a service to print it for church, so **Print is the one filled button** (cinnabar, with a printer icon). It sits in a footer pinned to the foot of the reader that says what it will print ("Divine Liturgy, Sunday, November 29"). On a phone it's a full-width button in the thumb zone. The footer is a row of its own after the text, never laid over it.
+
+Closing is a plain × in the head's top-right corner, level with the title, plus Escape and the browser's Back (a phone's back swipe). Long service names split into a title and an italic subtitle so the title never wraps, and Version, Type and Commemorations share one quiet row of links.
+
+Don't reintroduce floating buttons, discs or FABs over the text, or a text breadcrumb ("‹ Week") for closing.
 
 Restraint is part of the brand: two inks and the paper. Do not reintroduce a warm grey for "secondary" text or a gold for rules. If a future layer adds the vestment colour of the day, it replaces `--rule` and `--ink-2` by season; it never adds a third ink alongside them. The board that chose this palette is `front-end/mockups/gladsome-light-palettes-2026-11-29.png`.
 

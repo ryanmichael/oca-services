@@ -212,35 +212,36 @@ describe('Booklet printing', () => {
     await page.close();
   });
 
-  it('INV-7: a phone has a print control at all, in the pinned reading bar', async function () {
+  it('INV-7: a phone has a print control at all: the full-width footer action', async function () {
     if (!chromium) return;
     // It was `display: none` below 768px — printing was absent, not degraded.
-    // Then it was a floating red action bottom-right, which covered the prayer
-    // text. Since 2026-11-29 it is a labelled text control in the slim reading
-    // bar pinned to the top of the panel (spec INV-6).
+    // Since 2026-11-29 printing is the reader's primary action: a filled,
+    // labelled button in the panel footer, full width, in the thumb zone, and
+    // still there after scrolling deep into the service (spec INV-6).
     const page = await browser.newPage(PHONE);
     await openService(page);
-    const ctl = await page.evaluate(() => {
+    const measure = () => page.evaluate(() => {
       const el = document.getElementById('btn-print');
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
-      const bar = el.closest('.panel-top-row');
       return {
-        display: cs.display,
-        barPosition: bar ? getComputedStyle(bar).position : null,
+        display: cs.display, inFooter: !!el.closest('.panel-foot'), bg: cs.backgroundColor,
         w: Math.round(r.width), h: Math.round(r.height),
-        right: Math.round(window.innerWidth - r.right),
-        top: Math.round(r.top),
+        bottom: Math.round(window.innerHeight - r.bottom), vw: window.innerWidth,
         labelled: el.getAttribute('aria-label'),
         labelShown: getComputedStyle(el.querySelector('.btn-print-label')).display !== 'none',
       };
     });
+    const ctl = await measure();
     assert.notEqual(ctl.display, 'none', 'the print control must exist on a phone');
-    assert.equal(ctl.barPosition, 'fixed', 'the reading bar holding it is pinned');
-    assert.ok(ctl.w >= 44 && ctl.h >= 44, `touch target ${ctl.w}x${ctl.h} must clear 44px`);
-    assert.ok(ctl.right >= 0 && ctl.right < 60, `anchored right, got ${ctl.right}`);
-    assert.ok(ctl.top >= 0 && ctl.top < 60, `in the top bar, got top ${ctl.top}`);
+    assert.ok(ctl.inFooter, 'it lives in the reader footer');
+    assert.notEqual(ctl.bg, 'rgba(0, 0, 0, 0)', 'filled: the primary action reads as an action');
+    assert.ok(ctl.w >= ctl.vw * 0.8 && ctl.h >= 44, `full-width touch target, got ${ctl.w}x${ctl.h}`);
+    assert.ok(ctl.bottom >= 0 && ctl.bottom < 40, `anchored to the bottom, got ${ctl.bottom}`);
     assert.ok(ctl.labelled && ctl.labelShown, 'the control says "Print" and has an accessible name');
+    await page.evaluate(() => { document.querySelector('.panel-scroll').scrollTop = 1500; });
+    const deep = await measure();
+    assert.ok(deep.bottom >= 0 && deep.bottom < 40, 'still at hand deep in the service');
     await page.close();
   });
 

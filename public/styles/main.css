@@ -240,31 +240,53 @@ header,
 }
 
 .panel-head {
-  padding: 14px 20px 0;
+  position: relative;                 /* anchors the corner × */
+  padding: 26px 20px 0;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
-.panel-top-row {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 10px;
-}
+/* Close: a plain × in the head's top-right corner, level with the title and
+   aligned to the reading column's right edge. 44px target. */
 .btn-close {
+  position: absolute; z-index: 2;
+  top: 16px; right: max(8px, calc((100% - var(--measure)) / 2 - 12px));
+  width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center;
   background: none; border: none; cursor: pointer;
-  font-size: 17px; color: var(--muted); padding: 0 4px;
-  font-family: 'EB Garamond', serif;
-  transition: color .12s;
+  color: var(--ink-2); transition: color .12s;
 }
-.btn-close:hover { color: var(--rubric); }
+.btn-close:hover, .btn-close:focus-visible { color: var(--rubric); }
+.btn-close svg { display: block; }
+
+/* Print: the primary action, in the reader's footer. A flex row after the
+   scroller, so it takes its own space and never covers the text. */
+.panel-foot {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px max(20px, calc((100% - var(--measure)) / 2));
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+}
+.pf-what { flex: 1; min-width: 0; line-height: 1.3; }
+.pf-svc {
+  display: block; font-family: 'Cinzel', serif; font-weight: 600;
+  font-size: 11.5px; letter-spacing: .14em; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pf-date { display: block; font-family: 'EB Garamond', serif; font-size: 16px; color: var(--ink-2); }
 .btn-print {
-  font-family: 'EB Garamond', serif; font-size: 16px;
-  background: none; border: none; color: var(--ink-2); padding: 1px 0; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--border);
-  text-decoration-thickness: 1px; text-underline-offset: 4px;
-  transition: color .12s, text-decoration-color .12s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 46px; padding: 0 22px;
+  background: var(--rubric); color: var(--surface);
+  border: none; cursor: pointer;
+  font-family: 'Cinzel', serif; font-weight: 600; font-size: 12px; letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: filter .12s;
 }
-.btn-print:hover { color: var(--rubric); text-decoration-color: var(--rubric); }
-.btn-close .bc-m, .ptr-title { display: none; }
-.btn-print-icon { display: none; }
+.btn-print:hover { filter: brightness(.9); }
+.btn-print:focus-visible { outline: 2px solid var(--rubric); outline-offset: 3px; }
+.btn-print-icon { display: block; flex: none; }
+.bpl-m { display: none; }
 
 /* ── VIEW: PRINT ───────────────────────────────────────────────────────────── */
 
@@ -330,23 +352,29 @@ header,
 
 .panel-svc {
   font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; letter-spacing: .12em; color: var(--rubric);
-  margin-bottom: 4px;
+  margin-bottom: 4px; padding-right: 52px;
 }
+.panel-svc-sub {
+  font-family: 'EB Garamond', serif; font-style: italic; font-size: 19px; color: var(--ink-2);
+  margin: -2px 0 6px; padding-right: 52px;
+}
+.panel-svc-sub[hidden] { display: none; }
 .panel-date-str {
   font-family: 'EB Garamond', serif; font-size: 15.5px; font-style: italic; color: var(--ink-2);
 }
 /* Single-line metadata row: SERVICE TEXT: <overlay> • TYPE: <variant>. */
+.panel-meta-line {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px;
+  margin: 12px 0 16px;
+}
 .panel-meta-row {
-  margin-top: 6px;
-  font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .14em;
-  color: var(--muted);
-  text-transform: uppercase;
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+  font-family: 'EB Garamond', serif; font-size: 16px; color: var(--ink-2);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px;
 }
 .panel-meta-row[hidden] { display: none; }
-.panel-meta-row .pmr-label { color: var(--muted); margin-right: 6px; }
-.panel-meta-row .pmr-name  { color: var(--rubric); font-style: normal; }
-.panel-meta-row .pmr-sep   { color: var(--muted); opacity: .6; }
+.panel-meta-row .pmr-label { color: var(--ink-2); margin-right: 4px; }
+.panel-meta-row .pmr-name  { color: var(--text); font-weight: 500; }
+.panel-meta-row .pmr-sep   { display: none !important; }  /* spacing separates them now */
 .panel-meta-row .pmr-sep[hidden],
 .panel-meta-row .pmr-overlay[hidden],
 .panel-meta-row .pmr-type[hidden] { display: none; }
@@ -354,12 +382,12 @@ header,
 .panel-meta-row .pmr-overlay {
   background: none; border: none; padding: 0; cursor: pointer;
   font: inherit; letter-spacing: inherit; color: inherit;
-  text-transform: inherit;
-  border-bottom: 1px dotted var(--muted);
-  transition: color .12s, border-bottom-color .12s;
+  text-decoration: underline; text-decoration-color: var(--border);
+  text-decoration-thickness: 1px; text-underline-offset: 4px;
+  transition: color .12s, text-decoration-color .12s;
 }
 .panel-meta-row .pmr-type:hover,
-.panel-meta-row .pmr-overlay:hover { color: var(--rubric); border-bottom-color: var(--rubric); }
+.panel-meta-row .pmr-overlay:hover { color: var(--rubric); text-decoration-color: var(--rubric); }
 .panel-meta-row .pmr-type:hover .pmr-name,
 .panel-meta-row .pmr-overlay:hover .pmr-name { color: var(--rubric); }
 
@@ -377,18 +405,17 @@ header,
 .st-more-link:hover { color: var(--rubric); }
 /* Panel detail toggle */
 .panel-detail-toggle {
-  display: flex; align-items: center; gap: 8px;
-  margin-top: 10px; padding: 10px 0 12px;
-  cursor: pointer; background: none; border: none;
-  width: 100%; text-align: left;
-  border-top: 1px solid var(--border);
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 0; cursor: pointer; background: none; border: none; text-align: left;
 }
-.panel-detail-toggle:hover .pdt-label { color: var(--text); }
+.panel-detail-toggle:hover .pdt-label { color: var(--rubric); text-decoration-color: var(--rubric); }
 .pdt-label {
-  font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .16em;
-  color: var(--muted); flex: 1;
-  transition: color .15s;
+  font-family: 'EB Garamond', serif; font-size: 16px; color: var(--ink-2);
+  text-decoration: underline; text-decoration-color: var(--border);
+  text-decoration-thickness: 1px; text-underline-offset: 4px;
+  transition: color .15s, text-decoration-color .15s;
 }
+.pdt-icon { display: none !important; }   /* the link opens the drawer; no +/− box */
 .pdt-icon {
   width: 16px; height: 16px;
   border: 1px solid var(--border);
@@ -445,7 +472,7 @@ header,
   text-transform: uppercase; margin-left: 8px; font-weight: 400;
 }
 body.dev-mode .src-tag { display: inline; }
-@media print { .src-tag { display: none !important; } }
+@media print { .src-tag { display: none !important; } .panel-foot, .btn-close { display: none !important; } }
 
 .panel-scroll { display: contents; }
 .panel-body { flex: 1; overflow-y: auto; padding: 24px max(22px, calc((100% - var(--measure)) / 2)) 48px; }
@@ -834,10 +861,7 @@ body.dev-mode .src-tag { display: inline; }
   .center-bar { padding: 10px 16px; }
   .bar-btn { min-height: 44px; font-size: 17px; }
   .service-list-body { padding: 20px 16px 80px; }
-  .panel-head { padding: 12px 16px 0; }
-  /* Print sits in the panel's top row as a text link here; at ≤640px the row
-     becomes the reading bar (see below). The old floating red action and
-     frosted ✕ disc covered the prayer text and are gone (2026-11-29). */
+  .panel-head { padding: 18px 16px 0; }
   .svc-row { padding: 11px 12px; }
   /* The row is the link; a hairline chevron replaces "VIEW →" on every row. */
   .svc-row .arrow { opacity: 1; font-size: 0; letter-spacing: 0; }
@@ -944,47 +968,31 @@ body.dev-mode .src-tag { display: inline; }
   .panel-inner { width: 100%; }
 
   /* The wrapper scrolls and the head (title, date, version, commemorations)
-     flows away with the text. One slim reading bar stays: ‹ Week, the
-     service name once the head is gone, and Print. It slides up out of the
-     way while you read down and returns as soon as you scroll back up
-     (initReadingBar in app.js), so nothing ever sits on top of the prayer. */
+     flows away with the text, × included; the phone's back swipe closes the
+     reader from anywhere. The print footer is the one fixed row: a flex row
+     after the scroller, so it takes its own height and never covers text.
+     (2026-11-29: replaces the top reading bar, and before it the floating
+     ✕ disc and red print FAB that sat over the prayer.) */
   .panel-scroll { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .panel-body { flex: none; overflow: visible; padding: 20px 20px 72px; }
-  .panel-head { padding: 62px 16px 0; }
-  .panel-top-row {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10; margin: 0;
-    height: 48px; padding: 0 6px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--surface); border-bottom: 1px solid var(--rule);
-    transition: transform .22s ease;
-  }
-  .panel.bar-away .panel-top-row { transform: translateY(-100%); }
-  .btn-close, .btn-print {
-    min-width: 44px; height: 44px; padding: 0 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'EB Garamond', serif; font-size: 17px; color: var(--ink-2);
-    background: none; border: none; text-decoration: none;
-  }
-  .btn-close .bc-x { display: none; }
-  .btn-close .bc-m { display: inline; }
-  .btn-print-label { display: inline; }
-  .btn-print-icon  { display: none; }
-  .ptr-title {
-    display: block; flex: 1; min-width: 0; text-align: center;
-    font-family: 'Cinzel', serif; font-size: 11.5px; letter-spacing: .16em; color: var(--rubric);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    opacity: 0; transition: opacity .2s;
-  }
-  .panel.bar-titled .ptr-title { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .panel-top-row, .ptr-title { transition: none; } }
+  .panel-body { flex: none; overflow: visible; padding: 20px 20px 32px; }
+  .panel-head { padding: 18px 16px 0; }
+  .btn-close { top: 8px; right: 6px; }
+  .panel-svc-sub { display: none !important; }   /* the drawer carries it as LITURGY */
+  .panel-meta-line { display: block; margin: 0; }
+  .panel-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .pf-what { display: none; }
+  .btn-print { flex: 1; min-height: 48px; }
+  .bpl-d { display: none; }
+  .bpl-m { display: inline; }
   /* Progressive disclosure: three rows — short title, date, one tap line
      ("Settings • N Commemorations") — and everything else in the drawer. */
   .panel-svc { display: none; }
-  .panel-svc-short { display: block; font-size: 15px; line-height: 1.5; }
-  .panel-date-str { font-size: 15px; line-height: 1.4; }
+  .panel-svc-short { display: block; font-size: 15px; line-height: 1.5; padding-right: 48px; }
+  .panel-date-str { font-size: 15px; line-height: 1.4; padding-right: 48px; }
   .panel-meta-row { display: none; }
 
   .panel-detail-toggle {
+    display: flex; align-items: center; width: 100%;
     margin-top: 4px; min-height: 44px; padding: 6px 0;
     border-top: none; gap: 10px;
   }

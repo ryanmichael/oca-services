@@ -63,33 +63,29 @@
              scrolls) and the scroll container on phones (head flows away). -->
         <div class="panel-scroll">
         <div class="panel-head">
-          <div class="panel-top-row">
-            <button class="btn-close" id="btn-close" aria-label="Close and return to the week"><span class="bc-x">✕</span><span class="bc-m">‹ Week</span></button>
-            <!-- Phones: the service name rides in the reading bar once the head
-                 has scrolled away. Hidden on wider screens. -->
-            <span class="ptr-title" id="p-bar-title" aria-hidden="true"></span>
-            <button class="btn-print" id="btn-print" aria-label="Print this service">
-              <span class="btn-print-label">Print</span>
-              <svg class="btn-print-icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
+          <!-- Close: a plain × in the head's top-right corner, level with the
+               title. Escape and the browser's Back (or a phone's back swipe)
+               close the reader too. Print lives in the footer. -->
+          <button class="btn-close" id="btn-close" aria-label="Close this service" title="Close (Esc)">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
           <div class="panel-svc" id="p-svc">GREAT VESPERS</div>
+          <!-- Desktop: the part of the title after the em-dash, as a subtitle
+               ("Liturgy of St. John Chrysostom"), so the title never wraps. -->
+          <div class="panel-svc-sub" id="p-svc-sub" hidden></div>
           <!-- Phones show the part of the title before the em-dash; the rest
                moves into the details drawer as the LITURGY row. -->
           <div class="panel-svc panel-svc-short" id="p-svc-short">GREAT VESPERS</div>
           <div class="panel-date-str" id="p-date"></div>
+          <div class="panel-meta-line">
           <div class="panel-meta-row" id="p-meta-row" hidden>
             <button class="pmr-overlay" id="p-meta-overlay-btn" hidden>
-              <span class="pmr-label">VERSION:</span>
+              <span class="pmr-label">Version:</span>
               <span class="pmr-name" id="p-meta-overlay-name"></span>
             </button>
             <span class="pmr-sep" id="p-meta-sep" hidden>•</span>
             <button class="pmr-type" id="p-meta-type-btn" hidden>
-              <span class="pmr-label">TYPE:</span>
+              <span class="pmr-label">Type:</span>
               <span class="pmr-name" id="p-meta-type-name"></span>
             </button>
           </div>
@@ -110,6 +106,7 @@
               </svg>
             </span>
           </button>
+          </div><!-- end .panel-meta-line -->
 
           <div class="panel-detail-body" id="p-detail-body">
             <div class="panel-detail-body-inner">
@@ -151,6 +148,25 @@
           <div class="panel-loading">Loading…</div>
         </div>
         </div><!-- end .panel-scroll -->
+        <!-- The primary action. Most people open a service to print it for
+             church, so Print is the one filled button, pinned to the foot of
+             the reader and naming what it will print. It reserves its own
+             space (a flex row after the scroller), so it never covers text.
+             Desktop opens the booklet; phones print directly. -->
+        <div class="panel-foot">
+          <div class="pf-what">
+            <span class="pf-svc" id="pf-svc"></span>
+            <span class="pf-date" id="pf-date"></span>
+          </div>
+          <button class="btn-print" id="btn-print" aria-label="Print this service">
+            <svg class="btn-print-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <span class="btn-print-label"><span class="bpl-d">Print booklet</span><span class="bpl-m">Print</span></span>
+          </button>
+        </div>
       </div>
     </aside>
 

@@ -9,7 +9,7 @@ const { test, expect } = require('@playwright/test');
 // demand WebKit, which is not installed here).
 test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
 
-test('phone: mobile rules apply; close and print are 44px targets in the reading bar', async ({ page }) => {
+test('phone: mobile rules apply; print is a full-width footer action, close a 44px × in the head', async ({ page }) => {
   await page.goto('/');
 
   const firstRow = page.locator('.svc-row:not(.dimmed)').first();
@@ -21,33 +21,37 @@ test('phone: mobile rules apply; close and print are 44px targets in the reading
   // Header padding is the canary for the whole ≤767px block being parsed.
   await expect(page.locator('header')).toHaveCSS('padding-left', '16px');
 
-  // Print used to be `display: none` here, so a phone could not print at all;
-  // then it was a floating red action that sat on top of the prayer text.
-  // Since 2026-11-29 it is a text link in the slim reading bar at the top.
-  // Wait for the panel's slide-in transform to settle first — it is the
-  // containing block for the fixed bar, so measuring mid-transition reports
-  // it off-screen. (round 4, 2026-10-10)
+  // Print history on phones: `display: none` (absent), then a floating red
+  // FAB over the text, then a link in a top bar. Since 2026-11-29 it is the
+  // primary action: a full-width filled button in the panel footer, in the
+  // thumb zone. Wait for the panel's slide-in transform to settle first, or
+  // the boxes measure mid-transition (round 4, 2026-10-10).
   await page.waitForFunction(() => {
     const t = getComputedStyle(document.getElementById('panel')).transform;
     return t === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(t);
   }, null, { timeout: 8000 });
 
-  await expect(page.locator('#btn-print')).toBeVisible();
-  const fab = await page.locator('#btn-print').boundingBox();
-  expect(fab.width).toBeGreaterThanOrEqual(44);
-  expect(fab.height).toBeGreaterThanOrEqual(44);
+  const print = page.locator('#btn-print');
+  await expect(print).toBeVisible();
+  expect((await print.innerText()).trim()).toMatch(/^print$/i);   // visible label; phones print directly, not a booklet
+  const pb = await print.boundingBox();
   const vp = page.viewportSize();
-  expect(vp.width - (fab.x + fab.width)).toBeLessThan(60);   // anchored right
-  expect(fab.y).toBeLessThan(60);                            // in the top bar
+  expect(pb.height).toBeGreaterThanOrEqual(44);
+  expect(pb.width).toBeGreaterThan(vp.width * 0.8);           // full width
+  expect(vp.height - (pb.y + pb.height)).toBeLessThan(40);    // anchored to the bottom
 
-  // At rest the bar covers nothing: the head starts below it.
-  const bar  = await page.locator('.panel-top-row').boundingBox();
-  const head = await page.locator('#p-svc-short').boundingBox();
-  expect(head.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  // The footer takes its own space: the scrolling text ends where it begins,
+  // so the button never sits over the prayer.
+  const gap = await page.evaluate(() =>
+    document.querySelector('.panel-foot').getBoundingClientRect().top
+    - document.querySelector('.panel-scroll').getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(0);
 
   const close = await page.locator('#btn-close').boundingBox();
   expect(close.width).toBeGreaterThanOrEqual(44);
   expect(close.height).toBeGreaterThanOrEqual(44);
+  expect(vp.width - (close.x + close.width)).toBeLessThan(20); // top-right corner
+  expect(close.y).toBeLessThan(40);
 
   // Reading text is scaled up for the phone, with a tighter leading than desktop.
   await expect(page.locator('#p-body .prayer').first()).toHaveCSS('font-size', '22px');
@@ -60,7 +64,7 @@ test('phone: mobile rules apply; close and print are 44px targets in the reading
   expect(overflow).toBe(0);
 });
 
-test('phone: the head scrolls away; the reading bar hides going down and returns going up', async ({ page }) => {
+test('phone: the head and × scroll away, Print stays, and Back closes the reader', async ({ page }) => {
   await page.goto('/');
   const firstRow = page.locator('.svc-row:not(.dimmed)').first();
   await expect(firstRow).toBeVisible({ timeout: 15_000 });
@@ -68,42 +72,29 @@ test('phone: the head scrolls away; the reading bar hides going down and returns
   await expect(page.locator('#p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
 
   const title = page.locator('#p-svc-short');
+  const close = page.locator('#btn-close');
+  const print = page.locator('#btn-print');
   await expect(title).toBeInViewport();
 
   await page.evaluate(() => { document.querySelector('.panel-scroll').scrollTop = 1200; });
 
-  // The title (and with it the whole head) has left the screen, and the bar
-  // has slid away so nothing sits over the text while reading down…
+  // Deep in the service the head, × included, has scrolled away with the
+  // text; the print action is still right there.
   await expect(title).not.toBeInViewport();
-  await expect(page.locator('#panel')).toHaveClass(/bar-away/);
-  const close = page.locator('#btn-close');
   await expect(close).not.toBeInViewport();
+  await expect(print).toBeInViewport();
 
-  // …but one small scroll back up brings it back, full size, carrying the
-  // service name; someone deep in the service can still close or print.
-  await page.evaluate(() => { document.querySelector('.panel-scroll').scrollTop = 1100; });
-  await expect(page.locator('#panel')).not.toHaveClass(/bar-away/);
-  // Measure only once the bar has finished sliding back in: mid-transition
-  // the transform leaves its box a sub-pixel short (43.9999998px), which
-  // failed the 44px check about 1 run in 4 under parallel load.
-  await page.waitForFunction(() => {
-    const t = getComputedStyle(document.querySelector('.panel-top-row')).transform;
-    return t === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(t);
-  }, null, { timeout: 5000 });
-  await expect(close).toBeInViewport();
-  const box = await close.boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator('#btn-print')).toBeInViewport();
-  await expect(page.locator('#p-bar-title')).toHaveCSS('opacity', '1');
-
-  await close.click();
+  // The phone's Back (swipe or button) closes the reader from anywhere.
+  await page.goBack();
   await expect(page.locator('#panel')).not.toHaveClass(/open/);
 
-  // Reopening a service starts back at the top, not at the old scroll offset.
+  // Reopening starts back at the top, × in reach, and the × closes it.
   await firstRow.click();
   await expect(page.locator('#p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
   await expect(title).toBeInViewport();
+  await expect(close).toBeInViewport();
+  await close.click();
+  await expect(page.locator('#panel')).not.toHaveClass(/open/);
 });
 
 test('phone: calendar close bar stays on screen below a full week list', async ({ page }) => {

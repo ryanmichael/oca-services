@@ -139,4 +139,21 @@ describe('Feature contract: weekday LIC Theotokion when the saint has no doxasti
         `${date}: single LIC doxology must carry the Glory half`);
     }
   });
+
+  it('INV-7: 12-02 eve (Zephaniah) — no Theotokion in the Glory slot; Glory/Now over the week-tone Theotokion', async () => {
+    // Row 9495, a penitential Theotokion ("…O most pure one"), sat at order=0
+    // and sang under "Glory…" credited to Zephaniah, then a second Theotokion
+    // at "Now and ever…". Tyler 11-30 packet: "Glory…now and ever…in the tone
+    // of the week" -> Dogmaticon Tone 1 "The stormy sea…". Re-keyed
+    // 2026-11-30 (alternative-set); this pins the shape for every parish.
+    const lic = sec((await vespers('2026-12-02')).blocks, 'Lord, I Have Cried');
+    const dox = lic.filter(b => b.type === 'doxology');
+    assert.equal(dox.length, 1, 'one doxology');
+    assert.match(dox[0].text, /^Glory to the Father.*now and ever/i, 'carrying both halves');
+    const after = lic.slice(lic.indexOf(dox[0]) + 1).filter(b => b.type === 'hymn');
+    assert.equal(after.length, 1);
+    assert.equal(after[0].tone, 1);
+    assert.match(after[0].text, /^The stormy sea of my transgressions/);
+    assert.ok(!lic.some(b => /abyss of many offenses/.test(b.text || '')), 'the alternative Theotokion is not sung');
+  });
 });

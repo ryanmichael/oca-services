@@ -1,0 +1,779 @@
+{
+  "_about": [
+    "N17 triage (2026-11-30): every untagged order=0 lordICall row whose block was parsed as a multi-set",
+    "(the commemoration also has alternative-set or stavrotheotokion rows). verdict \"doxastikon\" = the saint's",
+    "own Glory, left alone. verdict \"theotokion\" = mis-keyed; moved to a free order and tagged",
+    "alternative-set (the 12-02 Zephaniah precedent, 8448fef), so order=0 is empty and the weekday branch",
+    "in for-date.js sings one combined \"Glory… now and ever…\". Revert one row with:",
+    "  UPDATE stichera SET \"order\"=0, group_role=NULL WHERE id=<id>;",
+    "Read by audit/rules/D-structure/D26-multiset-lic-glory-triaged.js: a row in this population that is not",
+    "listed here as \"doxastikon\" fails the audit until someone reads it and adds it."
+  ],
+  "rows": [
+    {
+      "id": 8283,
+      "commemorationId": 105,
+      "date": "01-15",
+      "title": "Venerable Paul of Thebes",
+      "incipit": "Thou didst reject the world and all that is in it, taking up the Gospe",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8291,
+      "commemorationId": 112,
+      "date": "01-16",
+      "title": "Veneration of the Precious Chains of the Holy and All-Glorio",
+      "incipit": "Today Peter, the rock of faith, the foundation of the church, appoints",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8316,
+      "commemorationId": 165,
+      "date": "01-22",
+      "title": "Apostle Timothy of the Seventy",
+      "incipit": "Thou wast forechosen by God to be the disciple of the wise Paul, learn",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8332,
+      "commemorationId": 214,
+      "date": "01-28",
+      "title": "Venerable Ephraim the Syrian",
+      "incipit": "Wisely turning from the burdens of this life, ever-memorable Ephraim, ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8340,
+      "commemorationId": 220,
+      "date": "01-29",
+      "title": "Translation of the relics of the Hieromartyr Ignatius, the G",
+      "incipit": "God-bearing Ignatius, thou didst soar on high to Christ Whom thou dids",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8350,
+      "commemorationId": 239,
+      "date": "01-31",
+      "title": "Holy Wonderworkers and Unmercenaries Cyrus and John, and tho",
+      "incipit": "The pair of martyrs, miracle-working Cyrus and John, shine on us today",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8374,
+      "commemorationId": 276,
+      "date": "02-05",
+      "title": "Afterfeast of the Meeting of our Lord in the Temple",
+      "incipit": "Take pity, O Sovereign-Lady, * upon me who am brought low by the assau",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Take pity, O Sovereign-Lady…\"); the Menaion prints it under \"Glory… now and ever…\" for St Agatha",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 9,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8403,
+      "commemorationId": 291,
+      "date": "02-07",
+      "title": "Afterfeast of the Meeting of our Lord in the Temple",
+      "incipit": "From the sea-monster’s belly of wicked sin * do thou lead me up, O Sov",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"…do thou lead me up, O Sovereign Lady…\"); not canon material — the Jonah image is addressed to her",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8604,
+      "commemorationId": 1020,
+      "date": "05-20",
+      "title": "Unmercenary Physician Thallelaios at Aegae in Cilicia and hi",
+      "incipit": "Tens of thousands of times have I promised * to repent of mine offense",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Tens of thousands of times have I promised… O most pure one\"); same text on 1030, 1158, 2452",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8612,
+      "commemorationId": 1030,
+      "date": "05-22",
+      "title": "Martyr Basiliscus, Bishop of Comana",
+      "incipit": "Tens of thousands of times have I promised * to repent of mine offense",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Tens of thousands of times have I promised… O most pure one\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8620,
+      "commemorationId": 1034,
+      "date": "05-23",
+      "title": "Saint Michael the Confessor, Bishop of Synnada",
+      "incipit": "That I may magnify thee * with joyful voice, O pure one, * and glorify",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"That I may magnify thee… O pure one… O divine Bride\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8624,
+      "commemorationId": 1041,
+      "date": "05-24",
+      "title": "Venerable Simeon Stylites the Younger of Wonderful Mountain",
+      "incipit": "O right wondrous father, thou hast been shown to be a goodly offspring",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8632,
+      "commemorationId": 1055,
+      "date": "05-27",
+      "title": "Hieromartyr Therapon, Bishop of Sardis",
+      "incipit": "My thoughts are impure, * and my lips are false, * all my works are de",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"…O Virgin Sovereign Lady, entreat the Lord, thy Son…\"); compunctionate, but addressed to her",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 4,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8639,
+      "commemorationId": 1081,
+      "date": "05-30",
+      "title": "Memorial Saturday",
+      "incipit": "Having stumbled through my corrupt character, I lie prostrate, * yet d",
+      "verdict": "theotokion",
+      "evidence": "Theotokion + Stavrotheotokion glued into one row (\"…O Ever-virgin Mother and Theotokos. Standing before the Cross…\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 7,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8648,
+      "commemorationId": 1083,
+      "date": "05-31",
+      "title": "Holy Pentecost",
+      "incipit": "Having fallen headlong because of my corrupt character, I lie prostrat",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"…to thy tranquility, O Virgin… O Ever-virgin Mother of God\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 9,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8656,
+      "commemorationId": 1100,
+      "date": "06-03",
+      "title": "Martyr Lucillian and those who suffered with him at Byzantiu",
+      "incipit": "Woe is me! What shall I do? * For I have defiled My mind, soul and bod",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Woe is me! What shall I do?… grant me forgiveness, O all-immaculate one!\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8666,
+      "commemorationId": 1118,
+      "date": "06-05",
+      "title": "Hieromartyr Dorotheus, Bishop of Tyre",
+      "incipit": "My thoughts are impure, and my lips are false, all my works are defile",
+      "verdict": "theotokion",
+      "evidence": "Truncated copy of the 8632 Theotokion (\"…all my works are defiled. What,\") — ends mid-sentence",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 4,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8682,
+      "commemorationId": 1158,
+      "date": "06-10",
+      "title": "Hieromartyr Timothy, Bishop of Prusa",
+      "incipit": "Tens of thousands of times have I promised * to repent of mine offense",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Tens of thousands of times have I promised… O most pure one\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8696,
+      "commemorationId": 1222,
+      "date": "06-17",
+      "title": "Martyrs Manuel, Sabel, and Ismael, of Persia",
+      "incipit": "The glorious martyrs desired Thee, Word of God, with singleness of min",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8724,
+      "commemorationId": 1237,
+      "date": "06-20",
+      "title": "Hieromartyr Methodius, Bishop of Patara",
+      "incipit": "O Lady, take pity on me * who am bowed down beneath the assaults of th",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"O Lady, take pity on me…\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 9,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8743,
+      "commemorationId": 1285,
+      "date": "06-26",
+      "title": "Saint David of Thessaloniki",
+      "incipit": "O venerable father, word of thy corrections hath gone forth into all t",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8752,
+      "commemorationId": 1292,
+      "date": "06-27",
+      "title": "Saint Sampson the Hospitable of Constantinople",
+      "incipit": "Woe is me! What shall I do? * For I have defiled My mind, soul and bod",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Woe is me! What shall I do?… O all-immaculate one!\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 6,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 8756,
+      "commemorationId": 1298,
+      "date": "06-28",
+      "title": "Translation of the Relics of the holy and wonderworking Unme",
+      "incipit": "Two martyrs have shone forth upon us today, healing the pangs of our s",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8766,
+      "commemorationId": 1313,
+      "date": "07-01",
+      "title": "Holy Wonderworking Unmercenary Physicians Cosmas and Damian ",
+      "incipit": "Boundless is the grace of the saints, which they have received from Ch",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8772,
+      "commemorationId": 1319,
+      "date": "07-02",
+      "title": "Saint John [Maximovitch], Archbishop of Shanghai and San Fra",
+      "incipit": "When the winds of contrary doctrines blew and storms of heresies rose ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8788,
+      "commemorationId": 1339,
+      "date": "07-04",
+      "title": "Finding of the relics of Venerable Maximus the Greek  (July ",
+      "incipit": "Relieving ailments with the grace of the Spirit, thou dost drive away ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8844,
+      "commemorationId": 1436,
+      "date": "07-17",
+      "title": "Great Martyr Marina (Margaret) of Antioch",
+      "incipit": "Let us listen to the praise of the holy virgin who, having kept her la",
+      "verdict": "doxastikon",
+      "evidence": "Praise of the virgin martyr Marina (\"let us listen to the praise of the holy virgin…\") — hers"
+    },
+    {
+      "id": 8859,
+      "commemorationId": 1469,
+      "date": "07-22",
+      "title": "Myrrhbearer and Equal of the Apostles Mary Magdalene",
+      "incipit": "Mary Magdalene, thou wast the first to behold the Resurrection of Him ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 8899,
+      "commemorationId": 1545,
+      "date": "08-02",
+      "title": "Translation of the relics of the Protomartyr and Archdeacon ",
+      "incipit": "Apostle Stephen, thou wast shown to be first among martyrs and deacons",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9016,
+      "commemorationId": 1736,
+      "date": "08-26",
+      "title": "Martyrs Adrian and Natalia and 23 companions, of Nicomedia",
+      "incipit": "Holy pair, elect of the Lord! Eminent union blest by God! Longed-for c",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9024,
+      "commemorationId": 1742,
+      "date": "08-27",
+      "title": "Venerable Pimen the Great",
+      "incipit": "The sound of thy teachings has gone out into all the earth, venerable ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9039,
+      "commemorationId": 1760,
+      "date": "08-30",
+      "title": "Saint Alexander, Patriarch of Constantinople",
+      "incipit": "Again Herodius raves with raging lust. Dance of deceit; feast of murde",
+      "verdict": "doxastikon",
+      "evidence": "Beheading of the Forerunner doxastikon on Alexander's comm — CORRECT: reference/orders/2026-0830 appoints \"Glory… Forerunner, Tone 6\" (afterfeast)"
+    },
+    {
+      "id": 9063,
+      "commemorationId": 1793,
+      "date": "09-03",
+      "title": "Hieromartyr Anthimus, Bishop of Nicomedia and those with him",
+      "incipit": "Blessed Anthimus, thou wast a most obedient priest: The ultimate call ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9075,
+      "commemorationId": 1802,
+      "date": "09-04",
+      "title": "Martyr Gorazd of Prague, Bohemia and Moravo-Cilezsk",
+      "incipit": "Like a stairway ascending on high, the Church hath acquired thy strugg",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9084,
+      "commemorationId": 1815,
+      "date": "09-05",
+      "title": "Holy Prophet Zachariah and Righteous Elizabeth, parents of S",
+      "incipit": "Truly arrayed in the vestments of the priesthood of the law, thou dids",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9179,
+      "commemorationId": 1972,
+      "date": "09-24",
+      "title": "Protomartyr and Equal of the Apostles Thekla",
+      "incipit": "In thine athletic struggles thou didst trample the enemy underfoot, O ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9188,
+      "commemorationId": 1992,
+      "date": "09-27",
+      "title": "Martyr Callistratus and 49 companions",
+      "incipit": "Before the time of thy precious Cross, death was fearful to men! After",
+      "verdict": "doxastikon",
+      "evidence": "Martyric hymn to Christ ending \"By his prayers, O Christ\" — the martyr's"
+    },
+    {
+      "id": 9193,
+      "commemorationId": 2013,
+      "date": "09-30",
+      "title": "Hieromartyr Gregory, Bishop of Greater Armenia, Equal of the",
+      "incipit": "Who can recount the victories of thy virtues as is meet? What mouth ca",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9201,
+      "commemorationId": 2027,
+      "date": "10-02",
+      "title": "Hieromartyr Cyprian, Virgin Martyr Justina, and Martyr Theoc",
+      "incipit": "Most blessed Cyprian, thou didst turn aside indeed from the falsehood ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9212,
+      "commemorationId": 2033,
+      "date": "10-03",
+      "title": "Hieromartyr Dionysius the Areopagite, Bishop of Athens",
+      "incipit": "Come, let us the faithful praise the annual celebration of the hierarc",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9221,
+      "commemorationId": 2038,
+      "date": "10-04",
+      "title": "Hieromartyr Hierotheus, Bishop of Athens",
+      "incipit": "When thou wast present at the Mother of God’s divine dormition, O bles",
+      "verdict": "doxastikon",
+      "evidence": "Hierotheus was present at the Dormition — his own doxastikon, not a Theotokion"
+    },
+    {
+      "id": 9226,
+      "commemorationId": 2063,
+      "date": "10-07",
+      "title": "Martyrs Sergius and Bacchus in Syria",
+      "incipit": "Radiant and twofold is the effulgence of the martyrs Sergius and Bacch",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9235,
+      "commemorationId": 2072,
+      "date": "10-08",
+      "title": "Venerable Pelagia the Penitent",
+      "incipit": "Where sin increased, as the Apostle teaches, grace abounded much more,",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9240,
+      "commemorationId": 2087,
+      "date": "10-10",
+      "title": "Martyrs Eulampius and Eulampia, at Nicomedia, and 200 Martyr",
+      "incipit": "Since the likeness of thy names was combined with fraternal love, and ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9262,
+      "commemorationId": 2123,
+      "date": "10-14",
+      "title": "Martyrs Gervasius, Nazarius, Protasius, and Celsus of Milan",
+      "incipit": "Let us praise Nazarius, Gervase, Protase and Celsius, the reason-endow",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9270,
+      "commemorationId": 2127,
+      "date": "10-15",
+      "title": "Venerable Euthymius the New of Thessalonica, and Monk of Mou",
+      "incipit": "The sound of thy teachings has gone out into all the earth, venerable ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9279,
+      "commemorationId": 2134,
+      "date": "10-16",
+      "title": "Martyr Longinus the Centurion, who stood at the Cross of the",
+      "incipit": "Longinus the Centurian saw the Temple torn asunder at thy passion, O C",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9293,
+      "commemorationId": 2166,
+      "date": "10-21",
+      "title": "Venerable Hilarion the Great",
+      "incipit": "Bearing the wisdom of perfection from thy youth, and taking upon thyse",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9310,
+      "commemorationId": 2191,
+      "date": "10-24",
+      "title": "Martyr Arethas and 4,299 Martyrs with him",
+      "incipit": "Today with unity of mind and with hymns, faithful, let us honor the gl",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9340,
+      "commemorationId": 2238,
+      "date": "10-30",
+      "title": "Hieromartyr Zenobios and his sister Zenobia, of Aegæ in Cili",
+      "incipit": "Come, lovers of the martyrs! Let us clap our hands today and form a ch",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9705,
+      "commemorationId": 2256,
+      "date": "11-01",
+      "title": "Holy Wonderworkers and Unmercenaries Cosmas and Damian of Me",
+      "incipit": "Boundless is the grace the saints have received from Christ! Therefore",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9348,
+      "commemorationId": 2273,
+      "date": "11-04",
+      "title": "Hieromartyr Seraphim (Samoilovich), Archbishop of Uglich",
+      "incipit": "O venerable father, the sound of thy corrections hath gone forth into ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9364,
+      "commemorationId": 2284,
+      "date": "11-06",
+      "title": "Saint Paul the Confessor, Archbishop of Constantinople",
+      "incipit": "Clothed in the vestments of a bishop, venerable Father, thou didst imi",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9382,
+      "commemorationId": 2319,
+      "date": "11-11",
+      "title": "Martyr Menas of Egypt",
+      "incipit": "Again the yearly memorial of the beacons of the world has dawned: Menn",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9394,
+      "commemorationId": 2342,
+      "date": "11-15",
+      "title": "Holy Martyrs and Confessors Gurias, Samonas, and Habibus, of",
+      "incipit": "Edessa rejoiceth, for it hath been enriched by the shrine of the holy ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9406,
+      "commemorationId": 2357,
+      "date": "11-18",
+      "title": "Martyr Platon of Ancyra",
+      "incipit": "The victories of thy martyr are awesome and glorious, Lord! For imitat",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9446,
+      "commemorationId": 2412,
+      "date": "11-26",
+      "title": "Venerable Alypius the Stylite of Adrianopolis",
+      "incipit": "Rejoice, O bush unburnt! * Rejoice, thou who alone hast given birth * ",
+      "verdict": "theotokion",
+      "evidence": "Theotokion — a chairetismos (\"Rejoice, O bush unburnt! Rejoice, thou who alone hast given birth…\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 6,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 9450,
+      "commemorationId": 2418,
+      "date": "11-27",
+      "title": "Greatmartyr James the Persian",
+      "incipit": "Thou didst astonish all in thy bearing of tortures, O James; for thou ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9460,
+      "commemorationId": 2428,
+      "date": "11-28",
+      "title": "Monastic Martyr and Confessor Stephen the New",
+      "incipit": "Like the great prophet Samuel, Stephen, thou wast dedicated to God whi",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9486,
+      "commemorationId": 2452,
+      "date": "12-02",
+      "title": "Prophet Habakkuk",
+      "incipit": "Tens of thousands of times have I promised * to repent of mine offense",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"Tens of thousands of times have I promised… O most pure one\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 9,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 9510,
+      "commemorationId": 2510,
+      "date": "12-11",
+      "title": "Venerable Daniel the Stylite of Constantinople",
+      "incipit": ", the composition of the Studite: Having made good the talent entruste",
+      "verdict": "doxastikon",
+      "evidence": "Daniel the Stylite's doxastikon; text opens with a scraped rubric fragment \", the composition of the Studite:\" (separate defect, follow-up)"
+    },
+    {
+      "id": 9518,
+      "commemorationId": 2515,
+      "date": "12-12",
+      "title": "Saint Mardarije (Uskokovic) of Libertyville",
+      "incipit": "Venerable Father Spiridon, blessed and wise, for the sake of the love ",
+      "verdict": "doxastikon",
+      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
+    },
+    {
+      "id": 9521,
+      "commemorationId": 2541,
+      "date": "12-16",
+      "title": "Prophet Haggai",
+      "incipit": "Woe is him who hath angered his God! and woe is me for I ever abide in",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"…O Virgin and Lady; help me… entreat thy Son and Creator\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 4,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 9540,
+      "commemorationId": 2551,
+      "date": "12-18",
+      "title": "Martyr Sebastian at Rome, and his companions",
+      "incipit": "In thy womb * thou didst bear Christ, * the Fire of the divinity, O al",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"In thy womb thou didst bear Christ… O all-pure one\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 9,
+          "groupRole": "alternative-set"
+        }
+      }
+    },
+    {
+      "id": 9548,
+      "commemorationId": 2559,
+      "date": "12-19",
+      "title": "Martyr Boniface at Tarsus in Cilicia, and Righteous Aglaϊa o",
+      "incipit": "I lie upon the bed of despondency, O all-immaculate one, * and pass my",
+      "verdict": "theotokion",
+      "evidence": "Theotokion (\"I lie upon the bed of despondency, O all-immaculate one… O Theotokos\")",
+      "fix": {
+        "from": {
+          "order": 0,
+          "groupRole": null
+        },
+        "to": {
+          "order": 8,
+          "groupRole": "alternative-set"
+        }
+      }
+    }
+  ]
+}

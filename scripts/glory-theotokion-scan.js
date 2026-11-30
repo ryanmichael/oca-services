@@ -147,4 +147,7 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+
+// Shared with audit/rules/D-structure/D26-multiset-lic-glory-triaged.js.
+module.exports = { ADDRESSES_THEOTOKOS };

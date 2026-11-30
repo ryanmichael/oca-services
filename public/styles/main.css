@@ -17,12 +17,15 @@
      with the type on wide screens, so a bigger page gets bigger type rather
      than wider margins. */
   --measure: 544px;
-  /* The reading panel hugs its column plus a book gutter each side, never
-     more than 70% of the window. It used to be a flat 70vw, which centred
-     the column in ~180px of empty margin on a laptop; the width it no longer
-     needs goes to the week list. Phones (<=640px) force full width. */
-  --gutter: 56px;
-  --panel-w: min(70vw, calc(var(--measure) + 2 * var(--gutter)));
+  /* Sidebar + reader. With a service open the week list is a sidebar of
+     ~400px and the reading panel takes the rest of the app width, its text
+     held to --measure and centred. The app stops growing at --app-max, so a
+     big monitor shows the laptop layout centred rather than ever-wider
+     margins. (Was a flat 70vw panel, then a panel hugging its column, which
+     left the list far too wide.) Phones (<=640px) force a full-width panel. */
+  --app-max: 1440px;
+  --sidebar: clamp(260px, 28vw, 400px);
+  --panel-w: calc(min(100vw, var(--app-max)) - var(--sidebar));
 }
 
 /* Lamplight: the evening reading theme, for a dim nave at Vespers.
@@ -169,9 +172,7 @@ header,
 /* ── SERVICE LIST ── */
 .service-list-body { padding: 28px 32px 60px; }
 #service-list { max-width: 720px; }
-/* With a service open the list is the sidebar beside a width-fitted reading
-   panel; let it fill its column so no gap opens between them. */
-.layout:has(.panel.open) #service-list { max-width: none; }
+
 .date-block { margin-bottom: 32px; }
 
 .date-heading {
@@ -788,7 +789,7 @@ body.dev-mode .src-tag { display: inline; }
    (34em of the prayer size). Everything in the service text scales together
    so rubrics, verses and speaker labels keep their proportion to the prayer. */
 @media (min-width: 1280px) {
-  :root { --measure: 646px; }
+  :root { --measure: 720px; }  /* ~38em of 19px: a full book line */
   .prayer         { font-size: 19px; line-height: 1.8; }
   .prayer.compact { font-size: 16.5px; }
   .prayer.fine    { font-size: 14.5px; }
@@ -799,10 +800,13 @@ body.dev-mode .src-tag { display: inline; }
   .svc-head       { font-size: 11.5px; }
   .service-title  { font-size: 26px; }
 }
-@media (min-width: 1600px) {
-  :root { --measure: 680px; }
-  .prayer         { font-size: 20px; }
+/* Very wide screens: the app keeps its laptop proportions, centred on the
+   page, instead of stretching the reading margins. */
+@media (min-width: 1441px) {
+  .view-main > header, .view-main > .layout { width: 100%; max-width: var(--app-max); margin-inline: auto; }
+  .view-main > .layout { border-inline: 1px solid var(--border); }
 }
+
 /* ── RESPONSIVE ────────────────────────────────────────────────────────────── */
 
 /* Stacked date bar at narrower widths */

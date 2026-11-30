@@ -83,6 +83,13 @@ test('phone: the head scrolls away; the reading bar hides going down and returns
   // service name; someone deep in the service can still close or print.
   await page.evaluate(() => { document.querySelector('.panel-scroll').scrollTop = 1100; });
   await expect(page.locator('#panel')).not.toHaveClass(/bar-away/);
+  // Measure only once the bar has finished sliding back in: mid-transition
+  // the transform leaves its box a sub-pixel short (43.9999998px), which
+  // failed the 44px check about 1 run in 4 under parallel load.
+  await page.waitForFunction(() => {
+    const t = getComputedStyle(document.querySelector('.panel-top-row')).transform;
+    return t === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(t);
+  }, null, { timeout: 5000 });
   await expect(close).toBeInViewport();
   const box = await close.boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(44);

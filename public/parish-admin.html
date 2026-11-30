@@ -81,6 +81,12 @@
     .pa-link-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
     .pa-link-url { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); user-select: all; word-break: break-all; }
     .pa-link-hint { flex-basis: 100%; font-family: 'EB Garamond', serif; font-style: italic; font-size: 13px; color: var(--muted); margin: 0; }
+    .pa-qr { flex-basis: 100%; display: flex; align-items: center; gap: 18px; margin-top: 6px; }
+    .pa-qr img { width: 132px; height: 132px; display: block; border: 1px solid var(--border); background: #fff; }
+    .pa-qr-actions { display: flex; flex-direction: column; gap: 6px; font-family: 'EB Garamond', serif; font-size: 15px; }
+    .pa-qr-actions a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    .pa-qr-actions a:hover { color: var(--rubric); }
+    .pa-qr-actions small { font-style: italic; font-size: 13px; color: var(--muted); }
 
     /* Setup view body — narrower than the print pickers but reuses .view-print chrome. */
     #view-setup .print-view-inner { max-width: 720px; }
@@ -203,6 +209,14 @@
       <span class="pa-link-url" id="pa-link-url"></span>
       <button type="button" class="pa-summary-edit" id="pa-link-copy">Copy</button>
       <p class="pa-link-hint">Put this in your bulletin or on your website. It opens Gladsome Light with your parish already chosen.</p>
+      <div class="pa-qr">
+        <img id="pa-qr-img" alt="QR code for your parish link">
+        <div class="pa-qr-actions">
+          <a id="pa-qr-svg" download>Download QR for print (SVG)</a>
+          <a id="pa-qr-gif" download>Download QR image (GIF)</a>
+          <small>For bulletins and posters. Print it at least an inch wide.</small>
+        </div>
+      </div>
     </div>
 
     <form id="pa-form">

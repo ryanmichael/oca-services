@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const { spawn } = require('node:child_process');
 const http = require('node:http');
-const { resolveParishLink, SHORT_LINKS, parishLinkPath } = require('../../server-lib/parishes/links');
+const { resolveParishLink, SHORT_LINKS, parishLinkPath, parishUrl } = require('../../server-lib/parishes/links');
 
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
@@ -335,6 +335,35 @@ describe('Parish switcher', () => {
     await raw.context().close();
   });
 
+  it('INV-13: the parish link is served as a QR code that encodes the production address', async function () {
+    const qrcode = require('qrcode-generator');
+    const expected = (() => {
+      const q = qrcode(0, 'M');
+      q.addData('https://gladsomelight.org/p/tyler');
+      q.make();
+      return q.createSvgTag({ cellSize: 8, margin: 4, scalable: true, title: 'Gladsome Light: https://gladsomelight.org/p/tyler' });
+    })();
+    // Served from localhost, it still encodes gladsomelight.org: it gets printed.
+    const r = await fetch(`${BASE}/p/tyler/qr.svg`);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('content-type'), 'image/svg+xml');
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+    const svg = await r.text();
+    assert.equal(svg, expected, 'the QR encodes https://gladsomelight.org/p/tyler');
+    assert.doesNotMatch(svg, /<script/i);
+    const byId = await (await fetch(`${BASE}/p/${PARISH}/qr.svg`)).text();
+    assert.equal(byId, expected, 'the id link encodes the short link too');
+
+    const gif = await fetch(`${BASE}/p/tyler/qr.gif`);
+    assert.equal(gif.status, 200);
+    assert.equal(gif.headers.get('content-type'), 'image/gif');
+    assert.equal(Buffer.from(await gif.arrayBuffer()).subarray(0, 4).toString(), 'GIF8');
+
+    assert.equal((await fetch(`${BASE}/p/no-such-parish/qr.svg`)).status, 404);
+    assert.equal((await fetch(`${BASE}/p/tyler/qr.png`, { redirect: 'manual' })).headers.get('location'), '/',
+      'an unknown sub-path is not a QR; it falls back like any bad link');
+  });
+
   it('INV-8: parish links resolve by id or short name, and nothing else', () => {
     const listed = [PARISH];
     assert.equal(resolveParishLink(PARISH, listed), PARISH);
@@ -346,6 +375,7 @@ describe('Parish switcher', () => {
     assert.equal(resolveParishLink('tyler', []), null, 'a short name for an unlisted parish resolves to nothing');
     assert.equal(parishLinkPath(PARISH), '/p/tyler', 'the link handed out is the short one');
     assert.equal(parishLinkPath('some-parish'), '/p/some-parish', 'no short name: the id');
+    assert.equal(parishUrl(PARISH), 'https://gladsomelight.org/p/tyler', 'the printed link is always production');
     for (const [short, id] of Object.entries(SHORT_LINKS)) {
       assert.match(short, /^[a-z0-9][a-z0-9-]+$/, `short name ${short}`);
       assert.match(id, /^[a-z0-9][a-z0-9-]+$/, `target ${id}`);

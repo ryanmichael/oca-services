@@ -21,7 +21,7 @@ const apiService          = require('./api-service');
 const apiEducationModules        = require('./api-education-modules');
 const apiEducationModulesVespers = require('./api-education-modules-vespers');
 const apiTranslations     = require('./api-translations');
-const { handleParishLink } = require('../parishes/links');
+const { handleParishLink, CANONICAL_ORIGIN } = require('../parishes/links');
 const apiTranslationsDiff = require('./api-translations-diff');
 const parishAdmin         = require('./parish-admin');
 const apiLiturgy          = require('./api-liturgy');
@@ -76,7 +76,6 @@ function rewriteJurisdictionPrefix(req) {
 // real domain so shared and printed links (and og:url) carry gladsomelight.org.
 // Staging's railway.app host is NOT redirected. /healthz stays answerable on
 // any host for monitors.
-const CANONICAL_ORIGIN = 'https://gladsomelight.org';
 const RETIRED_HOSTS = new Set(['oca-services-production.up.railway.app']);
 
 function redirectRetiredHost(req, res) {

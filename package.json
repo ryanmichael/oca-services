@@ -56,7 +56,8 @@
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.0",
-    "@sentry/node": "^10.59.0"
+    "@sentry/node": "^10.59.0",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",

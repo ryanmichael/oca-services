@@ -26,7 +26,7 @@ Run the regression gate: `npm run test:contracts`
 
 | Feature | Spec | Tests | Status |
 |---|---|---|---|
-| Parish switcher — the parish named in the header, `/p/<slug>` parish links, first-visit "Where do you worship?" | [features/parish-switcher.md](features/parish-switcher.md) | [test/contracts/parish-switcher.test.js](test/contracts/parish-switcher.test.js) — INV-1..12 | shipped 2026-11-29 |
+| Parish switcher — the parish named in the header, `/p/<slug>` parish links, first-visit "Where do you worship?" | [features/parish-switcher.md](features/parish-switcher.md) | [test/contracts/parish-switcher.test.js](test/contracts/parish-switcher.test.js) — INV-1..13 | shipped 2026-11-29 |
 
 ## How to add a feature here
 

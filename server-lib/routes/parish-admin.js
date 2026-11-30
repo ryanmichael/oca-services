@@ -11,7 +11,7 @@
 // HttpOnly cookie; the route then 302-redirects to the clean URL.
 
 const fs   = require('fs');
-const { parishLinkPath } = require('../parishes/links');
+const { parishLinkPath, parishUrl } = require('../parishes/links');
 const path = require('path');
 const { openDb, openDbWrite }   = require('../cache/sqlite');
 const { authenticate, checkAndRecordWrite } = require('../parishes/auth');
@@ -130,6 +130,7 @@ function handleGetSettings(parishId, res) {
   return send(res, 200, {
     parish_id:            data.row.parish_id,
     parish_link:          parishLinkPath(data.row.parish_id),
+    parish_url:           parishUrl(data.row.parish_id),
     name:                 data.row.name,
     city:                 data.row.city,
     jurisdiction:         data.row.jurisdiction,

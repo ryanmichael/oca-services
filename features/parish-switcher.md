@@ -39,7 +39,8 @@ Change. Settings only names the texts in use.
 | `/api/translations` | Parish entries now carry `city` (from `parish_settings.city`). |
 | `/?parish=<id>` share tags | og:title "<parish name> · Gladsome Light", og:url `/p/<short>`; an unlisted id previews as the site. |
 | Retired host | `oca-services-production.up.railway.app` 301s (308 for non-GET) to `https://gladsomelight.org` + path; `/healthz` still answers there; staging's host is untouched. |
-| Parish admin | `GET /parish-admin/<slug>/settings` carries `parish_link` ("/p/tyler"); the page shows it on its own origin with a Copy button. |
+| Parish admin | `GET /parish-admin/<slug>/settings` carries `parish_link` ("/p/tyler") and `parish_url` (always `https://gladsomelight.org/p/tyler`); the page shows the URL with Copy, and its QR code with SVG and GIF downloads. |
+| `GET /p/<slug>/qr.svg`, `/qr.gif` | The parish link as a QR code (black on white, 4-module quiet zone, error correction M), always encoding the production URL. Unknown parish → 404. Library: `qrcode-generator` 2.0.4, pinned, MIT, no dependencies. |
 | Overview | `/dashboard` is no longer linked from the app (an admin space for now); it still answers by URL. |
 | `/booklet?parish=<text>` | Optional line heading page 1 ("St. John of Damascus · Tyler, TX"). The app's Print adds it while a parish is active; phone Standard print shows the same line in `#print-header-parish`. |
 
@@ -69,6 +70,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - `server-lib/parishes/links.js` — `SHORT_LINKS`, `resolveParishLink`, `handleParishLink`.
 - `server-lib/routes/index.js` — `/p/` route.
 - `server-lib/parishes/index.js`, `server-lib/overlays/manifest.js` — `city` on parish manifests.
+- `server-lib/parishes/links.js` `CANONICAL_ORIGIN`, `parishUrl`, `parishQr` + the `/p/<slug>/qr.*` branch of `handleParishLink`; `package.json` `qrcode-generator`.
 - `server-lib/_shared/share-meta.js` `homeShareInfo(query, parishes)`; `server-lib/routes/home.js` `listedParishes`; `server-lib/routes/index.js` `redirectRetiredHost`; `server-lib/routes/parish-admin.js` `parish_link`; `public/parish-admin.html` + `public/scripts/parish-admin.js` `renderParishLink`/`copyParishLink`.
 - `public/scripts/app.js` `WELCOME_MIN_PARISHES`, `syncTranslationSummary` (replaced `populateTranslationSelect`/`setJurisdiction`), footer `#pf-parish` in `syncHeaderParish`.
 - `public/scripts/app.js` `parishPrintLine` + `printBooklet`; `public/booklet.html` (reads `parish`, escapes `title`/`sub`/`parish`); `public/scripts/booklet.js` `paginate(…, TITLE_PARISH)`; `.bk-parish` and `.print-header-parish` in `main.css`.
@@ -86,6 +88,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **INV-10** `/?parish=<id>` previews as the parish, with og:url the short link; an unlisted id previews as the site.
 - **INV-11** The retired production Railway host redirects to gladsomelight.org keeping path and query; `/healthz` there, and staging's host, are not redirected.
 - **INV-12** On a phone, with a parish active, the reader footer shows "SERVICE · Parish" above a still full-width Print; without one, no line.
+- **INV-13** `/p/<slug>/qr.svg` and `.gif` encode `https://gladsomelight.org/p/<short>` whatever host serves them; an unknown parish is a 404.
 - **INV-9** Print with a parish active sends the parish to `/booklet`, whose page 1 (and only page 1) opens with the parish line above the title; with no parish there is no line; the booklet's query values print as text, never as HTML.
 
 ## Edge cases
@@ -102,9 +105,9 @@ Done 2026-11-29, by the user's calls on each:
 1. ~~Every first visitor asked~~ → asked only once 2+ parishes are listed (INV-6).
 2. ~~Link previews~~ → INV-10.
 3. ~~Old Railway host~~ → 301 to gladsomelight.org (INV-11).
-4. ~~Admin shows its link~~ → link + Copy on the admin page. **QR code not done:**
-   the project has no QR library and keeps two runtime dependencies; adding one
-   (e.g. `qrcode`) is a decision to make first.
+4. ~~Admin shows its link~~ → link + Copy, and its QR code (SVG for print, GIF)
+   (INV-13). Decoded independently with macOS CoreImage: it reads
+   `https://gladsomelight.org/p/tyler`.
 5. ~~Phone reader shows no parish~~ → footer line (INV-12).
 6. ~~Two places for translations~~ → the screen only; Settings names and links (INV-7).
 7. ~~Overview header~~ → the Overview link is removed from the app instead: it is

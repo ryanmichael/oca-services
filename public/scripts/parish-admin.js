@@ -43,6 +43,9 @@ const els = {
   linkRow:        $('pa-link'),
   linkUrl:        $('pa-link-url'),
   linkCopy:       $('pa-link-copy'),
+  qrImg:          $('pa-qr-img'),
+  qrSvg:          $('pa-qr-svg'),
+  qrGif:          $('pa-qr-gif'),
 
   // Main form (service text + rubrics)
   form:           $('pa-form'),
@@ -218,10 +221,18 @@ function loadSettings() {
   });
 }
 
-/** The parish's /p/ link, on this site's own origin. */
-function renderParishLink(path) {
+/** The parish's link and its QR code. The link is always the production
+ *  address (`parish_url`), even on staging: it is what gets printed. The QR
+ *  images are served by this site at <path>/qr.svg and <path>/qr.gif. */
+function renderParishLink(path, url) {
   if (!path) { els.linkRow.hidden = true; return; }
-  els.linkUrl.textContent = location.origin + path;
+  els.linkUrl.textContent = url || (location.origin + path);
+  const short = path.replace(/^\/p\//, '');
+  els.qrImg.src = `${path}/qr.svg`;
+  els.qrSvg.href = `${path}/qr.svg`;
+  els.qrSvg.setAttribute('download', `gladsome-light-${short}-qr.svg`);
+  els.qrGif.href = `${path}/qr.gif`;
+  els.qrGif.setAttribute('download', `gladsome-light-${short}-qr.gif`);
   els.linkRow.hidden = false;
 }
 
@@ -245,7 +256,7 @@ function copyParishLink() {
 }
 
 function populate(data) {
-  renderParishLink(data.parish_link);
+  renderParishLink(data.parish_link, data.parish_url);
   // Setup form
   els.name.value         = data.name                  || '';
   els.city.value         = data.city                  || '';

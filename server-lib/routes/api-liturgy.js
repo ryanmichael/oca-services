@@ -183,6 +183,7 @@ function handle(req, res, ctx) {
         //   below. The restructure decides whether the patron or the day's saint
         //   claims the Glory slot, based on the principal-feast signal.
         let patronKontakion = null;
+        let templeDayForList = false;   // the header list below follows the same rule
         if (overlayRubrics?.temple?.commemorationId && calendarEntry.liturgy) {
           const lit = calendarEntry.liturgy;
           const feastOnly = lit.feastOnly;
@@ -196,6 +197,7 @@ function handle(req, res, ctx) {
             && !(lit.troparia || []).some(t => t.feastWindow)
             && !(lit.kontakia || []).some(k => k.feastCycle);
           if (templeDay) {
+            templeDayForList = true;
             lit.troparia = (lit.troparia || []).filter(t => /Resurrection/i.test(t.rubric || ''));
             lit.kontakia = (lit.kontakia || []).filter(k => /Resurrection/i.test(k.rubric || ''));
           }
@@ -394,6 +396,17 @@ function handle(req, res, ctx) {
               tone: null,
               hasStichera: false,
             }));
+          }
+        }
+        // On the patron's own feast the header leads with him, as principal; the
+        // day's other saints stay listed beneath. Tyler 12-04 showed Hotovitzky
+        // in bold over St John (2026-11-30).
+        if (templeDayForList) {
+          const ix = commemorations.findIndex(c =>
+            (c.title || '').includes(overlayRubrics.temple.title));
+          if (ix !== -1) {
+            commemorations = [commemorations[ix], ...commemorations.filter((_, i) => i !== ix)]
+              .map((c, i) => ({ ...c, isPrincipal: i === 0 }));
           }
         }
 

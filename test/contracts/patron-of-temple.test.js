@@ -209,6 +209,7 @@ describe('Feature contract: Patron of Temple', () => {
     const { json } = await get(`/api/service?date=2026-12-03&translation=${TYLER}`);
     const principal = (json.commemorations || []).find(c => c.isPrincipal);
     assert.equal(principal?.title, PATRON_TITLE, 'patron must be principal on his own feast');
+    assert.equal(json.commemorations[0]?.title, PATRON_TITLE, 'and the header leads with him');
 
     const lic = hymnBlocksIn(json.blocks, 'Lord, I Have Cried');
     assert.ok(lic.length >= 3, `expected the patron's Lord I Call stichera, got ${lic.length}`);
@@ -230,6 +231,10 @@ describe('Feature contract: Patron of Temple', () => {
 
   it('INV-6b: patron day weekday Liturgy — patron troparion and kontakion only', async () => {
     const { json } = await get(`/api/liturgy?date=2026-12-04&translation=${TYLER}`);
+    // The header (Hotovitzky in bold over St John until 2026-11-30).
+    assert.equal(json.commemorations[0]?.title, PATRON_TITLE, 'Liturgy header leads with the patron');
+    assert.equal(json.commemorations.filter(c => c.isPrincipal).length, 1);
+    assert.ok(json.commemorations[0].isPrincipal, 'and only he is principal');
     const trop = hymnBlocksIn(json.blocks, 'Troparia');
     const kont = hymnBlocksIn(json.blocks, 'Kontakia');
     assert.equal(trop.length, 1, 'one troparion: the patron\'s');
@@ -241,6 +246,7 @@ describe('Feature contract: Patron of Temple', () => {
 
   it('INV-6c: patron-day logic is parish-only — the OCA base keeps its own principal', async () => {
     const { json } = await get('/api/liturgy?date=2026-12-04');
+    assert.match(json.commemorations[0]?.title || '', /Hotovitzky/, 'base header keeps the calendar order');
     const trop = hymnBlocksIn(json.blocks, 'Troparia');
     assert.ok(trop.some(b => /fiery temptations/.test(b.text)),
       'base Liturgy 12-04 must still sing Hotovitzky (the patron rule must not leak)');

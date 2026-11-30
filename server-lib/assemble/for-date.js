@@ -1149,6 +1149,15 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         isPrincipal:  c.id === primary.id,
         hasStichera:  c.hasStichera,
       }));
+      // On the patron's own feast the header leads with him (Tyler 12-03 listed
+      // St John third under Hotovitzky and Barbara, 2026-11-30). Other days keep
+      // the calendar's order.
+      if (primary.id === opts.rubrics?.temple?.commemorationId
+          && isTempleDay(...adjustedMD(), opts.rubrics?.temple)) {
+        const list = calendarEntry.commemorations;
+        const ix = list.findIndex(c => c.isPrincipal);
+        if (ix > 0) calendarEntry.commemorations = [list[ix], ...list.filter((_, i) => i !== ix)];
+      }
     }
   }
 

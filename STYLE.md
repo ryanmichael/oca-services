@@ -55,7 +55,7 @@ Contrast: text 14.9, cinnabar 6.2, iron-gall 8.8.
 
 ### Nothing over the prayer; Print is the primary action
 
-Most people open a service to print it for church, so **Print is the one filled button** (cinnabar, with a printer icon). It sits in a footer pinned to the foot of the reader that says what it will print ("Divine Liturgy, Sunday, November 29"). On a phone it's a full-width button in the thumb zone. The footer is a row of its own after the text, never laid over it.
+Most people open a service to print it for church, so **Print is the one filled button** (cinnabar, with a printer icon). It sits alone in a footer pinned to the foot of the reader; at a desk the pinned head above already names the service and date, so the footer doesn't repeat them. On a phone it's a full-width button in the thumb zone, with a one-line "SERVICE · Parish" label above it when a parish is active, since the phone's head scrolls away. The footer is a row of its own after the text, never laid over it.
 
 Closing is a plain × in the head's top-right corner, level with the title, plus Escape and the browser's Back (a phone's back swipe). The title is the short service name ("Divine Liturgy"); the variant after the em-dash ("Liturgy of St. John Chrysostom") is not repeated in the head. Version, Type and Commemorations share one quiet row of links.
 

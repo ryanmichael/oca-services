@@ -1223,7 +1223,6 @@ async function init() {
 
   // Panel
   document.getElementById('btn-close').addEventListener('click', () => closePanel());
-  initPrintFooterDate();
   // At a desk, print goes straight to the booklet page: it shows the spreads,
   // carries its own settings, and offers Standard print as a link, so a screen
   // whose only job was to ask "booklet or standard?" was a stop on the way to
@@ -2017,18 +2016,6 @@ async function getEducationModulesVespers() {
     console.error('Failed to load vespers education modules:', e);
     return null;
   }
-}
-
-/** The print footer repeats the service's date (the first part of the date
- *  line, before " · Tone…"), so the button says exactly what it will print.
- *  #p-date is written from several places; one observer keeps them in step. */
-function initPrintFooterDate() {
-  const src = document.getElementById('p-date');
-  const out = document.getElementById('pf-date');
-  if (!src || !out) return;
-  const sync = () => { out.textContent = src.textContent.split(' \u00B7 ')[0].trim(); };
-  new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
-  sync();
 }
 
 function setTheme(theme) {

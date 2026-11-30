@@ -157,16 +157,16 @@
         </div><!-- end .panel-scroll -->
         <!-- The primary action. Most people open a service to print it for
              church, so Print is the one filled button, pinned to the foot of
-             the reader and naming what it will print. It reserves its own
-             space (a flex row after the scroller), so it never covers text.
-             Desktop opens the booklet; phones print directly. -->
+             the reader. It reserves its own space (a flex row after the
+             scroller), so it never covers text. Desktop opens the booklet;
+             phones print directly. At a desk it stands alone: the pinned head
+             already names the service and date. -->
         <div class="panel-foot">
           <div class="pf-what">
             <span class="pf-svc" id="pf-svc"></span>
             <!-- Phones only: the open reader covers the header, so the footer
                  names the parish beside the service. Desktop's header shows it. -->
             <span class="pf-parish" id="pf-parish" hidden></span>
-            <span class="pf-date" id="pf-date"></span>
           </div>
           <button class="btn-print" id="btn-print" aria-label="Print this service">
             <svg class="btn-print-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">

@@ -4,8 +4,9 @@ const { test, expect } = require('@playwright/test');
 
 // Desktop reader actions (2026-11-29). Print is the primary action: most
 // people open a service to print it for church. It is the one filled button,
-// pinned to the reader's footer, saying what it does and naming what it will
-// print. Closing is a plain × in the head's top-right corner, plus Escape.
+// pinned to the reader's footer, saying what it does. The footer does not
+// repeat the service and date: the pinned head already shows them. Closing is
+// a plain × in the head's top-right corner, plus Escape.
 test.use({ viewport: { width: 1430, height: 860 } });
 
 async function openService(page) {
@@ -13,7 +14,7 @@ async function openService(page) {
   await expect(page.locator('#p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
 }
 
-test('desktop: Print is a filled footer button that names the service; text is never covered', async ({ page }) => {
+test('desktop: Print stands alone in the footer; text is never covered', async ({ page }) => {
   await openService(page);
   const print = page.locator('#btn-print');
   await expect(print).toBeVisible();
@@ -24,9 +25,13 @@ test('desktop: Print is a filled footer button that names the service; text is n
   expect(pb.height).toBeGreaterThanOrEqual(44);
   expect(860 - (pb.y + pb.height)).toBeLessThan(40);          // pinned to the foot
 
-  // The footer says what will print.
-  await expect(page.locator('#pf-svc')).toHaveText('DIVINE LITURGY');
-  await expect(page.locator('#pf-date')).toHaveText(/November 29, 2026/);
+  // The footer is Print alone, at the right: the head above, pinned and on
+  // screen at the same time, already names the service and the date.
+  expect((await page.locator('.panel-foot').innerText()).trim()).toMatch(/^print booklet$/i);
+  await expect(page.locator('#p-svc')).toBeVisible();
+  const foot = await page.locator('.panel-foot').boundingBox();
+  const right = (foot.x + foot.width) - (pb.x + pb.width);
+  expect(pb.x - foot.x).toBeGreaterThan(right);               // right-aligned, not left
 
   // It takes its own space: the scrolling text ends where the footer begins.
   const gap = await page.evaluate(() =>

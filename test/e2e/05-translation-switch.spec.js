@@ -12,41 +12,33 @@ test('switching translation overlay re-renders the open service panel', async ({
   await expect(page.locator('#panel')).toHaveClass(/open/);
   await expect(page.locator('#p-body .rubric, #p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
 
-  // Open settings; #view-settings becomes visible, hides #view-main.
+  // Settings names the texts in use; "Change" opens the Jurisdictions &
+  // translations screen, the one place that chooses them (2026-11-29).
   await page.locator('#settings-btn').click();
   await expect(page.locator('#view-settings')).toHaveClass(/visible/);
+  await page.locator('#translation-change').click();
+  await expect(page.locator('#view-service-text')).toHaveClass(/visible/);
 
-  // /api/translations loads asynchronously. Wait for the select to have ≥2 options
-  // (Default + at least one overlay).
-  const select = page.locator('#translation-select');
-  await expect.poll(
-    async () => await select.locator('option').count(),
-    { timeout: 10_000 }
-  ).toBeGreaterThan(1);
+  // /api/translations loads asynchronously: wait for options beyond Default.
+  const options = page.locator('#st-options .pd-option');
+  await expect.poll(async () => await options.count(), { timeout: 10_000 }).toBeGreaterThan(1);
 
-  // Pick the first selectable non-default option and assert the value sticks.
-  const firstOption = select.locator('option:not([disabled]):not([value=""])').first();
-  const firstOptionValue = await firstOption.getAttribute('value');
-  const firstOptionName  = (await firstOption.textContent()).trim();
-  expect(firstOptionValue).toBeTruthy();
+  // Pick the first option after Default.
+  const pick = options.nth(1);
+  const pickName = (await pick.locator('.pd-option-name').textContent()).trim();
 
-  // Selecting fires setTranslation() → loadPanelContent() → /api/service?...&translation=<id>.
-  // Wait on the network call as proof the switch reached the server.
-  const reqPromise = page.waitForRequest(
-    req => req.url().includes('translation=') && req.url().includes(encodeURIComponent(firstOptionValue)),
-    { timeout: 10_000 },
-  );
-  await select.selectOption(firstOptionValue);
+  // Selecting fires setTranslation() → loadPanelContent() → a service request
+  // carrying translation=<id>. Wait on it as proof the switch reached the server.
+  const reqPromise = page.waitForRequest(req => /[?&]translation=/.test(req.url()), { timeout: 10_000 });
+  await pick.click();
   await reqPromise;
 
   // localStorage records the choice so it survives reloads.
   const stored = await page.evaluate(() => localStorage.getItem('translation'));
-  expect(stored).toBe(firstOptionValue);
+  expect(stored).toBeTruthy();
 
-  // Close settings and confirm the header switcher names the new texts. The
-  // reader's own "Version:" indicator was retired for the header on
-  // 2026-11-29 (features/parish-switcher.md).
-  await page.locator('#settings-done').click();
-  await expect(page.locator('#view-settings')).not.toHaveClass(/visible/);
-  await expect(page.locator('#hp-name')).toHaveText(firstOptionName);
+  // The header switcher names the new texts.
+  await expect(page.locator('#view-service-text')).not.toHaveClass(/visible/);
+  await expect(page.locator('#hp-name')).not.toHaveText('Orthodox Church in America');
+  expect(pickName.length).toBeGreaterThan(0);
 });

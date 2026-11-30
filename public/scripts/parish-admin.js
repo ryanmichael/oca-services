@@ -40,6 +40,9 @@ const els = {
   summaryName:    $('pa-summary-name'),
   summaryMeta:    $('pa-summary-meta'),
   editDetails:    $('pa-edit-details'),
+  linkRow:        $('pa-link'),
+  linkUrl:        $('pa-link-url'),
+  linkCopy:       $('pa-link-copy'),
 
   // Main form (service text + rubrics)
   form:           $('pa-form'),
@@ -169,7 +172,9 @@ function renderDerived() {
 function renderSummary() {
   const name = els.name.value || '(unnamed parish)';
   const city = els.city.value;
-  els.summaryName.textContent = name + (city ? `  ·  ${city}` : '');
+  // The stored name often already ends with the city ("…, Tyler, TX").
+  const showCity = city && !name.endsWith(`, ${city}`);
+  els.summaryName.textContent = name + (showCity ? `  ·  ${city}` : '');
 
   const bits = [];
   if (currentJurisdiction) bits.push(currentJurisdiction.toUpperCase());
@@ -213,7 +218,34 @@ function loadSettings() {
   });
 }
 
+/** The parish's /p/ link, on this site's own origin. */
+function renderParishLink(path) {
+  if (!path) { els.linkRow.hidden = true; return; }
+  els.linkUrl.textContent = location.origin + path;
+  els.linkRow.hidden = false;
+}
+
+function copyParishLink() {
+  const text = els.linkUrl.textContent;
+  const done = () => {
+    els.linkCopy.textContent = 'Copied';
+    setTimeout(() => { els.linkCopy.textContent = 'Copy'; }, 1600);
+  };
+  const selectIt = () => {
+    const r = document.createRange();
+    r.selectNodeContents(els.linkUrl);
+    const sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(r);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, selectIt);
+  } else {
+    selectIt();
+  }
+}
+
 function populate(data) {
+  renderParishLink(data.parish_link);
   // Setup form
   els.name.value         = data.name                  || '';
   els.city.value         = data.city                  || '';
@@ -745,6 +777,7 @@ function pickQuickDate(kind) {
 els.form.addEventListener('submit', submitMain);
 els.setupForm.addEventListener('submit', submitSetup);
 els.editDetails.addEventListener('click', openSetupView);
+els.linkCopy.addEventListener('click', copyParishLink);
 els.setupBack.addEventListener('click', closeSetupView);
 
 els.patronSearch.addEventListener('input', (e) => runPatronSearch(e.target.value.trim()));

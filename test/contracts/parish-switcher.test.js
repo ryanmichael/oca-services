@@ -17,7 +17,8 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const { spawn } = require('node:child_process');
-const { resolveParishLink, SHORT_LINKS } = require('../../server-lib/parishes/links');
+const http = require('node:http');
+const { resolveParishLink, SHORT_LINKS, parishLinkPath } = require('../../server-lib/parishes/links');
 
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
@@ -53,6 +54,28 @@ async function freshPage(opts, { welcome = false, translation = null } = {}) {
     if (t) localStorage.setItem('translation', t);
   }, [welcome, translation]);
   return ctx.newPage();
+}
+
+/** The welcome asks only once two or more parishes are listed. Production
+ *  lists one, so tests of the welcome add a second through a route stub. */
+async function withTwoParishes(page) {
+  await page.route('**/api/translations', async route => {
+    const res = await route.fetch();
+    const json = await res.json();
+    json.translations.push({ id: 'test-second-parish', name: 'Holy Trinity, Elsewhere, TX', city: 'Elsewhere, TX',
+      kind: 'parish', jurisdiction: 'oca', extends: ['oca'], listed: true });
+    await route.fulfill({ response: res, json });
+  });
+}
+
+/** GET with an explicit Host header (fetch cannot set one). */
+function getWithHost(pathname, host) {
+  return new Promise((resolve, reject) => {
+    http.get({ host: 'localhost', port: PORT, path: pathname, headers: { Host: host } }, res => {
+      res.resume();
+      resolve({ status: res.statusCode, location: res.headers.location });
+    }).on('error', reject);
+  });
 }
 
 async function weekReady(page) {
@@ -99,6 +122,7 @@ describe('Parish switcher', () => {
       assert.ok(m.visible && m.aboveList, `visible above the week list (${opts.viewport.width}px)`);
       assert.equal(m.name, 'St. John of Damascus', 'the parish name, without its city');
       assert.equal(m.place, 'Tyler, TX', 'the city set beside it');
+      assert.equal(await page.locator('a[href="/dashboard"]').count(), 0, 'Overview is an admin space, not linked from the app');
       await page.context().close();
     }
   });
@@ -161,6 +185,7 @@ describe('Parish switcher', () => {
     assert.equal(bad.headers.get('location'), '/', 'an unknown slug lands on the home page');
 
     const page = await freshPage(DESK, { welcome: true });
+    await withTwoParishes(page);   // so the welcome would otherwise show
     await page.goto(`${BASE}/p/tyler`, { waitUntil: 'domcontentloaded' });
     await weekReady(page);
     await page.waitForTimeout(500);
@@ -170,9 +195,17 @@ describe('Parish switcher', () => {
     await page.context().close();
   });
 
-  it('INV-6: a first visit with nothing chosen is asked once; a deep link to a service is not', async function () {
+  it('INV-6: with two or more parishes, a first visit with nothing chosen is asked once; with one, never; a deep link, never', async function () {
     if (!chromium) return;
+    const solo = await freshPage(DESK, { welcome: true });
+    await solo.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
+    await weekReady(solo);
+    await solo.waitForTimeout(800);
+    assert.ok(await solo.isHidden('#parish-sheet'), 'one listed parish: no welcome (it would read as that parish\'s app)');
+    await solo.context().close();
+
     const page = await freshPage(DESK, { welcome: true });
+    await withTwoParishes(page);
     await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#parish-sheet:not([hidden])', { timeout: 15000 });
     assert.equal((await page.textContent('#ps-eyebrow')).trim(), 'WELCOME');
@@ -189,6 +222,7 @@ describe('Parish switcher', () => {
     await page.context().close();
 
     const deep = await freshPage(DESK, { welcome: true });
+    await withTwoParishes(deep);
     await deep.goto(`${BASE}/?date=2026-11-29&svc=liturgy`, { waitUntil: 'domcontentloaded' });
     await deep.waitForFunction(() => document.getElementById('p-body').innerHTML.trim().length > 500, { timeout: 25000 });
     await deep.waitForTimeout(500);
@@ -196,19 +230,70 @@ describe('Parish switcher', () => {
     await deep.context().close();
   });
 
-  it('INV-7: Settings lists translations only; a parish shows as the current source, not an option', async function () {
+  it('INV-7: Settings names the texts in use and opens the one screen that chooses them, which lists no parishes', async function () {
     if (!chromium) return;
     const page = await freshPage(DESK, { translation: PARISH });
     await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
     await weekReady(page);
     await page.click('#settings-btn');
-    await page.waitForFunction(() => document.querySelectorAll('#translation-select option').length > 1);
-    const opts = await page.$$eval('#translation-select option', els => els.map(o => ({ v: o.value, t: o.textContent, d: o.disabled })));
-    const parishOpts = opts.filter(o => o.v === PARISH);
-    assert.equal(parishOpts.length, 1);
-    assert.ok(parishOpts[0].d && /your parish/i.test(parishOpts[0].t), 'shown, disabled, as "Set by your parish"');
-    assert.equal(await page.$$eval('#translation-select optgroup[label="Parishes"]', e => e.length), 0);
+    await page.waitForFunction(() => /your parish/.test(document.getElementById('translation-current').textContent));
+    assert.equal((await page.textContent('#translation-current')).trim(), 'St. John of Damascus, Tyler, TX (your parish)');
+    assert.equal(await page.locator('#view-settings select, #view-settings #jurisdiction-row').count(), 0,
+      'no second translation picker in Settings');
+    await page.click('#translation-change');
+    await page.waitForSelector('#view-service-text.visible #st-options .pd-option');
+    assert.ok(!(await page.evaluate(() => document.getElementById('view-settings').classList.contains('visible'))), 'Settings closes');
+    const names = await page.$$eval('#st-options .pd-option-name', els => els.map(e => e.textContent));
+    assert.ok(names.length > 1, `translations listed, got ${names}`);
+    assert.ok(!names.some(n => /St\. John of Damascus/.test(n)), 'parishes are chosen in the header sheet, not here');
     await page.context().close();
+  });
+
+  it('INV-10: a parish link previews as the parish; og:url is the short link', async function () {
+    const html = await (await fetch(`${BASE}/?parish=${PARISH}`)).text();
+    const og = name => (html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)"`)) || [])[1];
+    assert.equal(og('title'), 'St. John of Damascus, Tyler, TX · Gladsome Light');
+    assert.ok(og('url').endsWith('/p/tyler'), `og:url ${og('url')}`);
+    const plain = await (await fetch(`${BASE}/?parish=no-such-parish`)).text();
+    assert.match(plain, /<meta property="og:title" content="Gladsome Light"/, 'an unlisted id previews as the site');
+  });
+
+  it('INV-11: the retired production Railway host redirects to gladsomelight.org; staging and /healthz do not', async function () {
+    const prodHost = 'oca-services-production.up.railway.app';
+    const r = await getWithHost('/p/tyler?x=1', prodHost);
+    assert.equal(r.status, 301);
+    assert.equal(r.location, 'https://gladsomelight.org/p/tyler?x=1', 'path and query kept');
+    assert.equal((await getWithHost('/healthz', prodHost)).status, 200, 'monitors still reach /healthz');
+    const staging = await getWithHost('/healthz', 'oca-services-staging.up.railway.app');
+    assert.equal(staging.status, 200);
+    const stagingHome = await getWithHost('/', 'oca-services-staging.up.railway.app');
+    assert.equal(stagingHome.status, 200, 'staging is not redirected');
+  });
+
+  it('INV-12: on a phone the reader footer names the parish beside the service; Print stays full width', async function () {
+    if (!chromium) return;
+    for (const translation of [PARISH, null]) {
+      const page = await freshPage(PHONE, { translation });
+      await page.goto(`${BASE}/?date=2026-11-29&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.getElementById('p-body').innerHTML.trim().length > 500, { timeout: 25000 });
+      await page.waitForTimeout(400);
+      const f = await page.evaluate(() => {
+        const what = document.querySelector('.panel-foot .pf-what');
+        const parish = document.getElementById('pf-parish');
+        const btn = document.getElementById('btn-print').getBoundingClientRect();
+        const pr = parish.getBoundingClientRect();
+        return { shown: getComputedStyle(what).display !== 'none' && pr.width > 0, text: parish.textContent,
+          above: pr.bottom <= btn.top, w: btn.width, vw: window.innerWidth };
+      });
+      if (translation) {
+        assert.ok(f.shown && f.above, 'the parish line sits above Print in the footer');
+        assert.equal(f.text, 'St. John of Damascus');
+      } else {
+        assert.ok(!f.shown, 'no parish, no line');
+      }
+      assert.ok(f.w >= f.vw * 0.8, `Print stays full width (${f.w}/${f.vw})`);
+      await page.context().close();
+    }
   });
 
   it('INV-9: a parish\'s printed booklet names the parish on page 1; the booklet escapes its link', async function () {
@@ -259,6 +344,8 @@ describe('Parish switcher', () => {
     assert.equal(resolveParishLink('../etc', listed), null);
     assert.equal(resolveParishLink('', listed), null);
     assert.equal(resolveParishLink('tyler', []), null, 'a short name for an unlisted parish resolves to nothing');
+    assert.equal(parishLinkPath(PARISH), '/p/tyler', 'the link handed out is the short one');
+    assert.equal(parishLinkPath('some-parish'), '/p/some-parish', 'no short name: the id');
     for (const [short, id] of Object.entries(SHORT_LINKS)) {
       assert.match(short, /^[a-z0-9][a-z0-9-]+$/, `short name ${short}`);
       assert.match(id, /^[a-z0-9][a-z0-9-]+$/, `target ${id}`);

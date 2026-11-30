@@ -278,6 +278,7 @@ header,
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pf-date { display: block; font-family: 'EB Garamond', serif; font-size: 16px; color: var(--ink-2); }
+.pf-parish { display: none; }
 .btn-print {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   min-height: 46px; padding: 0 22px;
@@ -981,7 +982,16 @@ body.dev-mode .src-tag { display: inline; }
   .panel-meta-line { display: block; margin: 0; }
   .panel-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
   .pf-what { display: none; }
-  .btn-print { flex: 1; min-height: 48px; }
+  /* With a parish, one centred line above Print: "DIVINE LITURGY · St. John
+     of Damascus". Print stays full width below it. */
+  .panel-foot { flex-wrap: wrap; row-gap: 6px; }
+  .pf-what.has-parish { display: flex; flex-basis: 100%; justify-content: center; align-items: baseline; gap: 0; min-width: 0; }
+  .pf-what.has-parish .pf-svc { font-size: 10.5px; flex: none; }
+  .pf-what.has-parish .pf-date { display: none; }
+  .pf-what.has-parish .pf-parish { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: var(--ink-2); }
+  .pf-what.has-parish .pf-parish::before { content: '\00A0\00B7\00A0'; font-style: normal; }
+  .btn-print { flex: 1 1 100%; min-height: 48px; }
   .bpl-d { display: none; }
   .bpl-m { display: inline; }
   /* Progressive disclosure: three rows — short title, date, one tap line
@@ -1035,6 +1045,7 @@ body.dev-mode .src-tag { display: inline; }
 /* ── HEADER SETTINGS BUTTON ────────────────────────────────────────────────── */
 
 .header-settings {
+  margin-left: auto;   /* the Overview link that pushed it right is gone */
   background: none; border: none; cursor: pointer;
   color: var(--muted); padding: 4px;
   display: flex; align-items: center;
@@ -1182,6 +1193,14 @@ body.dev-mode .src-tag { display: inline; }
 .view-panikhida .settings-group { margin-bottom: 26px; }
 .view-panikhida .settings-group.disabled { opacity: .35; pointer-events: none; }
 .view-panikhida .settings-group.disabled .settings-desc::after { content: none; }
+.settings-current { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.settings-current-name { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); }
+.settings-link {
+  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  font-family: 'EB Garamond', serif; font-size: 16px; color: var(--text);
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px;
+}
+.settings-link:hover, .settings-link:focus-visible { color: var(--rubric); }
 .settings-meta {
   margin-top: 10px;
   font-family: 'EB Garamond', serif; font-size: 13.5px; font-style: italic;

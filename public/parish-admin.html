@@ -75,6 +75,12 @@
       cursor: pointer; transition: border-color .15s, color .15s;
     }
     .pa-summary-edit:hover { border-color: var(--rubric); color: var(--rubric); }
+    /* The link a parish hands out (features/parish-switcher.md). */
+    .pa-link { margin: -16px 0 28px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .pa-link[hidden] { display: none; }
+    .pa-link-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+    .pa-link-url { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); user-select: all; word-break: break-all; }
+    .pa-link-hint { flex-basis: 100%; font-family: 'EB Garamond', serif; font-style: italic; font-size: 13px; color: var(--muted); margin: 0; }
 
     /* Setup view body — narrower than the print pickers but reuses .view-print chrome. */
     #view-setup .print-view-inner { max-width: 720px; }
@@ -191,6 +197,12 @@
         <div class="pa-summary-meta" id="pa-summary-meta"></div>
       </div>
       <button type="button" class="pa-summary-edit" id="pa-edit-details">Edit details →</button>
+    </div>
+    <div class="pa-link" id="pa-link" hidden>
+      <span class="pa-link-label">Parish link</span>
+      <span class="pa-link-url" id="pa-link-url"></span>
+      <button type="button" class="pa-summary-edit" id="pa-link-copy">Copy</button>
+      <p class="pa-link-hint">Put this in your bulletin or on your website. It opens Gladsome Light with your parish already chosen.</p>
     </div>
 
     <form id="pa-form">

@@ -83,12 +83,23 @@ function requestOrigin(req) {
   return `${proto === 'http' ? 'http' : 'https'}://${host}`;
 }
 
-/** Title + description for a home-page URL (`/?date=…&svc=…`). */
-function homeShareInfo(query) {
+/** Title + description for a home-page URL (`/?date=…&svc=…`, or a parish
+ *  link's `/?parish=<id>`). `parishes` is [{ id, name, linkPath }] for the
+ *  listed parishes; only an id found there is used, so request input never
+ *  reaches a tag unchecked. */
+function homeShareInfo(query, parishes = []) {
   const rawDate = query.get('date');
   const rawSvc  = query.get('svc');
   const date = longDate(rawDate);
   const svc  = serviceName(rawSvc);
+  const parish = parishes.find(p => p.id === query.get('parish'));
+  if (parish && !(date && svc)) {
+    return {
+      pathAndQuery: parish.linkPath,
+      title: `${parish.name} · ${SITE_NAME}`,
+      description: `The daily services as prayed at ${parish.name}: Vespers, Matins, and the Divine Liturgy, with the hymns and readings appointed for each day.`,
+    };
+  }
   if (date && svc) {
     return {
       pathAndQuery: `/?date=${rawDate}&svc=${rawSvc}`,

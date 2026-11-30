@@ -5,6 +5,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
 const { homeShareInfo } = require('../_shared/share-meta');
+const { parishLinkPath } = require('../parishes/links');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -45,8 +46,17 @@ function handle(req, res, ctx) {
 
       // Link previews: a shared /?date=…&svc=… names the service and day.
       serveHtmlWithShareMeta(res, path.join(ROOT, 'public', 'index.html'), req,
-        homeShareInfo(new URLSearchParams(url.split('?')[1] || '')));
+        homeShareInfo(new URLSearchParams(url.split('?')[1] || ''), listedParishes(getTranslationManifests)));
 
+}
+
+/** [{ id, name, linkPath }] for the parish-link preview. */
+function listedParishes(getTranslationManifests) {
+  try {
+    return getTranslationManifests()
+      .filter(t => t.kind === 'parish' && t.listed !== false)
+      .map(t => ({ id: t.id, name: t.name, linkPath: parishLinkPath(t.id) }));
+  } catch (_) { return []; }
 }
 
 module.exports = handle;

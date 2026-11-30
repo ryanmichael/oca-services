@@ -30,7 +30,8 @@
       <span class="hp-place" id="hp-place" hidden></span>
       <svg class="hp-caret" width="9" height="9" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 2.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <a href="/dashboard" class="header-about">Overview</a>
+    <!-- Overview (/dashboard) is an admin space for now, reachable by URL
+         only; it is not linked from the app (2026-11-29). -->
     <button class="header-settings" id="settings-btn">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
         <line x1="1" y1="4" x2="13" y2="4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
@@ -153,6 +154,9 @@
         <div class="panel-foot">
           <div class="pf-what">
             <span class="pf-svc" id="pf-svc"></span>
+            <!-- Phones only: the open reader covers the header, so the footer
+                 names the parish beside the service. Desktop's header shows it. -->
+            <span class="pf-parish" id="pf-parish" hidden></span>
             <span class="pf-date" id="pf-date"></span>
           </div>
           <button class="btn-print" id="btn-print" aria-label="Print this service">
@@ -487,21 +491,14 @@
 
       <div class="settings-group" id="translation-group">
         <div class="settings-label">TRANSLATION</div>
-        <div class="settings-desc">Your parish, chosen at the top of the page, sets the texts. Without a parish, pick a jurisdiction for its default texts, or a specific translation tradition below.</div>
-        <div class="settings-row" id="jurisdiction-row">
-          <button class="seg-btn-pill active" data-jur="all">All</button>
-          <button class="seg-btn-pill"        data-jur="oca">OCA</button>
-          <button class="seg-btn-pill"        data-jur="rocor">ROCOR</button>
-          <button class="seg-btn-pill"        data-jur="antiochian">Antiochian</button>
-          <button class="seg-btn-pill"        data-jur="goa">GOA</button>
-          <button class="seg-btn-pill"        data-jur="serbian">Serbian</button>
-          <button class="seg-btn-pill"        data-jur="georgian">Georgian</button>
-          <button class="seg-btn-pill"        data-jur="cross">Cross-jurisdictional</button>
+        <div class="settings-desc">Your parish, chosen at the top of the page, sets the texts. Without a parish, choose a jurisdiction’s default texts or a translation tradition.</div>
+        <!-- One place chooses translations: the "Jurisdictions & translations"
+             screen. Settings names what is in use and opens it.
+             features/parish-switcher.md -->
+        <div class="settings-current">
+          <span class="settings-current-name" id="translation-current">Orthodox Church in America</span>
+          <button class="settings-link" id="translation-change">Change</button>
         </div>
-        <select id="translation-select" class="settings-select" aria-label="Translation overlay">
-          <option value="">Default (no overlay)</option>
-        </select>
-        <div class="settings-meta" id="translation-meta"></div>
       </div>
 
       <button class="settings-done" id="settings-done">Done</button>

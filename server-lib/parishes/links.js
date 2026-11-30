@@ -26,6 +26,13 @@ function resolveParishLink(slug, parishes = listedParishIds()) {
   return parishes.includes(id) ? id : null;
 }
 
+/** The link to hand out for a parish: its short name when it has one
+ *  ("/p/tyler"), else its id. Used for og:url and the admin page. */
+function parishLinkPath(id) {
+  const short = Object.keys(SHORT_LINKS).find(k => SHORT_LINKS[k] === id);
+  return `/p/${short || id}`;
+}
+
 function listedParishIds() {
   return getTranslationManifests()
     .filter(t => t.kind === 'parish' && t.listed !== false)
@@ -42,4 +49,4 @@ function handleParishLink(req, res, pathname) {
   res.end();
 }
 
-module.exports = { SHORT_LINKS, resolveParishLink, handleParishLink };
+module.exports = { SHORT_LINKS, resolveParishLink, handleParishLink, parishLinkPath };

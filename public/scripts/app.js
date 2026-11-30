@@ -1537,6 +1537,10 @@ function renderServiceTextView() {
 // nothing chosen gets the same sheet once, as a welcome. Contract:
 // features/parish-switcher.md, test/contracts/parish-switcher.test.js.
 
+// The welcome asks only once there is a real choice to offer (user decision,
+// 2026-11-29). The header switcher works with any number.
+const WELCOME_MIN_PARISHES = 2;
+
 const JURISDICTION_NAMES = {
   oca:        'Orthodox Church in America',
   rocor:      'ROCOR',
@@ -1587,6 +1591,12 @@ function syncHeaderParish() {
   if (!label) return;   // list still loading; loadTranslations() re-runs this
   const printLine = document.getElementById('print-header-parish');
   if (printLine) { printLine.textContent = parishPrintLine(); printLine.hidden = !printLine.textContent; }
+  const footParish = document.getElementById('pf-parish');
+  if (footParish) {
+    footParish.textContent = label.isParish ? label.name : '';
+    footParish.hidden = !label.isParish;
+    footParish.parentElement.classList.toggle('has-parish', label.isParish);
+  }
   document.getElementById('hp-name').textContent = label.name;
   const place = document.getElementById('hp-place');
   place.textContent = label.place;
@@ -1698,7 +1708,9 @@ async function maybeWelcome() {
   try { asked = !!localStorage.getItem('parishAsked'); } catch (e) { /* no storage: don't nag */ }
   if (asked) return;
   await loadTranslations();
-  if (!listedParishes().length) return;
+  // One listed parish would make the question read as that parish's app to
+  // every visitor from anywhere; its people arrive by its /p/ link instead.
+  if (listedParishes().length < WELCOME_MIN_PARISHES) return;
   if (document.querySelector('.view.visible') || document.getElementById('panel').classList.contains('open')) return;
   openParishSheet('welcome');
 }
@@ -1745,11 +1757,7 @@ function syncSettingsUI() {
   document.querySelectorAll('#style-toggle .seg-btn').forEach(btn => {
     btn.classList.toggle('active', (btn.dataset.style || '') === activeStyle);
   });
-  // Translation picker
-  document.querySelectorAll('#jurisdiction-row .seg-btn-pill').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.jur === activeJurisdiction);
-  });
-  populateTranslationSelect();
+  syncTranslationSummary();
 }
 
 /** Fetches /api/translations once and caches the result. */
@@ -1766,94 +1774,16 @@ async function loadTranslations() {
   }
 }
 
-/** Rebuilds the translation <select> based on the active jurisdiction filter.
- *  Jurisdiction-kind overlays are not listed in the dropdown — they are
- *  represented by the active jurisdiction pill itself. */
-function populateTranslationSelect() {
-  const sel = document.getElementById('translation-select');
-  if (!sel || !translationsCache) return;
-  const all = (translationsCache.translations || []).filter(t => t.listed !== false);
-
-  // Filter: 'all' shows everything; 'cross' shows entries with no jurisdiction
-  // ('null'); otherwise match the jurisdiction id.
-  const filtered = activeJurisdiction === 'all'
-    ? all
-    : activeJurisdiction === 'cross'
-      ? all.filter(t => t.jurisdiction == null)
-      : all.filter(t => t.jurisdiction === activeJurisdiction);
-
-  // Group by kind. Jurisdiction-kind overlays are excluded from the dropdown
-  // (the pill stands for them), and so are parishes: the header switcher
-  // chooses those. While a parish is active the select says so in a
-  // disabled first option; picking a translation here replaces the parish.
-  const traditions = filtered.filter(t => t.kind === 'tradition');
-  const activeParish = all.find(t => t.id === activeTranslation && t.kind === 'parish');
-
-  sel.innerHTML = '';
-  if (activeParish) {
-    const po = document.createElement('option');
-    po.value = activeParish.id;
-    po.disabled = true;
-    po.textContent = `Set by your parish: ${parishDisplayName(activeParish)}`;
-    sel.appendChild(po);
-  }
-  const defaultOpt = document.createElement('option');
-  defaultOpt.value = '';
-  defaultOpt.textContent = 'Default (no overlay)';
-  sel.appendChild(defaultOpt);
-
-  const makeGroup = (label, items) => {
-    if (!items.length) return null;
-    const og = document.createElement('optgroup');
-    og.label = label;
-    items.forEach(t => {
-      const o = document.createElement('option');
-      o.value = t.id;
-      o.textContent = t.name + (t.kind === 'parish' ? ' (parish)' : '');
-      og.appendChild(o);
-    });
-    return og;
-  };
-  const tg = makeGroup('Translation traditions', traditions);
-  if (tg) sel.appendChild(tg);
-
-  // Restore current selection if it's still visible under this filter, else
-  // fall back to default. (If it's just hidden by the filter, we keep the
-  // saved value in localStorage but the dropdown shows Default.)
-  const visibleIds = new Set([...sel.querySelectorAll('option')].map(o => o.value));
-  sel.value = visibleIds.has(activeTranslation) ? activeTranslation : '';
-
-  // Render meta (description + extends chain)
-  const meta = document.getElementById('translation-meta');
-  if (meta) {
-    const current = all.find(t => t.id === activeTranslation);
-    if (!current) {
-      meta.innerHTML = '<em>Using the default OCA service text without any overlay.</em>';
-    } else if (current.kind === 'parish') {
-      meta.innerHTML = `<em>Your parish’s texts. Choosing a translation here replaces them.</em>`;
-    } else {
-      const desc = current.description ? `${current.description}` : '';
-      const chain = current.extends?.length ? `Inherits from: ${current.extends.join(' → ')}` : '';
-      meta.innerHTML = `${desc}${chain ? `<div class="chain">${chain}</div>` : ''}`;
-    }
-  }
-}
-
-function setJurisdiction(jur) {
-  activeJurisdiction = jur;
-  localStorage.setItem('jurisdiction', jur);
-  // If a jurisdiction-kind overlay exists for this jurisdiction, auto-apply
-  // it as the active translation. This is the "I'm OCA / ROCOR / Antiochian"
-  // one-click default. Picking 'all' or 'cross' doesn't change selection.
-  if (translationsCache && jur !== 'all' && jur !== 'cross') {
-    const all = translationsCache.translations || [];
-    const jOverlay = all.find(t => t.kind === 'jurisdiction' && t.jurisdiction === jur);
-    if (jOverlay && activeTranslation !== jOverlay.id) {
-      setTranslation(jOverlay.id);
-      return;
-    }
-  }
-  syncSettingsUI();
+/** Settings → Translation names the texts in use; "Change" opens the
+ *  Jurisdictions & translations screen, the one place that chooses them. */
+function syncTranslationSummary() {
+  const el = document.getElementById('translation-current');
+  if (!el) return;
+  const label = versionLabel(activeTranslation);
+  if (!label) return;   // list still loading; openSettings re-runs this
+  el.textContent = label.isParish
+    ? `${label.name}${label.place ? ', ' + label.place : ''} (your parish)`
+    : label.name;
 }
 
 function setTranslation(translationId) {
@@ -2015,11 +1945,10 @@ function initSettingsToggles() {
   document.querySelectorAll('#style-toggle .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => setStyle(btn.dataset.style || ''));
   });
-  document.querySelectorAll('#jurisdiction-row .seg-btn-pill').forEach(btn => {
-    btn.addEventListener('click', () => setJurisdiction(btn.dataset.jur));
+  document.getElementById('translation-change').addEventListener('click', () => {
+    closeSettings();
+    openServiceTextView();
   });
-  const sel = document.getElementById('translation-select');
-  if (sel) sel.addEventListener('change', () => setTranslation(sel.value));
 }
 
 // ─── Choir mode helpers ──────────────────────────────────────────────────────

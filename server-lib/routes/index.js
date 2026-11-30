@@ -72,7 +72,27 @@ function rewriteJurisdictionPrefix(req) {
   }
 }
 
+// The production service's own Railway address still answers. Send it to the
+// real domain so shared and printed links (and og:url) carry gladsomelight.org.
+// Staging's railway.app host is NOT redirected. /healthz stays answerable on
+// any host for monitors.
+const CANONICAL_ORIGIN = 'https://gladsomelight.org';
+const RETIRED_HOSTS = new Set(['oca-services-production.up.railway.app']);
+
+function redirectRetiredHost(req, res) {
+  const h = req.headers || {};
+  const host = String(h['x-forwarded-host'] || h.host || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+  if (!RETIRED_HOSTS.has(host)) return false;
+  const path = req.url || '/';
+  if (/^\/(healthz|health)(\?|$)/.test(path)) return false;
+  const safeRead = req.method === 'GET' || req.method === 'HEAD';
+  res.writeHead(safeRead ? 301 : 308, { Location: CANONICAL_ORIGIN + path });
+  res.end();
+  return true;
+}
+
 function dispatch(req, res, ctx) {
+  if (redirectRetiredHost(req, res)) return;
   rewriteJurisdictionPrefix(req);
   requestLogger(req, res);
   const url      = req.url || '/';

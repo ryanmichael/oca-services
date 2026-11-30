@@ -6,7 +6,7 @@ Web application that generates daily Orthodox Christian service texts
 (Vespers, Matins, Divine Liturgy, and special services) for any date,
 served via an HTTP API with HTML rendering.
 
-Production: `https://gladsomelight.org/` (Railway service `oca-services`; `oca-services-production.up.railway.app` also serves it)
+Production: `https://gladsomelight.org/` (Railway service `oca-services`; its `oca-services-production.up.railway.app` host 301-redirects there, except `/healthz`)
 
 ---
 

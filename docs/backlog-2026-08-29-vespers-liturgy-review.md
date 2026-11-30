@@ -1134,8 +1134,49 @@ combined "Glory ..., Both now ..." off a Great Feast).
 
 ## P0 — N17. `order`=0 was never reached by the `group_role` tagging sweep
 
-**NEXT UP · NEW · ⇢ 67 commemorations to triage, 1 proven rendering · live in
-prod · 2026-11-28 is 23 days out**
+**CLOSED 2026-11-30 (branch, not yet pushed) · 18 of 65 re-keyed · 17 eves of
+2026 fixed, base + Tyler · rule D26 + contract `multiset-lic-glory-slot`**
+
+> **Resolution.** 67 became **65**: 11-29 (2436, `35ef99e`) and 12-03 (2461,
+> `8448fef`) were already fixed. Every one of the 65 was read and recorded with
+> its evidence in `audit/multiset-lic-glory-triage.json`. **47 are genuine
+> doxastika** and were left alone (9039 on 08-30 too, because `reference/orders/2026-0830`
+> appoints "Glory… Forerunner, Tone 6"). **18 are Theotokia.** All 18 got the
+> Zephaniah fix (`order` 0 → a free order, `group_role='alternative-set'`,
+> corrections_log #42); none was deleted. `order`=-1 was rejected for two
+> reasons: on 4 comms it already holds the Stavrotheotokion, and on Wed/Fri a
+> plain Theotokion there would displace the Stavrotheotokion. The weekday
+> branch now renders one combined "Glory… now and ever…" over one Theotokion.
+> A whole-year render (base + Tyler) changed **exactly 17 eves and nothing else**:
+> 02-04 02-06 05-19 05-21 05-22 05-26 05-29 06-02 06-04 06-09 06-19 06-26 11-25
+> 12-01 12-15 12-17 12-18. Comm 1083 (05-31) is not read in 2026 because it is Pentecost.
+>
+> **The "second mis-key class" mostly dissolved on reading.** Every
+> "compunction" and "canon" text below ("My thoughts are impure…", "Woe is
+> me!…", "From the sea-monster's belly…") ends by addressing the Theotokos: it
+> is a *compunctionate Theotokion*, which is what the St Sergius Menaion prints
+> after a simple saint's stichera. Sized across the whole corpus, Theotokos-addressed text in
+> untagged *numbered* `lordICall` rows is 6 rows in 5 comms (2485 and 296
+> are already in the movable-projection baseline). That is small and still open.
+>
+> **Gate:** `D26-multiset-lic-glory-triaged` (offline, runs in pre-push via
+> `audit:offline`). An untagged `order`=0 row in a multi-set block fails unless
+> the ledger lists it as a verified doxastikon AND it doesn't address the
+> Theotokos. 18 highs on the pre-fix DB, 0 false positives on the 47, 0 after.
+> The ledger arm is what catches 8666, a *truncated* Theotokion that carries no
+> vocative at all.
+>
+> **Found and not fixed (follow-ups):** the General Menaion `monastic` /
+> `monastics` categories store "My thoughts are impure…" as their **Glory**
+> (`general_menaion` order 90), so every venerable-monastic fallback day sings
+> a Theotokion at the Glory (10-21 eve, Lot of Egypt). Comm 1750 (08-28 Job of
+> Pochaev, sung 08-27 eve) has the same *truncated* "…all my works are defiled.
+> What," at `order`=0. It is outside this population (no tagged rows) and
+> invisible to `audit:glory-theotokion`, because the truncation cuts off the
+> vocative. Row 9510
+> (12-11) begins with the scraped rubric ", the composition of the Studite:".
+> Row 8639 glues a Theotokion and a Stavrotheotokion into one row. 9484
+> (Habakkuk) is an untagged Stavrotheotokion at `order`=7.
 
 Found while promoting `e3d0bd0`, not by a sweep — I was isolating why the bot's
 weekly order fetch moved the provenance ratchet, and read the date it changed.

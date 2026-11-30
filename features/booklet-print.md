@@ -181,6 +181,14 @@ bugs shipped without it.
 - **INV-14** — one-sided prints in two passes, each only its own half.
 - **INV-15** — Full pages prints the plain service on letter portrait, and
   switching back restores the booklet and its landscape rule.
+- **INV-16** — every booklet element computes the same typography on a phone
+  and a wide desk as at 1056px (the width a print has), and the half-page
+  count matches. The paginator measures on screen, so a style a viewport media
+  query changes makes the page count depend on the device: the reader's `.spk`
+  was 16px on a phone and 15px at >=1280, `#bk-root .spk` never set a size,
+  and the Dec 4 2026 Liturgy came out 39 half-pages from a phone and 38 from a
+  desk. Pinned to 13px, what has always printed. **Any new booklet class whose
+  reader rule has a width media query needs its own `#bk-root` size.**
 
 ## The three things that bite
 
@@ -299,9 +307,6 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
 - **A real duplex print has not been checked for fold centring.** A uniform
   scale keeps the fold centred; a non-uniform one does not, and a print preview
   cannot tell them apart.
-- **Pagination depends on screen width.** The same Dec 4 2026 Liturgy measured
-  38 half-pages at 1400px and 39 at 375px (2026-11-30), so a phone and a desk
-  can print different booklets. Cause not established.
 - **The two-pass flow and the printer dialog have not met a real printer.**
   Print media was asserted in Chromium (INV-14); "face-down" is the common
   case, not a universal one.

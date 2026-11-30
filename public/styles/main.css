@@ -1790,7 +1790,13 @@ body.mode-choir .choir-toggles { display: flex; }
   font-family: 'EB Garamond', Georgia, serif; font-size: 13pt;
   font-style: italic; color: var(--muted); margin-bottom: 6px; line-height: 1.5;
 }
-#bk-root .spk { display: inline; font-weight: 600; font-style: normal; color: var(--rubric); }
+/* font-size is pinned because the reader's `.spk` is sized by VIEWPORT (16px
+   on a phone, 15px at >=1280, 13px between) and nothing here overrode it. The
+   paginator measures on screen, so a phone or a wide desk paginated with
+   bigger labels than the page prints — a print is 1056px wide, so it always
+   gets the 13px base. The same Liturgy came out 39 half-pages from a phone and
+   38 from a desk (2026-11-30). 13px is what has always printed. */
+#bk-root .spk { display: inline; font-size: 13px; font-weight: 600; font-style: normal; color: var(--rubric); }
 /* Print cues (features/beatitudes-print-cues.md): a Reader's troparion
    printed as one indented line under the verse it follows. The verses
    themselves print as `.prayer.sung`, which takes the body size above —

@@ -596,4 +596,45 @@ describe('Booklet printing', () => {
     assert.ok(!back.letter, 'and the letter-portrait rule is gone');
     await page.close();
   });
+
+  it('INV-16: the booklet paginates the same on every screen — the one a print has', async function () {
+    if (!chromium) return;
+    // The paginator measures ON SCREEN, so any booklet style that a viewport
+    // media query changes makes the page count depend on the device. The
+    // reader's `.spk` (speaker label) was 16px on a phone and 15px at >=1280,
+    // and `#bk-root .spk` never set a size: the Dec 4 2026 Liturgy came out 39
+    // half-pages from a phone and 38 from a desk. A print is 1056px wide
+    // (11in), so the 1056px signature is the one that matches the paper.
+    const src = encodeURIComponent('/api/liturgy?date=2026-12-04&pronoun=tt');
+    const PROPS = ['fontSize', 'lineHeight', 'fontFamily', 'fontStyle', 'fontWeight',
+      'letterSpacing', 'marginTop', 'marginBottom', 'paddingTop', 'paddingBottom'];
+    const at = async (vp) => {
+      const page = await browser.newPage(vp);
+      await page.addInitScript(() => { try { localStorage.setItem('booklet-duplex', 'true'); } catch (e) {} });
+      await page.goto(`${BASE}/booklet?src=${src}&title=T&sub=S`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(
+        () => /sheet/.test(document.getElementById('bk-sub').textContent), { timeout: 40000 });
+      const r = await page.evaluate((PROPS) => {
+        const styles = {};
+        document.querySelectorAll('#bk-sheets .bk-half[data-page] *').forEach((el) => {
+          const key = el.tagName.toLowerCase() + '.' + String(el.className || '').trim().split(/\s+/).join('.');
+          if (styles[key]) return;
+          const cs = getComputedStyle(el);
+          styles[key] = PROPS.map(p => p + '=' + cs[p]).join(' ');
+        });
+        return { pages: document.querySelectorAll('#bk-sheets .bk-half[data-page]').length, styles };
+      }, PROPS);
+      await page.close();
+      return r;
+    };
+    const print = await at({ viewport: { width: 1056, height: 816 } });
+    for (const [name, vp] of [['phone', PHONE], ['wide desk', { viewport: { width: 1440, height: 900 } }]]) {
+      const r = await at(vp);
+      const drift = Object.keys(print.styles)
+        .filter(k => r.styles[k] && r.styles[k] !== print.styles[k])
+        .map(k => `${k}: ${print.styles[k]}  ->  ${r.styles[k]}`);
+      assert.deepEqual(drift, [], `${name}: booklet styles must not depend on the screen`);
+      assert.equal(r.pages, print.pages, `${name}: same half-page count as the print width`);
+    }
+  });
 });

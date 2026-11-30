@@ -196,4 +196,107 @@ describe('Feature contract: Patron of Temple', () => {
     assert.equal(hasPatronAnywhere, false,
       'no parish overlay should yield no patron-of-temple blocks');
   });
+
+  // INV-6 — the patron's OWN feast. Tyler's 12-03 Great Vespers / 12-04 Liturgy
+  // (11-30 packet): the OCA calendar ranks Hotovitzky and Barbara ahead of St
+  // John, and before this invariant the parish sang Barbara at Lord I Call and
+  // Hotovitzky's troparion. Asserted by POSITION and TEXT, not by label: the
+  // labels said "Venerable John of Damascus" over Barbara's hymns once already.
+  const OTHER_SAINTS = /Barbara|Juliana|Hotovitzky|Alexander|fiery temptations/;
+  const JOHN_TROPARION = /^Thou wast a holy instrument/;
+
+  it('INV-6a: patron day Great Vespers — Lord I Call, Aposticha and troparion are the patron\'s alone', async () => {
+    const { json } = await get(`/api/service?date=2026-12-03&translation=${TYLER}`);
+    const principal = (json.commemorations || []).find(c => c.isPrincipal);
+    assert.equal(principal?.title, PATRON_TITLE, 'patron must be principal on his own feast');
+
+    const lic = hymnBlocksIn(json.blocks, 'Lord, I Have Cried');
+    assert.ok(lic.length >= 3, `expected the patron's Lord I Call stichera, got ${lic.length}`);
+    for (const b of lic) {
+      assert.doesNotMatch(b.text, OTHER_SAINTS, `another saint's sticheron at Lord I Call: ${b.text.slice(0, 60)}`);
+    }
+
+    const apost = json.blocks.filter(b => b.section === 'Aposticha');
+    const apostHymns = apost.filter(b => b.type === 'hymn');
+    assert.ok(apostHymns.length >= 3, 'patron day must keep an Aposticha');
+    // The verse before the 2nd sticheron is the General Menaion's own, not Ps. 122.
+    const secondIdx = apost.indexOf(apostHymns[1]);
+    assert.match(apost[secondIdx - 1]?.text || '', /Precious in the sight of the Lord/);
+
+    const trop = hymnBlocksIn(json.blocks, 'Troparia');
+    assert.ok(trop.length > 0 && trop.every(b => JOHN_TROPARION.test(b.text)),
+      'Vespers troparia must be the patron\'s alone');
+  });
+
+  it('INV-6b: patron day weekday Liturgy — patron troparion and kontakion only', async () => {
+    const { json } = await get(`/api/liturgy?date=2026-12-04&translation=${TYLER}`);
+    const trop = hymnBlocksIn(json.blocks, 'Troparia');
+    const kont = hymnBlocksIn(json.blocks, 'Kontakia');
+    assert.equal(trop.length, 1, 'one troparion: the patron\'s');
+    assert.match(trop[0].text, JOHN_TROPARION);
+    assert.equal(kont.length, 1, 'one kontakion: the patron\'s (weekday — it used to be lost)');
+    assert.match(kont[0].text, /hymnographer, John/);
+    for (const b of [...trop, ...kont]) assert.doesNotMatch(b.text, OTHER_SAINTS);
+  });
+
+  it('INV-6c: patron-day logic is parish-only — the OCA base keeps its own principal', async () => {
+    const { json } = await get('/api/liturgy?date=2026-12-04');
+    const trop = hymnBlocksIn(json.blocks, 'Troparia');
+    assert.ok(trop.some(b => /fiery temptations/.test(b.text)),
+      'base Liturgy 12-04 must still sing Hotovitzky (the patron rule must not leak)');
+  });
+
+  // INV-6e — Tyler's patronal texts as the choir sings them (11-30 packet,
+  // menaionServiceSet 12-4 + Tyler datePropers / seasonal-communion-hymns).
+  // Asserted by position: what precedes and follows each hymn.
+  it('INV-6e: Tyler patronal Vespers sings the booklet: LIC on 6, Litya with Glory/Now, Aposticha Glory/Now without Theotokion', async () => {
+    const { json } = await get(`/api/service?date=2026-12-03&translation=${TYLER}`);
+    const lic = hymnBlocksIn(json.blocks, 'Lord, I Have Cried');
+    const firsts = lic.map(b => b.text.split(/[,\n]/)[0]);
+    assert.deepEqual(firsts.slice(0, 6), ['O most wise father John', 'O most wise father John',
+      'O glorious father John', 'O glorious father John', 'Come', 'Come'], 'LIC "on 6": three texts, twice each');
+    assert.match(lic[6]?.text || '', /^Preserving within thee the original image/, 'Tone 6 Glory follows the six');
+    assert.equal(lic.length, 7, 'no Now hymn is claimed (the booklet pages were not posted)');
+
+    const litya = json.blocks.filter(b => b.section === 'The Litya' && (b.type === 'hymn' || b.type === 'doxology'));
+    const lityaHymns = litya.filter(b => b.type === 'hymn');
+    assert.equal(lityaHymns.length, 3);
+    const lityaDox = litya.findIndex(b => b.type === 'doxology');
+    assert.match(litya[lityaDox]?.text || '', /now and ever/i, 'Glory… now and ever before the third');
+    assert.match(litya[lityaDox + 1]?.text || '', /^Submitting to the command of Christ/);
+
+    const ap = json.blocks.filter(b => b.section === 'Aposticha');
+    assert.match(ap.find(b => b.type === 'hymn')?.text || '', /^Thy festival, O God-bearer/);
+    const gIdx = ap.findIndex(b => b.type === 'doxology');
+    assert.match(ap[gIdx]?.text || '', /now and ever/i, 'Aposticha Glory takes the Now');
+    assert.match(ap[gIdx + 1]?.text || '', /^O venerable father/);
+    assert.equal(ap.slice(gIdx + 2).filter(b => b.type === 'hymn').length, 0, 'no Theotokion after it');
+  });
+
+  it('INV-6f: Tyler patronal Liturgy — Tone 4 prokeimenon, "Rejoice in the Lord", St John at Communion (that day only)', async () => {
+    const { json } = await get(`/api/liturgy?date=2026-12-04&translation=${TYLER}`);
+    const prok = hymnBlocksIn(json.blocks, 'Prokeimenon');
+    assert.equal(prok[0]?.tone, 4);
+    assert.match(prok[0]?.text || '', /^God is wondrous in His saints/);
+    const comm = hymnBlocksIn(json.blocks, 'Communion Hymn').map(b => b.text);
+    assert.match(comm[0] || '', /^Rejoice in the Lord, O you righteous/);
+    assert.equal(comm.filter(t => /^O most blessed God-bearer John,/.test(t)).length, 2, 'first sticheron twice');
+    assert.ok(!comm.some(t => /^Rejoice, Isaiah/.test(t)), 'the Nativity-Fast set yields on the patronal day');
+    // ...and only that day: the narrowest range wins, the season still holds around it.
+    const next = await get(`/api/liturgy?date=2026-12-06&translation=${TYLER}`);
+    assert.ok(hymnBlocksIn(next.json.blocks, 'Communion Hymn').some(b => /^Rejoice, Isaiah/.test(b.text)),
+      '12-06 keeps the Nativity-Fast stichera');
+  });
+
+  it('INV-6d: a feast window keeps the day from the patron', () => {
+    const { applyTemplePrincipal } = require('../../server-lib/sources/menaion-principal');
+    const temple = { commemorationId: 2, naturalKey: '12-4/x' };
+    const saint  = { id: 1, title: 'Some Saint' };
+    const patron = { id: 2, title: 'Patron' };
+    const window = { id: 3, title: 'Afterfeast of the Entry' };
+    assert.equal(applyTemplePrincipal(12, 4, [saint, patron], saint, temple), patron, 'patron leads on his day');
+    assert.equal(applyTemplePrincipal(12, 5, [saint, patron], saint, temple), saint, 'only on his day');
+    assert.equal(applyTemplePrincipal(12, 4, [window, saint, patron], window, temple), window, 'feast window wins');
+    assert.equal(applyTemplePrincipal(12, 4, [window, saint, patron], saint, temple), saint, 'a window anywhere in the day wins');
+  });
 });

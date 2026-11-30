@@ -1,14 +1,14 @@
 {
   "generated": "scripts/choir-index-build.js — do not hand-edit",
-  "packets": 18,
+  "packets": 19,
   "counts": {
-    "service": 43,
+    "service": 46,
     "tone": 13,
     "block": 97,
     "day": 20,
     "standing": 1,
     "unbound": 10,
-    "assets": 184
+    "assets": 187
   },
   "assets": {
     "92817f66af30": {
@@ -458,6 +458,30 @@
       "filename": "Tips - Zakuk.pdf",
       "bytes": 869314,
       "pages": 1
+    },
+    "3ec33eeb7ce5": {
+      "id": "3ec33eeb7ce5",
+      "sha256": "3ec33eeb7ce5df4ccf8f38413a9d22645340ded75e2d1aa4bf5065557e6f28dd",
+      "path": "2026-11-30/pdf/daily-vespers-2026-12-02.pdf",
+      "filename": "12.02.26 Daily Vespers.pdf",
+      "bytes": 3923433,
+      "pages": 8
+    },
+    "c5110685610a": {
+      "id": "c5110685610a",
+      "sha256": "c5110685610aeaab7f453f6c90ac89259f347e9f6c304481319ad24cfe82942d",
+      "path": "2026-11-30/pdf/great-vespers-2026-12-03.pdf",
+      "filename": "12.03 Great Vespers wLitya St John of Damascus.pdf",
+      "bytes": 3624959,
+      "pages": 7
+    },
+    "615f5724352c": {
+      "id": "615f5724352c",
+      "sha256": "615f5724352cc53aaf702085b80aa377cfd0a77318688fef4a854bb04dd7cf95",
+      "path": "2026-11-30/pdf/liturgy-2026-12-04.pdf",
+      "filename": "12.04 Festal Liturgy St John of Damascus.pdf",
+      "bytes": 3902779,
+      "pages": 6
     },
     "bd5c7c855c6c": {
       "id": "bd5c7c855c6c",
@@ -1953,6 +1977,36 @@
       "tone": null,
       "asset": "05f99b7c7fff",
       "packet": "2026-11-25"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-02",
+      "contentDate": "2026-12-03",
+      "service": "dailyVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "3ec33eeb7ce5",
+      "packet": "2026-11-30"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-03",
+      "contentDate": "2026-12-04",
+      "service": "greatVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "c5110685610a",
+      "packet": "2026-11-30"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-04",
+      "contentDate": "2026-12-04",
+      "service": "liturgy",
+      "role": "booklet",
+      "tone": null,
+      "asset": "615f5724352c",
+      "packet": "2026-11-30"
     },
     {
       "kind": "block",

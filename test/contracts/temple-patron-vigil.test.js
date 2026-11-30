@@ -21,6 +21,14 @@
  * John's. The director has not yet sent the music for this feast ("Music for
  * the two above feasts will be posted soon"), so there is no oracle for the
  * content split. Shape now, content when the packet arrives.
+ *
+ * DECIDED 2026-11-30, when the packet came (docs/choir-packets/2026-11-30):
+ * the patron IS principal on his own day and the other saints are dropped
+ * ("follow Connie" — her Lord-I-Call is St John ×6, no Barbara). The
+ * relabelling seen with principalOverrides was a DATA mis-key: Barbara's four
+ * Lambertsen stichera sat on John's row (2471); they now live on 2470.
+ * See features/patron-of-temple.md INV-6. INV-4 below keeps its original
+ * guard — no label may lie about the text — under the decided content.
  */
 
 const { describe, it, before, after } = require('node:test');
@@ -88,16 +96,17 @@ describe('Feature contract: the temple patron is kept at vigil rank', () => {
     assert.equal(litya(bs), 0, 'only the patron\'s own day is elevated');
   });
 
-  it('INV-4: both saints of the day keep their OWN labels', async () => {
-    // The elevation widens Lord-I-Call from three stichera to eight, which
-    // surfaces Barbara's five alongside the patron's three. Forcing the patron
-    // to be principal relabelled HERS as his; this asserts the labels stay
-    // honest, so that regression cannot return silently.
+  it('INV-4: the patron alone at Lord-I-Call, and no label lies about its text', async () => {
+    // Was "both saints keep their own labels" while the content split was
+    // undecided. Decided 2026-11-30 (packet + user): the patron's day is his.
+    // The original guard stays: forcing the principal once relabelled
+    // Barbara's hymns as John's, so assert each hymn's TEXT, not its label.
     const bs = (await get(PATRON_EVE + TYLER)).blocks;
     const hymns = bs.filter(b => /^lic-hymn-v\d+$/.test(b.id));
-    assert.equal(hymns.length, 8, 'Great Vespers takes eight at Lord-I-Call');
-    const labels = hymns.map(b => b.label || '').join(' | ');
-    assert.match(labels, /Barbara/, 'Barbara\'s stichera must say Barbara');
-    assert.match(labels, /St\. John/, 'and the patron\'s must say John');
+    assert.ok(hymns.length >= 6, `Great Vespers widens Lord-I-Call (got ${hymns.length})`);
+    for (const h of hymns) {
+      assert.doesNotMatch(h.text || '', /Barbara|Juliana/, `another saint's hymn on the patron's day: ${(h.text || '').slice(0, 60)}`);
+      assert.match(h.label || '', /John/, 'and it says whose it is');
+    }
   });
 });

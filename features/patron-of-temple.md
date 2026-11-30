@@ -44,6 +44,7 @@ A parish overlay declares its patron saint via manifest. On every Liturgy where 
 | Simple-rank Sunday with no menaion saint | Res → Patron | Patron |
 | Sunday with no menaion kontakion and no patron | Res only | (Resurrection kontakion alone) |
 | Non-Sunday (weekday Liturgy) | day's hymns → Patron appended | (Sunday restructure does not apply) |
+| **The patron's own feast** (`rubrics.temple.naturalKey` = the day; no feast window) | Patron is **principal** at Vespers and Liturgy; the day's other saints are dropped. Liturgy: (Resurrection →) Patron only | Weekday: patron kontakion alone. Sunday: patron at Glory |
 
 The Resurrection kontakion is dropped in the Sunday restructure path; it's carried by the Resurrection troparion above. When any Glory slot is filled, Now → Kontakion-Theotokion ("Protection of Christians") closes the section.
 
@@ -54,6 +55,8 @@ The signal that distinguishes principal-feast/polyeleos+ Sundays from simple-ran
 - `server-lib/sources/liturgy-from-orthocal.js` — surfaces `hasCocelebratedOverlay` and `feastOnly` on the return.
 - `server-lib/routes/api-liturgy.js` — patron injection block + Sunday kontakia restructure.
 - `server-lib/sources/menaion.js` — `getMenaionPatron(commemorationId)` helper.
+- `server-lib/sources/menaion-principal.js` — `applyTemplePrincipal` / `isTempleDay` (INV-6), called after `applyPrincipalOverride` in `assemble/for-date.js` and `sources/liturgy-from-orthocal.js` (opts.temple).
+- `server-lib/sources/calendar.js` — `isTemplePatronDay` (also lifts the eve to vigil rank for the parish).
 - `variable-sources/cocelebrated-overlays.json` — the principal-feast Sunday registry that drives the Glory-slot decision.
 
 ## Invariants (tested)
@@ -65,6 +68,7 @@ Each `INV-*` below corresponds to a named test in `test/contracts/patron-of-temp
 - **INV-3** — On a principal-feast Sunday (cocelebrated overlay present, e.g. 6/14 NA Saints), the day's saint kontakion holds Glory and the patron's kontakion is dropped; Now is `Kontakion-Theotokion`.
 - **INV-4** — When `feastOnly` is true (Great Feast / Pentecostarion-feast Sunday), patron logic is skipped entirely: no patron troparion or kontakion appears in the output.
 - **INV-5** — A request with no parish overlay sees no patron-of-temple blocks at all (baseline regression check).
+- **INV-6** — On the patron's own feast (parish overlay only) the patron is principal. Great Vespers sings no other saint's stichera at Lord I Call, keeps an Aposticha (General Menaion verses when its set is used), and sings only his troparion. A weekday Liturgy has his troparion and kontakion alone. The OCA base is unchanged. A feast window (forefeast, afterfeast, leavetaking…) keeps the day from the patron. Surfaced by the Tyler 11-30 packet (12-03/12-04): "follow Connie", so the other saints are dropped, not demoted.
 
 ## Edge cases & follow-ups
 

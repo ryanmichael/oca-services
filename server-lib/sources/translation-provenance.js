@@ -212,6 +212,18 @@ function index(opts = {}) {
     }
   }
 
+  // 1b'. Parish service sets (variable-sources/menaion-service-sets.json). A
+  //     set's INLINE hymns replace the day's Menaion wholesale for the parish
+  //     that picks it, so — like the variant library below — the rendered text
+  //     is one this index never saw. Each inline entry carries its own
+  //     controlled-vocabulary `source`; an entry without one stays 'unknown'.
+  //     Found 2026-11-30 authoring Tyler's 12-04 patronal set.
+  try {
+    const sets = require(path.join(ROOT, 'variable-sources', 'menaion-service-sets.json'));
+    for (const [k, v] of Object.entries(sets)) {
+      if (!k.startsWith('_')) walkTagged(v, '', familyOf);
+    }
+  } catch (_) { /* no service-set file is not a finding */ }
   // 1c. The variant library. A parish pick REPLACES a DB row's text at render
   //     time (server-lib/sources/menaion-overrides.js), so the text that
   //     reaches the page is one this index had never seen: every parish

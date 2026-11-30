@@ -119,6 +119,13 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
   if (pch && Array.isArray(pch.hymns) && pch.hymns.length) {
     if (pch.label) blocks.push(makeBlock('ch-season-label', section, 'rubric', null, `${pch.label}:`));
     pch.hymns.forEach((h, i) => {
+      // Same `{ doxology }` entry the seasonal-layer groups below accept:
+      // Tyler's 12-04 set sings St John's Praises with a "Glory…" before the
+      // last (11-30 packet). Added 2026-11-30.
+      if (h && h.doxology) {
+        blocks.push(makeBlock(`ch-season-dox-${i + 1}`, section, 'doxology', 'choir', h.doxology));
+        return;
+      }
       if (!h || !h.text) return;
       blocks.push(makeBlock(`ch-season-${i + 1}`, section, 'hymn', 'choir', h.text,
         h.tone ? { tone: h.tone } : {}));

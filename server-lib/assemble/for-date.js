@@ -13,6 +13,8 @@ const { getCalendarEntry }                        = require('../sources/calendar
 const { getMenaionRanked }                        = require('../sources/menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
+        applyTemplePrincipal,
+        isTempleDay,
         loadOrthocalForDate,
         FEAST_CYCLE_TITLE,
         windowClaimsNowAndEver,
@@ -146,6 +148,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     // elevates (search the full enriched pool so a saint with no troparion in
     // `notable` is still reachable). See menaion-principal.js PRINCIPAL_OVERRIDES.
     primary = applyPrincipalOverride(mm, dd, ranked?.all, primary, opts.rubrics?.principalOverrides);
+    // The parish's patron leads on his own feast (feast windows excepted).
+    primary = applyTemplePrincipal(mm, dd, ranked?.all, primary, opts.rubrics?.temple);
 
     // When the picker rebound principal away from sticheraComm, prefer the
     // new principal's own stichera (if any). Otherwise the general-menaion
@@ -750,8 +754,19 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         .some(s => s.dbSource && s.dbSource !== 'stSergius-general');
       const [ry, rm, rd] = date.split('-').map(Number);
       const dayRank = getFeastRank(new Date(Date.UTC(ry, rm - 1, rd)), style);
-      const serviceHasOwnAposticha = dayRank === 'polyeleos' || dayRank === 'vigil';
-      if (apostStichera.length === 0 && !apostGlory && primary?.saint_type
+      // The parish's patron on his own day is kept at vigil rank for that
+      // parish (calendar.js isTemplePatronDay), whatever the general rank.
+      // Tyler 12-04: St John's service carries no Aposticha of its own, and the
+      // director sings the General Menaion monastic set (11-30 packet).
+      const templePrincipal = !!primary && primary.id === opts.rubrics?.temple?.commemorationId
+        && isTempleDay(...adjustedMD(), opts.rubrics?.temple);
+      // A parish service set for the day supplies its own Aposticha (applied
+      // below), so the category stand-in must not fire first: it would also
+      // stamp the day's provenance "St. Sergius (General)", which then leaked
+      // onto the patron's troparion (Tyler 12-03, 2026-11-30).
+      const parishSetForDay = !!serviceSetFor(date, style, opts.rubrics)?.aposticha;
+      const serviceHasOwnAposticha = dayRank === 'polyeleos' || dayRank === 'vigil' || templePrincipal;
+      if (apostStichera.length === 0 && !apostGlory && primary?.saint_type && !parishSetForDay
           && (!dayHasOwnService || serviceHasOwnAposticha)) {
         const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title);
         if (gmTexts) {
@@ -819,7 +834,12 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             key:      `auto.${date}.aposticha.hymns.${i}`,
             tone:     s.tone,
             label:    sticheraLabel,
-            ...(i >= 1 && feastVerses?.[i - 1] ? { verse: feastVerses[i - 1] } : {}),
+            ...(i >= 1 && feastVerses?.[i - 1] ? { verse: feastVerses[i - 1] }
+              // The General Menaion prints its own Aposticha verses ("Precious
+              // in the sight of the Lord…", "Blessed is the man…") on the rows.
+              // Used on the patron's day only for now (Tyler 11-30 packet prints
+              // exactly these); widening it reshapes every GM-fallback day.
+              : (i >= 1 && templePrincipal && s.verse) ? { verse: s.verse } : {}),
           }));
           // Add repeatPrevious placeholders only when fewer than 3 stichera are available
           while (apost.slots.length < 3) {

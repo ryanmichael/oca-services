@@ -48,7 +48,12 @@ function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses) {
   // already match the parish's own books.
   if (set.lordICall) {
   const licHymns = (set.lordICall?.menaion || []).map(r);
-  const licGloryNow = r(set.lordICall?.gloryNow);
+  // `gloryNow` (one hymn takes both) or `glory` alone, leaving the day's Now
+  // as the calendar had it. 12-4 (Tyler patronal booklet) prints only
+  // "Glory… (Tone 6)"; what follows at "Now and ever" is not in the packet,
+  // so the set must not claim it.
+  const licGloryOnly = !set.lordICall?.gloryNow && !!set.lordICall?.glory;
+  const licGloryNow = r(set.lordICall?.gloryNow || set.lordICall?.glory);
   if (licHymns.some(h => !h) || !licGloryNow) {
     console.warn(`menaionServiceSet '${set.name}': a Lord-I-Call hymn did not resolve; using the default service`);
     return false;
@@ -58,32 +63,56 @@ function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses) {
   const nMen = licHymns.length;
   const verses = [6, 5, 4, 3, 2, 1];
   lic.slots = [
-    ...(octo ? [{ ...octo, verses: verses.slice(0, 6 - nMen), count: 6 - nMen }] : []),
+    ...(octo && nMen < 6 ? [{ ...octo, verses: verses.slice(0, 6 - nMen), count: 6 - nMen }] : []),
     { verses: verses.slice(6 - nMen), count: nMen, source: 'menaion', provenance: prov,
       key: `auto.${date}.lordICall`, tone: licHymns[0].tone, label: licHymns[0].label },
   ];
   lic.glory = { source: 'menaion', provenance: prov, key: `auto.${date}.lordICall.glory`,
-    tone: licGloryNow.tone, label: licGloryNow.label, combinesGloryNow: true };
-  lic.now = null;
+    tone: licGloryNow.tone, label: licGloryNow.label, combinesGloryNow: !licGloryOnly };
+  if (!licGloryOnly) lic.now = null;
   autoSlot.lordICall = { hymns: licHymns, glory: licGloryNow };
   }
 
   // ── Aposticha: the feast's own stichera with proper verses ───────────────
   if (set.aposticha) {
     const hymns = (set.aposticha.hymns || []).map(r).filter(Boolean);
-    const glory = r(set.aposticha.glory);
-    const now   = r(set.aposticha.now);
+    // `gloryNow`: the doxastikon takes "Now and ever" too, no Theotokion
+    // (12-4 booklet: "Glory… + NE, Tone 6").
+    const apGloryNow = !!set.aposticha.gloryNow;
+    const glory = r(set.aposticha.gloryNow || set.aposticha.glory);
+    const now   = apGloryNow ? null : r(set.aposticha.now);
+    // A set may print its own verses (the General Menaion's "Precious in the
+    // sight of the Lord…"); otherwise the date's proper verses, if any.
+    const verses = Array.isArray(set.aposticha.verses) ? set.aposticha.verses : apostVerses;
     const ap = vespers.aposticha;
     ap.slots = hymns.map((h, i) => ({
       position: i + 1, source: 'menaion', provenance: prov,
       key: `auto.${date}.aposticha.hymns.${i}`, tone: h.tone, label: h.label,
-      ...(i >= 1 && apostVerses?.[i - 1] ? { verse: apostVerses[i - 1] } : {}),
+      ...(i >= 1 && verses?.[i - 1] ? { verse: verses[i - 1] } : {}),
     }));
     ap.glory = glory ? { source: 'menaion', provenance: prov, key: `auto.${date}.aposticha.glory`,
-      tone: glory.tone, label: glory.label, combinesGloryNow: false } : null;
-    ap.now = now ? { source: 'menaion', provenance: prov, key: `auto.${date}.aposticha.now`,
+      tone: glory.tone, label: glory.label, combinesGloryNow: apGloryNow } : null;
+    ap.now = apGloryNow ? null
+      : now ? { source: 'menaion', provenance: prov, key: `auto.${date}.aposticha.now`,
       tone: now.tone, label: 'Theotokion' } : ap.now;
     autoSlot.aposticha = { hymns, ...(glory ? { glory } : {}), ...(now ? { now } : {}) };
+  }
+
+  // ── Litya: the set's stichera; a `gloryNow` hymn closes them ────────────
+  // 12-4: the booklet compiles three of St John's canon troparia as the Litya,
+  // the third under "Glory… now and ever…" (pen: "GNE").
+  if (set.litya && vespers.litya) {
+    const hymns = (set.litya.hymns || []).map(r).filter(Boolean);
+    const gn    = r(set.litya.gloryNow);
+    const li = vespers.litya;
+    li.slots = hymns.map((h, i) => ({
+      position: i + 1, source: 'menaion', provenance: prov,
+      key: `auto.${date}.litya.hymns.${i}`, tone: h.tone, label: h.label,
+    }));
+    li.glory = gn ? { source: 'menaion', provenance: prov, key: `auto.${date}.litya.glory`,
+      tone: gn.tone, label: gn.label, combinesGloryNow: true } : null;
+    li.now = null;
+    autoSlot.litya = { hymns, ...(gn ? { glory: gn } : {}) };
   }
 
   // ── Troparia: first, then "Glory… now and ever…" ─────────────────────────

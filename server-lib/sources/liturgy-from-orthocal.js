@@ -71,7 +71,7 @@ const {
   GENERAL_MENAION_PROPERS,
 } = require('./propers');
 
-const { pickPrincipalByOrthocalOrder, applyPrincipalOverride,
+const { pickPrincipalByOrthocalOrder, applyPrincipalOverride, applyTemplePrincipal,
         FEAST_CYCLE_TITLE,
         windowClaimsNowAndEver,
         feastWindowCoCommemorations } = require('./menaion-principal');
@@ -368,6 +368,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Per-date principal override (applied post-picker, same as Vespers/Matins).
   // Searches ranked.all so an override saint with no troparion is still reachable.
   menaionPrincipal = applyPrincipalOverride(mo, dy, ranked?.all, menaionPrincipal, opts.principalOverrides);
+  // The parish's patron leads on his own feast (feast windows excepted).
+  menaionPrincipal = applyTemplePrincipal(mo, dy, ranked?.all, menaionPrincipal, opts.temple);
 
   // ── Sunday of the Holy Fathers (Ecumenical Councils) detection ──────────────
   // The movable Sunday commemorating the Fathers of the First Six Councils
@@ -1141,6 +1143,19 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     communionHymn = { ...communionHymn, secondary: FOUNDING_CHURCH_PROPER.communionHymn };
   }
 
+  // ── A stack's own propers for one date (variable-source cascade) ─────────
+  // `datePropers["MM-DD"]` in a stack's daily-propers.json REPLACES the
+  // prokeimenon / alleluia / koinonikon it names, and nothing else. The base
+  // file has none, so no parish without one can move. First use: Tyler's
+  // patronal Liturgy 12-04 sings Tone 4 "God is wondrous in His saints" and
+  // "Rejoice in the Lord" (11-30 packet), not the Friday set. Added 2026-11-30.
+  {
+    const dp = loadVariableSourceJSON('daily-propers.json', opts.stack)?.datePropers?.[dateStr.slice(5)];
+    if (dp?.prokeimenon) prokeimenon = { ...dp.prokeimenon };
+    if (dp?.alleluia)    alleluia    = { ...dp.alleluia };
+    if (dp?.communionHymn) communionHymn = { ...dp.communionHymn };
+  }
+
   // ── Feast antiphons (Lord's feasts only) ──────────────────────────────────
   // A parish may sing a different psalm selection than the OCA DLMT default.
   // Named alternatives live in `feast.antiphonSets`; a parish opts in via
@@ -1263,10 +1278,17 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   {
     const md = dateStr.slice(5);
     const seasons = loadVariableSourceJSON('seasonal-communion-hymns.json', opts.stack) || {};
+    // The NARROWEST matching range wins, so one day can stand inside its
+    // season: Tyler sings St John's Praises at Communion on 12-04 instead of
+    // the Nativity-Fast stichera (11-30 packet). Key order cannot express that
+    // — the base declares the season first and an overlay key merges after it.
+    const span = s => (s.to > s.from ? Number(s.to.replace('-', '')) - Number(s.from.replace('-', '')) : 0);
+    let best = null;
     for (const [key, s] of Object.entries(seasons)) {
       if (key.startsWith('_') || !s || !Array.isArray(s.hymns) || !s.hymns.length) continue;
-      if (md >= s.from && md <= s.to) { preCommunionHymns = { key, label: s.label, hymns: s.hymns }; break; }
+      if (md >= s.from && md <= s.to && (!best || span(s) < span(best.s))) best = { key, s };
     }
+    if (best) preCommunionHymns = { key: best.key, label: best.s.label, hymns: best.s.hymns };
   }
 
   return {

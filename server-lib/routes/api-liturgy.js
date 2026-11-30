@@ -5,6 +5,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 const { getMenaionPatron } = require('../sources/menaion');
+const { isTemplePatronDay } = require('../sources/calendar');
 const { applyPractice }    = require('../practice');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
@@ -155,6 +156,7 @@ function handle(req, res, ctx) {
               liturgy: buildLiturgyFromOrthocal(orthocalData, date, reqSources, style,
                 { includeLesserSaints, includeSecondGospel, includeSecondKoinonikon,
                   principalOverrides: overlayRubrics?.principalOverrides,
+                  temple:             overlayRubrics?.temple,
                   antiphonSet:        overlayRubrics?.antiphonSet,
                   // A parish's own Menaion hymns (sticheron / troparion /
                   // kontakion). This route flattens rubrics into named opts
@@ -184,6 +186,19 @@ function handle(req, res, ctx) {
         if (overlayRubrics?.temple?.commemorationId && calendarEntry.liturgy) {
           const lit = calendarEntry.liturgy;
           const feastOnly = lit.feastOnly;
+          // On the patron's OWN feast he is the day (applyTemplePrincipal
+          // made him principal upstream): the day's other saints are dropped
+          // and his troparion and kontakion are the ones sung, unless a feast
+          // window holds the day. Tyler 12-04 packet, 2026-11-30: St John
+          // only, though the calendar ranks Hotovitzky and Barbara first.
+          const templeDay = !feastOnly
+            && isTemplePatronDay(date, style, overlayRubrics)
+            && !(lit.troparia || []).some(t => t.feastWindow)
+            && !(lit.kontakia || []).some(k => k.feastCycle);
+          if (templeDay) {
+            lit.troparia = (lit.troparia || []).filter(t => /Resurrection/i.test(t.rubric || ''));
+            lit.kontakia = (lit.kontakia || []).filter(k => /Resurrection/i.test(k.rubric || ''));
+          }
           if (!feastOnly && Array.isArray(lit.troparia)) {
             const patron = getMenaionPatron(overlayRubrics.temple.commemorationId);
             if (patron?.troparion) {
@@ -220,6 +235,11 @@ function handle(req, res, ctx) {
                 rubric: `Kontakion of the Patron of the Temple, ${overlayRubrics.temple.title}, Tone ${patron.kontakion.tone}:`,
                 text: patron.kontakion.text,
               };
+            }
+            // Weekday patronal feast: the Sunday restructure below never runs,
+            // so the kontakion has to be placed here or it is lost.
+            if (templeDay && patronKontakion && new Date(date + 'T12:00:00Z').getUTCDay() !== 0) {
+              lit.kontakia = [...lit.kontakia, patronKontakion];
             }
           }
         }

@@ -167,4 +167,4 @@ function getNextDateStr(dateStr) {
 }
 
 module.exports = {
-  applyLityaPolicy, getCalendarEntry, getNextDateStr, serviceSetFor };
+  applyLityaPolicy, getCalendarEntry, getNextDateStr, serviceSetFor, isTemplePatronDay };

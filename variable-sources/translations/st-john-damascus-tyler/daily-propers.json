@@ -8,5 +8,18 @@
       "verse": "Rejoice in the Lord, ye righteous; praise becometh the upright.",
       "_provenance": "docs/choir-packets/2026-11-25/pdf/liturgy-2026-11-29.pdf p.7, \"Divine Liturgy / Tone 1 / Sunday Prokeimenon\" (Znamenny chant): \"Vs: Rejoice in the Lord, ye righteous; praise becometh the upright.\" Read visually. The refrain is unchanged from the base and inherits from it."
     }
+  },
+  "datePropers": {
+    "12-04": {
+      "_provenance": "Patronal Liturgy of St John of Damascus. docs/choir-packets/2026-11-30/pdf/liturgy-2026-12-04.pdf, read VISUALLY: p.3 'Tone 4 Prokeimenon … God is wondrous in His saints, the God of Israel. Vs: In the churches bless ye God, the Lord from the fountains of Israel.' (Translation: +Dmitri (Royster); NAP) — the prokeimenon OCA appoints for St Barbara this day (reference/scrape/2024-12-04.docx), kept by the parish; p.4 'Koinonikon … Rejoice in the Lord, O you righteous; praise befits the just. Alleluia' (S. Frøyshov), as printed. Alleluia NOT set: the sheet gives Tone 1 with no verses printed — open question to the director, so the Friday Tone 1 Alleluia stands. Added 2026-11-30.",
+      "prokeimenon": {
+        "tone": 4,
+        "refrain": "God is wondrous in His saints, the God of Israel.",
+        "verse": "In the churches bless ye God, the Lord from the fountains of Israel."
+      },
+      "communionHymn": {
+        "text": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
+      }
+    }
   }
 }

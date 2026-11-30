@@ -413,6 +413,33 @@ function applyPrincipalOverride(mm, dd, candidates, primary, extraOverrides) {
   return match || primary;
 }
 
+// Patron of the temple on HIS OWN feast: the patron is the principal
+// commemoration for that parish, whatever the general calendar ranks first.
+// `temple` is the parish rubric { commemorationId, naturalKey: "MM-DD/slug" };
+// `mm`/`dd` are the FIXED-feast month/day the callers already compute, so an
+// Old-Calendar parish matches on its own reckoning.
+//
+// Only a feast window yields the day back: "if it is a feast or afterfeast,
+// St John gets trumped by the feast" (Tyler choir director, 2026-09-24 blast).
+// A Great Feast itself never reaches here: its services are feast-only.
+//
+// Surfaced 2026-11-30 by the Tyler packet for 12-03/12-04. The OCA calendar
+// ranks Glorification of Hotovitzky and Barbara ahead of St John of Damascus,
+// so the parish's patronal Great Vespers sang Barbara at Lord I Call and
+// Hotovitzky's troparion, where the director's booklet is St John throughout.
+function isTempleDay(mm, dd, temple) {
+  const m = /^(\d{1,2})-(\d{1,2})\b/.exec(temple?.naturalKey || '');
+  return !!m && Number(m[1]) === Number(mm) && Number(m[2]) === Number(dd);
+}
+
+function applyTemplePrincipal(mm, dd, candidates, primary, temple) {
+  if (!temple?.commemorationId || !Array.isArray(candidates)) return primary;
+  if (!isTempleDay(mm, dd, temple)) return primary;
+  if (primary && MOVEABLE_CYCLE_TITLE.test(primary.title || '')) return primary;
+  if (candidates.some(c => FEAST_CYCLE_TITLE.test(c.title || ''))) return primary;
+  return candidates.find(c => c.id === temple.commemorationId) || primary;
+}
+
 /**
  * Loads orthocal JSON for a civil date (YYYY-MM-DD) from the vendored cache.
  * Returns null when out-of-window or unreadable — callers should treat as
@@ -431,6 +458,8 @@ function loadOrthocalForDate(date) {
 module.exports = {
   pickPrincipalByOrthocalOrder,
   applyPrincipalOverride,
+  applyTemplePrincipal,
+  isTempleDay,
   loadOrthocalForDate,
   tokenizeTitle,
   MOVEABLE_CYCLE_TITLE,

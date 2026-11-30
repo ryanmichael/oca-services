@@ -34,7 +34,7 @@ Change. Settings only names the texts in use.
 | `GET /p/<slug>` | 302 → `/?parish=<id>`; unknown slug → `/`. `<slug>` = parish id or a short name in `SHORT_LINKS` (`server-lib/parishes/links.js`), e.g. `/p/tyler`. |
 | `?parish=<id>` (bare, from `/p/`) | Saved as the visitor's choice (`localStorage.translation`), marks the welcome answered, then stripped from the address. |
 | `?date=…&svc=…&parish=<id>` (shared service link) | While a parish is active every service, day and Panikhida address carries `&parish=<id>`, so a link copied from the address bar opens in that parish. A recipient with nothing saved gets it saved (as a `/p/` link does); a recipient who has chosen anything else sees it for that visit only (it survives reloads of that link), their own choice untouched. The address keeps the parameter. |
-| Reader **Share** (`#btn-share`) | Beside the × in the reader head. Shares the address (with its parish) through `navigator.share`; without a share sheet it copies the link and shows "Link copied". Share title: "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus". |
+| Reader **Share** (`#btn-share`) | In the reader head's action row: left of Print at a desk, left of the × on a phone. Shares the address (with its parish) through `navigator.share`; without a share sheet it copies the link and shows "Link copied". Share title: "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus". |
 | `?translation=<id>` | Unchanged: a non-persisting pin (the parish-admin preview iframe). |
 | `localStorage.parishAsked` | Set by any pick or any exit from the welcome. |
 | `localStorage.welcomeUnderAutomation` | Test opt-in: the welcome is skipped under `navigator.webdriver` otherwise. |
@@ -99,7 +99,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **INV-15** A visitor with nothing chosen who opens a shared service link gets that parish's texts (requests carry `translation=<id>`, its bishop in the litanies), saved as their choice, no welcome, and the address still names the parish.
 - **INV-16** A visitor who chose another parish opens a shared service link in the shared parish, again after a reload; their saved choice is unchanged, and the plain site opens in their own parish.
 - **INV-17** A shared service link previews as "<service> · <date> · <parish short name>", og:url keeping `&parish=`; an unlisted id adds nothing and never reaches a tag.
-- **INV-18** The reader's Share sits in the head, level with and left of the ×, a 44px target; it hands the share sheet the address with its parish and a "<service> · <date> · <parish>" title, and without a share sheet copies the same link and says "Link copied".
+- **INV-18** The reader's Share sits in the head, level with and left of its neighbour (Print above phone width, the × on a phone), a 44px target; it hands the share sheet the address with its parish and a "<service> · <date> · <parish>" title, and without a share sheet copies the same link and says "Link copied".
 - **INV-9** Print with a parish active sends the parish to `/booklet`, whose page 1 (and only page 1) opens with the parish line above the title; with no parish there is no line; the booklet's query values print as text, never as HTML.
 
 ## Edge cases

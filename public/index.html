@@ -73,21 +73,27 @@
              scrolls) and the scroll container on phones (head flows away). -->
         <div class="panel-scroll">
         <div class="panel-head">
-          <!-- Close: a plain × in the head's top-right corner, level with the
-               title. Escape and the browser's Back (or a phone's back swipe)
-               close the reader too. Print lives in the footer. -->
+          <!-- Close: a plain × in the head's top-right corner, PHONES ONLY,
+               where the reader covers the list. Above phone width the list
+               stays beside the reader, so there is no × (2026-11-30); Escape
+               and the browser's Back (or a phone's back swipe) close it. -->
           <button class="btn-close" id="btn-close" aria-label="Close this service" title="Close (Esc)">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>
-          <!-- Share: beside the ×, the same plain ink. It shares the address
+          <!-- The head's action row. Share: plain ink. It shares the address
                (date, service and the parish in use; features/parish-switcher.md):
-               the device's share sheet where there is one, else it copies. -->
-          <button class="btn-share" id="btn-share" aria-label="Share this service" title="Share">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M9 11.5V2.5M5.5 6L9 2.5 12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M6 8.5H4.5v7h9v-7H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
+               the device's share sheet where there is one, else it copies.
+               Above phone width #btn-print moves in here, after Share, so it
+               holds the far-right corner (placePrintButton in app.js); on a
+               phone it lives in the footer. -->
+          <div class="panel-actions" id="panel-actions">
+            <button class="btn-share" id="btn-share" aria-label="Share this service" title="Share">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 11.5V2.5M5.5 6L9 2.5 12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 8.5H4.5v7h9v-7H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
           <span class="share-status" id="share-status" role="status" aria-live="polite"></span>
           <!-- Running head (desktop and tablet): once the text scrolls past the
                head, the head folds to this one line, like the running head of a
@@ -166,11 +172,12 @@
         </div>
         </div><!-- end .panel-scroll -->
         <!-- The primary action. Most people open a service to print it for
-             church, so Print is the one filled button, pinned to the foot of
-             the reader. It reserves its own space (a flex row after the
-             scroller), so it never covers text. Desktop opens the booklet;
-             phones print directly. At a desk it stands alone: the pinned head
-             already names the service and date. -->
+             church, so Print is the one filled button. On a PHONE it is pinned
+             to the foot of the reader, in the thumb zone; the footer reserves
+             its own space (a flex row after the scroller), so it never covers
+             text. Above phone width the same button moves into the pinned
+             head's far-right corner and this footer is not shown (2026-11-30).
+             Desktop opens the booklet; phones print directly. -->
         <div class="panel-foot">
           <div class="pf-what">
             <span class="pf-svc" id="pf-svc"></span>

@@ -469,21 +469,25 @@ describe('Parish switcher', () => {
     assert.doesNotMatch(unlisted, /no-such-parish/, 'and never reaches a tag');
   });
 
-  it('INV-18: the reader\'s Share, beside the ×, shares the address with its parish: the share sheet, else a copy', async function () {
+  it('INV-18: the reader\'s Share, in the head\'s action row, shares the address with its parish: the share sheet, else a copy', async function () {
     if (!chromium) return;
     for (const opts of [DESK, PHONE]) {
       const page = await freshPage(opts, { translation: PARISH });
       await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
       await liturgyText(page);
       await page.waitForFunction(p => new URLSearchParams(location.search).get('parish') === p, PARISH, { timeout: 10000 });
+      // Its neighbour on the right: Print at a desk (no × there since
+      // 2026-11-30), the × on a phone (Print is in the footer there).
       const pos = await page.evaluate(() => {
-        const s = document.getElementById('btn-share'), c = document.getElementById('btn-close');
+        const s = document.getElementById('btn-share');
+        const phone = matchMedia('(max-width: 640px)').matches;
+        const c = document.getElementById(phone ? 'btn-close' : 'btn-print');
         const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect();
-        return { inHead: !!s.closest('.panel-head'), w: sr.width, h: sr.height,
-          level: Math.abs((sr.top + sr.bottom) / 2 - (cr.top + cr.bottom) / 2), leftOfClose: sr.right <= cr.left + 1,
-          name: s.getAttribute('aria-label') };
+        return { inHead: !!s.closest('.panel-head') && !!c.closest('.panel-head'), w: sr.width, h: sr.height,
+          level: Math.abs((sr.top + sr.bottom) / 2 - (cr.top + cr.bottom) / 2), leftOf: sr.right <= cr.left + 1,
+          name: s.getAttribute('aria-label'), neighbour: c.id };
       });
-      assert.ok(pos.inHead && pos.leftOfClose && pos.level < 2, `in the head, level with and left of the × (${opts.viewport.width}px)`);
+      assert.ok(pos.inHead && pos.leftOf && pos.level < 2, `in the head, level with and left of #${pos.neighbour} (${opts.viewport.width}px)`);
       assert.ok(pos.w >= 44 && pos.h >= 44, 'a 44px target');
       assert.equal(pos.name, 'Share this service');
 

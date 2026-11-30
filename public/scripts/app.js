@@ -775,6 +775,27 @@ function syncRunningHead() {
   put('run-sec', sec);
 }
 
+// ─── Print's place ────────────────────────────────────────────────────────────
+// One Print button, one handler, one accessible name, in one of two places.
+// Above phone width the head is pinned and the week list stays beside the
+// reader, so Print takes the head's far-right corner after Share and the
+// footer band is dropped (2026-11-30). On a phone the head scrolls away, so
+// Print stays in the footer, in the thumb zone (booklet-print INV-6/INV-7).
+
+function placePrintButton() {
+  const btn  = document.getElementById('btn-print');
+  const row  = document.getElementById('panel-actions');
+  const foot = document.querySelector('.panel-foot');
+  if (!btn || !row || !foot) return;
+  const desk = window.matchMedia(RUN_DESK);
+  const place = () => {
+    const home = desk.matches ? row : foot;
+    if (btn.parentElement !== home) home.appendChild(btn);
+  };
+  place();
+  if (desk.addEventListener) desk.addEventListener('change', place);
+}
+
 function initRunningHead() {
   const panel = document.getElementById('panel');
   const body  = document.getElementById('p-body');
@@ -1340,6 +1361,7 @@ async function init() {
     printBooklet();
   });
   document.getElementById('btn-share').addEventListener('click', shareService);
+  placePrintButton();
   initRunningHead();
 
   // Liturgy variant picker

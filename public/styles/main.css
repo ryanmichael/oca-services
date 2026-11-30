@@ -266,23 +266,30 @@ header,
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
-/* Close: a plain × in the head's top-right corner, level with the title and
-   aligned to the reading column's right edge. 44px target. */
+/* Close: a plain × in the head's top-right corner. PHONES ONLY (the ≤640
+   block positions it): there the reader covers the list and the × is the way
+   back. Above phone width the list stays beside the reader, so the × is gone
+   (2026-11-30); Escape and the browser's Back still close. 44px target. */
 .btn-close {
   position: absolute; z-index: 2;
-  top: 16px; right: max(8px, calc((100% - var(--measure)) / 2 - 12px));
+  display: none;
   width: 44px; height: 44px; padding: 0;
-  display: grid; place-items: center;
+  place-items: center;
   background: none; border: none; cursor: pointer;
   color: var(--ink-2); transition: color .12s;
 }
 .btn-close:hover, .btn-close:focus-visible { color: var(--rubric); }
 .btn-close svg { display: block; }
-/* Share: the ×'s twin, one target to its left. "Link copied" appears under
-   it when the device has no share sheet. */
-.btn-share {
+/* The head's action row, level with the title. Above phone width it is Share
+   then Print, and Print's right edge is the reading column's right edge. */
+.panel-actions {
   position: absolute; z-index: 2;
-  top: 16px; right: calc(max(8px, calc((100% - var(--measure)) / 2 - 12px)) + 44px);
+  top: 16px; right: max(20px, calc((100% - var(--measure)) / 2));
+  display: flex; align-items: center; gap: 4px;
+}
+/* Share: plain ink, one 44px target. "Link copied" appears under the row
+   when the device has no share sheet. */
+.btn-share {
   width: 44px; height: 44px; padding: 0;
   display: grid; place-items: center;
   background: none; border: none; cursor: pointer;
@@ -290,9 +297,16 @@ header,
 }
 .btn-share:hover, .btn-share:focus-visible { color: var(--rubric); }
 .btn-share svg { display: block; }
+/* Print in the head: the same filled cinnabar button, sized to sit level with
+   Share. It says just "Print": the head is narrow, and 641–767px prints
+   directly rather than opening the booklet. */
+.panel-actions .btn-print { min-height: 36px; height: 36px; padding: 0 16px; gap: 8px; font-size: 11.5px; }
+.panel-actions .btn-print-icon { width: 15px; height: 15px; }
+.panel-actions .bpl-d { display: none; }
+.panel-actions .bpl-m { display: inline; }
 .share-status {
   position: absolute; z-index: 2;
-  top: 60px; right: max(8px, calc((100% - var(--measure)) / 2 - 12px));
+  top: 60px; right: max(20px, calc((100% - var(--measure)) / 2));
   font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: var(--rubric);
   white-space: nowrap; pointer-events: none;
 }
@@ -300,21 +314,23 @@ header,
 
 /* Running head. Above phone width the head is pinned over the scrolling text;
    once you scroll past it, it folds to one 48px line (service, day, section)
-   and Share and × stay where they were. The switch is a single frame and the
+   and Share and Print stay in the corner, Print as a filled printer square
+   (its label hides; the accessible name stays). The switch is a single frame and the
    text's scroll position absorbs the difference (initRunningHead), so the words
    never jump; it opens again only at the top of the service. */
 .panel-run { display: none; }
 @media (min-width: 641px) {
   .panel.head-run .panel-head { padding-top: 0; }
-  .panel.head-run .panel-head > :not(.panel-run):not(.btn-close):not(.btn-share):not(.share-status) { display: none; }
+  .panel.head-run .panel-head > :not(.panel-run):not(.panel-actions):not(.share-status) { display: none; }
   .panel.head-run .panel-run {
     display: flex; align-items: baseline; gap: 10px; min-width: 0;
-    height: 48px; padding: 15px 96px 0 0; box-sizing: border-box;   /* clear of Share and × */
+    height: 48px; padding: 15px 96px 0 0; box-sizing: border-box;   /* clear of Share and the Print square */
     white-space: nowrap; overflow: hidden;
     animation: run-in .15s ease-out;
   }
-  .panel.head-run .btn-close,
-  .panel.head-run .btn-share { top: 2px; }
+  .panel.head-run .panel-actions { top: 2px; }
+  .panel.head-run .panel-actions .btn-print { width: 32px; min-height: 32px; height: 32px; padding: 0; }
+  .panel.head-run .panel-actions .btn-print-label { display: none; }
   .panel.head-run .share-status { top: 44px; }
   .run-svc { font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; letter-spacing: .14em; color: var(--rubric); flex: none; }
   .run-date { font-family: 'EB Garamond', serif; font-style: italic; font-size: 15px; color: var(--ink-2); flex: none; }
@@ -325,8 +341,9 @@ header,
 @keyframes run-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel.head-run .panel-run { animation: none; } }
 
-/* Print: the primary action, in the reader's footer. A flex row after the
-   scroller, so it takes its own space and never covers the text. */
+/* Print: the primary action. On a phone it is in the reader's footer, a flex
+   row after the scroller, so it takes its own space and never covers the
+   text. Above phone width it moves into the head (.panel-actions). */
 .panel-foot {
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: flex-end; gap: 16px;
@@ -334,9 +351,8 @@ header,
   background: var(--surface);
   border-top: 1px solid var(--rule);
 }
-/* At a desk the footer is Print alone: the pinned head above already names
-   the service and date, so a label here repeated it word for word (user call,
-   2026-11-29). Phones show the line (below), where the head scrolls away. */
+/* The footer's service line is for phones (below), where the head scrolls
+   away. Above phone width the footer is not shown at all. */
 .pf-what { display: none; flex: 1; min-width: 0; line-height: 1.3; }
 .pf-svc {
   display: block; font-family: 'Cinzel', serif; font-weight: 600;
@@ -357,6 +373,9 @@ header,
 .btn-print:focus-visible { outline: 2px solid var(--rubric); outline-offset: 3px; }
 .btn-print-icon { display: block; flex: none; }
 .bpl-m { display: none; }
+/* No footer band above phone width: Print is in the head (placePrintButton
+   in app.js), and the text runs to the bottom of the reader (2026-11-30). */
+@media (min-width: 641px) { .panel-foot { display: none; } }
 
 /* ── VIEW: PRINT ───────────────────────────────────────────────────────────── */
 
@@ -422,11 +441,12 @@ header,
 
 .panel-svc {
   font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; letter-spacing: .12em; color: var(--rubric);
-  margin-bottom: 4px; padding-right: 96px;   /* clear of Share and × */
+  margin-bottom: 4px; padding-right: 160px;   /* clear of Share and Print */
 }
 
 .panel-date-str {
   font-family: 'EB Garamond', serif; font-size: 15.5px; font-style: italic; color: var(--ink-2);
+  padding-right: 160px;   /* clear of Share and Print, like the title */
 }
 /* Single-line metadata row: SERVICE TEXT: <overlay> • TYPE: <variant>. */
 .panel-meta-line {
@@ -538,7 +558,7 @@ header,
   text-transform: uppercase; margin-left: 8px; font-weight: 400;
 }
 body.dev-mode .src-tag { display: inline; }
-@media print { .src-tag { display: none !important; } .panel-foot, .btn-close, .btn-share, .share-status { display: none !important; } }
+@media print { .src-tag { display: none !important; } .panel-foot, .btn-close, .panel-actions, .share-status { display: none !important; } }
 
 .panel-scroll { display: contents; }
 .panel-body { flex: 1; overflow-y: auto; padding: 24px max(22px, calc((100% - var(--measure)) / 2)) 48px; }
@@ -1045,8 +1065,8 @@ body.dev-mode .src-tag { display: inline; }
   .panel-scroll { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .panel-body { flex: none; overflow: visible; padding: 20px 20px 32px; }
   .panel-head { padding: 18px 16px 0; }
-  .btn-close { top: 8px; right: 6px; }
-  .btn-share { top: 8px; right: 50px; }
+  .btn-close { display: grid; top: 8px; right: 6px; }
+  .panel-actions { top: 8px; right: 50px; gap: 0; }
   .share-status { top: 52px; right: 10px; }
   .panel-meta-line { display: block; margin: 0; }
   .panel-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }

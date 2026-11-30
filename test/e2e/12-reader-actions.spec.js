@@ -2,11 +2,12 @@
 
 const { test, expect } = require('@playwright/test');
 
-// Desktop reader actions (2026-11-29). Print is the primary action: most
-// people open a service to print it for church. It is the one filled button,
-// pinned to the reader's footer, saying what it does. The footer does not
-// repeat the service and date: the pinned head already shows them. Closing is
-// a plain × in the head's top-right corner, plus Escape.
+// Desktop reader actions. Print is the primary action: most people open a
+// service to print it for church. It is the one filled button. Above phone
+// width it holds the head's far-right corner, after Share, and there is no
+// footer band (2026-11-30); the head is pinned, so it is always at hand. There
+// is no × at a desk either: the week list stays beside the reader, and Escape
+// and the browser's Back close it. Phones keep the × and the footer Print.
 test.use({ viewport: { width: 1430, height: 860 } });
 
 async function openService(page) {
@@ -14,30 +15,59 @@ async function openService(page) {
   await expect(page.locator('#p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
 }
 
-test('desktop: Print stands alone in the footer; text is never covered', async ({ page }) => {
+test('desktop: Print holds the head\'s far-right corner; no footer band', async ({ page }) => {
   await openService(page);
   const print = page.locator('#btn-print');
   await expect(print).toBeVisible();
-  expect((await print.innerText()).trim()).toMatch(/^print booklet$/i);   // visible label
+  expect(await print.evaluate(el => !!el.closest('.panel-head'))).toBe(true);   // in the head, not a footer
+  expect((await print.innerText()).trim()).toMatch(/^print$/i);                  // visible label
+  expect(await print.getAttribute('aria-label')).toBe('Print this service');
   const bg = await print.evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(bg).not.toBe('rgba(0, 0, 0, 0)');                  // filled: reads as an action
+  expect(bg).not.toBe('rgba(0, 0, 0, 0)');                                       // filled: reads as an action
+
+  // Position, not labels: Print is the rightmost control, its right edge is
+  // the reading column's right edge, and it is level with Share and the title.
   const pb = await print.boundingBox();
-  expect(pb.height).toBeGreaterThanOrEqual(44);
-  expect(860 - (pb.y + pb.height)).toBeLessThan(40);          // pinned to the foot
+  const sb = await page.locator('#btn-share').boundingBox();
+  const title = await page.locator('#p-svc').boundingBox();
+  const colRight = await page.evaluate(() => document.querySelector('#p-body .prayer').getBoundingClientRect().right);
+  expect(sb.x + sb.width).toBeLessThanOrEqual(pb.x + 1);                         // Share is to its left
+  expect(Math.abs((pb.x + pb.width) - colRight)).toBeLessThanOrEqual(1);         // flush with the text column
+  expect(Math.abs((pb.y + pb.height / 2) - (sb.y + sb.height / 2))).toBeLessThan(2);
+  expect(Math.abs((pb.y + pb.height / 2) - (title.y + title.height / 2))).toBeLessThan(20);
 
-  // The footer is Print alone, at the right: the head above, pinned and on
-  // screen at the same time, already names the service and the date.
-  expect((await page.locator('.panel-foot').innerText()).trim()).toMatch(/^print booklet$/i);
-  await expect(page.locator('#p-svc')).toBeVisible();
-  const foot = await page.locator('.panel-foot').boundingBox();
-  const right = (foot.x + foot.width) - (pb.x + pb.width);
-  expect(pb.x - foot.x).toBeGreaterThan(right);               // right-aligned, not left
+  // The title's text ends before the action row starts: nothing overlaps.
+  const titleRight = await page.evaluate(() => {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('p-svc'));
+    return r.getBoundingClientRect().right;
+  });
+  expect(titleRight).toBeLessThan(sb.x);
 
-  // It takes its own space: the scrolling text ends where the footer begins.
+  // No footer band: the scrolling text runs to the bottom of the reader.
+  await expect(page.locator('.panel-foot')).toBeHidden();
   const gap = await page.evaluate(() =>
-    document.querySelector('.panel-foot').getBoundingClientRect().top
+    document.getElementById('panel').getBoundingClientRect().bottom
     - document.getElementById('p-body').getBoundingClientRect().bottom);
-  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+});
+
+test('desktop and phone: Print moves between the head and the footer as the window crosses phone width', async ({ page }) => {
+  await openService(page);
+  const where = () => page.evaluate(() => {
+    const el = document.getElementById('btn-print');
+    return el.closest('.panel-head') ? 'head' : el.closest('.panel-foot') ? 'foot' : 'lost';
+  });
+  expect(await where()).toBe('head');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(where).toBe('foot');
+  await expect(page.locator('#btn-print')).toBeVisible();
+  await expect(page.locator('#btn-close')).toBeVisible();
+  await page.setViewportSize({ width: 1430, height: 860 });
+  await expect.poll(where).toBe('head');
+  await expect(page.locator('#btn-close')).toBeHidden();
+  // Still one button, still wired: the click opens the booklet at a desk.
+  expect(await page.locator('#btn-print').count()).toBe(1);
+  await Promise.all([page.waitForURL(/\/booklet\?/, { timeout: 15_000 }), page.locator('#btn-print').click()]);
 });
 
 test('desktop: the title is the short name on one line, with no subtitle', async ({ page }) => {
@@ -54,18 +84,12 @@ test('desktop: the title is the short name on one line, with no subtitle', async
   expect(lines).toBe(1);
 });
 
-test('desktop: × in the corner and Escape both close the reader', async ({ page }) => {
+test('desktop: there is no ×; Escape closes the reader', async ({ page }) => {
   await openService(page);
-  const close = page.locator('#btn-close');
-  const cb = await close.boundingBox();
-  const title = await page.locator('#p-svc').boundingBox();
-  expect(cb.width).toBeGreaterThanOrEqual(44);
-  expect(cb.height).toBeGreaterThanOrEqual(44);
-  expect(Math.abs((cb.y + cb.height / 2) - (title.y + title.height / 2))).toBeLessThan(20); // level with the title
-  await close.click();
-  await expect(page.locator('#panel')).not.toHaveClass(/open/);
-
-  await openService(page);
+  // The week list stays beside the reader at a desk, so the × only ever
+  // widened that list (2026-11-30). Escape and Back still close.
+  await expect(page.locator('#btn-close')).toBeHidden();
+  await expect(page.locator('.svc-row').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#panel')).not.toHaveClass(/open/);
 });
@@ -100,7 +124,8 @@ for (const width of [1430, 760]) test(`desktop (${width}px): a link to a service
 
 // The running head (2026-11-29). Above phone width the head is pinned and
 // ~124px tall; once the text scrolls past it, it folds to one 48px line naming
-// the service, the day and the section in view, with Share and × in place. It
+// the service, the day and the section in view, with Share and Print in place
+// (Print as a filled printer square, its label hidden). It
 // opens again only at the very top. Phones keep a head that scrolls away.
 const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -133,7 +158,12 @@ test('desktop: past the head, the head folds to a running head; the text does no
   await expect(page.locator('#run-date')).toHaveText('Tue, Dec 1');
   await expect(page.locator('#p-svc')).toBeHidden();
   await expect(page.locator('#btn-share')).toBeVisible();
-  await expect(page.locator('#btn-close')).toBeVisible();
+  await expect(page.locator('#btn-close')).toBeHidden();
+  const sq = await page.locator('#btn-print').boundingBox();
+  expect(Math.abs(sq.width - sq.height)).toBeLessThanOrEqual(1);              // a square
+  expect(sq.y + sq.height).toBeLessThanOrEqual(await headH() + (await page.locator('.panel-head').boundingBox()).y);
+  await expect(page.locator('#btn-print .btn-print-label')).toBeHidden();
+  expect(await page.locator('#btn-print').getAttribute('aria-label')).toBe('Print this service');
 
   // Deep in the service, the section named is the one being read: its heading
   // has scrolled above the text's top edge and the next one has not.

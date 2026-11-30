@@ -36,7 +36,7 @@ test('search finds services by name and reports the next date they are served', 
   await expect(page.locator('#p-svc')).toHaveText(/PRESANCTIFIED/);
 
   // Saints still come back, under their own heading, for a saint query.
-  await page.locator('#btn-close').click();
+  await page.keyboard.press('Escape');   // no × at a desk (2026-11-30)
   await page.locator('#search-btn').click();
   await page.locator('#search-input').fill('nicholas');
   await expect(page.locator('.results-eyebrow', { hasText: 'SAINTS & FEASTS' })).toBeVisible({ timeout: 10_000 });

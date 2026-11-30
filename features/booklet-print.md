@@ -125,7 +125,11 @@ bugs shipped without it.
   button pinned in the reader footer (≥44px, accessible name), still at hand
   deep in the service. 2026-11-29: printing is the reader's primary action on
   every screen; before that it was a floating action that covered the text,
-  then a link in a top bar. The test file numbers this INV-7.
+  then a link in a top bar. The test file numbers this INV-7. Above phone
+  width (2026-11-30) the same `#btn-print` moves into the pinned head's
+  far-right corner after Share, the footer band is not shown, and there is
+  no × (the week list stays beside the reader; Escape and Back close it).
+  Never a floating button (`test/e2e/12-reader-actions.spec.js`).
 - **INV-7** — Booklet is the first and primary option; Standard is subordinated,
   never hidden.
 - **INV-8** — duplex defaults **off** on a phone and **on** at a desk.

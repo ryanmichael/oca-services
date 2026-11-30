@@ -35,10 +35,12 @@ test('desktop: Print is a filled footer button that names the service; text is n
   expect(gap).toBeGreaterThanOrEqual(0);
 });
 
-test('desktop: the title is one line with the rest as a subtitle', async ({ page }) => {
+test('desktop: the title is the short name on one line, with no subtitle', async ({ page }) => {
   await openService(page);
+  // "Divine Liturgy — Liturgy of St. John Chrysostom" shows as just the part
+  // before the em-dash; the rest is not repeated in the head (2026-11-29).
   await expect(page.locator('#p-svc')).toHaveText('DIVINE LITURGY');
-  await expect(page.locator('#p-svc-sub')).toHaveText('Liturgy of St. John Chrysostom');
+  expect(await page.locator('.panel-head').innerText()).not.toMatch(/Chrysostom/i);   // visible text only
   // One rendered line, not two: count the line boxes of the title's text.
   const lines = await page.locator('#p-svc').evaluate(el => {
     const r = document.createRange(); r.selectNodeContents(el);

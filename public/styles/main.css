@@ -354,11 +354,7 @@ header,
   font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; letter-spacing: .12em; color: var(--rubric);
   margin-bottom: 4px; padding-right: 52px;
 }
-.panel-svc-sub {
-  font-family: 'EB Garamond', serif; font-style: italic; font-size: 19px; color: var(--ink-2);
-  margin: -2px 0 6px; padding-right: 52px;
-}
-.panel-svc-sub[hidden] { display: none; }
+
 .panel-date-str {
   font-family: 'EB Garamond', serif; font-size: 15.5px; font-style: italic; color: var(--ink-2);
 }
@@ -977,7 +973,6 @@ body.dev-mode .src-tag { display: inline; }
   .panel-body { flex: none; overflow: visible; padding: 20px 20px 32px; }
   .panel-head { padding: 18px 16px 0; }
   .btn-close { top: 8px; right: 6px; }
-  .panel-svc-sub { display: none !important; }   /* the drawer carries it as LITURGY */
   .panel-meta-line { display: block; margin: 0; }
   .panel-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
   .pf-what { display: none; }

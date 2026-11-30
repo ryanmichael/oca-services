@@ -57,7 +57,7 @@ Contrast: text 14.9, cinnabar 6.2, iron-gall 8.8.
 
 Most people open a service to print it for church, so **Print is the one filled button** (cinnabar, with a printer icon). It sits in a footer pinned to the foot of the reader that says what it will print ("Divine Liturgy, Sunday, November 29"). On a phone it's a full-width button in the thumb zone. The footer is a row of its own after the text, never laid over it.
 
-Closing is a plain × in the head's top-right corner, level with the title, plus Escape and the browser's Back (a phone's back swipe). Long service names split into a title and an italic subtitle so the title never wraps, and Version, Type and Commemorations share one quiet row of links.
+Closing is a plain × in the head's top-right corner, level with the title, plus Escape and the browser's Back (a phone's back swipe). The title is the short service name ("Divine Liturgy"); the variant after the em-dash ("Liturgy of St. John Chrysostom") is not repeated in the head. Version, Type and Commemorations share one quiet row of links.
 
 Don't reintroduce floating buttons, discs or FABs over the text, or a text breadcrumb ("‹ Week") for closing.
 

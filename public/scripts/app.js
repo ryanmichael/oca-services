@@ -156,19 +156,17 @@ const LITURGY_VARIANT_LABELS = Object.fromEntries(
   LITURGY_SERVICE_TYPES.map(t => [t.key, t.chip]));
 
 /** Sets the panel title everywhere it appears. The title is the part before
- *  the em-dash; desktop shows the remainder ("Liturgy of St. John
- *  Chrysostom") as a subtitle, phones carry it into the details drawer as
- *  LITURGY, and the print footer names the service.
+ *  the em-dash; phones carry the remainder ("Liturgy of St. John
+ *  Chrysostom") into the details drawer as LITURGY, and the print footer
+ *  names the service.
  *  Pass `print` when the print header should read differently. */
 function setPanelTitle(label, print = label) {
   const [short, ...rest] = label.split(' \u2014 ');
   const tail = rest.join(' \u2014 ').trim();
-  // Desktop: the title is the part before the em-dash and the rest is an
-  // italic subtitle, so a long name never wraps into two red lines.
+  // The title is the part before the em-dash ("DIVINE LITURGY"). The rest
+  // ("Liturgy of St. John Chrysostom") is not shown in the head: the user
+  // judged it noise (2026-11-29); phones keep it in the details drawer.
   document.getElementById('p-svc').textContent = short.trim();
-  const sub = document.getElementById('p-svc-sub');
-  sub.textContent = tail ? toTitleCase(tail) : '';
-  sub.hidden = !tail;
   document.getElementById('p-svc-short').textContent = short.trim();
   document.getElementById('pf-svc').textContent = short.trim();
   document.getElementById('print-header-svc').textContent = print;

@@ -194,14 +194,16 @@ header,
 .service-list-body { padding: 28px 32px 60px; }
 #service-list { max-width: 720px; }
 
-.date-block { margin-bottom: 32px; }
+/* No rules between days (2026-11-30): spacing does the grouping. Each heading
+   sits tight on its own services, and the gap between days is several times
+   that, so a day reads as one unit. A hairline here sat between a day and its
+   own services, the two things that belong most together. */
+.date-block { margin-bottom: 30px; }
 
 .date-heading {
   display: flex; align-items: baseline;
-  gap: 10px; flex-wrap: wrap;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--gold);
-  margin-bottom: 10px;
+  column-gap: 10px; row-gap: 2px; flex-wrap: wrap;
+  margin-bottom: 2px;
 }
 .dow   { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .12em; color: var(--rubric); }
 .date-d { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .08em; color: var(--text); }
@@ -213,7 +215,7 @@ header,
 
 .svc-row {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 12px;
+  padding: 6px 12px;
   background: none; border: none; border-left: 2px solid transparent;
   cursor: pointer; text-align: left; width: 100%;
   transition: border-color .12s, background .12s;

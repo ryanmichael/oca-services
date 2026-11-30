@@ -91,6 +91,9 @@ function buildParishOverlay(row, picks, library, rubricPicks = {}, practice = {}
   const extendsChain = parseExtendsChain(row);
   const manifest = {
     name:         row.name,
+    // City rides along so the header switcher can set it apart from the
+    // parish name ("St. John of Damascus" + "Tyler, TX").
+    city:         row.city || null,
     kind:         'parish',
     jurisdiction: row.jurisdiction,
     extends:      extendsChain,

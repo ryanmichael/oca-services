@@ -22,7 +22,22 @@ let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'of
 // Translation source order: URL `?translation=` param wins (used by the
 // parish-admin preview iframe so it can pin a specific parish without
 // touching this tab's localStorage), then localStorage, then default.
-let activeTranslation = (new URLSearchParams(location.search).get('translation')) || localStorage.getItem('translation') || '';
+//
+// `?parish=<id>` is different: it arrives from a /p/<slug> parish link
+// (server-lib/parishes/links.js) and is the visitor's CHOICE, so it is saved
+// like a pick from the header switcher. init() strips it from the address.
+const INITIAL_PARAMS = new URLSearchParams(location.search);
+const LINKED_PARISH = (() => {
+  const linked = INITIAL_PARAMS.get('parish');
+  if (!linked || !/^[a-z0-9][a-z0-9-]{1,49}$/.test(linked)) return '';
+  try {
+    localStorage.setItem('translation', linked);
+    localStorage.setItem('parishAsked', '1');
+  } catch (e) { /* private mode: still applies for this visit, below */ }
+  return linked;
+})();
+let activeTranslation = INITIAL_PARAMS.get('translation') || LINKED_PARISH
+  || localStorage.getItem('translation') || '';
 let activeJurisdiction = localStorage.getItem('jurisdiction') || 'all';  // filter for the translation picker
 let activeStyle = localStorage.getItem('style') || '';  // '' = follow overlay default; 'new' or 'old' = explicit override
 let translationsCache = null; // { default, translations: [...] } from /api/translations
@@ -182,38 +197,16 @@ function toTitleCase(str) {
             .replace(/\bOf\b/g, 'of').replace(/\bThe\b/g, 'the').replace(/\bAnd\b/g, 'and');
 }
 
-/** Renders the single-row metadata under the panel title:
- *  `SERVICE TEXT: <overlay> • TYPE: <variant>`. Either half can be hidden
- *  independently; the dot only shows when both are visible. The TYPE button
- *  opens the liturgy-variant screenfill. */
+/** Renders the metadata row under the panel title: `TYPE: <variant>` for
+ *  the Liturgy's service types, which opens the liturgy-variant screenfill.
+ *  The parish / version is NOT here: it scopes the whole app, so it lives in
+ *  the header switcher (features/parish-switcher.md). `translationId` is kept
+ *  in the signature for the callers that pass it. */
 function updateMetaRow(translationId, svcType, date) {
   const row     = document.getElementById('p-meta-row');
-  const ovWrap  = document.getElementById('p-meta-overlay-btn');
-  const ovName  = document.getElementById('p-meta-overlay-name');
-  const sep     = document.getElementById('p-meta-sep');
   const typeBtn = document.getElementById('p-meta-type-btn');
   const typeNm  = document.getElementById('p-meta-type-name');
   if (!row) return;
-
-  // Overlay half — always visible as the quick-edit ingress. When no overlay
-  // is active it reads "DEFAULT"; otherwise it shows the friendly overlay name.
-  const hasOverlay = !!translationId;
-  const pdVersion = document.getElementById('pd-version-val');
-  if (hasOverlay) {
-    const fromCache = translationsCache?.translations?.find(t => t.id === translationId);
-    ovName.textContent = fromCache?.name || translationId;
-    pdVersion.textContent = fromCache?.name || translationId;
-    if (!fromCache) {
-      loadTranslations().then(() => {
-        const t = translationsCache?.translations?.find(t => t.id === translationId);
-        if (t) { ovName.textContent = t.name; pdVersion.textContent = t.name; }
-      });
-    }
-  } else {
-    ovName.textContent = 'Default';
-    pdVersion.textContent = 'Default';
-  }
-  ovWrap.hidden = false;
 
   // Type half — visible when active service is one of the Liturgy variants.
   const hasType = svcType in LITURGY_VARIANT_LABELS;
@@ -230,8 +223,7 @@ function updateMetaRow(translationId, svcType, date) {
     pdType.hidden = true;
   }
 
-  sep.hidden = !hasType;
-  row.hidden = false;
+  row.hidden = !hasType;
 }
 
 /** The API path for one service. Shared by fetchService() and the booklet
@@ -1128,9 +1120,11 @@ async function init() {
   document.getElementById('lv-back').addEventListener('click', closeLiturgyVariantView);
   renderLiturgyTypeOptions();
 
+  // Parish switcher (header) + its sheet; the sheet's "Other jurisdictions &
+  // translations" opens the Service Text quick picker below.
+  initParishSwitcher();
+
   // Service Text quick picker
-  document.getElementById('p-meta-overlay-btn').addEventListener('click', openServiceTextView);
-  document.getElementById('pd-version-btn').addEventListener('click', openServiceTextView);
   document.getElementById('st-back').addEventListener('click', closeServiceTextView);
   document.querySelectorAll('#st-jurisdiction-row .seg-btn-pill').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1179,6 +1173,8 @@ async function init() {
   // Keyboard
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    // The parish sheet is a dialog over everything: it closes first.
+    if (!document.getElementById('parish-sheet').hidden) { closeParishSheet(); return; }
     // Close the reader only when no full-screen view sits over it; otherwise
     // Escape closes that view first, as before.
     const layered = ['view-panikhida', 'view-settings', 'view-search', 'view-cal',
@@ -1192,6 +1188,15 @@ async function init() {
     if (document.getElementById('view-liturgy-variant').classList.contains('visible')) closeLiturgyVariantView();
     if (document.getElementById('view-service-text').classList.contains('visible')) closeServiceTextView();
   });
+
+  // A /p/<slug> link's ?parish= was saved at load; drop it from the address
+  // so the visitor is left on the plain app URL.
+  if (INITIAL_PARAMS.has('parish')) {
+    const clean = new URLSearchParams(location.search);
+    clean.delete('parish');
+    const qs = clean.toString();
+    history.replaceState(history.state, '', qs ? `?${qs}` : location.pathname);
+  }
 
   // URL params
   const urlParams = getUrlParams();
@@ -1238,6 +1243,9 @@ async function init() {
         Failed to load services: ${err.message}
       </p>`;
   }
+
+  // A first visit with nothing chosen asks once where the visitor worships.
+  maybeWelcome();
 
   window.addEventListener('popstate', async e => {
     const state = e.state || {};
@@ -1510,17 +1518,179 @@ function renderServiceTextView() {
   }
 
   const filtered = filteredTranslations(activeJurisdiction);
-  // Order: jurisdiction-kind defaults, then parishes, then translation traditions
+  // Order: jurisdiction-kind defaults, then translation traditions. Parishes
+  // are chosen in the header's parish sheet, not here.
   const jurisdictions = filtered.filter(t => t.kind === 'jurisdiction');
-  const parishes      = filtered.filter(t => t.kind === 'parish');
   const traditions    = filtered.filter(t => t.kind === 'tradition');
 
-  [...jurisdictions, ...parishes, ...traditions].forEach(t => {
-    const tag = t.kind === 'parish' ? 'Parish' :
-                t.kind === 'jurisdiction' ? 'Jurisdiction default' : 'Translation';
+  [...jurisdictions, ...traditions].forEach(t => {
+    const tag = t.kind === 'jurisdiction' ? 'Jurisdiction default' : 'Translation';
     const desc = t.description ? `${tag} — ${t.description}` : tag;
     list.appendChild(mkOption(t.id, t.name, desc));
   });
+}
+
+// ─── Parish switcher ─────────────────────────────────────────────────────────
+//
+// The header names the parish (or, without one, the jurisdiction) whose texts
+// the whole app shows, and opens a sheet to change it. A first visit with
+// nothing chosen gets the same sheet once, as a welcome. Contract:
+// features/parish-switcher.md, test/contracts/parish-switcher.test.js.
+
+const JURISDICTION_NAMES = {
+  oca:        'Orthodox Church in America',
+  rocor:      'ROCOR',
+  antiochian: 'Antiochian Archdiocese',
+  goa:        'Greek Orthodox Archdiocese',
+  serbian:    'Serbian Orthodox Church',
+  georgian:   'Georgian Orthodox Church',
+};
+
+function listedParishes() {
+  return (translationsCache?.translations || [])
+    .filter(t => t.kind === 'parish' && t.listed !== false);
+}
+
+/** "St. John of Damascus, Tyler, TX" with city "Tyler, TX" → "St. John of
+ *  Damascus": the header sets the city beside the name in italic. */
+function parishDisplayName(t) {
+  const name = t.name || t.id;
+  if (t.city && name.endsWith(`, ${t.city}`)) return name.slice(0, -(t.city.length + 2));
+  return name;
+}
+
+/** { name, place, isParish } for a translation id, or null while the list
+ *  hasn't loaded and the id isn't the default. */
+function versionLabel(id) {
+  if (!id) return { name: JURISDICTION_NAMES.oca, place: '', isParish: false };
+  const t = (translationsCache?.translations || []).find(x => x.id === id);
+  if (!t) return translationsCache ? { name: id, place: '', isParish: false } : null;
+  if (t.kind === 'parish') return { name: parishDisplayName(t), place: t.city || '', isParish: true };
+  if (t.kind === 'jurisdiction') {
+    return { name: JURISDICTION_NAMES[t.jurisdiction] || t.name.replace(/\s*\(default\)$/, ''), place: '', isParish: false };
+  }
+  return { name: t.name, place: '', isParish: false };
+}
+
+function syncHeaderParish() {
+  const btn = document.getElementById('header-parish');
+  if (!btn) return;
+  const label = versionLabel(activeTranslation);
+  if (!label) return;   // list still loading; loadTranslations() re-runs this
+  document.getElementById('hp-name').textContent = label.name;
+  const place = document.getElementById('hp-place');
+  place.textContent = label.place;
+  place.hidden = !label.place;
+  btn.classList.toggle('is-parish', label.isParish);
+  btn.setAttribute('aria-label',
+    `${label.isParish ? 'Parish' : 'Texts'}: ${label.name}${label.place ? ', ' + label.place : ''}. Change`);
+}
+
+function initParishSwitcher() {
+  document.getElementById('header-parish').addEventListener('click', () => openParishSheet('switch'));
+  document.getElementById('ps-close').addEventListener('click', () => closeParishSheet());
+  document.getElementById('ps-scrim').addEventListener('click', () => closeParishSheet());
+  document.getElementById('ps-skip').addEventListener('click', () => closeParishSheet());
+  document.getElementById('ps-more').addEventListener('click', () => {
+    closeParishSheet(/*restoreFocus=*/false);
+    openServiceTextView();
+  });
+  syncHeaderParish();
+  loadTranslations().then(syncHeaderParish);
+}
+
+/** mode: 'switch' (from the header) or 'welcome' (first visit). */
+function openParishSheet(mode = 'switch') {
+  const sheet = document.getElementById('parish-sheet');
+  sheet.dataset.mode = mode;
+  document.getElementById('ps-eyebrow').textContent = mode === 'welcome' ? 'WELCOME' : 'YOUR PARISH';
+  document.getElementById('ps-skip').hidden = mode !== 'welcome';
+  renderParishOptions();
+  sheet.hidden = false;
+  loadTranslations().then(() => { if (!sheet.hidden) renderParishOptions(); });
+  const first = sheet.querySelector('.ps-option.active') || sheet.querySelector('.ps-option');
+  (first || document.getElementById('ps-close')).focus();
+}
+
+function closeParishSheet(restoreFocus = true) {
+  const sheet = document.getElementById('parish-sheet');
+  if (sheet.hidden) return;
+  sheet.hidden = true;
+  // Any way out of the welcome counts as an answer: it is asked once.
+  try { localStorage.setItem('parishAsked', '1'); } catch (e) { /* ignore */ }
+  if (restoreFocus) document.getElementById('header-parish').focus();
+}
+
+function renderParishOptions() {
+  const list = document.getElementById('ps-options');
+  list.innerHTML = '';
+  const mk = (name, desc, active, onPick) => {
+    const b = document.createElement('button');
+    b.className = 'ps-option' + (active ? ' active' : '');
+    if (active) b.setAttribute('aria-current', 'true');
+    const n = document.createElement('span');
+    n.className = 'ps-option-name';
+    n.textContent = name;
+    const d = document.createElement('span');
+    d.className = 'ps-option-desc';
+    d.textContent = desc;
+    b.append(n, d);
+    b.addEventListener('click', onPick);
+    list.appendChild(b);
+  };
+
+  if (!translationsCache) {
+    const loading = document.createElement('div');
+    loading.className = 'ps-option-desc';
+    loading.textContent = 'Loading…';
+    list.appendChild(loading);
+    return;
+  }
+
+  const parishes = listedParishes();
+  for (const t of parishes) {
+    const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
+    mk(parishDisplayName(t), where, t.id === activeTranslation, () => {
+      setTranslation(t.id);
+      closeParishSheet();
+    });
+  }
+
+  // "No parish" keeps a jurisdiction or translation the visitor already chose
+  // elsewhere; leaving a parish drops back to the default texts.
+  const current = (translationsCache.translations || []).find(x => x.id === activeTranslation);
+  const onParish = current?.kind === 'parish';
+  const keepLabel = !activeTranslation || onParish ? 'Standard OCA texts' : `${versionLabel(activeTranslation).name} texts`;
+  // The welcome marks nothing: the visitor hasn't answered yet.
+  const welcoming = document.getElementById('parish-sheet').dataset.mode === 'welcome';
+  mk('No parish', keepLabel, !onParish && !welcoming, () => {
+    if (onParish) setTranslation('');
+    closeParishSheet();
+  });
+}
+
+/** Asks once, on a first visit that arrives with nothing chosen. Never in the
+ *  parish-admin preview iframe, on a shared link that opens a service, or
+ *  when there is no parish to offer.
+ *
+ *  Nor under browser automation (navigator.webdriver): the contract suites,
+ *  e2e specs and render scripts all open the app in fresh profiles, and a
+ *  dialog over the week would block every one of them. A test of the welcome
+ *  itself opts in with localStorage `welcomeUnderAutomation=1`. */
+async function maybeWelcome() {
+  if (window.self !== window.top) return;
+  try {
+    if (navigator.webdriver && !localStorage.getItem('welcomeUnderAutomation')) return;
+  } catch (e) { return; }
+  if (INITIAL_PARAMS.get('translation') || INITIAL_PARAMS.get('svc')) return;
+  if (activeTranslation) return;
+  let asked = true;
+  try { asked = !!localStorage.getItem('parishAsked'); } catch (e) { /* no storage: don't nag */ }
+  if (asked) return;
+  await loadTranslations();
+  if (!listedParishes().length) return;
+  if (document.querySelector('.view.visible') || document.getElementById('panel').classList.contains('open')) return;
+  openParishSheet('welcome');
 }
 
 // ─── Settings view ───────────────────────────────────────────────────────────
@@ -1602,11 +1772,21 @@ function populateTranslationSelect() {
       ? all.filter(t => t.jurisdiction == null)
       : all.filter(t => t.jurisdiction === activeJurisdiction);
 
-  // Group by kind. Jurisdiction-kind overlays are excluded from the dropdown.
-  const parishes = filtered.filter(t => t.kind === 'parish');
+  // Group by kind. Jurisdiction-kind overlays are excluded from the dropdown
+  // (the pill stands for them), and so are parishes: the header switcher
+  // chooses those. While a parish is active the select says so in a
+  // disabled first option; picking a translation here replaces the parish.
   const traditions = filtered.filter(t => t.kind === 'tradition');
+  const activeParish = all.find(t => t.id === activeTranslation && t.kind === 'parish');
 
   sel.innerHTML = '';
+  if (activeParish) {
+    const po = document.createElement('option');
+    po.value = activeParish.id;
+    po.disabled = true;
+    po.textContent = `Set by your parish: ${parishDisplayName(activeParish)}`;
+    sel.appendChild(po);
+  }
   const defaultOpt = document.createElement('option');
   defaultOpt.value = '';
   defaultOpt.textContent = 'Default (no overlay)';
@@ -1624,9 +1804,7 @@ function populateTranslationSelect() {
     });
     return og;
   };
-  const pg = makeGroup('Parishes', parishes);
   const tg = makeGroup('Translation traditions', traditions);
-  if (pg) sel.appendChild(pg);
   if (tg) sel.appendChild(tg);
 
   // Restore current selection if it's still visible under this filter, else
@@ -1641,6 +1819,8 @@ function populateTranslationSelect() {
     const current = all.find(t => t.id === activeTranslation);
     if (!current) {
       meta.innerHTML = '<em>Using the default OCA service text without any overlay.</em>';
+    } else if (current.kind === 'parish') {
+      meta.innerHTML = `<em>Your parish’s texts. Choosing a translation here replaces them.</em>`;
     } else {
       const desc = current.description ? `${current.description}` : '';
       const chain = current.extends?.length ? `Inherits from: ${current.extends.join(' → ')}` : '';
@@ -1680,7 +1860,9 @@ function setTranslation(translationId) {
       localStorage.setItem('jurisdiction', activeJurisdiction);
     }
   }
+  try { localStorage.setItem('parishAsked', '1'); } catch (e) { /* ignore */ }
   syncSettingsUI();
+  syncHeaderParish();
   if (activeSvcType) {
     loadPanelContent(activeDate, activeSvcType);
   }

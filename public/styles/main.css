@@ -1748,3 +1748,71 @@ body.mode-choir .choir-toggles { display: flex; }
   body.bk-printing .print-header { display: none !important; }
   body.bk-printing { background: #fff; }
 }
+
+/* ── PARISH SWITCHER ────────────────────────────────────────────────────────
+   The parish (or jurisdiction) whose texts the whole app shows sits in the
+   frame beside the wordmark: set once, always visible, scoping everything
+   below it. The sheet it opens doubles as the first-visit welcome.
+   features/parish-switcher.md */
+.header-div { flex: none; width: 1px; height: 20px; background: var(--rule); margin: 0 4px; }
+.header-parish {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 52%;
+  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  font-family: 'EB Garamond', serif; font-size: 16px; color: var(--text); text-align: left;
+}
+.header-parish .hp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-parish .hp-place { flex: none; font-style: italic; font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+.header-parish .hp-caret { flex: none; align-self: center; color: var(--ink-2); }
+.header-parish:hover, .header-parish:hover .hp-place, .header-parish:hover .hp-caret,
+.header-parish:focus-visible { color: var(--rubric); }
+.header-parish:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+
+.parish-sheet { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; }
+.parish-sheet[hidden] { display: none; }
+.ps-scrim { position: absolute; inset: 0; background: rgba(28, 23, 20, .38); }
+.ps-card {
+  position: relative; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--rule); padding: 30px 30px 22px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .18);
+}
+.ps-close {
+  position: absolute; top: 10px; right: 10px; padding: 10px; background: none; border: 0;
+  color: var(--ink-2); cursor: pointer; line-height: 0;
+}
+.ps-close:hover, .ps-close:focus-visible { color: var(--rubric); }
+.ps-eyebrow { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .18em; color: var(--rubric); text-align: center; }
+.ps-title { font-family: 'EB Garamond', serif; font-weight: 400; font-size: 26px; line-height: 1.2; text-align: center; margin: 8px 0 4px; }
+.ps-desc { font-family: 'EB Garamond', serif; font-style: italic; font-size: 15px; color: var(--ink-2); text-align: center; margin: 0 0 14px; }
+.ps-options { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.ps-option {
+  display: block; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 1px solid var(--rule);
+  font-family: 'EB Garamond', serif; color: var(--text); text-align: left; cursor: pointer;
+}
+.ps-option-name { display: block; font-size: 18px; }
+.ps-option-desc { display: block; font-size: 14px; font-style: italic; color: var(--ink-2); }
+.ps-option.active .ps-option-name { color: var(--rubric); font-weight: 500; }
+.ps-option:hover .ps-option-name { color: var(--rubric); }
+.ps-option:focus-visible { outline: 2px solid var(--rubric); outline-offset: -2px; }
+.ps-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.ps-link {
+  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  font-family: 'EB Garamond', serif; font-size: 15px; color: var(--text);
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px;
+}
+.ps-link:hover, .ps-link:focus-visible { color: var(--rubric); }
+
+/* Phone: the parish takes a second header line, under the wordmark, and the
+   sheet rises from the bottom. */
+@media (max-width: 767px) {
+  .view-main > header { height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 0; padding-top: 8px; padding-bottom: 2px; }
+  .header-div { display: none; }
+  .header-parish { order: 10; flex-basis: 100%; max-width: 100%; font-size: 15px; gap: 6px; padding: 4px 0 8px; }
+  .header-parish .hp-place { font-size: 14px; }
+  .parish-sheet { align-items: flex-end; }
+  .ps-card {
+    width: 100vw; max-height: 88vh; border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 26px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .ps-option { padding: 13px 2px; }
+}
+@media print { .header-parish, .header-div, .parish-sheet { display: none !important; } }

@@ -24,8 +24,10 @@ test('switching translation overlay re-renders the open service panel', async ({
     { timeout: 10_000 }
   ).toBeGreaterThan(1);
 
-  // Pick the first non-default option and assert the value sticks.
-  const firstOptionValue = await select.locator('option').nth(1).getAttribute('value');
+  // Pick the first selectable non-default option and assert the value sticks.
+  const firstOption = select.locator('option:not([disabled]):not([value=""])').first();
+  const firstOptionValue = await firstOption.getAttribute('value');
+  const firstOptionName  = (await firstOption.textContent()).trim();
   expect(firstOptionValue).toBeTruthy();
 
   // Selecting fires setTranslation() → loadPanelContent() → /api/service?...&translation=<id>.
@@ -41,14 +43,10 @@ test('switching translation overlay re-renders the open service panel', async ({
   const stored = await page.evaluate(() => localStorage.getItem('translation'));
   expect(stored).toBe(firstOptionValue);
 
-  // Close settings and confirm the panel-head indicator surfaces the translation
-  // (api-service now echoes back `translation: <id>` in the response JSON).
+  // Close settings and confirm the header switcher names the new texts. The
+  // reader's own "Version:" indicator was retired for the header on
+  // 2026-11-29 (features/parish-switcher.md).
   await page.locator('#settings-done').click();
   await expect(page.locator('#view-settings')).not.toHaveClass(/visible/);
-  // The indicator is the button wrapper `#p-meta-overlay-btn` — there is no bare
-  // `#p-meta-overlay`. This assertion referenced one until 2026-08-08, so the
-  // spec had been failing on a selector that never existed while the behaviour
-  // it guards worked fine. e2e was not in the pre-push gate, so nothing surfaced it.
-  await expect(page.locator('#p-meta-overlay-btn')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('#p-meta-overlay-name')).not.toHaveText('');
+  await expect(page.locator('#hp-name')).toHaveText(firstOptionName);
 });

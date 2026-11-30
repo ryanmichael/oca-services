@@ -1,0 +1,188 @@
+<title>Parish Placement Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: a single reading column, like the app's reader; each option is a plate (desktop + phone) with a short verdict beneath. Tokens are Gladsome Light's own "Two Inks". */
+:root{
+  --bg:#F6F4EF; --surface:#FBFAF6; --text:#1C1714; --rubric:#A3261C; --ink-2:#4A3A33; --rule:#D3A49D;
+  --display:'Cinzel',Georgia,serif; --body:'EB Garamond',Georgia,'Times New Roman',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14110E;--surface:#1C1814;--text:#ECE4D6;--rubric:#E27461;--ink-2:#BDAF9C;--rule:#5C3029;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14110E;--surface:#1C1814;--text:#ECE4D6;--rubric:#E27461;--ink-2:#BDAF9C;--rule:#5C3029;color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:19px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:40em}
+header.top{display:flex;align-items:center;gap:10px;padding-block:22px;border-bottom:1px solid var(--rule);margin-bottom:40px}
+header.top svg{width:11px;height:11px;color:var(--rubric);flex:none}
+header.top span{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.2em}
+header.top em{margin-left:auto;font-size:15px;color:var(--ink-2)}
+.eyebrow{font-family:var(--display);font-size:12px;letter-spacing:.18em;color:var(--rubric);text-transform:uppercase}
+h1{font-family:var(--body);font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.12;margin:8px 0 14px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px}
+h3{font-family:var(--body);font-weight:500;font-size:24px;margin:0;text-wrap:balance}
+p{margin:0 0 14px}
+.lede{font-size:21px;color:var(--ink-2);font-style:italic}
+section{padding-block:36px;border-top:1px solid var(--rule)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px}
+.matrix{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--display);font-weight:400;font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
+td b{font-weight:500}
+.prec{display:grid;gap:14px}
+.prec div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px}
+.prec b{font-weight:500}
+.prec span{color:var(--ink-2)}
+@media (max-width:640px){.prec div{grid-template-columns:1fr}}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:16px;align-items:start;margin:18px 0 20px}
+.plate figure{margin:0}
+.plate img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+figcaption{font-size:14px;font-style:italic;color:var(--ink-2);margin-top:6px}
+@media (max-width:700px){.plate{grid-template-columns:minmax(0,1fr) minmax(0,42%)}}
+.opt-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.letter{font-family:var(--display);font-weight:600;font-size:26px;color:var(--rubric);line-height:1}
+.tag{font-family:var(--display);font-size:10px;letter-spacing:.16em;border:1px solid var(--rubric);color:var(--rubric);padding:3px 8px 2px;text-transform:uppercase}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 36px;font-size:17px}
+.pc h4{font-family:var(--display);font-weight:400;font-size:11px;letter-spacing:.16em;color:var(--ink-2);margin:0 0 4px;text-transform:uppercase}
+.pc ul{margin:0;padding-left:1.1em}
+.pc li{margin-bottom:4px}
+.rec{background:var(--surface);border:1px solid var(--rule);padding:26px clamp(18px,4vw,34px)}
+.rec ol{padding-left:1.2em;margin:0}
+.rec li{margin-bottom:10px}
+.q li{margin-bottom:8px}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M6.5 2h7M6.5 18h7M2 6.5v7M18 6.5v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+  <span>GLADSOME LIGHT</span><em>Design proposal · November 29, 2026</em>
+</header>
+
+<div class="col">
+  <div class="eyebrow">Information architecture</div>
+  <h1>Move the parish out of the reader and up into the app’s frame</h1>
+  <p class="lede">Today “Version: St. John of Damascus, Tyler, TX” sits under one service’s title, next to “Type: Standard”. That placement says the parish belongs to this one service. In fact it governs everything the app shows.</p>
+</div>
+
+<section>
+  <h2>What’s wrong with the current spot</h2>
+  <div class="grid2">
+    <div>
+      <p><b>It’s filed at the wrong level.</b> The parish changes every service, the week list (its patronal feast), the hierarchs named in the litanies, and the printed booklet. Its control sits at the level of a single document, beside Type, which really is per-service.</p>
+      <p><b>It’s invisible until you open a service.</b> The week view shows no sign of the parish. On a phone it is two taps deep: Settings drawer, then Version.</p>
+    </div>
+    <div>
+      <p><b>It mixes three different choices.</b> One “Version” list holds jurisdictions (OCA, ROCOR…), translation traditions (Hapgood, HTM Boston…), and parishes. St. John’s is one row among about a dozen. A parishioner has to know it’s a “Version”.</p>
+      <p><b>The parish gets no credit.</b> Its name appears in the same small type as “7 commemorations”. Nothing tells a visitor that St. John’s set up these texts.</p>
+    </div>
+  </div>
+  <div class="matrix" style="margin-top:18px">
+    <table>
+      <thead><tr><th>Choice</th><th>How often people change it</th><th>What it affects</th><th>Where it belongs</th></tr></thead>
+      <tbody>
+        <tr><td><b>Parish</b></td><td>Once, maybe never</td><td>Everything, including print</td><td>App frame: always visible, rarely touched</td></tr>
+        <tr><td><b>Jurisdiction / translation</b></td><td>Rarely; mostly clergy and choir directors</td><td>Wording across every service</td><td>Settings, under the parish (or folded into it)</td></tr>
+        <tr><td><b>Type</b> (Standard, Hierarchical)</td><td>Per service, when a bishop visits</td><td>This one service</td><td>Stays in the reader, where it is now</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>How other products handle this</h2>
+  <p class="col">Low-frequency, high-scope context usually lives in the global frame, near the logo or top-left. It is set once and stays visible as a reminder. Per-item properties sit next to the item.</p>
+  <div class="prec">
+    <div><b>Workspace switchers</b><span>Slack, Notion, Linear, Figma put the workspace name top-left with a caret. It scopes everything below it, it is always visible, and it is rarely changed.</span></div>
+    <div><b>“My store”</b><span>Target, Home Depot, Starbucks: you pick a location once, its name stays in the header, and it quietly changes stock, hours and prices everywhere. This is the closest match to a parish.</span></div>
+    <div><b>Institutional access</b><span>JSTOR and journal sites show “Access provided by [University]” in the header. It credits the institution without taking over the product’s brand.</span></div>
+    <div><b>White-label church apps</b><span>Church media platforms put the parish’s name and mark first and the platform as a small “powered by”. This is the strongest co-branding, but the product loses its own identity.</span></div>
+    <div><b>Bible-app version pickers</b><span>YouVersion keeps the translation picker beside the passage, because readers switch translations while reading. The current design follows this pattern, but people don’t switch parishes mid-service.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Today</h2>
+  <div class="plate">
+    <figure><img src="img/before-desktop.png" alt="Current desktop: Version and Type sit together under the Divine Liturgy title"><figcaption>Desktop: the parish is a metadata link inside the reader.</figcaption></figure>
+    <figure><img src="img/before-phone.png" alt="Current phone week view with no parish shown"><figcaption>Phone: not on the week view at all.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="opt-head"><span class="letter">A</span><h3>Parish switcher beside the wordmark</h3><span class="tag">Recommended</span></div>
+  <p class="col" style="margin-top:8px">The workspace pattern. “Gladsome Light | St. John of Damascus <i>Tyler, Texas</i> ⌄” runs across the top of every screen. Clicking it opens the parish picker. On phones the parish takes a second header line. The reader loses its Version link and keeps Type.</p>
+  <div class="plate">
+    <figure><img src="img/A-desktop.png" alt="Option A desktop: parish name and caret beside the Gladsome Light wordmark"><figcaption>Desktop: the header names both, separated by a red hairline.</figcaption></figure>
+    <figure><img src="img/A-phone.png" alt="Option A phone: parish line under the wordmark"><figcaption>Phone: a second line, visible on the week view.</figcaption></figure>
+  </div>
+  <div class="pc">
+    <div><h4>For</h4><ul><li>Visible on every screen, including the week view and phones</li><li>A pattern people already know: name plus caret means “switch”</li><li>Both brands are shown and neither is hidden</li><li>Small build: header markup plus a sheet built from the existing picker list</li></ul></div>
+    <div><h4>Against</h4><ul><li>Phone header grows by about 20px</li><li>Long parish names (“Holy Trinity Orthodox Cathedral, San Francisco”) need truncation rules</li><li>The parish is credited, but it doesn’t feel like the parish’s own site</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="opt-head"><span class="letter">B</span><h3>Parish-first lockup, Gladsome Light endorses</h3><span class="tag">Strongest co-brand</span></div>
+  <p class="col" style="margin-top:8px">The white-label pattern. The parish takes the wordmark slot in Cinzel, with “Orthodox Church · Tyler, Texas” beside it. The right side says “prayed with GLADSOME LIGHT”. Without a parish, the header falls back to today’s wordmark.</p>
+  <div class="plate">
+    <figure><img src="img/B-desktop.png" alt="Option B desktop: ST. JOHN OF DAMASCUS as the header wordmark, Gladsome Light as an endorsement at right"><figcaption>Desktop: the parish leads and the product endorses.</figcaption></figure>
+    <figure><img src="img/B-phone.png" alt="Option B phone: parish name as the wordmark"><figcaption>Phone: no room for the endorsement, so Gladsome Light disappears.</figcaption></figure>
+  </div>
+  <div class="pc">
+    <div><h4>For</h4><ul><li>Parishioners see their own church’s app, which gives the most pride of ownership</li><li>A good fit for a parish-specific link handed out in the bulletin</li></ul></div>
+    <div><h4>Against</h4><ul><li>Pushes aside a brand that launched today</li><li>On phones Gladsome Light vanishes completely</li><li>Switching is less obvious: a wordmark doesn’t look like a control</li><li>Each new parish becomes its own branding job (marks, long names)</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="opt-head"><span class="letter">C</span><h3>“Your parish” card above the week</h3><span class="tag">Richest context</span></div>
+  <p class="col" style="margin-top:8px">The parish heads the navigation list it shapes: name, city and diocese, plus a line only a parish can have, the next patronal feast. “Change” sits at the right.</p>
+  <div class="plate">
+    <figure><img src="img/C-desktop.png" alt="Option C desktop: Your Parish card at the head of the week sidebar showing the patronal feast on Friday, December 4"><figcaption>Desktop: the card heads the sidebar.</figcaption></figure>
+    <figure><img src="img/C-phone.png" alt="Option C phone: parish card above the week list"><figcaption>Phone: the first thing in the list.</figcaption></figure>
+  </div>
+  <div class="pc">
+    <div><h4>For</h4><ul><li>Room for content that means something: patronal feast, diocese, hierarch</li><li>Sits next to the calendar it changes</li><li>Leaves the header and brand untouched</li></ul></div>
+    <div><h4>Against</h4><ul><li>Takes about 110px from the week list on every screen</li><li>Hidden on phones once a service is open, which is where people print</li><li>Reads as content, not as the app’s frame, so the scope is less clear</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="opt-head"><span class="letter">D</span><h3>“Where do you worship?” on first visit, plus parish links</h3><span class="tag">Entry path, pairs with A–C</span></div>
+  <p class="col" style="margin-top:8px">This option isn’t a placement. It decides how people arrive in their parish. A first visit asks once. A parish link (<i>gladsomelight.org/tyler</i>, built on the existing <i>/oca/</i> prefix route) skips the question. Jurisdictions and translations move behind “Other jurisdictions &amp; translations”.</p>
+  <div class="plate">
+    <figure><img src="img/D-desktop.png" alt="Option D desktop: a centred welcome dialog asking Where do you worship?"><figcaption>Desktop: one question, asked once.</figcaption></figure>
+    <figure><img src="img/D-phone.png" alt="Option D phone: bottom sheet asking Where do you worship?"><figcaption>Phone: a bottom sheet.</figcaption></figure>
+  </div>
+  <div class="pc">
+    <div><h4>For</h4><ul><li>Most of St. John’s will arrive from a link the parish shares; the link does the choosing</li><li>Splits the parish (who you pray with) from translation (scholarly detail)</li><li>Cheap to ignore: Skip leaves standard OCA texts</li></ul></div>
+    <div><h4>Against</h4><ul><li>An interruption on first load, so it must be one tap to dismiss</li><li>With one parish today, the search field is premature; show a short list instead</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="rec">
+    <h2>Recommendation: A, entered through D</h2>
+    <ol>
+      <li><b>Header switcher (A).</b> “Gladsome Light | St. John of Damascus ⌄” on every screen. Without a parish it reads “Orthodox Church in America ⌄”, so the slot always states the context and teaches that it can be changed.</li>
+      <li><b>Parish links and a light first-visit prompt (D).</b> <i>/tyler</i> sets the parish and opens the week. Bare visitors get the question once, with Skip.</li>
+      <li><b>Split the list.</b> The header sheet lists parishes and “No parish”. Jurisdiction and translation move to Settings → Texts, as an advanced choice.</li>
+      <li><b>Reader keeps Type only.</b> “Version:” leaves the reader’s meta row and the phone drawer.</li>
+      <li><b>Carry the parish onto paper.</b> The printed booklet names St. John of Damascus on its cover or footer, since print is the main way people use the app.</li>
+    </ol>
+    <p style="margin:14px 0 0">Keep B in reserve for a parish that wants its own front door. It could apply only on parish-link visits, so the main site keeps the Gladsome Light brand. C’s patronal-feast line can go into A’s picker sheet without taking sidebar space.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Decisions to make before building</h2>
+  <ul class="q col">
+    <li>With no parish chosen, should the header slot read the jurisdiction (“Orthodox Church in America”) or invite a choice (“Choose your parish”)?</li>
+    <li>Parish link format: <i>gladsomelight.org/tyler</i>, <i>/p/st-john-damascus-tyler</i>, or a subdomain?</li>
+    <li>Should jurisdiction and translation stay user-facing at all, or only show when no parish is chosen?</li>
+  </ul>
+  <p class="col" style="font-size:16px;color:var(--ink-2);font-style:italic;margin-top:14px">Mockups were made by injecting markup into the live production app, so type, spacing and colour are real. The picker sheets themselves are not mocked.</p>
+</section>
+</div>

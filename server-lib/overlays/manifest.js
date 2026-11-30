@@ -155,6 +155,7 @@ function getTranslationManifests() {
       style: ALLOWED_STYLES.has(m.style) ? m.style : null,
       extends: Array.isArray(m.extends) ? m.extends : [],
       description: m.description || null,
+      city: m.city || null,
       sources: m.sources || null,
       listed: m.listed !== false,
       ...(warnings.length ? { warnings } : {}),

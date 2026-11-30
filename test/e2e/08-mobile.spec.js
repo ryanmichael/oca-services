@@ -124,8 +124,9 @@ test('phone: head is three rows; Settings tap line opens a drawer with the picke
   const box = await tap.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
 
-  // Closed: the drawer rows are not visible. Open: LITURGY / VERSION / TYPE
-  // rows and the commemorations heading are, and the pickers are reachable.
+  // Closed: the drawer rows are not visible. Open: LITURGY / TYPE rows and
+  // the commemorations heading are, and the Type picker is reachable. The
+  // VERSION row moved to the header switcher (features/parish-switcher.md).
   // (The drawer collapses via max-height, so Playwright still sees a box on
   // its rows — measure the drawer itself.)
   const drawerH = () => page.locator('#p-detail-body').evaluate(el => el.getBoundingClientRect().height);
@@ -133,7 +134,7 @@ test('phone: head is three rows; Settings tap line opens a drawer with the picke
   await tap.click();
   await expect.poll(drawerH).toBeGreaterThan(200);
   await expect(page.locator('#pd-liturgy-val')).toHaveText('Liturgy of St. John Chrysostom');
-  await expect(page.locator('#pd-version-btn')).toBeVisible();
+  await expect(page.locator('#pd-version-btn')).toHaveCount(0);
   await expect(page.locator('#pd-type-val')).toHaveText('Standard');
   await expect(page.locator('#pd-comms-head')).toBeVisible();
   await expect(page.locator('#p-saints .p-saint').first()).toBeVisible();

@@ -22,6 +22,12 @@ Run the regression gate: `npm run test:contracts`
 |---|---|---|---|
 | Vespers Assembly Contract — date-shift, civil-eve key mapping, Glory/Now splits, Theotokion tones, Triodion-vs-Menaion ownership | [features/vespers-assembly.md](features/vespers-assembly.md) | [test/contracts/vespers-assembly.test.js](test/contracts/vespers-assembly.test.js) — INV-1..7 | extracted 2026-06-16 |
 
+## App shell
+
+| Feature | Spec | Tests | Status |
+|---|---|---|---|
+| Parish switcher — the parish named in the header, `/p/<slug>` parish links, first-visit "Where do you worship?" | [features/parish-switcher.md](features/parish-switcher.md) | [test/contracts/parish-switcher.test.js](test/contracts/parish-switcher.test.js) — INV-1..8 | built 2026-11-29 |
+
 ## How to add a feature here
 
 1. Write `features/<name>.md` using the shape established by `features/patron-of-temple.md`:

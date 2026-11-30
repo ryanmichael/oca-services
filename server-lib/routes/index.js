@@ -21,6 +21,7 @@ const apiService          = require('./api-service');
 const apiEducationModules        = require('./api-education-modules');
 const apiEducationModulesVespers = require('./api-education-modules-vespers');
 const apiTranslations     = require('./api-translations');
+const { handleParishLink } = require('../parishes/links');
 const apiTranslationsDiff = require('./api-translations-diff');
 const parishAdmin         = require('./parish-admin');
 const apiLiturgy          = require('./api-liturgy');
@@ -87,6 +88,7 @@ function dispatch(req, res, ctx) {
 
   try {
     if (pathname === '/')                                         return home(req, res, ctx);
+    if (pathname.startsWith('/p/'))                               return handleParishLink(req, res, pathname);
     if (pathname === '/favicon.svg')                              return favicon(req, res, ctx);
     if (pathname === '/og-image.png')                             return serveStatic(res, OG_IMAGE, 'image/png', req);
     if (pathname === '/booklet')                                  return bookletPage(req, res, ctx);

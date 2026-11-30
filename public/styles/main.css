@@ -1597,7 +1597,6 @@ body.mode-choir .choir-toggles { display: flex; }
 
 /* ── Hide dev-mode elements ── */
 #bk-root .src-tag, #bk-root .tone-badge, #bk-root .choir-source { display: none !important; }
-#bk-root $ {activeEducation !== 'on' ? '.edu-module { display: none !important; }' : ''}
 
 /* ── Booklet title ── */
 #bk-root .bk-title {

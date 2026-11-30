@@ -119,10 +119,10 @@ Still open:
 - Sheet search once the parish list passes about eight.
 - Option B (parish-first header) for `/p/` visits only, if a parish asks.
 
-Found in passing, not part of this feature: `main.css` line ~1581 is a
-JavaScript template expression pasted into the stylesheet
-(`#bk-root $ {activeEducation …}`). Browsers drop it as an invalid rule, so
-whatever it meant to hide in the booklet is not hidden by it.
+Found in passing and fixed 2026-11-29: a JavaScript template expression in
+`main.css` (`#bk-root $ {activeEducation …}`), left there when the booklet
+moved out of a popup in `799c110`, was deleted. Browsers dropped it as invalid,
+and the booklet page renders no education notes, so nothing changes.
 
 ## Keep in sync
 

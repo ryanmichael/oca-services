@@ -18,7 +18,7 @@ test('settings calendar-style toggle drives the response style', async ({ page }
   const styleToggle = page.locator('#style-toggle');
   await expect(styleToggle).toBeVisible();
 
-  // Default chip is active on first open.
+  // The Automatic chip (data-style="") is active on first open.
   await expect(styleToggle.locator('.seg-btn[data-style=""]')).toHaveClass(/active/);
 
   // Pick Old. setStyle() fires a /api/days reload plus a panel reload —
@@ -50,7 +50,7 @@ test('opening settings shows the calendar-style group with the three chips', asy
 
   const chips = page.locator('#style-toggle .seg-btn');
   await expect(chips).toHaveCount(3);
-  await expect(chips.nth(0)).toHaveText('Default');
+  await expect(chips.nth(0)).toHaveText('Automatic');   // follows the parish's calendar (was 'Default')
   await expect(chips.nth(1)).toHaveText('New');
   await expect(chips.nth(2)).toHaveText('Old');
 });

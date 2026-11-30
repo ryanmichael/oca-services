@@ -469,7 +469,9 @@
     <div class="settings-inner">
       <div class="settings-title">SETTINGS</div>
 
-      <div class="settings-group">
+      <!-- View mode is hidden until choirs are supported (2026-11-30);
+           app.js always starts in Laity. The Choir code stays wired. -->
+      <div class="settings-group" id="mode-group" hidden>
         <div class="settings-label">VIEW MODE</div>
         <div class="settings-desc">Choir mode shows only hymns and sung responses, grouped across all services for the day.</div>
         <div class="settings-segmented" id="mode-toggle">
@@ -488,7 +490,7 @@
 
       <div class="settings-group" id="theme-group">
         <div class="settings-label">READING LIGHT</div>
-        <div class="settings-desc">Day is the default. Lamplight sets beeswax text on a dark page, for reading in a dim church at Vespers. Automatic follows your device's dark mode.</div>
+        <div class="settings-desc">Lamplight puts light text on a dark page, for reading in a dim church.</div>
         <div class="settings-segmented" id="theme-toggle">
           <button class="seg-btn" data-theme-opt="auto">Automatic</button>
           <button class="seg-btn active" data-theme-opt="day">Day</button>
@@ -497,8 +499,8 @@
       </div>
 
       <div class="settings-group" id="education-group">
-        <div class="settings-label">EDUCATION MODE</div>
-        <div class="settings-desc" id="education-desc">Adds historical and biblical context before each major section.</div>
+        <div class="settings-label">EXPLANATIONS</div>
+        <div class="settings-desc" id="education-desc">Adds a short note before each part of the service on its history and meaning.</div>
         <div class="settings-segmented" id="education-toggle">
           <button class="seg-btn active" data-edu="off">Off</button>
           <button class="seg-btn" data-edu="on">On</button>
@@ -506,10 +508,10 @@
       </div>
 
       <div class="settings-group" id="style-group">
-        <div class="settings-label">CALENDAR STYLE</div>
-        <div class="settings-desc" id="style-desc">Old Calendar (Julian) jurisdictions celebrate fixed feasts 13 days later on the civil calendar — Nativity = Jan 7, Theophany = Jan 19, Annunciation = Apr 7. Default uses the selected translation's calendar (most New, some Old).</div>
+        <div class="settings-label">CALENDAR</div>
+        <div class="settings-desc" id="style-desc">Old Calendar churches keep fixed feasts 13 days later, so Nativity falls on January 7.</div>
         <div class="settings-segmented" id="style-toggle">
-          <button class="seg-btn active" data-style="">Default</button>
+          <button class="seg-btn active" data-style="">Automatic</button>
           <button class="seg-btn"        data-style="new">New</button>
           <button class="seg-btn"        data-style="old">Old</button>
         </div>
@@ -517,7 +519,7 @@
 
       <div class="settings-group" id="translation-group">
         <div class="settings-label">TRANSLATION</div>
-        <div class="settings-desc">Your parish, chosen at the top of the page, sets the texts. Without a parish, choose a jurisdiction’s default texts or a translation tradition.</div>
+        <div class="settings-desc">The texts follow your parish, or the church you choose here if you have none.</div>
         <!-- One place chooses translations: the "Jurisdictions & translations"
              screen. Settings names what is in use and opens it.
              features/parish-switcher.md -->

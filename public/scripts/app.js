@@ -17,7 +17,11 @@ let activePronoun = localStorage.getItem('pronoun') || 'tt';  // 'tt' or 'yy'
 // dark mode). The inline script in index.html applies it before first paint;
 // with nothing saved it pins Day, so a dark-mode device still opens in Day.
 let activeTheme = (() => { try { return localStorage.getItem('theme') || 'day'; } catch (e) { return 'day'; } })();
-let activeMode    = localStorage.getItem('mode') || 'laity';  // 'laity' or 'choir'
+// 'laity' or 'choir'. Choir mode is not offered yet (2026-11-30): its setting
+// is hidden, so a 'choir' saved before then is ignored, or that reader would
+// be stuck in it with no way back. Flip CHOIR_MODE_OFFERED to bring it back.
+const CHOIR_MODE_OFFERED = false;
+let activeMode    = (CHOIR_MODE_OFFERED && localStorage.getItem('mode')) || 'laity';
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
 // Translation source order: URL `?translation=` param wins (used by the
 // parish-admin preview iframe so it can pin a specific parish without

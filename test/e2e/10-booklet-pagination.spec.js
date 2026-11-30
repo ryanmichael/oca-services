@@ -27,6 +27,17 @@
  * they rendered at ~630 — 47px short per page, ~2 pages per Great Vespers,
  * present since the booklet's first commit.
  *
+ * A THIRD, found on the first iPhone print (2026-11-30): the clip-and-pull-up
+ * split was exact in layout and in Chromium, but WebKit's PRINT painted the
+ * pulled-up continuation ~15px low, so the last line of a page reappeared,
+ * half-sliced, at the top of the next; and WebKit draws `compact` lines 22px
+ * apart where the computed line-height (the snapping unit) says 23. Both were
+ * invisible here, because this suite checked the cut ARITHMETIC against the
+ * computed line-height instead of where lines are. A block that runs over a
+ * page is now split into two real elements at a laid-out line boundary
+ * (`data-bk-split="head"` / `"tail"`); these tests assert that structure and
+ * that no word is lost or doubled across the cut.
+ *
  * This lives in e2e rather than test/contracts because both defects exist
  * only in laid-out pixels — the node suites render no geometry and reported
  * green the whole time the booklet was cutting text in half and leaving a
@@ -46,36 +57,43 @@ const SRC = encodeURIComponent(
   '/api/service?date=2026-10-31&pronoun=tt&translation=st-john-damascus-tyler');
 const URL_ = `/booklet?src=${SRC}&title=GREAT+VESPERS&sub=test`;
 
-/** Every clipped slice, with the geometry needed to judge where it cut. */
-async function slices(page) {
+/** Every block split across a page, in reading order, with what judges the
+ *  cut: where each half sits, and whether the words survive it. */
+async function splits(page) {
   return page.evaluate(() => {
+    const norm = (t) => t.replace(/\s+/g, ' ').trim();
+    const source = norm(document.getElementById('bk-source').textContent);
+    const halves = [...document.querySelectorAll('#bk-sheets .bk-half[data-page]')]
+      .sort((a, b) => a.dataset.page - b.dataset.page);
     const out = [];
-    document.querySelectorAll('#bk-root .bk-half > div[style*="overflow:hidden"]')
-      .forEach((clip) => {
-        const wrap = clip.firstElementChild;
-        if (!wrap) return;
-        // A continuation slice wraps the element in an offset div; a first
-        // slice holds the element directly.
-        const offset = (wrap.style && wrap.style.marginTop)
-          ? Math.abs(parseFloat(wrap.style.marginTop)) : 0;
-        const el = offset ? wrap.firstElementChild : wrap;
-        if (!el) return;
+    halves.forEach((h, i) => {
+      [...h.querySelectorAll('[data-bk-split="head"]')].forEach((head) => {
+        const next = halves[i + 1];
+        const tail = next && next.firstElementChild;
+        const joined = norm(head.textContent + ' ' + (tail ? tail.textContent : ''));
         out.push({
-          cls: el.className,
-          height: parseFloat(clip.style.height),
-          lineHeight: parseFloat(getComputedStyle(el).lineHeight),
-          offset,
-          // Is there more of this element after the clip? If not, the slice
-          // legitimately ends where the text ends and needs no snapping.
-          continues: clip.scrollHeight - clip.clientHeight > 1,
+          cls: head.className,
+          page: +h.dataset.page,
+          headIsLast: head === h.lastElementChild,
+          tailOpensNext: !!tail && tail.getAttribute('data-bk-split') === 'tail'
+                         && tail.className === head.className,
+          // No word lost or doubled across the cut: the two halves read as one
+          // run of the plain service.
+          wordsIntact: source.includes(joined),
+          text: joined.slice(0, 50),
         });
       });
+    });
     return out;
   });
 }
 
-const onLine = (px, lineHeight) =>
-  Math.abs((px / lineHeight) - Math.round(px / lineHeight)) < 0.02;
+/** Clipped slices — the old split, now only a fallback for a block with no
+ *  text. WebKit print paints their continuation low. */
+async function clips(page) {
+  return page.evaluate(() =>
+    document.querySelectorAll('#bk-root .bk-half > div[style*="overflow:hidden"]').length);
+}
 
 test.describe('booklet pagination', () => {
   test.beforeEach(async ({ page }) => {
@@ -86,13 +104,15 @@ test.describe('booklet pagination', () => {
   });
 
   test('a Great Vespers actually splits blocks across pages', async ({ page }) => {
-    // Guard the guard: if nothing is ever clipped the assertions below are
+    // Guard the guard: if nothing is ever split the assertions below are
     // vacuous and would pass against any amount of breakage.
-    const found = await slices(page);
-    expect(found.length, 'expected clipped slices to inspect').toBeGreaterThan(5);
+    const found = await splits(page);
+    // 5 in Chromium on this service (9 in WebKit); the old clip count was
+    // higher because it counted both slices of every split.
+    expect(found.length, 'expected split blocks to inspect').toBeGreaterThanOrEqual(3);
     expect(found.some(s => /compact/.test(s.cls)),
-      'expected at least one CLIPPED compact block — the tier whose line '
-      + 'height differs from the body, which is the whole point of this test')
+      'expected at least one SPLIT compact block — the tier whose drawn line '
+      + 'pitch differs between engines, which is the whole point of this test')
       .toBe(true);
   });
 
@@ -161,11 +181,18 @@ test.describe('booklet pagination', () => {
   });
 
   test('no page cut lands in the middle of a line of text', async ({ page }) => {
-    const bad = (await slices(page)).filter(s =>
-      !onLine(s.offset, s.lineHeight) ||
-      (s.continues && !onLine(s.offset + s.height, s.lineHeight)));
+    // No block is clipped: a clip's continuation is painted ~15px low by
+    // WebKit's print, and that is what sliced lines on every iPhone print.
+    expect(await clips(page), 'blocks split by clipping instead of at a line').toBe(0);
 
-    expect(bad, 'slices cut through a line of text: '
-      + JSON.stringify(bad, null, 2)).toEqual([]);
+    const bad = (await splits(page)).filter(s => !s.headIsLast || !s.tailOpensNext || !s.wordsIntact);
+    expect(bad, 'splits that do not end one page and open the next with the '
+      + 'rest of the same words: ' + JSON.stringify(bad, null, 2)).toEqual([]);
+
+    // And a split cannot hide a line in overflow below the page.
+    const over = await page.evaluate(() =>
+      [...document.querySelectorAll('#bk-sheets .bk-half[data-page]')]
+        .filter(h => h.scrollHeight > h.clientHeight + 1).map(h => h.dataset.page));
+    expect(over, 'half-pages whose content runs past the bottom').toEqual([]);
   });
 });

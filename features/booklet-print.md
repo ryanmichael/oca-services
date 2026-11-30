@@ -177,6 +177,39 @@ This very likely explains the October spike, where two-sided was selected and
 the sheets came out one-sided: the same spill puts a blank on every back.
 Not yet re-tested on paper.
 
+## A block that runs over a page is split, not clipped (2026-11-30)
+
+The same iPhone print showed the cover's last Psalm 103 line sliced in half.
+Measured in real WebKit (`scripts/webkit-print/wkprint.swift`), two causes:
+
+1. **WebKit draws `compact` lines 22px apart; the computed line-height is
+   23px.** It rounds the font size before laying out lines. The paginator
+   snapped cuts to multiples of the computed line-height, so 13 lines in, a
+   cut at 299px landed 13px into line 14. Chromium draws them 22.98px apart,
+   which is why the Chromium e2e — checking the cut's arithmetic, not where
+   lines are — never failed.
+2. **WebKit's print paints a pulled-up continuation ~15px low.** A block was
+   clipped to a height on one page and, on the next, the same block was pulled
+   up by a negative margin inside another clip. Layout (even under print
+   media) is exact; the printed PDF shows the last line of the previous page,
+   half-sliced, above the first line of the next.
+
+`paginate()` now splits such a block into two real elements at a laid-out line
+boundary (`splitAtLine()`): it finds the first word of each line from the
+text's own client rects in the probe, clones the DOM range before and after the
+first line that does not fit (speaker labels and italics survive), and measures
+both halves. The head ends its page (`data-bk-split="head"`, no bottom margin),
+the tail opens the next (`"tail"`), and a long tail splits again. No clip, no
+negative offset, no line-height arithmetic. The old clip survives as
+`clipItem()`, a fallback for a block with no text to split; none of the
+services measured use it. Great Vespers 10-31 went 26 → 27 half-pages (still 7
+sheets), the Dec 4 Liturgy stayed 44.
+
+`10-booklet-pagination.spec.js` now asserts the structure, not the arithmetic:
+no clipped slices; every head is the last thing on its page and the next page
+opens with its tail; the words of head + tail read as one run of the plain
+service; no half-page overflows. Both tests fail against the old paginator.
+
 ## Two traps on the booklet page itself
 
 **It must claim `bk-printing`.** `main.css` carries the APP's print rules, and
@@ -384,11 +417,10 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
 - **A real duplex print has not been checked for fold centring.** A uniform
   scale keeps the fold centred; a non-uniform one does not, and a print preview
   cannot tell them apart.
-- **A page cut can slice a line in half in WebKit.** The cover page of the
-  Nov 30 Daily Vespers prints with its last Psalm 103 line cut through, in the
-  old print and the new. `10-booklet-pagination.spec.js` "no page cut lands in
-  the middle of a line" passes — in Chromium. WebKit's line positions differ
-  from what the cut was snapped to. Not yet investigated.
+- **No WebKit check runs in CI.** Playwright here has no WebKit; the WebKit
+  facts above were measured with `scripts/webkit-print/wkprint.swift` by hand.
+  The e2e asserts the split structure, which holds in any engine, but a new
+  WebKit-only print defect would again need that harness to see.
 - **Two iOS print-sheet questions need a real iPhone.** Does it keep
   Landscape between the fronts and the backs? (If so, step 2 can drop its
   "Next screen" line.) Is Double-sided already on by default for a two-sided

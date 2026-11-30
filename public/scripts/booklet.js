@@ -157,7 +157,8 @@
       itemLineHeights.push(lineH > 0 ? lineH : LINE_H_FALLBACK);
       return h;
     });
-    host.removeChild(tmp);
+    // `tmp` stays in place until pagination is done: splitAtLine() lays a
+    // block out in it to find where its lines really fall.
 
     var MIN_SPLIT = 80; // don't leave a sliver shorter than this on a page
     var pages = [[]], heights = [0];
@@ -211,45 +212,140 @@
       }
     });
 
+    /** Place a block that may not fit in `space`: if it is too tall, end
+     *  this page with its first lines and carry the rest to the next page(s)
+     *  as a SEPARATE element (splitAtLine), cut where a line really starts.
+     *
+     *  It used to clip the whole block to a height and, on the next page,
+     *  pull the same block up with a negative margin inside another clip.
+     *  That is exact in layout and exact in Chromium — and WebKit's PRINT
+     *  paints the pulled-up copy ~15px low, so the last line of one page
+     *  reappeared, half-sliced, at the top of the next (every iPhone print;
+     *  Nov 30 2026 Daily Vespers, Psalm 103). It also snapped cuts to the
+     *  COMPUTED line-height, 23px for `compact`, where WebKit draws those
+     *  lines 22px apart. Two separate elements need neither trick. The clip
+     *  survives only as the fallback for a block with no text to split. */
     function splitItem(html, h, space, lineH) {
-      lineH = lineH > 0 ? lineH : LINE_H_FALLBACK;
       var idx = pages.length - 1;
       if (h <= space) {
-        // Fits without splitting
         pages[idx].push(html);
         heights[idx] += h;
-      } else {
-        // Clip to available space, continue remainder on next page(s).
-        // Snap clip heights DOWN to line-height multiples so we never
-        // cut through the middle of a text line.
-        var offset = 0;
-        while (offset < h) {
-          var avail = offset === 0 ? space : PAGE_H;
-          var sliceH = Math.min(avail, h - offset);
-          // Snap down to line boundary unless this is the last slice
-          if (h - offset > sliceH) {
-            sliceH = Math.floor(sliceH / lineH) * lineH;
-            if (sliceH < lineH) sliceH = lineH; // at least one line
-          }
-          var clip;
-          if (offset === 0) {
-            clip = '<div style="height:' + sliceH + 'px;overflow:hidden">' + html + '</div>';
+        return;
+      }
+      var parts = splitAtLine(html, space);
+      if (!parts && pages[idx].length > 0) {
+        // Nothing of it fits here as whole lines: start it on a fresh page.
+        pages.push([]);
+        heights.push(0);
+        splitItem(html, h, PAGE_H, lineH);
+        return;
+      }
+      if (parts) {
+        pages[idx].push(parts.head);
+        heights[idx] += parts.headH;
+        pages.push([]);
+        heights.push(0);
+        splitItem(parts.tail, parts.tailH, PAGE_H, lineH);
+        return;
+      }
+      clipItem(html, h, space, lineH);
+    }
+
+    /** The block split at a line boundary so its first part fits `space`:
+     *  { head, headH, tail, tailH }, or null when it cannot be split by text
+     *  (not one element, no text, or not even its first line fits). */
+    function splitAtLine(html, space) {
+      tmp.innerHTML = html;
+      var el = tmp.firstElementChild;
+      if (!el || tmp.children.length !== 1) return null;
+      var top = el.getBoundingClientRect().top;
+
+      // The first word of every laid-out line, in reading order. A word
+      // starts a new line when it sits wholly below the line so far; the
+      // smaller speaker label shares its line with the text beside it.
+      var lines = [], cur = null;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var range = document.createRange(), node;
+      while ((node = walker.nextNode())) {
+        var v = node.nodeValue;
+        for (var i = 0; i < v.length; i++) {
+          if (!/\S/.test(v[i]) || (i > 0 && /\S/.test(v[i - 1]))) continue;
+          range.setStart(node, i); range.setEnd(node, i + 1);
+          var r = range.getBoundingClientRect();
+          if (r.height < 1) continue;
+          var t = r.top - top, b = r.bottom - top;
+          if (!cur || t >= cur.b - 2) {
+            cur = { t: t, b: b, node: node, offset: i };
+            lines.push(cur);
           } else {
-            clip = '<div style="height:' + sliceH + 'px;overflow:hidden">'
-                 + '<div style="margin-top:-' + offset + 'px">' + html + '</div></div>';
+            cur.t = Math.min(cur.t, t); cur.b = Math.max(cur.b, b);
           }
-          if (offset === 0) {
-            pages[idx].push(clip);
-            heights[idx] += sliceH;
-          } else {
-            pages.push([clip]);
-            heights.push(sliceH);
-          }
-          offset += sliceH;
         }
+      }
+
+      // Try the most lines that could fit, then fewer, until the measured
+      // first part really fits.
+      for (var L = lines.length - 1; L >= 1; L--) {
+        if (lines[L].t > space) continue;
+        var start = lines[L];
+        var r1 = document.createRange();
+        r1.setStart(el, 0); r1.setEnd(start.node, start.offset);
+        var r2 = document.createRange();
+        r2.setStart(start.node, start.offset); r2.setEnd(el, el.childNodes.length);
+        var head = el.cloneNode(false);
+        head.appendChild(r1.cloneContents());
+        head.style.marginBottom = '0';           // it ends the page
+        head.setAttribute('data-bk-split', 'head');
+        var tail = el.cloneNode(false);
+        tail.appendChild(r2.cloneContents());
+        tail.setAttribute('data-bk-split', 'tail');
+
+        tmp.innerHTML = ''; tmp.appendChild(head);
+        var headH = tmp.getBoundingClientRect().height;
+        if (headH > space) continue;
+        tmp.innerHTML = ''; tmp.appendChild(tail);
+        var tailH = tmp.getBoundingClientRect().height;
+        tmp.innerHTML = '';
+        return { head: head.outerHTML, headH: headH, tail: tail.outerHTML, tailH: tailH };
+      }
+      tmp.innerHTML = '';
+      return null;
+    }
+
+    /** Fallback for a block with no text to split: clip to the space and
+     *  continue the remainder on the next page(s), snapped DOWN to the
+     *  element's line-height. WebKit print paints a continuation ~15px low,
+     *  so this is only for blocks that splitAtLine() cannot cut. */
+    function clipItem(html, h, space, lineH) {
+      lineH = lineH > 0 ? lineH : LINE_H_FALLBACK;
+      var idx = pages.length - 1;
+      var offset = 0;
+      while (offset < h) {
+        var avail = offset === 0 ? space : PAGE_H;
+        var sliceH = Math.min(avail, h - offset);
+        if (h - offset > sliceH) {
+          sliceH = Math.floor(sliceH / lineH) * lineH;
+          if (sliceH < lineH) sliceH = lineH; // at least one line
+        }
+        var clip;
+        if (offset === 0) {
+          clip = '<div style="height:' + sliceH + 'px;overflow:hidden">' + html + '</div>';
+        } else {
+          clip = '<div style="height:' + sliceH + 'px;overflow:hidden">'
+               + '<div style="margin-top:-' + offset + 'px">' + html + '</div></div>';
+        }
+        if (offset === 0) {
+          pages[idx].push(clip);
+          heights[idx] += sliceH;
+        } else {
+          pages.push([clip]);
+          heights.push(sliceH);
+        }
+        offset += sliceH;
       }
     }
 
+    host.removeChild(tmp);
     return pages;
   }
 

@@ -113,7 +113,7 @@
   "12-4": {
     "sets": {
       "choir-booklet-john-damascus-litya": {
-        "_provenance": "Great Vespers with Litya for the PATRONAL feast of St John of Damascus as sung from the parish choir's vigil booklet (pages headed 'December 4 / Vigil / Liturgy') — docs/choir-packets/2026-11-30/pdf/great-vespers-2026-12-03.pdf pp.2-6, read VISUALLY, with the director's pen marks applied: Lord I Call 'on 6', each '(x3)/(x2)' struck to '2'; Litya 'GNE' before the third; Aposticha 'Glory… + NE'. Sources by text: LIC 1-3 and the Litya = Lambertsen (St John's LIC stichera and his canon Ode 3/4 troparia, december-04.json); Aposticha 1-3 = General Menaion, monastic (St Sergius general, rows 900-902; 'feast' sung as 'festival'); Aposticha Glory = St Sergius Emenaion wording family (cf. january-11.json); LIC Glory: source not identified (untagged, reads 'unknown' honestly). Transcription: 'Thou dist distribute' (typo) written 'didst'; 'beholdeth' kept as printed; singing elisions (ven'rable, hon'rable) normalised as melodic underlay (corrections_log #15 convention). OPEN: the Lord-I-Call Now (booklet pp.3-5 not posted) — the set carries `glory` only so the calendar's Now is untouched. Added 2026-11-30.",
+        "_provenance": "Great Vespers with Litya for the PATRONAL feast of St John of Damascus as sung from the parish choir's vigil booklet (pages headed 'December 4 / Vigil / Liturgy') — docs/choir-packets/2026-11-30/pdf/great-vespers-2026-12-03.pdf pp.2-6, read VISUALLY, with the director's pen marks applied: Lord I Call 'on 6', each '(x3)/(x2)' struck to '2'; Litya 'GNE' before the third; Aposticha 'Glory… + NE'. Sources by text: LIC 1-3 and the Litya = Lambertsen (St John's LIC stichera and his canon Ode 3/4 troparia, december-04.json); Aposticha 1-3 = General Menaion, monastic (St Sergius general, rows 900-902; 'feast' sung as 'festival'); Aposticha Glory = St Sergius Emenaion wording family (cf. january-11.json); LIC Glory: source not identified (untagged, reads 'unknown' honestly). Transcription: 'Thou dist distribute' (typo) written 'didst'; 'beholdeth' kept as printed; singing elisions (ven'rable, hon'rable) normalised as melodic underlay (corrections_log #15 convention). Lord-I-Call Now: the week-tone Dogmatikon, per the director's answer 2026-11-30 (`now.dogmatikon`). Added 2026-11-30.",
         "lordICall": {
           "menaion": [
             {
@@ -157,6 +157,10 @@
             "tone": 6,
             "label": "Venerable John of Damascus",
             "text": "Preserving within thee the original image untainted,\nand through fasting setting thy mind as master over the pernicious passions,\nthou didst ascend as far as man is able unto heights of the divine likeness;\nmanfully restraining thy human nature,\nand taking care to subdue the weaker unto the higher,\nthou didst make the flesh subject to the spirit,\nwherefore thou wast revealed as an instructor of monks,\na teacher of the blessed life,\nand a most certain rule of virtue.\nAnd now, in the heavens, no longer 'seeing through a glass, darkly'\nthou, O Father John,\nclearly beholdeth the Holy Trinity, //\ndo thou ever entreat God, on behalf of those who in faith and love honor thee."
+          },
+          "now": {
+            "dogmatikon": "weekTone",
+            "_provenance": "Director's answer 2026-11-30 (relayed by the user): \"Use the standard one from Great Vespers\" — the Saturday Great Vespers Dogmatikon, in the week's tone."
           }
         },
         "litya": {

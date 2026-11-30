@@ -256,7 +256,14 @@ describe('Feature contract: Patron of Temple', () => {
     assert.deepEqual(firsts.slice(0, 6), ['O most wise father John', 'O most wise father John',
       'O glorious father John', 'O glorious father John', 'Come', 'Come'], 'LIC "on 6": three texts, twice each');
     assert.match(lic[6]?.text || '', /^Preserving within thee the original image/, 'Tone 6 Glory follows the six');
-    assert.equal(lic.length, 7, 'no Now hymn is claimed (the booklet pages were not posted)');
+    // Now: "the standard one from Great Vespers" (director, 2026-11-30) — the
+    // Saturday Dogmatikon in the WEEK's tone, not the Glory's (Tone 6).
+    assert.equal(lic.length, 8, 'six stichera, the Glory, then the Now');
+    const licAll = json.blocks.filter(b => b.section === 'Lord, I Have Cried');
+    const nowIdx = licAll.indexOf(lic[7]);
+    assert.match(licAll[nowIdx - 1]?.text || '', /^Now and ever/, 'its own "Now and ever…"');
+    assert.equal(lic[7].tone, json.tone, 'in the week\'s tone');
+    assert.match(lic[7].text, /^Let us praise the Virgin Mary/, 'Tone 1 Dogmatikon in 2026');
 
     const litya = json.blocks.filter(b => b.section === 'The Litya' && (b.type === 'hymn' || b.type === 'doxology'));
     const lityaHymns = litya.filter(b => b.type === 'hymn');

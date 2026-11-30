@@ -1138,7 +1138,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       const serviceSet = serviceSetFor(date, style, opts.rubrics);
       if (serviceSet) {
         applyServiceSet(serviceSet, calendarEntry.vespers, autoSlot, ranked?.all, date,
-          MENAION_APOSTICHA_VERSES[`${mm}-${dd}`]?.apostichaVerses ?? null);
+          MENAION_APOSTICHA_VERSES[`${mm}-${dd}`]?.apostichaVerses ?? null,
+          calendarEntry.liturgicalContext?.tone ?? null);
       }
 
       // Populate all notable saints (those with troparia, in OCA priority order)

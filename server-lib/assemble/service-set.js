@@ -36,7 +36,7 @@ function resolveHymn(entry, comms) {
  * @param {string[]|null} apostVerses proper Aposticha verses, if any
  * @returns {boolean} whether the set was applied in full
  */
-function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses) {
+function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses, weekTone) {
   const r = (e) => resolveHymn(e, comms);
   const prov = 'OCA';
 
@@ -70,6 +70,14 @@ function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses) {
   lic.glory = { source: 'menaion', provenance: prov, key: `auto.${date}.lordICall.glory`,
     tone: licGloryNow.tone, label: licGloryNow.label, combinesGloryNow: !licGloryOnly };
   if (!licGloryOnly) lic.now = null;
+  // `now: { dogmatikon: 'weekTone' }` — the Saturday Great Vespers Dogmatikon
+  // in the week's tone. Keyed by tone, never by text, because a set is keyed
+  // M-D and the week's tone moves every year. 12-4: "Use the standard one from
+  // Great Vespers" (Tyler choir director, 2026-11-30).
+  if (licGloryOnly && set.lordICall?.now?.dogmatikon === 'weekTone' && weekTone) {
+    lic.now = { source: 'octoechos', key: `tone${weekTone}.saturday.vespers.dogmatikon`,
+      tone: weekTone, label: 'Theotokion — Dogmatikon' };
+  }
   autoSlot.lordICall = { hymns: licHymns, glory: licGloryNow };
   }
 

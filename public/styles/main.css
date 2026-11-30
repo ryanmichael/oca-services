@@ -13,11 +13,16 @@
   /* Historical names, kept so ~160 references need no edit. */
   --muted:   var(--ink-2);
   --gold:    var(--rule);
-  --panel-w: 70vw;
   /* Reading column: a book-page line (~34em of the prayer text). It grows
      with the type on wide screens, so a bigger page gets bigger type rather
      than wider margins. */
   --measure: 544px;
+  /* The reading panel hugs its column plus a book gutter each side, never
+     more than 70% of the window. It used to be a flat 70vw, which centred
+     the column in ~180px of empty margin on a laptop; the width it no longer
+     needs goes to the week list. Phones (<=640px) force full width. */
+  --gutter: 56px;
+  --panel-w: min(70vw, calc(var(--measure) + 2 * var(--gutter)));
 }
 
 /* Lamplight: the evening reading theme, for a dim nave at Vespers.
@@ -164,6 +169,9 @@ header,
 /* ── SERVICE LIST ── */
 .service-list-body { padding: 28px 32px 60px; }
 #service-list { max-width: 720px; }
+/* With a service open the list is the sidebar beside a width-fitted reading
+   panel; let it fill its column so no gap opens between them. */
+.layout:has(.panel.open) #service-list { max-width: none; }
 .date-block { margin-bottom: 32px; }
 
 .date-heading {

@@ -1,6 +1,6 @@
 # Feature: Parish switcher
 
-**Status:** on staging 2026-11-29; not yet promoted to production
+**Status:** in production since 2026-11-29 (gladsomelight.org); shared service links + reader Share since `64ca250`
 **Contract test:** `test/contracts/parish-switcher.test.js`
 **Last verified:** 2026-11-29 (shared service links + Share added), npm test + e2e + test:contracts green
 **Design record:** `front-end/mockups/version-placement/` (options A–D, mocked on the live app; the user chose A + D)

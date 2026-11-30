@@ -1,0 +1,30 @@
+{
+  "now-one-sided-se": {
+    "bar": 199,
+    "vh": 667
+  },
+  "now-two-sided-390": {
+    "bar": 101,
+    "vh": 844
+  },
+  "now-dialog-se": {
+    "bar": 199,
+    "vh": 667
+  },
+  "new-step1-se": {
+    "bar": 139,
+    "vh": 667
+  },
+  "new-step2-se": {
+    "bar": 176,
+    "vh": 667
+  },
+  "new-two-sided-390": {
+    "bar": 103,
+    "vh": 844
+  },
+  "new-dialog-se": {
+    "bar": 139,
+    "vh": 667
+  }
+}

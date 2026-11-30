@@ -1,0 +1,141 @@
+<title>Phone Print Screen Fixes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Layout: a review board. Each fix is a row: what it changes, then Now | Proposed phone frames side by side. */
+  :root {
+    --surface: #FBFAF6; --ground: #EEE9E1; --text: #1C1714; --rubric: #A3261C;
+    --ink-2: #4A3A33; --rule: #D3A49D; --border: #E9D3CD;
+    --display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --body: 'EB Garamond', Garamond, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --surface: #1A1612; --ground: #120F0C; --text: #ECE4D6; --rubric: #E27461;
+    --ink-2: #BDAF9C; --rule: #5C3029; --border: #33261F; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --surface: #1A1612; --ground: #120F0C; --text: #ECE4D6; --rubric: #E27461;
+    --ink-2: #BDAF9C; --rule: #5C3029; --border: #33261F; color-scheme: dark }
+
+  body { background: var(--ground); color: var(--text); font-family: var(--body); font-size: 18px; line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1, h2, .label { font-family: var(--display); font-weight: 400; text-transform: uppercase; color: var(--rubric); }
+  h1 { font-size: 22px; letter-spacing: .14em; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 15px; letter-spacing: .14em; margin: 0; text-wrap: balance; }
+  .label { font-size: 11px; letter-spacing: .14em; color: var(--ink-2); }
+  .lede { max-width: 66ch; margin: 0 0 8px; }
+  .meta { font-style: italic; color: var(--ink-2); font-size: 16px; margin: 0; }
+
+  .fix { background: var(--surface); border-top: 1px solid var(--rule); padding: 24px 24px 28px; margin-top: 28px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: start; }
+  .fix .copy { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 46ch; }
+  .fix .copy p { margin: 0; }
+  .fix ul { margin: 0; padding-left: 1.1em; }
+  .fix li + li { margin-top: 4px; }
+  .tag { font-family: var(--display); color: var(--rubric); font-weight: 600; margin-right: 8px; }
+  .frames { display: flex; gap: 20px; flex-wrap: wrap; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 8px; width: 240px; max-width: 100%; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); box-shadow: 0 2px 14px rgba(0,0,0,.12); background: #fff; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  figcaption .n { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink-2); font-style: italic; }
+  figure.proposed .label { color: var(--rubric); }
+
+  .open { margin-top: 28px; background: var(--surface); border-top: 1px solid var(--rule); padding: 24px; }
+  .open ol { margin: 10px 0 0; padding-left: 1.3em; max-width: 72ch; }
+  .open li + li { margin-top: 8px; }
+  code { font-size: 15px; background: var(--ground); padding: 1px 5px; }
+
+  @media (max-width: 760px) {
+    .fix { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+    figure { width: calc(50% - 10px); }
+  }
+</style>
+
+<div class="wrap">
+  <h1>Phone print screen fixes</h1>
+  <p class="lede">Each frame is the real <code>/booklet</code> page rendering the real Divine Liturgy for Friday, December 4 (St. John of Damascus, Tyler), with the proposed CSS and markup applied on top. Left is what ships today, right is the proposal.</p>
+  <p class="meta">iPhone SE (375 × 667) unless marked 390. Heights are the pinned Print bar, measured.</p>
+
+  <section class="fix">
+    <div class="copy">
+      <h2><span class="tag">P1 + P2</span>One step at a time, with the landscape step up front</h2>
+      <p>Today the bar shows both passes at once and puts the one instruction that ruins a print if missed in small grey italic below the buttons, after the tap.</p>
+      <ul>
+        <li>The bar holds only the current step. Tapping <b>Print fronts</b> switches it to step 2 straight away, without waiting for <code>afterprint</code>, which iOS often never fires.</li>
+        <li>Step 2 names the physical action, then the button. <b>Print fronts again</b> covers a jam or a cancelled dialog.</li>
+        <li>The instruction now sits <em>above</em> the button in full-size ink. It reads "Next screen: Landscape", with a picture of a landscape page.</li>
+      </ul>
+      <p class="meta">Bar: 199 px (30% of the SE screen) → 139 px for step 1 and 176 px for step 2.</p>
+    </div>
+    <div class="frames">
+      <figure><img src="now-one-sided-se.png" alt="Current one-sided phone screen: both steps and a small Landscape note below the buttons" width="750" height="1334"><figcaption><span class="label">Now</span><span class="n">199 px</span></figcaption></figure>
+      <figure class="proposed"><img src="new-step1-se.png" alt="Proposed step 1: Step 1 of 2, Next screen Landscape, Print fronts" width="750" height="1334"><figcaption><span class="label">Step 1</span><span class="n">139 px</span></figcaption></figure>
+      <figure class="proposed"><img src="new-step2-se.png" alt="Proposed step 2: put the stack back face-down, Next screen Landscape, Print backs, with Print fronts again link" width="750" height="1334"><figcaption><span class="label">Step 2</span><span class="n">176 px</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="fix">
+    <div class="copy">
+      <h2><span class="tag">P2</span>Two-sided printers get the same instruction</h2>
+      <p>Today a two-sided printer gets the grey note too. The proposal also says <b>Double-sided on</b>, since on iOS that is a switch in the same print sheet and nothing on our page sets it.</p>
+      <p class="meta">Bar: 101 → 103 px. The instruction costs nothing in height because it replaces the note.</p>
+    </div>
+    <div class="frames">
+      <figure><img src="now-two-sided-390.png" alt="Current two-sided phone screen at 390 wide" width="780" height="1688"><figcaption><span class="label">Now · 390</span><span class="n">101 px</span></figcaption></figure>
+      <figure class="proposed"><img src="new-two-sided-390.png" alt="Proposed two-sided: Next screen Landscape, Double-sided on, then Print" width="780" height="1688"><figcaption><span class="label">Proposed · 390</span><span class="n">103 px</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="fix">
+    <div class="copy">
+      <h2><span class="tag">P3 + P5</span>Say when the printer hasn't been set up</h2>
+      <p>On a first visit the page shows "Prints one side at a time" as if someone had said so. It is our default for phones.</p>
+      <ul>
+        <li>Until the setup dialog is answered, the link reads <b>Set up</b> and one italic line says it isn't set up yet and takes a test sheet. After that the line is plain "Prints both sides · Change", as now.</li>
+        <li><code>.bk-textlink</code> gets a 44 px tap target (it was 22 × 48 px). Its look doesn't change.</li>
+      </ul>
+      <p class="meta">See the header of the Step 1 frame above.</p>
+    </div>
+    <div class="frames">
+      <figure class="proposed"><img src="new-step1-se.png" alt="Proposed printer line: One side at a time, Set up, with a not set up yet hint" width="750" height="1334"><figcaption><span class="label">Not set up</span></figcaption></figure>
+      <figure class="proposed"><img src="new-two-sided-390.png" alt="Proposed printer line after setup: Prints both sides, Change" width="780" height="1688"><figcaption><span class="label">After setup</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="fix">
+    <div class="copy">
+      <h2><span class="tag">P4</span>One selected answer, not two</h2>
+      <p><code>showModal()</code> puts focus on the first answer, and the browser draws its own ring there (gold in Chromium, blue in Safari). Meanwhile "No, one side" is the answer actually pressed, so two buttons look chosen.</p>
+      <ul>
+        <li>Focus starts on the dialog heading instead.</li>
+        <li><code>.bk-choice:focus-visible</code> draws a rubric ring, which only shows for keyboard use.</li>
+      </ul>
+    </div>
+    <div class="frames">
+      <figure><img src="now-dialog-se.png" alt="Current dialog: Yes has a gold focus ring while No is pressed" width="750" height="1334"><figcaption><span class="label">Now</span></figcaption></figure>
+      <figure class="proposed"><img src="new-dialog-se.png" alt="Proposed dialog: only No, one side looks selected" width="750" height="1334"><figcaption><span class="label">Proposed</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="fix">
+    <div class="copy">
+      <h2><span class="tag">Minor</span>Errors at the top</h2>
+      <p>A failed load used to leave an empty grey field with the message pinned at the bottom of the screen. The proposal puts the message under the title, says what to try, and moves <b>Try again</b> up with it.</p>
+    </div>
+    <div class="frames">
+      <figure><img src="now-error-se.png" alt="Current error: empty grey field, message at the bottom" width="750" height="1334"><figcaption><span class="label">Now</span></figcaption></figure>
+      <figure class="proposed"><img src="new-error-se.png" alt="Proposed error: message and Try again under the title" width="750" height="1334"><figcaption><span class="label">Proposed</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="open">
+    <h2>Open before building</h2>
+    <ol>
+      <li><b>Does the iOS print sheet remember Landscape between the two passes?</b> If it does, step 2 could drop its "Next screen" line and come down to about 150 px. This needs a real iPhone.</li>
+      <li><b>Is Double-sided on by default in the iOS sheet for a two-sided printer?</b> If it is, the two-sided line can say Landscape only.</li>
+      <li><b>Wording.</b> "Next screen" is the shortest phrase I found for "the iOS print options that open when you tap Print". The alternative is "In the print options".</li>
+      <li><b>Not in this round.</b> The header (title, Format, Printer) takes about 290 px on an SE before the preview starts. It scrolls away, which matches your "no sticky chrome" rule, so I left it alone.</li>
+    </ol>
+  </section>
+</div>

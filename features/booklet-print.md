@@ -97,10 +97,11 @@ chose the **print-dialog side panel** from a mock-up board
   nobody needs to know what long-edge binding means. This is
   `BOOKLET-CONTEXT.md` §5.1's calibration ritual. Both answers persist per
   device under the same `booklet-duplex` / `booklet-rotateBack` keys.
-- **One-sided is two buttons.** "1 · Print fronts", then "2 · Put the stack back
-  face-down … Print backs". Each pass prints only its half (`bk-pass-fronts` /
-  `bk-pass-backs` hide the other spreads under print media), so nobody types a
-  page range into a print dialog — which on a phone is nearly impossible.
+- **One-sided is two passes, one step at a time.** Print fronts, then — on
+  the same button — Print backs (see "The phone print bar" below). Each pass
+  prints only its half (`bk-pass-fronts` / `bk-pass-backs` hide the other
+  spreads under print media), so nobody types a page range into a print
+  dialog — which on a phone is nearly impossible.
 - **The preview reads in page order.** The imposed sheets open on a blank back
   cover and half of them are upside down. On screen the *same* half-page nodes
   re-flow: each `.bk-spread` becomes `display: contents` and each half takes
@@ -119,6 +120,40 @@ divides by `#bk-sheets`'s zoom.
 booklet's restyle of it was removed along with the chooser, so those are intact
 — INV-8b guards that, since a shared class is an easy thing to break from a
 distance.
+
+## The phone print bar (2026-11-30, round 2)
+
+A second UX review, at iPhone SE size, found the pinned bar was 199px — 30% of
+the screen — in one-sided mode, and that the one instruction that ruins a print
+if missed was the faintest text on the page. Mocked on the real page first
+(`front-end/mockups/booklet-print-phone/`, board
+https://claude.ai/artifact/MPHg2FrZKe9epkqYYSykT9) and approved as drawn.
+
+- **One step at a time (P1).** One-sided shows "Step 1 of 2 · Fronts" and one
+  button. Tapping it moves the bar to "Step 2 of 2 · Backs", the face-down
+  instruction, and the same button relabelled Print backs, with "Print fronts
+  again" for a jam or a cancelled sheet. The bar moves **at the tap**, not on
+  `afterprint`, which iOS often never fires. Only the bar moves: the body's
+  `bk-pass-*` class is what the print renders from, and iOS may still be
+  rendering after `print()` returns, so it changes only on the next print. Any
+  rebuild returns to step 1 — new sheets, none printed. 199px → 139px (step 1),
+  176px (step 2) on an SE.
+- **Name the print-sheet setting before the tap (P2).** iOS ignores `@page
+  size` and opens portrait. "Next screen: ▭ Landscape" (plus "· Double-sided
+  on" for a two-sided printer) sits **above** the button in full-size ink. It
+  used to be 14px grey italic below the button. Gated on `isIOS()`; hidden for
+  Full pages, which is letter portrait.
+- **Say when the printer is our guess (P3).** Until the setup dialog is
+  answered (`OcaBooklet.hasSetting('duplex')`), the link reads **Set up** and a
+  line says "Not set up yet. Takes one test sheet." Cancel answers nothing.
+- **One pressed answer, not two (P4).** `showModal()` focused "Yes, both
+  sides" and the browser ringed it beside the answer actually pressed. Focus
+  now starts on the dialog heading; `.bk-choice:focus-visible` is a rubric ring.
+- **44px to tap (P5).** `.bk-textlink` ("Change", "Set up", "Cancel", "Print
+  fronts again") was 22px tall. It keeps its look and gets a 44px target.
+- **Errors under the title.** A failed load said so in the bottom bar, under
+  an empty grey preview. Now `#bk-error` and Try again sit under the title, and
+  the preview and the bar are hidden.
 
 ## Two traps on the booklet page itself
 
@@ -189,6 +224,22 @@ bugs shipped without it.
   and the Dec 4 2026 Liturgy came out 39 half-pages from a phone and 38 from a
   desk. Pinned to 13px, what has always printed. **Any new booklet class whose
   reader rule has a width media query needs its own `#bk-root` size.**
+
+The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
+
+- **INV-17** — one-sided shows one step at a time; Print fronts moves the bar
+  to step 2 without changing the body's pass class; a rebuild returns to step 1.
+- **INV-18** — on iOS the Landscape note is **above** the Print button, full
+  size, upright; "Double-sided on" only for a two-sided printer; none for Full
+  pages or a desktop.
+- **INV-19** — the printer line reads Set up / "Not set up yet" until the
+  dialog is answered with Done; Cancel answers nothing.
+- **INV-20** — the printer dialog opens with focus on its heading, and exactly
+  one answer looks pressed.
+- **INV-21** — every visible control on the phone print screen is ≥ 44px tall,
+  on step 1 and step 2.
+- **INV-22** — a service that cannot load says so under the title, in the top
+  half of the screen, with Try again after it and no preview or bar.
 
 ## The three things that bite
 
@@ -307,6 +358,10 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
 - **A real duplex print has not been checked for fold centring.** A uniform
   scale keeps the fold centred; a non-uniform one does not, and a print preview
   cannot tell them apart.
+- **Two iOS print-sheet questions need a real iPhone.** Does it keep
+  Landscape between the fronts and the backs? (If so, step 2 can drop its
+  "Next screen" line.) Is Double-sided already on by default for a two-sided
+  printer? (If so, that line can say Landscape only.)
 - **The two-pass flow and the printer dialog have not met a real printer.**
   Print media was asserted in Chromium (INV-14); "face-down" is the common
   case, not a universal one.

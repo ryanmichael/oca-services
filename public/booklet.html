@@ -65,11 +65,18 @@
   .bk-seg button[aria-checked="true"] { background: var(--rubric); color: var(--surface); }
   .bk-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
-  .bk-printer-line { font-size: 16px; line-height: 1.4; }
+  .bk-printer-line { font-size: 16px; line-height: 1.4; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  /* Until the printer questions are answered, the line above is OUR default
+     standing in for the person, and says so (P3). */
+  .bk-unset { margin: -6px 0 0; }
+  .bk-unset[hidden] { display: none; }
+  /* Looks like a link; taps like a button: 44px tall, however small its text. */
   .bk-textlink {
     font: inherit; color: var(--rubric); background: none; border: 0; padding: 0; cursor: pointer;
     text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+    min-height: 44px; display: inline-flex; align-items: center;
   }
+  .bk-textlink[hidden] { display: none; }
 
   .bk-toggle {
     display: flex; align-items: center; gap: 8px; cursor: pointer;
@@ -92,17 +99,41 @@
   .bk-print.ghost { background: none; color: var(--rubric); min-height: 46px; }
   .bk-print:disabled { opacity: .5; cursor: default; }
   .bk-print[hidden] { display: none; }
-  .bk-step { display: flex; gap: 10px; align-items: flex-start; }
-  .bk-step[hidden] { display: none; }
-  .bk-step > b { font-family: 'Cinzel', serif; font-weight: 600; color: var(--rubric); min-width: 12px; line-height: 52px; }
-  .bk-step > div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-  .bk-step p { margin: 0; font-size: 15px; line-height: 1.35; }
-  .bk-step.second > b { line-height: 1.35; }
+  /* ONE step at a time (P1). One-sided printing is two passes; the bar shows
+     the pass you are on, and tapping Print fronts moves it to the backs. */
+  .bk-steprow { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; }
+  .bk-steprow[hidden] { display: none; }
+  .bk-steplabel {
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--rubric);
+  }
+  /* Full 44px target; the negative margin lends it the bar's padding so the
+     row stays 28px tall. */
+  .bk-steprow .bk-textlink { font-size: 15px; margin: -8px 0; }
+  .bk-do { margin: 0; font-size: 16px; line-height: 1.35; }
+  .bk-do[hidden] { display: none; }
+  /* What to choose on the NEXT screen, the system print sheet we cannot set
+     (P2). Above the button, in full ink: read before the tap, not after. */
+  .bk-next { margin: 0; font-size: 16px; line-height: 1.35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bk-next[hidden] { display: none; }
+  .bk-next .k {
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  .bk-next b { font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .bk-next svg { color: var(--rubric); }
   .bk-status { font-size: 14px; font-style: italic; color: var(--ink-2); text-align: center; margin: 0; }
   .bk-status[hidden] { display: none; }
 
-  /* When the service cannot load there is nothing to choose or print. */
-  body.bk-failed .bk-needs-service { display: none !important; }
+  /* When the service cannot load there is nothing to choose or print: say so
+     under the title, where the eye already is, with Try again beside it. */
+  .bk-fail { display: flex; flex-direction: column; gap: 14px; }
+  .bk-fail[hidden] { display: none; }
+  .bk-error { margin: 0; font-size: 16px; line-height: 1.4; color: var(--rubric); }
+  body.bk-failed .bk-needs-service,
+  body.bk-failed .bk-actions,
+  body.bk-failed .bk-main { display: none !important; }
+  html:has(body.bk-failed), body.bk-failed { background: var(--surface); }
 
   /* ── Preview ───────────────────────────────────────────────────────────── */
   .bk-main { padding: 20px 24px 40px; }
@@ -168,7 +199,7 @@
     .bk-actions {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
       background: var(--surface); border-top: 1px solid var(--rule);
-      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
       gap: 8px;
     }
     .bk-main { padding: 14px 8px 24px; }
@@ -178,10 +209,8 @@
     body:not(.bk-as-printed) #bk-sheets .bk-half[data-page="1"] { margin: 0; }
     body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"] { border-right: 0; }
     /* The pinned bar is the thumb zone, not a status board: the sheet count
-       is already on the button. Errors still show. */
-    body:not(.bk-failed) #bk-sub { display: none; }
-    .bk-step p { font-size: 14px; }
-    .bk-print.ghost { min-height: 44px; }
+       is already on the button. Errors show under the title instead. */
+    #bk-sub { display: none; }
   }
 
   /* ── Printer setup ─────────────────────────────────────────────────────── */
@@ -209,6 +238,10 @@
     border: 1.5px solid var(--border); background: none; color: var(--text); cursor: pointer;
   }
   .bk-choice[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); background: rgba(163,38,28,.06); }
+  /* Keyboard focus in the rubric, so it is never mistaken for a second
+     pressed answer — the browser's own ring did exactly that (P4). */
+  .bk-choice:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+  .bk-dialog h2:focus { outline: none; }
   .bk-dialog .bk-print { width: auto; align-self: flex-start; }
   .bk-dialog-foot { display: flex; justify-content: flex-end; gap: 20px; align-items: center; }
   .bk-dialog-foot .bk-print { min-height: 46px; padding: 0 26px; }
@@ -253,6 +286,11 @@
     <div class="bk-when" id="bk-when"></div>
   </div>
 
+  <div class="bk-fail" id="bk-fail" hidden>
+    <p class="bk-error" id="bk-error" role="alert"></p>
+    <button class="bk-print ghost" id="btn-retry" hidden>Try again</button>
+  </div>
+
   <hr>
 
   <div class="bk-needs-service">
@@ -268,37 +306,37 @@
 
   <div class="bk-needs-service bk-booklet-only">
     <div class="bk-label">Printer</div>
-    <div class="bk-printer-line"><span id="printer-summary">Prints both sides</span> &middot;
+    <div class="bk-printer-line"><span id="printer-summary">Prints both sides</span>
+      <span aria-hidden="true">&middot;</span>
       <button type="button" class="bk-textlink" id="btn-printer">Change</button></div>
+    <p class="bk-hint bk-unset" id="printer-unset" hidden>Not set up yet. Takes one test sheet.</p>
   </div>
 
   <div class="bk-actions">
-    <div class="bk-step first bk-needs-service">
-      <b id="step-1-num" hidden>1</b>
-      <div>
-        <!-- A filled button reads as an ACTION. The earlier chooser used a
-             gold-tinted card, which reads as a selected state — people saw it
-             as "already chosen" rather than "tap this". -->
-        <button class="bk-print" id="btn-print" disabled>
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-            <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-          </svg>
-          <span id="btn-print-label">Print</span><small id="btn-print-count"></small>
-        </button>
-      </div>
+    <div class="bk-steprow bk-needs-service bk-booklet-only" id="step-row" hidden>
+      <span class="bk-steplabel" id="step-label" aria-live="polite">Step 1 of 2 &middot; Fronts</span>
+      <button type="button" class="bk-textlink" id="btn-fronts-again" hidden>Print fronts again</button>
     </div>
-    <div class="bk-step second bk-needs-service bk-booklet-only" id="step-backs" hidden>
-      <b>2</b>
-      <div>
-        <p>Put the printed stack back in the tray face-down, then print the backs.</p>
-        <button class="bk-print ghost" id="btn-print-backs" disabled>Print backs</button>
-      </div>
-    </div>
-    <p class="bk-status bk-booklet-only" id="note-landscape" hidden>In the print options choose <b style="font-style:normal">Landscape</b>.</p>
+    <p class="bk-do bk-needs-service bk-booklet-only" id="step-do" hidden>Put the printed stack back in the tray, face-down.</p>
+    <!-- iOS ignores @page size and opens its print sheet in portrait, so the
+         one setting we cannot make for them is named BEFORE the tap. -->
+    <p class="bk-next bk-needs-service bk-booklet-only" id="note-next" hidden>
+      <span class="k">Next screen</span>
+      <b><svg width="20" height="15" viewBox="0 0 20 15" aria-hidden="true"><rect x="1" y="1" width="18" height="13" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="3" x2="10" y2="12" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg>Landscape</b>
+      <span id="note-duplex"><span aria-hidden="true">&middot;</span> <b>Double-sided on</b></span>
+    </p>
+    <!-- A filled button reads as an ACTION. The earlier chooser used a
+         gold-tinted card, which reads as a selected state — people saw it
+         as "already chosen" rather than "tap this". -->
+    <button class="bk-print bk-needs-service" id="btn-print" disabled>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span id="btn-print-label">Print</span><small id="btn-print-count"></small>
+    </button>
     <p class="bk-status" id="bk-sub" role="status">Preparing&hellip;</p>
-    <button class="bk-print ghost" id="btn-retry" hidden>Try again</button>
   </div>
 </aside>
 
@@ -316,7 +354,7 @@
 
 <dialog class="bk-dialog" id="dlg-printer" aria-labelledby="dlg-printer-title">
   <form method="dialog">
-    <h2 id="dlg-printer-title">Set up this printer</h2>
+    <h2 id="dlg-printer-title" tabindex="-1">Set up this printer</h2>
     <p class="bk-hint">Once per printer. Remembered on this device.</p>
 
     <fieldset class="bk-q">
@@ -357,7 +395,6 @@
 
   var statusEl = $('bk-sub');
   var printBtn = $('btn-print');
-  var backsBtn = $('btn-print-backs');
 
   $('btn-back').addEventListener('click', function (e) {
     e.preventDefault();
@@ -366,7 +403,8 @@
 
   function fail(msg, canRetry) {
     document.body.classList.add('bk-failed');
-    statusEl.textContent = msg;
+    $('bk-fail').hidden = false;
+    $('bk-error').textContent = msg;
     $('btn-retry').hidden = !canRetry;
   }
   $('btn-retry').addEventListener('click', function () { location.reload(); });
@@ -376,7 +414,7 @@
   // /api/-only, since it is a URL from a query string.
   var src = q.get('src') || '';
   if (!/^\/api\/[A-Za-z0-9/_-]+(\?|$)/.test(src)) {
-    fail('Bad booklet link.', false);
+    fail('This booklet link is not valid. Go back to the service and print from there.', false);
     return;
   }
 
@@ -401,6 +439,9 @@
   var rotate = B.getSetting('rotateBack', true);
   var counts = null;
   var blocks = null;
+  // One-sided only: which of the two passes the bar is showing. Moves to
+  // 'backs' when Print fronts is tapped, back to 'fronts' on any rebuild.
+  var pass = 'fronts';
   var readersCb = $('cb-readers');
 
   function reflect() {
@@ -423,10 +464,20 @@
     }
 
     $('printer-summary').textContent = duplex ? 'Prints both sides' : 'Prints one side at a time';
+    var setUp = B.hasSetting('duplex');
+    $('btn-printer').textContent = setUp ? 'Change' : 'Set up';
+    $('printer-unset').hidden = setUp;
+
     var twoPass = !full && !duplex;
-    $('step-backs').hidden = !twoPass;
-    $('step-1-num').hidden = !twoPass;
-    $('note-landscape').hidden = full || !B.isIOS();
+    if (!twoPass) pass = 'fronts';
+    var backs = twoPass && pass === 'backs';
+    $('step-row').hidden = !twoPass;
+    $('step-label').textContent = backs ? 'Step 2 of 2 · Backs' : 'Step 1 of 2 · Fronts';
+    $('btn-fronts-again').hidden = !backs;
+    $('step-do').hidden = !backs;
+    // Desktop Chromium honours @page; iOS opens portrait and has to be told.
+    $('note-next').hidden = full || !B.isIOS();
+    $('note-duplex').hidden = !duplex;
     $('preview-label').textContent = full ? 'Preview' :
       ($('cb-as-printed').checked ? 'Preview, as it comes off the printer' : 'Preview, in reading order');
 
@@ -437,9 +488,9 @@
       $('btn-print-count').textContent = '';
       printBtn.setAttribute('aria-label', 'Print full pages');
     } else if (twoPass) {
-      $('btn-print-label').textContent = 'Print fronts';
+      $('btn-print-label').textContent = backs ? 'Print backs' : 'Print fronts';
       $('btn-print-count').textContent = n;
-      printBtn.setAttribute('aria-label', 'Print booklet fronts' + n.replace(' ·', ','));
+      printBtn.setAttribute('aria-label', 'Print booklet ' + (backs ? 'backs' : 'fronts') + n.replace(' ·', ','));
     } else {
       $('btn-print-label').textContent = 'Print';
       $('btn-print-count').textContent = n;
@@ -472,7 +523,7 @@
   function build() {
     B.settle();   // a pending test print must not overwrite the fresh build
     printBtn.disabled = true;
-    backsBtn.disabled = true;
+    pass = 'fronts';   // new sheets: nothing of them has printed yet
     return B.prepare({
       sourceEl: $('bk-source'),
       svc: esc(title), subtitle: esc(sub), parish: esc(parish),
@@ -481,16 +532,18 @@
       counts = c;
       markPasses();
       printBtn.disabled = false;
-      backsBtn.disabled = false;
       reflect();
       return c;
     }).catch(function (err) {
-      fail('Could not build the booklet: ' + (err && err.message ? err.message : err), true);
+      fail('The booklet could not be laid out (' + (err && err.message ? err.message : err) + '). Try again.', true);
     });
   }
 
   fetch(src)
-    .then(function (r) { if (!r.ok) throw new Error('service unavailable (' + r.status + ')'); return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    })
     .then(function (data) {
       blocks = data.blocks || [];
       if (q.get('choir') === '1' && window.filterForChoir) blocks = window.filterForChoir(blocks);
@@ -507,7 +560,9 @@
       return build();
     })
     .catch(function (err) {
-      fail('Could not load the service: ' + (err && err.message ? err.message : err), true);
+      fail('This service could not be loaded' +
+        (err && err.status ? ' (the server answered ' + err.status + ')' : '') +
+        '. Check the connection and try again.', true);
     });
 
   // ── Controls ─────────────────────────────────────────────────────────────
@@ -536,10 +591,20 @@
     if (pass) document.body.classList.add('bk-pass-' + pass);
     window.print();
   }
+  // One-sided: the same button prints the fronts, then the backs. The bar
+  // moves on at the tap, not on `afterprint` (which iOS often never fires).
+  // Only the BAR changes here: the body's bk-pass-* class is what the print
+  // renders from, and iOS may still be rendering it after print() returns.
   printBtn.addEventListener('click', function () {
-    doPrint(format === 'booklet' && !duplex ? 'fronts' : null);
+    if (format === 'booklet' && !duplex) {
+      doPrint(pass);
+      if (pass === 'fronts') { pass = 'backs'; reflect(); }
+    } else {
+      doPrint(null);
+    }
   });
-  backsBtn.addEventListener('click', function () { doPrint('backs'); });
+  // A jam or a cancelled print sheet: print the fronts again, stay on step 2.
+  $('btn-fronts-again').addEventListener('click', function () { doPrint('fronts'); });
 
   // ── Printer setup ────────────────────────────────────────────────────────
   // Two facts about the printer, asked once and remembered per device:
@@ -563,6 +628,9 @@
     pick = { duplex: duplex ? 'yes' : 'no', upright: null, printedRotate: null };
     reflectDialog();
     dlg.showModal();
+    // showModal() focuses the first answer, and its focus ring read as a
+    // second pressed answer. Start on the heading instead (P4).
+    $('dlg-printer-title').focus();
   });
   document.querySelectorAll('[data-duplex]').forEach(function (b) {
     b.addEventListener('click', function () { pick.duplex = b.getAttribute('data-duplex'); reflectDialog(); });

@@ -311,6 +311,11 @@
       return v === null ? dflt : v === 'true';
     } catch (e) { return dflt; }
   }
+  /** Whether the person has answered this setting, rather than our default
+   *  standing in for them. The print screen says "Not set up yet" until then. */
+  function hasSetting(key) {
+    try { return localStorage.getItem('booklet-' + key) !== null; } catch (e) { return false; }
+  }
   function setSetting(key, val) {
     try { localStorage.setItem('booklet-' + key, String(val)); } catch (e) {}
   }
@@ -451,6 +456,7 @@
     printTest: printTest,
     settle: settle,
     getSetting: getSetting,
+    hasSetting: hasSetting,
     setSetting: setSetting,
     defaultDuplex: defaultDuplex,
     isPhone: isPhone,

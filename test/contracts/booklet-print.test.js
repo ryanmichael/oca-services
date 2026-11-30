@@ -395,7 +395,7 @@ describe('Booklet printing', () => {
     const p = await phone.evaluate(() => ({
       dflt: window.OcaBooklet.defaultDuplex(),
       summary: document.getElementById('printer-summary').textContent,
-      backs: !document.getElementById('step-backs').hidden,
+      backs: !document.getElementById('step-row').hidden,
       label: document.getElementById('btn-print').textContent.replace(/\s+/g, ' ').trim(),
     }));
     assert.equal(p.dflt, false);
@@ -409,7 +409,7 @@ describe('Booklet printing', () => {
     const d = await desk.evaluate(() => ({
       dflt: window.OcaBooklet.defaultDuplex(),
       summary: document.getElementById('printer-summary').textContent,
-      backs: !document.getElementById('step-backs').hidden,
+      backs: !document.getElementById('step-row').hidden,
     }));
     assert.equal(d.dflt, true);
     assert.match(d.summary, /both sides/i);
@@ -473,8 +473,8 @@ describe('Booklet printing', () => {
     const page = await browser.newPage(DESK);
     for (const bad of ['https://evil.example/x', '//evil.example/x', '/etc/passwd']) {
       await page.goto(`${BASE}/booklet?src=${encodeURIComponent(bad)}`, { waitUntil: 'domcontentloaded' });
-      const txt = await page.evaluate(() => document.getElementById('bk-sub').textContent);
-      assert.match(txt, /Bad booklet link/, `rejected: ${bad}`);
+      const txt = await page.evaluate(() => document.getElementById('bk-error').textContent);
+      assert.match(txt, /link is not valid/, `rejected: ${bad}`);
       const spreads = await page.evaluate(() => document.querySelectorAll('.bk-spread').length);
       assert.equal(spreads, 0, `nothing rendered for ${bad}`);
     }
@@ -559,7 +559,7 @@ describe('Booklet printing', () => {
     await page.emulateMedia({ media: 'print' });
     const fronts = await visible();
     await page.emulateMedia({ media: 'screen' });
-    await page.click('#btn-print-backs');
+    await page.click('#btn-print');   // the same button, now on step 2 (INV-17)
     await page.emulateMedia({ media: 'print' });
     const backs = await visible();
 
@@ -636,5 +636,189 @@ describe('Booklet printing', () => {
       assert.deepEqual(drift, [], `${name}: booklet styles must not depend on the screen`);
       assert.equal(r.pages, print.pages, `${name}: same half-page count as the print width`);
     }
+  });
+
+  // ── Phone print screen, round 2 (2026-11-30): features/booklet-print.md
+  //    "The phone print bar". Mocked first: front-end/mockups/booklet-print-phone/.
+
+  const SE = { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true };
+  const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+  /** What the pinned bar shows: every visible control, top to bottom. */
+  const barState = (page) => page.evaluate(() => {
+    const bar = document.querySelector('.bk-actions');
+    const vis = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    return {
+      h: Math.round(bar.getBoundingClientRect().height), vh: innerHeight,
+      label: vis(document.getElementById('step-row')) ? document.getElementById('step-label').textContent : null,
+      buttons: [...bar.querySelectorAll('button')].filter(vis).map(b => b.textContent.replace(/\s+/g, ' ').trim()),
+      passClass: [...document.body.classList].filter(c => c.startsWith('bk-pass-')),
+    };
+  });
+
+  it('INV-17: one-sided shows ONE step at a time, and Print fronts moves it to the backs', async function () {
+    if (!chromium) return;
+    // The bar used to show both passes at once — 199px, 30% of an iPhone SE —
+    // for a second step that means nothing until the first is done.
+    const page = await browser.newPage(SE);
+    await openBooklet(page);
+    await page.evaluate(() => { window.__p = []; window.print = () => window.__p.push(
+      [...document.body.classList].filter(c => c.startsWith('bk-pass-')).join()); });
+
+    const one = await barState(page);
+    assert.match(one.label, /step 1 of 2/i);
+    assert.deepEqual(one.buttons.map(b => b.replace(/ ·.*/, '')), ['Print fronts'],
+      'step 1 offers exactly one action');
+    assert.ok(one.h / one.vh < 0.25, `the bar takes ${one.h}px of ${one.vh}: under a quarter of the screen`);
+
+    await page.click('#btn-print');
+    const two = await barState(page);
+    assert.match(two.label, /step 2 of 2/i, 'the tap moves the bar on — iOS may never fire afterprint');
+    assert.deepEqual(two.buttons.map(b => b.replace(/ ·.*/, '')), ['Print fronts again', 'Print backs']);
+    assert.deepEqual(two.passClass, ['bk-pass-fronts'],
+      'moving the BAR must not touch what is printing: the body still prints the fronts');
+
+    await page.click('#btn-fronts-again');
+    assert.match((await barState(page)).label, /step 2 of 2/i, 'a reprint of the fronts stays on step 2');
+    await page.click('#btn-print');
+    assert.deepEqual(await page.evaluate(() => window.__p), ['bk-pass-fronts', 'bk-pass-fronts', 'bk-pass-backs']);
+
+    // A rebuild means new sheets, none of them printed: back to step 1.
+    const answer = async (d) => {
+      await page.click('#btn-printer');
+      await page.click(`[data-duplex="${d}"]`);
+      await page.click('#btn-printer-done');
+      // The dialog's `close` event is a queued task: wait for its effect.
+      await page.waitForFunction((want) => new RegExp(want, 'i').test(
+        document.getElementById('printer-summary').textContent), d === 'yes' ? 'both' : 'one side', { timeout: 5000 });
+      await page.waitForFunction(() => !document.getElementById('btn-print').disabled, null, { timeout: 40000 });
+    };
+    await answer('yes');   // rebuilds two-sided: no steps at all
+    assert.equal((await barState(page)).label, null, 'two-sided is one pass, no step label');
+    await answer('no');    // rebuilds one-sided
+    assert.match((await barState(page)).label, /step 1 of 2/i, 'a rebuilt booklet starts at the fronts');
+    await page.close();
+  });
+
+  it('INV-18: on iOS the print-sheet setting is named ABOVE the Print button', async function () {
+    if (!chromium) return;
+    // WebKit ignores @page size and opens portrait; the note telling people to
+    // pick Landscape used to be small grey italic BELOW the button, read after
+    // the tap. Assert the position, not just the text.
+    for (const [duplex, wantDouble] of [['false', false], ['true', true]]) {
+      const page = await browser.newPage({ ...SE, userAgent: IOS_UA });
+      await page.addInitScript((d) => { try { localStorage.setItem('booklet-duplex', d); } catch (e) {} }, duplex);
+      await openBooklet(page);
+      const m = await page.evaluate(() => {
+        const n = document.getElementById('note-next'), b = document.getElementById('btn-print');
+        return {
+          shown: n.getClientRects().length > 0,
+          above: n.getBoundingClientRect().bottom <= b.getBoundingClientRect().top,
+          text: n.textContent.replace(/\s+/g, ' ').trim(),
+          size: parseFloat(getComputedStyle(n.querySelector('b')).fontSize),
+          italic: getComputedStyle(n).fontStyle,
+          double: document.getElementById('note-duplex').getClientRects().length > 0,
+        };
+      });
+      assert.ok(m.shown, 'iOS gets the note');
+      assert.ok(m.above, 'it is read before the tap');
+      assert.match(m.text, /Landscape/);
+      assert.ok(m.size >= 16 && m.italic === 'normal', `full-size ink, got ${m.size}px ${m.italic}`);
+      assert.equal(m.double, wantDouble, `"Double-sided on" only for a two-sided printer (duplex=${duplex})`);
+
+      await page.click('[data-format="full"]');
+      assert.equal(await page.evaluate(() => document.getElementById('note-next').getClientRects().length), 0,
+        'Full pages is letter portrait: nothing to change');
+      await page.close();
+    }
+    // Desktop Chromium honours @page unaided; the note would be noise there.
+    const desk = await browser.newPage(DESK);
+    await openBooklet(desk);
+    assert.equal(await desk.evaluate(() => document.getElementById('note-next').getClientRects().length), 0);
+    await desk.close();
+  });
+
+  it('INV-19: the printer line says when it is our guess, until the questions are answered', async function () {
+    if (!chromium) return;
+    const page = await browser.newPage(SE);
+    await openBooklet(page);
+    const read = () => page.evaluate(() => ({
+      link: document.getElementById('btn-printer').textContent.trim(),
+      unset: document.getElementById('printer-unset').getClientRects().length > 0,
+    }));
+    assert.deepEqual(await read(), { link: 'Set up', unset: true }, 'a first visit is not set up');
+
+    await page.click('#btn-printer');
+    await page.click('.bk-dialog-foot [value="cancel"]');
+    assert.deepEqual(await read(), { link: 'Set up', unset: true }, 'Cancel answers nothing');
+
+    await page.click('#btn-printer');
+    await page.click('[data-duplex="no"]');
+    await page.click('#btn-printer-done');
+    await page.waitForFunction(() => document.getElementById('btn-printer').textContent.trim() === 'Change',
+      null, { timeout: 5000 }).catch(() => {});   // `close` is a queued task
+    assert.deepEqual(await read(), { link: 'Change', unset: false }, 'Done records the answer');
+    await page.close();
+  });
+
+  it('INV-20: the printer dialog opens with focus on its heading, not on an answer', async function () {
+    if (!chromium) return;
+    // showModal() focused "Yes, both sides" and the browser ringed it, beside
+    // the answer actually pressed: two buttons looked chosen.
+    const page = await browser.newPage(SE);
+    await openBooklet(page);
+    await page.click('#btn-printer');
+    const m = await page.evaluate(() => ({
+      focus: document.activeElement.id,
+      choiceFocused: !!document.querySelector('.bk-choice:focus'),
+      pressed: document.querySelectorAll('.bk-choice[aria-pressed="true"]').length,
+    }));
+    assert.equal(m.focus, 'dlg-printer-title');
+    assert.ok(!m.choiceFocused);
+    assert.equal(m.pressed, 1, 'exactly one answer looks chosen');
+    await page.close();
+  });
+
+  it('INV-21: every control on the phone print screen is at least 44px tall to tap', async function () {
+    if (!chromium) return;
+    // "Change" was a bare text button, 22px tall.
+    const page = await browser.newPage(SE);
+    await openBooklet(page);
+    const small = async () => page.evaluate(() =>
+      [...document.querySelectorAll('.bk-panel button, .bk-panel a, .bk-panel label')]
+        .filter(el => el.getClientRects().length > 0)
+        .map(el => ({ t: el.textContent.replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) }))
+        .filter(x => x.h < 44));
+    assert.deepEqual(await small(), [], 'step 1');
+    await page.evaluate(() => { window.print = () => {}; });
+    await page.click('#btn-print');
+    assert.deepEqual(await small(), [], 'step 2, with Print fronts again');
+    await page.close();
+  });
+
+  it('INV-22: a service that cannot load says so under the title, not under an empty preview', async function () {
+    if (!chromium) return;
+    const page = await browser.newPage(SE);
+    await page.route('**/api/service**', r => r.fulfill({ status: 503, body: 'down' }));
+    const src = encodeURIComponent('/api/service?date=2026-10-10&pronoun=tt');
+    await page.goto(`${BASE}/booklet?src=${src}&title=T&sub=S`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.body.classList.contains('bk-failed'), null, { timeout: 20000 });
+    const m = await page.evaluate(() => {
+      const e = document.getElementById('bk-error'), t = document.getElementById('bk-title');
+      const r = document.getElementById('btn-retry');
+      return {
+        text: e.textContent, top: e.getBoundingClientRect().top, vh: innerHeight,
+        belowTitle: e.getBoundingClientRect().top >= t.getBoundingClientRect().bottom,
+        retry: r.getClientRects().length > 0 && r.getBoundingClientRect().top > e.getBoundingClientRect().top,
+        main: document.querySelector('.bk-main').getClientRects().length,
+        bar: document.querySelector('.bk-actions').getClientRects().length,
+      };
+    });
+    assert.match(m.text, /could not be loaded \(the server answered 503\)/);
+    assert.ok(m.belowTitle && m.top < m.vh / 2, `the error sits under the title, top half (y=${m.top})`);
+    assert.ok(m.retry, 'Try again comes right after it');
+    assert.equal(m.main, 0, 'no empty preview');
+    assert.equal(m.bar, 0, 'no pinned bar with nothing to print');
+    await page.close();
   });
 });

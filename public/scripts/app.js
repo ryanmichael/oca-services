@@ -444,6 +444,7 @@ function setUrlState(date, svcType, replace = false) {
 // ─── Panel ────────────────────────────────────────────────────────────────────
 
 async function _showPanel(rowEl, date, svcType) {
+  setDateIconDay(date);
   if (activeRow) activeRow.classList.remove('active');
   activeRow     = rowEl;
   activeDate    = date;
@@ -869,7 +870,21 @@ function renderWeek(sunday) {
   });
 }
 
+/** The Date button's calendar page shows the day in view (option D). */
+function setDateIconDay(dateStr) {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(dateStr || '');
+  const el = document.getElementById('date-btn-day');
+  if (!m || !el) return;
+  const day = String(Number(m[2]));
+  el.textContent = day;
+  const label = `Go to a date (showing ${new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })})`;
+  const btn = document.getElementById('date-btn');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
+
 function jumpToDate(dateStr) {
+  setDateIconDay(dateStr);
   const el     = document.getElementById(`date-${dateStr}`);
   const center = document.getElementById('center');
   // Land the day's heading just below the sticky bar, whatever height the bar
@@ -1095,6 +1110,10 @@ async function pickResult(dateStr, svcType) {
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
 async function init() {
+  // The calendar icon shows today before the week loads; jumpToDate and
+  // _showPanel move it after.
+  setDateIconDay(todayStr());
+
   // Panel
   document.getElementById('btn-close').addEventListener('click', () => closePanel());
   initPrintFooterDate();

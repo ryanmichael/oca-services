@@ -26,6 +26,7 @@ Run the regression gate: `npm run test:contracts`
 
 | Feature | Spec | Tests | Status |
 |---|---|---|---|
+| Week-bar icon buttons — Search as a magnifier, Date as a calendar page showing the day in view | [features/week-bar-icons.md](features/week-bar-icons.md) | [test/contracts/week-bar-icons.test.js](test/contracts/week-bar-icons.test.js) — INV-1..5 | built 2026-11-29 |
 | Parish switcher — the parish named in the header, `/p/<slug>` parish links, first-visit "Where do you worship?" | [features/parish-switcher.md](features/parish-switcher.md) | [test/contracts/parish-switcher.test.js](test/contracts/parish-switcher.test.js) — INV-1..13 | shipped 2026-11-29 |
 
 ## How to add a feature here

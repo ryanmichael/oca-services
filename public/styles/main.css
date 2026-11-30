@@ -171,6 +171,23 @@ header,
   transition: text-decoration-color .15s, color .15s;
 }
 .bar-btn svg { display: none !important; }  /* beats the icon's inline display:block */
+
+/* Week-bar icon buttons: Search and Go to a date. Hairline glyphs like the
+   header's Settings icon; the calendar's top band carries the cinnabar and its
+   page shows the day in view. 40px targets (44px on phones).
+   features/week-bar-icons.md */
+.bar-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--ink-2);
+  transition: color .15s;
+}
+.bar-icon svg { display: block; }
+.bar-icon text { font-family: 'EB Garamond', serif; }
+.bar-icon .bi-band { stroke: var(--rubric); }
+.bar-icon:hover, .bar-icon.active, .bar-icon:focus-visible { color: var(--rubric); }
+.bar-icon:focus-visible { outline: 2px solid var(--rubric); outline-offset: -2px; }
+.bar-btns:has(.bar-icon) { gap: 2px; margin-right: -10px; }
 .bar-btn:hover, .bar-btn.active { text-decoration-color: var(--rubric); color: var(--rubric); }
 
 /* ── SERVICE LIST ── */
@@ -862,6 +879,8 @@ body.dev-mode .src-tag { display: inline; }
   .header-settings { padding: 10px; margin-right: -10px; }
   .center-bar { padding: 10px 16px; }
   .bar-btn { min-height: 44px; font-size: 17px; }
+  .bar-icon { width: 44px; height: 44px; }
+  .bar-btns:has(.bar-icon) { margin-right: -12px; }
   .service-list-body { padding: 20px 16px 80px; }
   .panel-head { padding: 18px 16px 0; }
   .svc-row { padding: 11px 12px; }

@@ -13,6 +13,9 @@ test.use({ viewport: { width: 1430, height: 860 } });
 async function openService(page) {
   await page.goto('/?date=2026-11-29&svc=liturgy');
   await expect(page.locator('#p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
+  // The panel's width slides open (.28s). Text is visible mid-slide, so measure
+  // only once it has settled, or the column's edge is caught in flight.
+  await page.evaluate(() => Promise.all(document.getElementById('panel').getAnimations().map(a => a.finished)));
 }
 
 test('desktop: Print holds the head\'s far-right corner; no footer band', async ({ page }) => {
@@ -125,7 +128,7 @@ for (const width of [1430, 760]) test(`desktop (${width}px): a link to a service
 // The running head (2026-11-29). Above phone width the head is pinned and
 // ~124px tall; once the text scrolls past it, it folds to one 48px line naming
 // the service, the day and the section in view, with Share and Print in place
-// (Print as a filled printer square, its label hidden). It
+// (Print shorter but still labelled "Print", 2026-11-30). It
 // opens again only at the very top. Phones keep a head that scrolls away.
 const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -159,10 +162,17 @@ test('desktop: past the head, the head folds to a running head; the text does no
   await expect(page.locator('#p-svc')).toBeHidden();
   await expect(page.locator('#btn-share')).toBeVisible();
   await expect(page.locator('#btn-close')).toBeHidden();
-  const sq = await page.locator('#btn-print').boundingBox();
-  expect(Math.abs(sq.width - sq.height)).toBeLessThanOrEqual(1);              // a square
-  expect(sq.y + sq.height).toBeLessThanOrEqual(await headH() + (await page.locator('.panel-head').boundingBox()).y);
-  await expect(page.locator('#btn-print .btn-print-label')).toBeHidden();
+  const pb = await page.locator('#btn-print').boundingBox();
+  expect(pb.y + pb.height).toBeLessThanOrEqual(await headH() + (await page.locator('.panel-head').boundingBox()).y);
+  await expect(page.locator('#btn-print .btn-print-label')).toBeVisible();
+  expect((await page.locator('#btn-print').innerText()).trim()).toMatch(/^print$/i);   // still says Print
+  // The running line stops short of Share: the section name never runs under the buttons.
+  const run = await page.evaluate(() => {
+    const r = document.getElementById('panel-run') || document.querySelector('.panel-run');
+    const cs = getComputedStyle(r), b = r.getBoundingClientRect();
+    return b.right - parseFloat(cs.paddingRight);
+  });
+  expect(run).toBeLessThanOrEqual((await page.locator('#btn-share').boundingBox()).x);
   expect(await page.locator('#btn-print').getAttribute('aria-label')).toBe('Print this service');
 
   // Deep in the service, the section named is the one being read: its heading
@@ -199,7 +209,7 @@ test('desktop: opening another service starts with the full head', async ({ page
   await frames(page);
   await expect(page.locator('#panel')).toHaveClass(/head-run/);
   await page.locator('.svc-row[data-date="2026-12-01"][data-svc="matins"]').click();
-  await expect(page.locator('#p-svc')).toHaveText('MATINS', { timeout: 15_000 });
+  await expect(page.locator('#p-svc')).toHaveText(/^MATINS\b/, { timeout: 15_000 });
   await expect(page.locator('#panel')).not.toHaveClass(/head-run/);
   await expect(page.locator('#p-svc')).toBeVisible();
 });

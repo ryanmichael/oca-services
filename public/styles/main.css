@@ -316,8 +316,9 @@ header,
 
 /* Running head. Above phone width the head is pinned over the scrolling text;
    once you scroll past it, it folds to one 48px line (service, day, section)
-   and Share and Print stay in the corner, Print as a filled printer square
-   (its label hides; the accessible name stays). The switch is a single frame and the
+   and Share and Print stay in the corner, Print a shorter filled button that
+   still says "Print" (a bare printer square read as an icon, not the action;
+   user call 2026-11-30). The switch is a single frame and the
    text's scroll position absorbs the difference (initRunningHead), so the words
    never jump; it opens again only at the top of the service. */
 .panel-run { display: none; }
@@ -326,13 +327,12 @@ header,
   .panel.head-run .panel-head > :not(.panel-run):not(.panel-actions):not(.share-status) { display: none; }
   .panel.head-run .panel-run {
     display: flex; align-items: baseline; gap: 10px; min-width: 0;
-    height: 48px; padding: 15px 96px 0 0; box-sizing: border-box;   /* clear of Share and the Print square */
+    height: 48px; padding: 15px 150px 0 0; box-sizing: border-box;   /* clear of Share and Print */
     white-space: nowrap; overflow: hidden;
     animation: run-in .15s ease-out;
   }
   .panel.head-run .panel-actions { top: 2px; }
-  .panel.head-run .panel-actions .btn-print { width: 32px; min-height: 32px; height: 32px; padding: 0; }
-  .panel.head-run .panel-actions .btn-print-label { display: none; }
+  .panel.head-run .panel-actions .btn-print { min-height: 32px; height: 32px; padding: 0 12px; gap: 7px; }
   .panel.head-run .share-status { top: 44px; }
   .run-svc { font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; letter-spacing: .14em; color: var(--rubric); flex: none; }
   .run-date { font-family: 'EB Garamond', serif; font-style: italic; font-size: 15px; color: var(--ink-2); flex: none; }

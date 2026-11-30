@@ -33,18 +33,16 @@ const DATE = '2026-11-07';          // Sat eve: Great Vespers of the Bodiless Po
 const TYLER = 'st-john-damascus-tyler';
 
 /**
- * Blocks the HTML page is KNOWN not to carry, by id prefix, with the reason.
- * Named explicitly so the hole cannot quietly widen: the test asserts the set
- * of absent blocks is EXACTLY this, so closing the gap also fails the test and
- * forces this list to shrink deliberately.
+ * The Vespers Old-Testament lessons (paremias) appointed on DATE's evening —
+ * 2026-11-08, the Synaxis of the Archangels — in their appointed order.
+ *
+ * Until 2026-11-30 the page passed `entryOverride = null` to assembleForDate
+ * while /api/service enriched these lessons with their text from orthocal
+ * first, so the page printed the three citations and none of the readings.
+ * That was pinned here as KNOWN_PAGE_GAPS = [/^ot-\d+-text$/]; the gap is now
+ * closed and the list is gone, so INV-2 tolerates NO missing block at all.
  */
-const KNOWN_PAGE_GAPS = [
-  // /api/service enriches Old-Testament lessons with their full text from
-  // orthocal before assembling; the page passes entryOverride = null and so
-  // prints the citations without the readings. Affects base and parish alike,
-  // so it is NOT a translation bug. Measured 2026-11-07: ot-1/2/3 on this date.
-  /^ot-\d+-text$/,
-];
+const OT_TEXT_IDS = ['ot-1-text', 'ot-2-text', 'ot-3-text'];
 
 function get(urlPath) {
   return new Promise((resolve, reject) => {
@@ -101,20 +99,45 @@ describe('Feature contract: the service page honours ?translation=', () => {
     // The real contract. Half-resolving the translation — some inputs threaded,
     // others not — is precisely what shipped before, and INV-1 alone would not
     // have caught it.
+    // FALSIFIED BY: passing `null` instead of the enriched entry to
+    // assembleForDate in service-page.js — ot-1/2/3-text go missing (that was
+    // the state of the page until 2026-11-30).
     for (const t of ['', `&translation=${TYLER}`]) {
-      const api  = await json(`/api/service?date=${DATE}&service=vespers${t}`);
+      const api  = await json(`/api/service?date=${DATE}${t}`);
       const page = strip(await get(`/service?date=${DATE}${t}`));
       const blocks = (api.blocks || api).filter(b => b.text && b.type !== 'rubric');
       assert.ok(blocks.length > 150, `too few blocks to be a real service (${blocks.length})`);
 
       const absent = blocks.filter(b => !page.includes(letters(b.text).slice(0, 70)));
-      const unexpected = absent.filter(b => !KNOWN_PAGE_GAPS.some(re => re.test(b.id)));
-      assert.deepEqual(unexpected.map(b => b.id), [],
+      assert.deepEqual(absent.map(b => b.id), [],
         `${t || 'base'}: the page is missing text the API renders`);
+    }
+  });
 
-      // And every known gap must still BE a gap: if it closes, shrink the list.
-      assert.ok(absent.length > 0 && absent.every(b => KNOWN_PAGE_GAPS.some(re => re.test(b.id))),
-        `${t || 'base'}: KNOWN_PAGE_GAPS is stale — update it deliberately`);
+  it('INV-2b: the page prints each Vespers OT lesson WHOLE, in order, as the API pairs it', async () => {
+    // The paremias are where the page diverged, so assert them more tightly
+    // than the 70-letter head INV-2 uses for every block: the lesson's head
+    // AND tail must both be on the page (a truncated or bracketed lesson
+    // fails), and they must appear in the appointed order (a cross-paired
+    // lesson — the 2026-11-08 positional bug — fails).
+    // FALSIFIED BY: the pre-2026-11-30 page (no lesson text at all).
+    for (const t of ['', `&translation=${TYLER}`]) {
+      const api  = await json(`/api/service?date=${DATE}${t}`);
+      const page = strip(await get(`/service?date=${DATE}${t}`));
+      const ot = OT_TEXT_IDS.map(id => (api.blocks || []).find(b => b.id === id));
+      assert.deepEqual(ot.map(b => !!(b && b.text)), OT_TEXT_IDS.map(() => true),
+        `${t || 'base'}: the API must carry all three lessons' text — else this test proves nothing`);
+
+      let cursor = -1;
+      for (const b of ot) {
+        const l = letters(b.text);
+        assert.ok(l.length > 400, `${b.id}: a lesson, not a placeholder (${l.length} letters)`);
+        const head = page.indexOf(l.slice(0, 120));
+        const tail = page.indexOf(l.slice(-120));
+        assert.ok(head > cursor, `${t || 'base'}: ${b.id} head missing or out of order on the page`);
+        assert.ok(tail > head, `${t || 'base'}: ${b.id} tail missing — the lesson is not whole`);
+        cursor = tail;
+      }
     }
   });
 
@@ -122,5 +145,43 @@ describe('Feature contract: the service page honours ?translation=', () => {
     const html = await get(`/service?date=${DATE}&translation=no-such-overlay`);
     assert.ok(strip(html).includes(letters('Possessing victory over hell')),
       'an unresolvable translation must render the base service, not an error');
+  });
+
+  it('INV-4: orthocal unreachable → the page still renders, citations without text, and logs', async () => {
+    // The page now awaits orthocal before assembling. orthocal is vendored for
+    // the canonical window, but a date outside it goes to the network — and a
+    // network failure must cost the reader the lesson TEXT, never the page.
+    // Run in-process against the real handler with fetchOrthocalDay failing.
+    // FALSIFIED BY: letting the enrichment's rejection escape (drop the
+    // try/catch in vespers-entry-override.js) — the page answers 500.
+    const { boot } = require('../../server-lib/boot/load-fixed');
+    const servicePage = require('../../server-lib/routes/service-page');
+    const ctx = { ...boot(), fetchOrthocalDay: async () => { throw new Error('ECONNREFUSED (test)'); } };
+
+    const warned = [];
+    const realWarn = console.warn;
+    console.warn = (...a) => warned.push(a.join(' '));
+    let status, body = '';
+    try {
+      await new Promise((resolve) => {
+        const res = {
+          headersSent: false,
+          setHeader() {},
+          writeHead(code) { status = code; this.headersSent = true; },
+          end(b) { body = String(b || ''); resolve(); },
+        };
+        servicePage({ url: `/service?date=${DATE}`, headers: { host: 'localhost' } }, res, ctx);
+      });
+    } finally { console.warn = realWarn; }
+
+    assert.equal(status, 200, 'an orthocal failure must not fail the page');
+    const page = strip(body);
+    for (const cite of ['Joshua 5:13-15', 'Judges 6:2, 7, 11-24', 'Isaiah 14:7-20']) {
+      assert.ok(page.includes(letters(cite)), `citation ${cite} must still print`);
+    }
+    assert.ok(!page.includes(letters('when Joshua was by Jericho, that he lifted up his eyes')),
+      'with orthocal down there is no lesson text to print — else this test is not exercising the failure');
+    assert.ok(warned.some(w => /orthocal/i.test(w) && /ECONNREFUSED/.test(w)),
+      'the failure must be logged');
   });
 });

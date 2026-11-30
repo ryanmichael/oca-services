@@ -1,6 +1,7 @@
 'use strict';
 
 const { injectShareMeta } = require('../_shared/share-meta');
+const { buildVespersEntryOverride } = require('../_shared/vespers-entry-override');
 
 const fs   = require('fs');
 const path = require('path');
@@ -81,13 +82,23 @@ function handle(req, res, ctx) {
         return;
       }
 
+      (async () => {
       // Vespers date-shift: content belongs to the next liturgical day
       const vespersDate = getNextDateStr(date);
+
+      // The SAME orthocal enrichment /api/service applies — Old-Testament
+      // lessons get their text, Lenten weekday prokeimena their pericope.
+      // Until 2026-11-30 this page passed `null` here and printed every
+      // paremia's citation without the reading. If orthocal is unreachable
+      // the helper logs and returns what it has (or null): the page still
+      // renders, with bracketed citations, never a 500.
+      const entryOverride = await buildVespersEntryOverride(vespersDate,
+        { style, rubrics: overlayRubrics, getCalendarEntry, fetchOrthocalDay });
 
       // Try assembleForDate first
       let assembleResult;
       try {
-        assembleResult = assembleForDate(vespersDate, pronoun, null, vespersFixedResolved,
+        assembleResult = assembleForDate(vespersDate, pronoun, entryOverride, vespersFixedResolved,
           reqSources, style, { rubrics: overlayRubrics });
       } catch (err) {
         console.error('Assembly error:', err);
@@ -164,6 +175,13 @@ function handle(req, res, ctx) {
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(injected);
+      })().catch(err => {
+        console.error('/service async error:', err);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(renderErrorPage('Internal server error.'));
+        }
+      });
 
 }
 

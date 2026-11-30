@@ -109,7 +109,9 @@ describe('Parish switcher', () => {
       const m = await page.evaluate(() => {
         const btn = document.getElementById('header-parish');
         const r = btn.getBoundingClientRect();
-        const list = document.querySelector('.service-list-body').getBoundingClientRect();
+        // The list's frame, not its content: the content scrolls (a page
+        // opened at a date lands scrolled), and then starts above the header.
+        const list = document.getElementById('center').getBoundingClientRect();
         return {
           inHeader: !!btn.closest('.view-main > header'),
           visible: r.width > 0 && r.height > 0 && getComputedStyle(btn).visibility !== 'hidden',

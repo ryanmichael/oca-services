@@ -711,6 +711,7 @@ async function loadChoirContent(date) {
 }
 
 function closePanel(skipHistory = false) {
+  setRunningHead(false);
   document.getElementById('panel').classList.remove('open');
   document.body.classList.remove('panel-open');
   if (!skipHistory) setUrlState(activeDate, null);
@@ -725,9 +726,73 @@ function closePanel(skipHistory = false) {
 // starts at the top whichever one is live.
 
 function resetPanelScroll() {
+  setRunningHead(false);
   document.getElementById('p-body').scrollTop = 0;
   const wrap = document.querySelector('.panel-scroll');
   if (wrap) wrap.scrollTop = 0;
+}
+
+// ─── Running head ─────────────────────────────────────────────────────────────
+// Above phone width the reader's head is pinned and takes ~124px. Once the text
+// scrolls past it, it folds to one 48px running head (.panel.head-run): the
+// service, the day, and the section in view, with Share and × in place. It
+// opens again only at the very top, never on a small scroll up, so it doesn't
+// pop in and out during a service. Phones don't use it: their head scrolls
+// away with the text (the user turned down a fixed reading bar there).
+
+const RUN_DESK = '(min-width: 641px)';
+
+/** Fold or unfold the head. Folding is one frame, and the text's scroll
+ *  position takes up the head's lost height, so the words stay put on screen. */
+function setRunningHead(on) {
+  const panel = document.getElementById('panel');
+  if (!panel || panel.classList.contains('head-run') === on) return;
+  const body = document.getElementById('p-body');
+  const head = panel.querySelector('.panel-head');
+  const before = head.offsetHeight;
+  panel.classList.toggle('head-run', on);
+  if (on) {
+    syncRunningHead();
+    body.scrollTop -= before - head.offsetHeight;
+  }
+}
+
+/** Fill the running head: title, short day, and the last section whose
+ *  heading has scrolled up past the top of the text. */
+function syncRunningHead() {
+  const put = (id, text) => { const el = document.getElementById(id); if (el.textContent !== text) el.textContent = text; };
+  put('run-svc', document.getElementById('p-svc').textContent.trim());
+  put('run-date', activeDate
+    ? new Date(activeDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+    : '');
+  const body = document.getElementById('p-body');
+  const line = body.getBoundingClientRect().top + 8;
+  let sec = '';
+  for (const h of body.querySelectorAll('.svc-head')) {
+    if (h.getBoundingClientRect().top > line) break;
+    sec = h.textContent.trim();
+  }
+  put('run-sec', sec);
+}
+
+function initRunningHead() {
+  const panel = document.getElementById('panel');
+  const body  = document.getElementById('p-body');
+  const head  = panel && panel.querySelector('.panel-head');
+  if (!panel || !body || !head) return;
+  const desk = window.matchMedia(RUN_DESK);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (!desk.matches || !panel.classList.contains('open')) { setRunningHead(false); return; }
+    const folded = panel.classList.contains('head-run');
+    if (!folded && body.scrollTop > head.offsetHeight) setRunningHead(true);
+    else if (folded && body.scrollTop <= 2) setRunningHead(false);
+    else if (folded) syncRunningHead();
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  body.addEventListener('scroll', queue, { passive: true });
+  if (desk.addEventListener) desk.addEventListener('change', queue);
 }
 
 // ─── Panel detail toggle ──────────────────────────────────────────────────────
@@ -794,6 +859,11 @@ function initScrollTracker() {
   if (!blocks.length) return;
   visibleDates.clear();
 
+  // The week bar is sticky and covers the top of the list, so a day scrolled
+  // under it is not in view. Count from below it, with the same clearance a
+  // jump leaves (listClearance), or the label named the day before the one
+  // that opens the list.
+  const center = document.getElementById('center');
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const date = entry.target.dataset.date;
@@ -801,7 +871,7 @@ function initScrollTracker() {
       else                      visibleDates.delete(date);
     }
     updateWeekLabel();
-  }, { threshold: 0 });
+  }, { root: center, rootMargin: `-${listClearance()}px 0px 0px 0px`, threshold: 0 });
 
   blocks.forEach(b => observer.observe(b));
 
@@ -990,19 +1060,50 @@ function setDateIconDay(dateStr) {
   btn.title = label;
 }
 
-function jumpToDate(dateStr) {
+let jumpSettle = null;   // the ResizeObserver re-aiming the last jump
+
+/** Room above a day's heading after a jump: the sticky week bar plus a gap. */
+function listClearance() {
+  const bar = document.querySelector('#center .center-bar');
+  return (bar ? bar.offsetHeight : 44) + 12;
+}
+
+/** Scroll the day list so a day's heading sits just below the sticky bar.
+ *  `smooth: false` lands at once (a page opened at a date, where the list
+ *  has nothing to show on the way). */
+function jumpToDate(dateStr, { smooth = true } = {}) {
   setDateIconDay(dateStr);
-  const el     = document.getElementById(`date-${dateStr}`);
   const center = document.getElementById('center');
+  const list   = document.getElementById('service-list');
+  if (!center || !document.getElementById(`date-${dateStr}`)) return;
   // Land the day's heading just below the sticky bar, whatever height the bar
   // has at this width (it was a fixed 56px, which hid headings on phones).
   // Measured against the scrolling list itself: offsetTop counts from the
   // page and so included the app header, which a magic -56 used to cancel.
-  if (!el || !center) return;
+  const land = behavior => {
+    const el = document.getElementById(`date-${dateStr}`);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top - center.getBoundingClientRect().top + center.scrollTop;
+    center.scrollTo({ top: top - listClearance(), behavior });
+  };
+  land(smooth ? 'smooth' : 'auto');
+
+  // The list reflows AFTER we aim: opening the reader hides every day's feast
+  // line and narrows the column over .28s (closing it does the reverse), and a
+  // late web font changes line heights. Aimed once, a shared link to Tuesday
+  // left Tuesday ~270px above the top and the sidebar read "December 2 – 6".
+  // So for a moment after the jump, re-aim whenever the list changes size, or
+  // the week bar does: below ~800px it wraps to a second row as the column
+  // narrows, which left the heading 16px under it.
+  if (jumpSettle) jumpSettle.disconnect();
+  if (!list || typeof ResizeObserver === 'undefined') return;
+  let initial = true;   // observe() reports the current sizes once; that is not a change
+  const ro = new ResizeObserver(() => { if (initial) { initial = false; return; } land('auto'); });
+  ro.observe(list);
   const bar = center.querySelector('.center-bar');
-  const clearance = (bar ? bar.offsetHeight : 44) + 12;
-  const top = el.getBoundingClientRect().top - center.getBoundingClientRect().top + center.scrollTop;
-  center.scrollTo({ top: top - clearance, behavior: 'smooth' });
+  if (bar) ro.observe(bar);
+  jumpSettle = ro;
+  setTimeout(() => { ro.disconnect(); if (jumpSettle === ro) jumpSettle = null; }, 1200);
 }
 
 // ─── Search ───────────────────────────────────────────────────────────────────
@@ -1239,6 +1340,7 @@ async function init() {
     printBooklet();
   });
   document.getElementById('btn-share').addEventListener('click', shareService);
+  initRunningHead();
 
   // Liturgy variant picker
   document.getElementById('p-meta-type-btn').addEventListener('click', openLiturgyVariantView);
@@ -1346,11 +1448,11 @@ async function init() {
     }
 
     if (urlSvc === 'panikhida') {
-      jumpToDate(urlDate || todayStr());
+      jumpToDate(urlDate || todayStr(), { smooth: false });
       setPanikhidaForm(urlParams);
       await showPanikhidaPanel(urlParams, /*replace=*/true);
     } else if (urlDate) {
-      jumpToDate(urlDate);
+      jumpToDate(urlDate, { smooth: false });
       if (urlSvc) {
         const btn = document.querySelector(`.svc-row[data-date="${urlDate}"][data-svc="${urlSvc}"]`);
         if (btn) {
@@ -1361,7 +1463,7 @@ async function init() {
         setUrlState(urlDate, null, true);
       }
     } else {
-      jumpToDate(todayStr());
+      jumpToDate(todayStr(), { smooth: false });
     }
   } catch (err) {
     console.error('Failed to load days:', err);

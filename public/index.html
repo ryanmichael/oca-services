@@ -89,6 +89,16 @@
             </svg>
           </button>
           <span class="share-status" id="share-status" role="status" aria-live="polite"></span>
+          <!-- Running head (desktop and tablet): once the text scrolls past the
+               head, the head folds to this one line, like the running head of a
+               printed service book: service, day, and the section in view.
+               It opens back up at the top of the service. Phones don't use it:
+               their head scrolls away with the text. -->
+          <div class="panel-run" id="p-run">
+            <span class="run-svc" id="run-svc"></span>
+            <span class="run-date" id="run-date"></span>
+            <span class="run-sec" id="run-sec"></span>
+          </div>
           <div class="panel-svc" id="p-svc">GREAT VESPERS</div>
           <!-- Phones show the part of the title before the em-dash; the rest
                moves into the details drawer as the LITURGY row. -->

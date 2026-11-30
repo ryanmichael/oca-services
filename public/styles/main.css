@@ -298,6 +298,33 @@ header,
 }
 .share-status:empty { display: none; }
 
+/* Running head. Above phone width the head is pinned over the scrolling text;
+   once you scroll past it, it folds to one 48px line (service, day, section)
+   and Share and × stay where they were. The switch is a single frame and the
+   text's scroll position absorbs the difference (initRunningHead), so the words
+   never jump; it opens again only at the top of the service. */
+.panel-run { display: none; }
+@media (min-width: 641px) {
+  .panel.head-run .panel-head { padding-top: 0; }
+  .panel.head-run .panel-head > :not(.panel-run):not(.btn-close):not(.btn-share):not(.share-status) { display: none; }
+  .panel.head-run .panel-run {
+    display: flex; align-items: baseline; gap: 10px; min-width: 0;
+    height: 48px; padding: 15px 96px 0 0; box-sizing: border-box;   /* clear of Share and × */
+    white-space: nowrap; overflow: hidden;
+    animation: run-in .15s ease-out;
+  }
+  .panel.head-run .btn-close,
+  .panel.head-run .btn-share { top: 2px; }
+  .panel.head-run .share-status { top: 44px; }
+  .run-svc { font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; letter-spacing: .14em; color: var(--rubric); flex: none; }
+  .run-date { font-family: 'EB Garamond', serif; font-style: italic; font-size: 15px; color: var(--ink-2); flex: none; }
+  .run-sec { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .14em; color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .run-sec:not(:empty)::before { content: '\00B7'; margin-right: 10px; font-family: 'EB Garamond', serif; letter-spacing: 0; color: var(--muted); }
+  .run-date:empty { display: none; }
+}
+@keyframes run-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .panel.head-run .panel-run { animation: none; } }
+
 /* Print: the primary action, in the reader's footer. A flex row after the
    scroller, so it takes its own space and never covers the text. */
 .panel-foot {

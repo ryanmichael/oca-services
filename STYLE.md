@@ -59,6 +59,8 @@ Most people open a service to print it for church, so **Print is the one filled 
 
 Closing is a plain × in the head's top-right corner, level with the title, plus Escape and the browser's Back (a phone's back swipe). The title is the short service name ("Divine Liturgy"); the variant after the em-dash ("Liturgy of St. John Chrysostom") is not repeated in the head. Version, Type and Commemorations share one quiet row of links.
 
+Above phone width, once the text scrolls past the head, the head folds to a **running head**: one 48px line naming the service, the day and the section being read, like the running head of a printed service book, with Share and × where they were. The text doesn't move when it folds. It opens again only at the very top of the service, not on a small scroll up, so it doesn't flicker during a service. Phones don't fold: their head scrolls away with the text.
+
 Don't reintroduce floating buttons, discs or FABs over the text, or a text breadcrumb ("‹ Week") for closing.
 
 Restraint is part of the brand: two inks and the paper. Do not reintroduce a warm grey for "secondary" text or a gold for rules. If a future layer adds the vestment colour of the day, it replaces `--rule` and `--ink-2` by season; it never adds a third ink alongside them. The board that chose this palette is `front-end/mockups/gladsome-light-palettes-2026-11-29.png`.

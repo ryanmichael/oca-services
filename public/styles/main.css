@@ -17,6 +17,10 @@
      with the type on wide screens, so a bigger page gets bigger type rather
      than wider margins. */
   --measure: 544px;
+  /* The band under the app header: the week bar on the left and the reader's
+     running head on the right share one height, so their rules make a single
+     line across the window (user call 2026-11-30). Includes the 1px rule. */
+  --bar-h: 49px;
   /* Sidebar + reader. With a service open the week list is a sidebar of
      ~400px and the reading panel takes the rest of the app width, its text
      held to --measure and centred. The app stops growing at --app-max, so a
@@ -148,7 +152,7 @@ header,
   top: 0;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  height: 44px;
+  height: var(--bar-h);
   padding: 0 32px;
   display: flex; align-items: center; justify-content: space-between;
   z-index: 50;
@@ -327,7 +331,7 @@ header,
   .panel.head-run .panel-head > :not(.panel-run):not(.panel-actions):not(.share-status) { display: none; }
   .panel.head-run .panel-run {
     display: flex; align-items: baseline; gap: 10px; min-width: 0;
-    height: 48px; padding: 15px 150px 0 0; box-sizing: border-box;   /* clear of Share and Print */
+    height: calc(var(--bar-h) - 1px); padding: 15px 150px 0 0; box-sizing: border-box;   /* clear of Share and Print; the head's rule makes --bar-h */
     white-space: nowrap; overflow: hidden;
     animation: run-in .15s ease-out;
   }
@@ -928,7 +932,7 @@ body.dev-mode .src-tag { display: inline; }
 @media (max-width: 1090px) {
   .center-bar {
     padding: 10px 32px;
-    height: auto;
+    height: auto; min-height: var(--bar-h);   /* one line still lines up with the running head */
     flex-wrap: wrap;
   }
   /* Search and Date are text links now, so they sit beside the week label

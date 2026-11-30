@@ -214,6 +214,33 @@ test('desktop: opening another service starts with the full head', async ({ page
   await expect(page.locator('#p-svc')).toBeVisible();
 });
 
+// The running head and the week bar beside it are one band (2026-11-30): their
+// bottom rules sit on the same line across the window. Position, not CSS: the
+// rule is each bar's border-bottom, so compare the bars' bottom edges.
+for (const width of [1430, 1000]) {
+  test(`desktop (${width}px): the running head's rule lines up with the week bar's`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?date=2026-12-04&svc=liturgy');
+    await expect(page.locator('#p-body .svc-head').nth(3)).toBeAttached({ timeout: 15_000 });
+    await page.evaluate(() => Promise.all(document.getElementById('panel').getAnimations().map(a => a.finished)));
+    await page.evaluate(() => { document.getElementById('p-body').scrollTop = 2500; });
+    await frames(page);
+    await expect(page.locator('#panel')).toHaveClass(/head-run/);
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector('#center .center-bar').getBoundingClientRect();
+      const head = document.querySelector('.panel-head').getBoundingClientRect();
+      const wl = document.getElementById('week-label').getBoundingClientRect();
+      const btns = document.querySelector('#center .bar-btns').getBoundingClientRect();
+      const mid = b => b.top + b.height / 2;
+      return { barTop: bar.top, barBottom: bar.bottom, headTop: head.top, headBottom: head.bottom,
+               oneLine: Math.abs(mid(wl) - mid(btns)) < 8 };   // label and buttons share a row
+    });
+    expect(Math.abs(r.barTop - r.headTop)).toBeLessThanOrEqual(0.5);
+    if (r.oneLine) expect(Math.abs(r.barBottom - r.headBottom)).toBeLessThanOrEqual(0.5);
+    else expect(r.barBottom).toBeGreaterThan(r.headBottom);   // wrapped to two rows: taller, never shorter
+  });
+}
+
 test('phone: no running head; the head scrolls away with the text', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?date=2026-12-01&svc=liturgy');

@@ -19,7 +19,7 @@
  *
  *   2. `@page` is document-global and cannot be scoped. The document declares
  *      `size: letter; margin: 1in` for Standard print, and the booklet needs
- *      `size: 11in 8.5in; margin: 0`. So the booklet rule is injected just
+ *      `size: 11in 8.5in; margin: 0.25in`. So the booklet rule is injected just
  *      before printing and removed after.
  *
  * iOS ignores `@page { size }` entirely and defaults to portrait — verified
@@ -351,7 +351,9 @@
     if (el(PAGE_RULE_ID)) return;
     var style = document.createElement('style');
     style.id = PAGE_RULE_ID;
-    style.textContent = '@page { size: 11in 8.5in; margin: 0; }';
+    // 0.25in, matching booklet.html: the printed spread is 10.3 x 7.8in so it
+    // fits inside a printer's own margin when iOS ignores this rule.
+    style.textContent = '@page { size: 11in 8.5in; margin: 0.25in; }';
     document.head.appendChild(style);
   }
   function removePageRule() {

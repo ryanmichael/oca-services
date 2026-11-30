@@ -155,6 +155,28 @@ https://claude.ai/artifact/MPHg2FrZKe9epkqYYSykT9) and approved as drawn.
   an empty grey preview. Now `#bk-error` and Try again sit under the title, and
   the preview and the bar are hidden.
 
+## The sheet fits inside any printer's margins (2026-11-30)
+
+The first real iPhone print (Brother HL-L2460DW) of a 5-sheet Daily Vespers
+showed **10 pages for the fronts pass, every other one blank**. Each spread was
+exactly the paper, 11 x 8.5in, printed with `@page { margin: 0 }`. iOS ignores
+that rule as it ignores `size`, and prints inside the printer's own
+unprintable margin (~0.17in), so every 8.5in-tall spread spilled onto a second
+page. Reproduced in real WebKit (a `WKWebView.printOperation` to PDF with the
+margin forced: 5 → 10 pages). WebKit ignores `zoom` in print, and iOS's own
+Scaling control did not help either, so the box itself has to fit.
+
+Printed spreads are now **10.3 x 7.8in**, centred (`margin: 0 auto`), under
+`@page { margin: 0.25in }`. Only each half-page's white border shrank: its
+text area is still **4.5 x 7.6in**, the size the paginator measures, so no page
+break moves and no type shrinks. Measured in WebKit: 5 pages at printer
+margins of 0, 0.12, 0.17, 0.25 and 0.3in. A box exactly the printable height
+(7.9in inside 0.3in) still spilled on rounding, hence the 0.1in to spare.
+
+This very likely explains the October spike, where two-sided was selected and
+the sheets came out one-sided: the same spill puts a blank on every back.
+Not yet re-tested on paper.
+
 ## Two traps on the booklet page itself
 
 **It must claim `bk-printing`.** `main.css` carries the APP's print rules, and
@@ -240,6 +262,10 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   on step 1 and step 2.
 - **INV-22** — a service that cannot load says so under the title, in the top
   half of the screen, with Try again after it and no preview or bar.
+- **INV-23** — with a printer margin of 0 to 0.3in forced over `@page` (what
+  iOS does), the fronts pass prints exactly half the spreads — no blank
+  overflow pages — and the half-page text area is still 4.5 x 7.6in, centred.
+  INV-11 now expects a 10.3 x 7.8in printed spread.
 
 ## The three things that bite
 
@@ -358,6 +384,11 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
 - **A real duplex print has not been checked for fold centring.** A uniform
   scale keeps the fold centred; a non-uniform one does not, and a print preview
   cannot tell them apart.
+- **A page cut can slice a line in half in WebKit.** The cover page of the
+  Nov 30 Daily Vespers prints with its last Psalm 103 line cut through, in the
+  old print and the new. `10-booklet-pagination.spec.js` "no page cut lands in
+  the middle of a line" passes — in Chromium. WebKit's line positions differ
+  from what the cut was snapped to. Not yet investigated.
 - **Two iOS print-sheet questions need a real iPhone.** Does it keep
   Landscape between the fronts and the backs? (If so, step 2 can drop its
   "Next screen" line.) Is Double-sided already on by default for a two-sided

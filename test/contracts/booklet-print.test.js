@@ -457,8 +457,10 @@ describe('Booklet printing', () => {
     });
     assert.notEqual(print.rootDisplay, 'none', 'the booklet must not be hidden when printing');
     assert.ok(print.spreads > 1, 'more than one spread to print');
-    assert.equal(print.w, 1056, 'printed at true size, 11in — the screen zoom must not carry over');
-    assert.equal(print.h, 816, 'printed at true size, 8.5in');
+    // 10.3 x 7.8in, not the full 11 x 8.5in sheet: it must fit inside a
+    // printer's own margin when iOS ignores @page (INV-23).
+    assert.equal(print.w, 989, 'printed at true size, 10.3in — the screen zoom must not carry over');
+    assert.equal(print.h, 749, 'printed at true size, 7.8in');
     assert.ok(print.docH > print.h * 2,
       `the print document must hold every spread, got ${print.docH}`);
     assert.ok(print.barHidden, 'the controls must not print');
@@ -819,6 +821,48 @@ describe('Booklet printing', () => {
     assert.ok(m.retry, 'Try again comes right after it');
     assert.equal(m.main, 0, 'no empty preview');
     assert.equal(m.bar, 0, 'no pinned bar with nothing to print');
+    await page.close();
+  });
+
+  it('INV-23: a printer\'s own margin never pushes a sheet onto a second, blank page', async function () {
+    if (!chromium) return;
+    // iOS ignores `@page { margin: 0 }` as it ignores `size`, and prints inside
+    // the printer's unprintable margin. Every spread was exactly 11 x 8.5in, so
+    // each spilled onto a second page: the fronts of a 5-sheet Vespers came out
+    // as 10 pages, every other one blank (iPhone + Brother HL-L2460DW,
+    // 2026-11-30; reproduced in WebKit). Chromium honours @page, so the
+    // printer's margin is simulated by overriding it, as iOS effectively does.
+    const page = await browser.newPage(PHONE);
+    await openBooklet(page);
+    await page.evaluate(() => { window.print = () => {}; });
+    const count = (buf) => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const spreads = await page.evaluate(() => document.querySelectorAll('#bk-sheets .bk-spread').length);
+
+    await page.click('#btn-print');   // one-sided on a phone: the fronts pass
+    for (const m of ['0in', '0.17in', '0.25in', '0.3in']) {
+      await page.evaluate((m) => {
+        let s = document.getElementById('__printer-margin');
+        if (!s) { s = document.createElement('style'); s.id = '__printer-margin'; document.head.appendChild(s); }
+        s.textContent = `@page { size: 11in 8.5in; margin: ${m}; }`;
+      }, m);
+      const pdf = await page.pdf({ preferCSSPageSize: true });
+      assert.equal(count(pdf), spreads / 2, `printer margin ${m}: the fronts are ${spreads / 2} pages, no blanks`);
+    }
+
+    // And the text area is what the paginator measured — only the white border shrank.
+    // The page box inside 0.25in margins is 10.5in = 1008px wide.
+    await page.setViewportSize({ width: 1008, height: 768 });
+    await page.emulateMedia({ media: 'print' });
+    const box = await page.evaluate(() => {
+      const h = document.querySelector('#bk-sheets .bk-half'), cs = getComputedStyle(h);
+      return { w: h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+               h: h.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+               spreadMargin: getComputedStyle(h.parentNode).marginLeft };
+    });
+    assert.equal(Math.round(box.w), 432, 'text area 4.5in wide, as measured');
+    assert.equal(Math.round(box.h), 730, 'text area 7.6in tall, as measured');
+    assert.ok(Math.abs(parseFloat(box.spreadMargin) - (1008 - 988.8) / 2) < 1,
+      `the sheet is centred, keeping the fold mid-paper (margin-left ${box.spreadMargin})`);
     await page.close();
   });
 });

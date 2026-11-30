@@ -25,7 +25,8 @@
 
   html, body { height: auto; overflow: visible; background: #e8e4dc; margin: 0; }
 
-  @page { size: 11in 8.5in; margin: 0; }
+  /* 0.25in, not 0: see "The sheet fits inside any printer's margins" below. */
+  @page { size: 11in 8.5in; margin: 0.25in; }
 
   /* main.css parks #bk-root off-screen for the app. Here it IS the content. */
   #bk-root   { position: static; height: auto; overflow: visible; }
@@ -259,7 +260,24 @@
        A stylesheet !important beats a non-important inline style. */
     #bk-sheets, #bk-source { zoom: 1 !important; }
     body { background: #fff; padding: 0 !important; }
-    #bk-root .bk-spread { margin: 0; box-shadow: none; break-after: page; }
+    #bk-root .bk-spread { margin: 0 auto; box-shadow: none; break-after: page; }
+
+    /* THE SHEET FITS INSIDE ANY PRINTER'S MARGINS. A spread was exactly the
+       paper, 11 x 8.5in, with `@page { margin: 0 }`. iOS ignores that rule
+       and prints inside the printer's own unprintable margin (~0.17in on a
+       Brother laser), so every 8.5in-tall spread spilled onto a second page:
+       the fronts of a 5-sheet Vespers printed as 10 pages, every other one
+       blank (iPhone + Brother HL-L2460DW, 2026-11-30; reproduced in WebKit).
+       WebKit also ignores `zoom` here, so shrinking does not help — the box
+       itself must fit. 10.3 x 7.8in fits any margin up to ~0.3in with room
+       to spare (a box EXACTLY the printable height still spilled, on
+       rounding: 7.9in inside 0.3in margins printed 9 pages for 5). Only the
+       half-page's white border shrinks: its TEXT AREA stays 4.5 x 7.6in, the
+       size the paginator measured, so no page breaks move and no type
+       shrinks. `margin: 0 auto` centres it, which keeps the fold in the
+       middle of the paper when the printer's margins are even. */
+    #bk-root .bk-spread { width: 10.3in; height: 7.8in; }
+    #bk-root .bk-half   { width: 5.15in; height: 7.8in; padding: 0.1in 0.325in; }
     #bk-root .bk-spread:last-child { break-after: auto; }
 
     /* One-sided printing is two passes over the same sheets: the fronts, then

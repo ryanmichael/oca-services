@@ -70,17 +70,50 @@ added.
 There was briefly a chooser screen asking "booklet or standard?". Two problems
 with it: its Booklet card was gold-filled, which reads as a **selected state**
 rather than a thing to tap — people saw it as already chosen — and the booklet
-page answers the question better by simply showing the booklet.
+page answers the question better by simply showing the booklet. So the print
+control goes **straight to `/booklet`**.
 
-So the print control goes **straight to `/booklet`**, where:
+## The print screen (2026-11-30)
 
-- the action is a **filled button that says `Print booklet →`**. A filled
-  button reads as an action; a filled card reads as a choice already made.
-- **Standard print** is a quiet link in the same bar. It is a *mode* of this
-  page, not another page: the rendered blocks are already here, so it hides the
-  spreads, shows the plain service and swaps `@page` to letter portrait.
-- **Test sheet** prints 8 numbered half-pages, for checking fold order on an
-  unfamiliar printer without spending a service.
+A UX review found the page was a button, two or three checkboxes, two callouts
+and three links, with the action *before* the settings it depended on. The user
+chose the **print-dialog side panel** from a mock-up board
+(`front-end/mockups/booklet-print/`, re-rendered by `mock.js` there):
+
+- **Choices first, Print last.** Desk (≥768px): a fixed 340px panel — ← Service,
+  title and date, **Format**, **Printer**, then the filled Print button at the
+  foot with the sheet count on it ("Print · 10 sheets"). Phone: the panel is a
+  header and the Print bar is pinned to the bottom, as in the reader.
+- **Format is a switch, not a link.** `Booklet | Full pages` (`[data-format]`,
+  a radiogroup). Full pages is the old Standard print: the plain service on
+  letter portrait. Choosing it changes the PREVIEW too, so what prints is what
+  was shown — Standard print used to print something never seen.
+- **The printer is asked about once, not toggled every time.** "Two-sided" and
+  "Rotate backs" were properties of the printer posing as per-print options,
+  and "Rotate backs" was jargon. The panel shows one line ("Prints both sides ·
+  Change"); Change opens a two-question dialog — *can it print both sides?* and,
+  after printing the test sheet, *are the numbers on the backs right side up?*
+  The second answer sets the rotation **relative to the sheet in hand**, so
+  nobody needs to know what long-edge binding means. This is
+  `BOOKLET-CONTEXT.md` §5.1's calibration ritual. Both answers persist per
+  device under the same `booklet-duplex` / `booklet-rotateBack` keys.
+- **One-sided is two buttons.** "1 · Print fronts", then "2 · Put the stack back
+  face-down … Print backs". Each pass prints only its half (`bk-pass-fronts` /
+  `bk-pass-backs` hide the other spreads under print media), so nobody types a
+  page range into a print dialog — which on a phone is nearly impossible.
+- **The preview reads in page order.** The imposed sheets open on a blank back
+  cover and half of them are upside down. On screen the *same* half-page nodes
+  re-flow: each `.bk-spread` becomes `display: contents` and each half takes
+  `order` = its page number (`data-page`, set by `renderSpreads`), two to an
+  11in row — one to a row on a phone, where an opening is too small to read.
+  The cover sits alone. There is no second copy of the booklet in the DOM, and
+  print media never sees any of it. "Show as printed" (`bk-as-printed`) shows
+  the imposed sheets.
+
+The preview's zoom changed with it: at a desk it now fits the space beside the
+panel (0.84 at 1280px), so anything measuring the preview with
+`getBoundingClientRect` gets zoomed px — `10-booklet-pagination.spec.js`
+divides by `#bk-sheets`'s zoom.
 
 `.pd-option` is still used by the liturgy-variant and service-text pickers. The
 booklet's restyle of it was removed along with the chooser, so those are intact
@@ -130,13 +163,24 @@ bugs shipped without it.
   far-right corner after Share, the footer band is not shown, and there is
   no × (the week list stays beside the reader; Escape and Back close it).
   Never a floating button (`test/e2e/12-reader-actions.spec.js`).
-- **INV-7** — Booklet is the first and primary option; Standard is subordinated,
-  never hidden.
-- **INV-8** — duplex defaults **off** on a phone and **on** at a desk.
+- **INV-7** — Booklet is the format already chosen; Full pages (the old
+  Standard print) is one tap away, never hidden.
+- **INV-8** — duplex defaults **off** on a phone and **on** at a desk; one-sided
+  shows the two-pass buttons. (The test file numbers this INV-9.)
 - **INV-9** — printing is not clipped to one page by the app shell.
 - **INV-10** — the booklet subtree is **in flow** when `print()` is called.
 - **INV-11** — the booklet occupies no space on screen, before or after
   visiting the print screen.
+- **INV-12** — Test sheet hands the booklet back. It borrows `#bk-sheets`, so
+  the next Print, Standard print or rebuild calls `OcaBooklet.settle()` first
+  (iOS may never fire `afterprint`), and `cleanup()` leaves `bk-printing` as it
+  found it. Before 2026-11-30 a test print left the 8 test pages in the preview
+  and stripped the class, so the next Print booklet came out blank.
+- **INV-13** — the screen preview is in reading order (cover alone, then 2|3,
+  4|5…) from the same nodes; print stays imposed.
+- **INV-14** — one-sided prints in two passes, each only its own half.
+- **INV-15** — Full pages prints the plain service on letter portrait, and
+  switching back restores the booklet and its landscape rule.
 
 ## The three things that bite
 
@@ -255,6 +299,9 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
 - **A real duplex print has not been checked for fold centring.** A uniform
   scale keeps the fold centred; a non-uniform one does not, and a print preview
   cannot tell them apart.
-- `BOOKLET-CONTEXT.md` §5.1 proposes replacing the two calibration toggles with
-  a one-sheet calibration print. `printTest()` and the "Print a test sheet" link
-  are the seed of that, but it is still a toggle, not a ritual.
+- **Pagination depends on screen width.** The same Dec 4 2026 Liturgy measured
+  38 half-pages at 1400px and 39 at 375px (2026-11-30), so a phone and a desk
+  can print different booklets. Cause not established.
+- **The two-pass flow and the printer dialog have not met a real printer.**
+  Print media was asserted in Chromium (INV-14); "face-down" is the common
+  case, not a universal one.

@@ -99,13 +99,16 @@ test.describe('booklet pagination', () => {
   test('pages are packed, not left half empty', async ({ page }) => {
     const gaps = await page.evaluate(() => {
       const CEILING = (8.5 - 0.45 - 0.45) * 96 - 24; // what paginate() targets
+      // The on-screen preview is zoomed to fit beside the print panel, and
+      // getBoundingClientRect reports zoomed px. Measure at true size.
+      const zoom = parseFloat(document.getElementById('bk-sheets').style.zoom) || 1;
       const out = [];
       document.querySelectorAll('#bk-root .bk-half').forEach((h) => {
         if (!h.textContent.trim()) return;
         let used = 0;
         [...h.children].forEach((c) => {
           const cs = getComputedStyle(c);
-          used += c.getBoundingClientRect().height
+          used += c.getBoundingClientRect().height / zoom
                 + (parseFloat(cs.marginTop) || 0)
                 + (parseFloat(cs.marginBottom) || 0);
         });

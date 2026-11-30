@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Booklet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
@@ -16,7 +16,12 @@
      measure node escaped its clip and painted over the page. Each fix exposed
      the next. Here there is no shell to collide with — this document contains
      the booklet and nothing else, so `@page` can be static, the spreads are
-     simply visible, and what you see on screen is what prints. */
+     simply visible, and what you see on screen is what prints.
+
+     Layout (2026-11-30, features/booklet-print.md "The print screen"): a
+     print-dialog side panel — choices first, Print last — beside a preview in
+     READING order. Below 768px the panel is a header and Print is pinned to
+     the bottom of the screen, as in the reader. */
 
   html, body { height: auto; overflow: visible; background: #e8e4dc; margin: 0; }
 
@@ -27,6 +32,86 @@
   #bk-sheets { visibility: visible; }
   #bk-source { display: none; }
 
+  /* ── The panel ─────────────────────────────────────────────────────────── */
+  .bk-panel {
+    background: var(--surface); color: var(--text);
+    font-family: 'EB Garamond', serif;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .bk-panel hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+  .bk-back {
+    font-size: 16px; color: var(--rubric); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    align-self: flex-start;
+  }
+  .bk-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .bk-svc {
+    font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--rubric); margin: 0; font-weight: 400;
+  }
+  .bk-when { font-style: italic; font-size: 15px; line-height: 1.4; color: var(--ink-2); margin-top: 4px; }
+  .bk-when span { display: block; }
+  .bk-label {
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px;
+  }
+  .bk-hint { font-size: 14px; font-style: italic; color: var(--ink-2); line-height: 1.4; margin: 8px 0 0; }
+
+  .bk-seg { display: inline-flex; border: 1.5px solid var(--rubric); }
+  .bk-seg button {
+    font-family: 'EB Garamond', serif; font-size: 16px; padding: 8px 16px; min-height: 44px;
+    border: 0; background: none; color: var(--rubric); cursor: pointer;
+  }
+  .bk-seg button[aria-checked="true"] { background: var(--rubric); color: var(--surface); }
+  .bk-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .bk-printer-line { font-size: 16px; line-height: 1.4; }
+  .bk-textlink {
+    font: inherit; color: var(--rubric); background: none; border: 0; padding: 0; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  }
+
+  .bk-toggle {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 16px; color: var(--text); min-height: 44px; margin-top: 6px;
+  }
+  .bk-toggle input { width: 18px; height: 18px; accent-color: var(--rubric); cursor: pointer; }
+  /* `display:flex` above outranks the UA's [hidden] rule. */
+  .bk-toggle[hidden] { display: none; }
+
+  /* ── Print ─────────────────────────────────────────────────────────────── */
+  .bk-actions { display: flex; flex-direction: column; gap: 10px; }
+  .bk-print {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: .14em;
+    text-transform: uppercase; cursor: pointer; white-space: nowrap;
+    border: 1.5px solid var(--rubric); background: var(--rubric); color: var(--surface);
+    padding: 0 22px; min-height: 52px; width: 100%;
+  }
+  .bk-print small { font-family: 'EB Garamond', serif; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .bk-print.ghost { background: none; color: var(--rubric); min-height: 46px; }
+  .bk-print:disabled { opacity: .5; cursor: default; }
+  .bk-print[hidden] { display: none; }
+  .bk-step { display: flex; gap: 10px; align-items: flex-start; }
+  .bk-step[hidden] { display: none; }
+  .bk-step > b { font-family: 'Cinzel', serif; font-weight: 600; color: var(--rubric); min-width: 12px; line-height: 52px; }
+  .bk-step > div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .bk-step p { margin: 0; font-size: 15px; line-height: 1.35; }
+  .bk-step.second > b { line-height: 1.35; }
+  .bk-status { font-size: 14px; font-style: italic; color: var(--ink-2); text-align: center; margin: 0; }
+  .bk-status[hidden] { display: none; }
+
+  /* When the service cannot load there is nothing to choose or print. */
+  body.bk-failed .bk-needs-service { display: none !important; }
+
+  /* ── Preview ───────────────────────────────────────────────────────────── */
+  .bk-main { padding: 20px 24px 40px; }
+  .bk-previewbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin: 0 auto 12px; font-family: 'EB Garamond', serif; font-size: 15px; color: var(--ink-2);
+  }
+  .bk-previewbar .bk-toggle { margin: 0; color: var(--ink-2); }
+
   @media screen {
     #bk-root .bk-spread {
       margin: 0 auto 14px; background: #fff;
@@ -35,85 +120,121 @@
     }
     #bk-root .bk-half { background: #fff; }
     #bk-root .bk-half:first-child { border-right: 1px dashed #ccc; }
-    body { padding: 0 0 40px; }
+
+    /* READING ORDER. The imposed spreads are what print, but nobody can
+       proofread a back cover followed by upside-down pages. The same nodes are
+       re-flowed: each spread dissolves (display: contents) and its half-pages
+       take `order` = their page number, two to an 11in row — so there is one
+       copy of the booklet in the DOM, and print media never sees any of this.
+       The cover is a right-hand page with nothing facing it, so it sits alone. */
+    body:not(.bk-as-printed) #bk-sheets {
+      display: flex; flex-wrap: wrap; width: 11in; margin: 0 auto; row-gap: 14px;
+    }
+    body:not(.bk-as-printed) #bk-sheets .bk-spread { display: contents; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half {
+      box-shadow: 0 2px 12px rgba(0,0,0,.18); border-right: 0;
+    }
+    body:not(.bk-as-printed) #bk-sheets .bk-half:not([data-page]) { display: none; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"] { border-right: 1px dashed #ccc; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-page="1"] { margin: 0 2.75in; }
+
+    /* FULL PAGES: the plain service on letter pages. #bk-root stays laid out
+       (zero height, clipped, still in flow) so a rebuild can still measure. */
+    body.full-pages #bk-root { height: 0; overflow: hidden; }
+    body.full-pages #bk-source {
+      display: block; background: #fff; width: 8.5in; min-height: 11in; padding: 1in;
+      box-sizing: border-box; margin: 0 auto; box-shadow: 0 2px 12px rgba(0,0,0,.18);
+    }
+    body.full-pages .bk-booklet-only { display: none !important; }
+    body:not(.full-pages) .bk-full-only { display: none !important; }
   }
 
-  .bk-bar {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 12px 16px; margin-bottom: 20px;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
-  }
-  .bk-bar-title {
-    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--rubric); flex: 1 1 auto; min-width: 0;
-  }
-  .bk-bar-sub {
-    display: block; font-family: 'EB Garamond', serif; font-style: italic;
-    font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted);
-    margin-top: 3px;
-  }
-  .bk-primary {
-    display: flex; align-items: center; gap: 10px;
-    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .14em;
-    text-transform: uppercase; cursor: pointer;
-    border: none; background: var(--rubric); color: var(--surface);
-    padding: 14px 22px; min-height: 52px;
-    box-shadow: 0 2px 6px rgba(28,23,20,.18);
-  }
-  .bk-primary:disabled { opacity: .5; cursor: default; box-shadow: none; }
-  .bk-primary-arrow { margin-left: 2px; }
-  .bk-links { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 18px; }
-  .bk-link {
-    background: none; border: none; padding: 10px 0; cursor: pointer;
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--muted); min-height: 44px;
-  }
-  .bk-link:hover { color: var(--rubric); }
-
-  .bk-btn {
-    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; cursor: pointer;
-    border: 1.5px solid var(--rubric); background: var(--rubric); color: var(--surface);
-    padding: 11px 20px; min-height: 44px;
-  }
-  .bk-btn-ghost { background: none; color: var(--rubric); }
-  .bk-toggles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .bk-toggle {
-    display: flex; align-items: center; gap: 7px; cursor: pointer;
-    font-family: 'EB Garamond', serif; font-size: 15px; color: var(--text);
-    min-height: 44px;
-  }
-  .bk-toggle input { width: 18px; height: 18px; accent-color: var(--rubric); cursor: pointer; }
-  /* `display:flex` above outranks the UA's [hidden] rule, so without this a
-     hidden toggle row still shows (Rotate backs did, when Two-sided was off). */
-  .bk-toggle[hidden] { display: none; }
-  .bk-note {
-    flex-basis: 100%; font-family: 'EB Garamond', serif; font-size: 14px;
-    line-height: 1.45; color: var(--text);
-    border-left: 2px solid var(--gold); background: rgba(163,38,28,.05);
-    padding: 9px 12px;
-  }
-  .bk-note strong { color: var(--rubric); font-weight: 600; }
-  .bk-status {
-    font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: var(--muted);
+  /* Desk: the print-dialog layout. `screen and` matters — a landscape sheet is
+     1056px wide, so an unqualified min-width query would indent the PRINT. */
+  @media screen and (min-width: 768px) {
+    body { padding-left: 340px; }
+    .bk-panel {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 340px; box-sizing: border-box;
+      overflow-y: auto; border-right: 1px solid var(--border);
+      padding: 14px 28px 24px; z-index: 10;
+    }
+    .bk-actions { margin-top: auto; }
   }
 
-  /* Standard print: the plain service rather than imposed spreads. The page
-     already holds the rendered blocks, so this is a mode, not a second page. */
+  /* Phone: the panel is a header; Print is pinned to the bottom, in reach. */
+  @media screen and (max-width: 767px) {
+    .bk-panel { padding: 0 16px 16px; gap: 14px; border-bottom: 1px solid var(--border); }
+    .bk-panel hr { display: none; }
+    .bk-actions {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      background: var(--surface); border-top: 1px solid var(--rule);
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    .bk-main { padding: 14px 8px 24px; }
+    /* One page to a row: a two-page opening at phone width is a third of
+       true size, too small to proofread. */
+    body:not(.bk-as-printed) #bk-sheets { width: 5.5in; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-page="1"] { margin: 0; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"] { border-right: 0; }
+    /* The pinned bar is the thumb zone, not a status board: the sheet count
+       is already on the button. Errors still show. */
+    body:not(.bk-failed) #bk-sub { display: none; }
+    .bk-step p { font-size: 14px; }
+    .bk-print.ghost { min-height: 44px; }
+  }
+
+  /* ── Printer setup ─────────────────────────────────────────────────────── */
+  .bk-dialog {
+    /* `margin: auto` is what centres a modal dialog; main.css's `*` reset zeroes it. */
+    margin: auto; max-height: calc(100vh - 32px); overflow-y: auto;
+    border: 0; padding: 28px 32px 30px; width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
+    background: var(--surface); color: var(--text); font-family: 'EB Garamond', serif;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  .bk-dialog::backdrop { background: rgba(28,23,20,.38); }
+  .bk-dialog form { display: flex; flex-direction: column; gap: 22px; }
+  .bk-dialog h2 {
+    font-family: 'Cinzel', serif; font-weight: 400; font-size: 18px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--rubric); margin: 0;
+  }
+  .bk-dialog h2 + .bk-hint { margin-top: -14px; }
+  .bk-q { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .bk-q[hidden] { display: none; }
+  .bk-q legend { font-size: 17px; line-height: 1.4; padding: 0; margin-bottom: 10px; }
+  .bk-q .n { font-family: 'Cinzel', serif; color: var(--rubric); margin-right: 8px; }
+  .bk-choices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .bk-choice {
+    font-family: 'EB Garamond', serif; font-size: 16px; padding: 10px 16px; min-height: 44px;
+    border: 1.5px solid var(--border); background: none; color: var(--text); cursor: pointer;
+  }
+  .bk-choice[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); background: rgba(163,38,28,.06); }
+  .bk-dialog .bk-print { width: auto; align-self: flex-start; }
+  .bk-dialog-foot { display: flex; justify-content: flex-end; gap: 20px; align-items: center; }
+  .bk-dialog-foot .bk-print { min-height: 46px; padding: 0 26px; }
+
+  /* Standard (full pages) print: the plain service, letter portrait. */
   @media print {
     body.standard-print #bk-root { display: none !important; }
     body.standard-print #bk-source { display: block !important; }
   }
 
   @media print {
-    .bk-bar { display: none !important; }
-    /* The on-screen preview is zoomed to fit a phone; print at true size.
+    .bk-panel, .bk-previewbar, .bk-dialog { display: none !important; }
+    .bk-main { padding: 0 !important; }
+    /* The on-screen preview is zoomed to fit; print at true size.
        A stylesheet !important beats a non-important inline style. */
-    #bk-sheets { zoom: 1 !important; }
-    body { background: #fff; padding: 0; }
+    #bk-sheets, #bk-source { zoom: 1 !important; }
+    body { background: #fff; padding: 0 !important; }
     #bk-root .bk-spread { margin: 0; box-shadow: none; break-after: page; }
     #bk-root .bk-spread:last-child { break-after: auto; }
+
+    /* One-sided printing is two passes over the same sheets: the fronts, then
+       (stack re-fed face-down) the backs. Each pass prints only its half, so
+       nobody has to type a page range into a print dialog. */
+    body.bk-pass-fronts #bk-sheets .bk-spread.bk-back,
+    body.bk-pass-backs  #bk-sheets .bk-spread.bk-front { display: none !important; }
+    body.bk-pass-fronts #bk-sheets .bk-spread.bk-front-last { break-after: auto; }
   }
 </style>
 </head>
@@ -124,52 +245,106 @@
      reading "Page 1 of 1", blank. Found 2026-10-11. -->
 <body class="bk-printing">
 
-<div class="bk-bar">
-  <div class="bk-bar-title" id="bk-title">Booklet
-    <span class="bk-bar-sub" id="bk-sub">Preparing&hellip;</span>
+<aside class="bk-panel" aria-label="Print options">
+  <a class="bk-back" id="btn-back" href="/">&larr; Service</a>
+
+  <div>
+    <h1 class="bk-svc" id="bk-title">Booklet</h1>
+    <div class="bk-when" id="bk-when"></div>
   </div>
 
-  <!-- A filled button reads as an ACTION. The earlier screen used a gold-tinted
-       card, which reads as a selected state in a set of choices — people saw it
-       as "already chosen" rather than "tap this". -->
-  <button class="bk-primary" id="btn-print" disabled>
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-      <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-    </svg>
-    <span>Print booklet</span>
-    <span class="bk-primary-arrow" aria-hidden="true">&rarr;</span>
-  </button>
+  <hr>
 
-  <div class="bk-toggles">
-    <label class="bk-toggle"><input type="checkbox" id="cb-duplex"> Two-sided</label>
-    <label class="bk-toggle" id="row-rotate"><input type="checkbox" id="cb-rotate"> Rotate backs</label>
+  <div class="bk-needs-service">
+    <div class="bk-label" id="lbl-format">Format</div>
+    <div class="bk-seg" role="radiogroup" aria-labelledby="lbl-format">
+      <button type="button" role="radio" data-format="booklet" aria-checked="true">Booklet</button>
+      <button type="button" role="radio" data-format="full" aria-checked="false">Full pages</button>
+    </div>
+    <p class="bk-hint bk-booklet-only">Folds in half &middot; no staples</p>
+    <p class="bk-hint bk-full-only">Letter pages, not folded</p>
     <label class="bk-toggle" id="row-readers" hidden><input type="checkbox" id="cb-readers"> Reader&rsquo;s copy</label>
   </div>
 
-  <div class="bk-note" id="note-landscape" hidden>
-    In your printer options choose <strong>Landscape</strong> &mdash; this phone
-    starts in portrait, which folds wrong.
-  </div>
-  <div class="bk-note" id="note-single" hidden>
-    <strong>One-sided, in two passes.</strong>
-    <span id="note-single-detail">Print the first half of the pages, put the
-    stack back in the tray face-down, then print the rest.</span>
+  <div class="bk-needs-service bk-booklet-only">
+    <div class="bk-label">Printer</div>
+    <div class="bk-printer-line"><span id="printer-summary">Prints both sides</span> &middot;
+      <button type="button" class="bk-textlink" id="btn-printer">Change</button></div>
   </div>
 
-  <div class="bk-links">
-    <button class="bk-link" id="btn-standard">Standard print &rarr;</button>
-    <button class="bk-link" id="btn-test">Test sheet &rarr;</button>
-    <button class="bk-link" id="btn-back">Back</button>
+  <div class="bk-actions">
+    <div class="bk-step first bk-needs-service">
+      <b id="step-1-num" hidden>1</b>
+      <div>
+        <!-- A filled button reads as an ACTION. The earlier chooser used a
+             gold-tinted card, which reads as a selected state — people saw it
+             as "already chosen" rather than "tap this". -->
+        <button class="bk-print" id="btn-print" disabled>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M6 7.5V3h8v4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M6 13H4.2A1.2 1.2 0 0 1 3 11.8V8.7A1.2 1.2 0 0 1 4.2 7.5h11.6A1.2 1.2 0 0 1 17 8.7v3.1a1.2 1.2 0 0 1-1.2 1.2H14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="6" y="11.5" width="8" height="5.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <span id="btn-print-label">Print</span><small id="btn-print-count"></small>
+        </button>
+      </div>
+    </div>
+    <div class="bk-step second bk-needs-service bk-booklet-only" id="step-backs" hidden>
+      <b>2</b>
+      <div>
+        <p>Put the printed stack back in the tray face-down, then print the backs.</p>
+        <button class="bk-print ghost" id="btn-print-backs" disabled>Print backs</button>
+      </div>
+    </div>
+    <p class="bk-status bk-booklet-only" id="note-landscape" hidden>In the print options choose <b style="font-style:normal">Landscape</b>.</p>
+    <p class="bk-status" id="bk-sub" role="status">Preparing&hellip;</p>
+    <button class="bk-print ghost" id="btn-retry" hidden>Try again</button>
   </div>
-</div>
+</aside>
 
-<div id="bk-root">
-  <div id="bk-measure"></div>
-  <div id="bk-sheets"></div>
-</div>
-<div id="bk-source"></div>
+<main class="bk-main">
+  <div class="bk-previewbar bk-needs-service" id="bk-previewbar">
+    <span id="preview-label">Preview, in reading order</span>
+    <label class="bk-toggle bk-booklet-only"><input type="checkbox" id="cb-as-printed"> Show as printed</label>
+  </div>
+  <div id="bk-root">
+    <div id="bk-measure"></div>
+    <div id="bk-sheets"></div>
+  </div>
+  <div id="bk-source"></div>
+</main>
+
+<dialog class="bk-dialog" id="dlg-printer" aria-labelledby="dlg-printer-title">
+  <form method="dialog">
+    <h2 id="dlg-printer-title">Set up this printer</h2>
+    <p class="bk-hint">Once per printer. Remembered on this device.</p>
+
+    <fieldset class="bk-q">
+      <legend><span class="n">1</span>Can this printer print on both sides of the paper by itself?</legend>
+      <div class="bk-choices" id="q-duplex">
+        <button type="button" class="bk-choice" data-duplex="yes" aria-pressed="false">Yes, both sides</button>
+        <button type="button" class="bk-choice" data-duplex="no" aria-pressed="false">No, one side</button>
+        <button type="button" class="bk-choice" data-duplex="unsure" aria-pressed="false">Not sure</button>
+      </div>
+      <p class="bk-hint" id="q-duplex-unsure" hidden>Print the test sheet below with two-sided printing turned
+        on in the print options. If the numbers come out on both sides of the paper, the answer is yes.</p>
+    </fieldset>
+
+    <fieldset class="bk-q" id="q-rotate-set">
+      <legend><span class="n">2</span>Print the test sheet and look at the backs. Are the numbers right side up?</legend>
+      <button type="button" class="bk-print ghost" id="btn-test">Print test sheet <small>&middot; 2 sheets</small></button>
+      <div class="bk-choices" id="q-rotate">
+        <button type="button" class="bk-choice" data-upright="yes" aria-pressed="false">Right side up</button>
+        <button type="button" class="bk-choice" data-upright="no" aria-pressed="false">Upside down</button>
+      </div>
+    </fieldset>
+
+    <div class="bk-dialog-foot">
+      <button type="submit" class="bk-textlink" value="cancel">Cancel</button>
+      <button type="submit" class="bk-print" id="btn-printer-done" value="done">Done</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="/scripts/renderer.js"></script>
 <script src="/scripts/booklet.js"></script>
@@ -178,13 +353,30 @@
   'use strict';
   var B = window.OcaBooklet;
   var q = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+
+  var statusEl = $('bk-sub');
+  var printBtn = $('btn-print');
+  var backsBtn = $('btn-print-backs');
+
+  $('btn-back').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (history.length > 1) history.back(); else location.href = '/';
+  });
+
+  function fail(msg, canRetry) {
+    document.body.classList.add('bk-failed');
+    statusEl.textContent = msg;
+    $('btn-retry').hidden = !canRetry;
+  }
+  $('btn-retry').addEventListener('click', function () { location.reload(); });
 
   // `src` is the API path the app already resolved — passing it avoids keeping
   // a second copy of the service-type → endpoint map in sync. Same-origin and
   // /api/-only, since it is a URL from a query string.
   var src = q.get('src') || '';
   if (!/^\/api\/[A-Za-z0-9/_-]+(\?|$)/.test(src)) {
-    document.getElementById('bk-sub').textContent = 'Bad booklet link.';
+    fail('Bad booklet link.', false);
     return;
   }
 
@@ -193,61 +385,107 @@
   var parish = q.get('parish') || '';
   // These come from the query string and the paginator takes HTML, so they
   // are escaped here; unescaped, a crafted /booklet link ran script on this
-  // origin (where a parish admin's session cookie lives).
+  // origin (where a parish admin's session cookie lives). The panel uses
+  // textContent, which needs no escaping.
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
-  document.getElementById('bk-title').childNodes[0].nodeValue = title + ' ';
-  document.getElementById('bk-sub').textContent = sub || 'Preparing…';
+  $('bk-title').textContent = title;
+  document.title = title + ' · Booklet';
+  sub.split(/\s*\|\s*/).forEach(function (part) {
+    if (!part) return;
+    var s = document.createElement('span'); s.textContent = part; $('bk-when').appendChild(s);
+  });
 
-  var duplexCb = document.getElementById('cb-duplex');
-  var rotateCb = document.getElementById('cb-rotate');
-  var rotateRow = document.getElementById('row-rotate');
-  var readersCb = document.getElementById('cb-readers');
-  var readersRow = document.getElementById('row-readers');
-  var printBtn = document.getElementById('btn-print');
-  var statusEl = document.getElementById('bk-sub');
-
-  duplexCb.checked = B.getSetting('duplex', B.defaultDuplex());
-  rotateCb.checked = B.getSetting('rotateBack', true);
-  document.getElementById('note-landscape').hidden = !B.isIOS();
+  // ── State ────────────────────────────────────────────────────────────────
+  var format = 'booklet';           // or 'full' — not remembered: Booklet is the default (INV-7)
+  var duplex = B.getSetting('duplex', B.defaultDuplex());
+  var rotate = B.getSetting('rotateBack', true);
+  var counts = null;
+  var blocks = null;
+  var readersCb = $('cb-readers');
 
   function reflect() {
-    rotateRow.hidden = !duplexCb.checked;
-    document.getElementById('note-single').hidden = duplexCb.checked;
+    var full = format === 'full';
+    document.body.classList.toggle('full-pages', full);
+    document.body.classList.toggle('standard-print', full);
+    document.querySelectorAll('[data-format]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(b.getAttribute('data-format') === format));
+    });
+
+    // Full pages is letter portrait; the booklet is the static landscape rule.
+    var pageRule = $('bk-standard-page');
+    if (full && !pageRule) {
+      pageRule = document.createElement('style');
+      pageRule.id = 'bk-standard-page';
+      pageRule.textContent = '@page { size: letter; margin: 1in; }';
+      document.head.appendChild(pageRule);
+    } else if (!full && pageRule) {
+      pageRule.parentNode.removeChild(pageRule);
+    }
+
+    $('printer-summary').textContent = duplex ? 'Prints both sides' : 'Prints one side at a time';
+    var twoPass = !full && !duplex;
+    $('step-backs').hidden = !twoPass;
+    $('step-1-num').hidden = !twoPass;
+    $('note-landscape').hidden = full || !B.isIOS();
+    $('preview-label').textContent = full ? 'Preview' :
+      ($('cb-as-printed').checked ? 'Preview, as it comes off the printer' : 'Preview, in reading order');
+
+    var sheets = counts ? counts.sheets : 0;
+    var n = sheets ? ' · ' + sheets + ' sheet' + (sheets === 1 ? '' : 's') : '';
+    if (full) {
+      $('btn-print-label').textContent = 'Print';
+      $('btn-print-count').textContent = '';
+      printBtn.setAttribute('aria-label', 'Print full pages');
+    } else if (twoPass) {
+      $('btn-print-label').textContent = 'Print fronts';
+      $('btn-print-count').textContent = n;
+      printBtn.setAttribute('aria-label', 'Print booklet fronts' + n.replace(' ·', ','));
+    } else {
+      $('btn-print-label').textContent = 'Print';
+      $('btn-print-count').textContent = n;
+      printBtn.setAttribute('aria-label', 'Print booklet' + n.replace(' ·', ','));
+    }
+    if (counts) {
+      statusEl.textContent = full ? 'Plain letter pages, not folded'
+        : counts.sheets + ' sheet' + (counts.sheets === 1 ? '' : 's') + ' of letter paper, folded';
+    }
+    fitPreview();
   }
 
-  var blocks = null;
-
   function renderSource() {
-    document.getElementById('bk-source').innerHTML =
+    $('bk-source').innerHTML =
       window.renderBlocks(blocks, { print: true, readersCopy: readersCb.checked });
   }
 
+  /** One-sided output is every front, then every back (INV-3). Mark which is
+   *  which so each pass prints only its half. */
+  function markPasses() {
+    var spreads = $('bk-sheets').querySelectorAll('.bk-spread');
+    if (duplex) return;
+    var half = spreads.length / 2;
+    spreads.forEach(function (sp, i) {
+      sp.classList.add(i < half ? 'bk-front' : 'bk-back');
+      if (i === half - 1) sp.classList.add('bk-front-last');
+    });
+  }
+
   function build() {
+    B.settle();   // a pending test print must not overwrite the fresh build
     printBtn.disabled = true;
+    backsBtn.disabled = true;
     return B.prepare({
-      sourceEl: document.getElementById('bk-source'),
+      sourceEl: $('bk-source'),
       svc: esc(title), subtitle: esc(sub), parish: esc(parish),
-      duplex: duplexCb.checked, rotateBack: rotateCb.checked,
+      duplex: duplex, rotateBack: rotate,
     }).then(function (c) {
-      statusEl.textContent =
-        c.sheets + ' sheet' + (c.sheets === 1 ? '' : 's') + ' · ' +
-        c.halfPages + ' half-pages' + (sub ? ' · ' + sub : '');
-
-      // Single-sided is two passes over the same sheets, and "print the rest"
-      // is not actionable standing at a printer — the page RANGES are. Fronts
-      // are the first half of the emitted pages, backs the second.
-      if (!duplexCb.checked && c.spreads) {
-        var half = c.spreads / 2;
-        document.getElementById('note-single-detail').textContent =
-          'Print pages 1\u2013' + half + ', put the stack back in the tray ' +
-          'face-down, then print pages ' + (half + 1) + '\u2013' + c.spreads + '.';
-      }
-
+      counts = c;
+      markPasses();
       printBtn.disabled = false;
-      fitPreview();
+      backsBtn.disabled = false;
+      reflect();
       return c;
     }).catch(function (err) {
-      statusEl.textContent = 'Could not build the booklet: ' + (err && err.message ? err.message : err);
+      fail('Could not build the booklet: ' + (err && err.message ? err.message : err), true);
     });
   }
 
@@ -262,73 +500,124 @@
       // computer is shared, and the next person to print the pew copy must not
       // inherit the Reader's. `?readers=1` opens straight into it (the Parish
       // Book insert links here that way).
-      readersRow.hidden = !blocks.some(function (b) { return b.print && b.print.cue; });
-      readersCb.checked = !readersRow.hidden && q.get('readers') === '1';
+      $('row-readers').hidden = !blocks.some(function (b) { return b.print && b.print.cue; });
+      readersCb.checked = !$('row-readers').hidden && q.get('readers') === '1';
       renderSource();
       reflect();
       return build();
     })
     .catch(function (err) {
-      statusEl.textContent = 'Could not load the service: ' + (err && err.message ? err.message : err);
+      fail('Could not load the service: ' + (err && err.message ? err.message : err), true);
     });
 
-  duplexCb.addEventListener('change', function () {
-    B.setSetting('duplex', this.checked); reflect(); build();
-  });
-  rotateCb.addEventListener('change', function () {
-    B.setSetting('rotateBack', this.checked); build();
+  // ── Controls ─────────────────────────────────────────────────────────────
+  document.querySelectorAll('[data-format]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      B.settle();
+      format = b.getAttribute('data-format');
+      reflect();
+    });
   });
   readersCb.addEventListener('change', function () {
     if (!blocks) return;
     renderSource(); build();
   });
-
-  // A spread is 11in (1056px) wide. On a phone that is nearly three screens,
-  // and the FIRST half-page of an imposed booklet is the back cover — often
-  // blank — so an unscaled preview shows a wall of white with the content
-  // off-screen to the right. Zoom (not transform) because it reflows, so the
-  // page keeps a correct height and nothing is left hanging.
-  function fitPreview() {
-    var sheets = document.getElementById('bk-sheets');
-    if (!sheets) return;
-    var avail = Math.max(240, document.documentElement.clientWidth - 16);
-    sheets.style.zoom = Math.min(1, avail / 1056);
-  }
-  fitPreview();
-  window.addEventListener('resize', fitPreview);
+  $('cb-as-printed').addEventListener('change', function () {
+    document.body.classList.toggle('bk-as-printed', this.checked);
+    reflect();
+  });
 
   // Print SYNCHRONOUSLY inside the tap. The booklet is already laid out, so
   // there is nothing to await — and iOS is unreliable about a print() that
   // arrives after the user gesture has ended.
-  printBtn.addEventListener('click', function () { window.print(); });
-
-  // Eight numbered half-pages — the cheap way to check fold order on a printer
-  // you have not used before, without spending a whole service.
-  document.getElementById('btn-test').addEventListener('click', function () {
-    B.printTest();
-  });
-
-  // Standard print — the plain service, letter portrait. Same document, a
-  // different mode: the rendered blocks are already here.
-  document.getElementById('btn-standard').addEventListener('click', function () {
-    var style = document.createElement('style');
-    style.id = 'bk-standard-page';
-    style.textContent = '@page { size: letter; margin: 1in; }';
-    document.head.appendChild(style);
-    document.body.classList.add('standard-print');
-    function undo() {
-      document.body.classList.remove('standard-print');
-      var s = document.getElementById('bk-standard-page');
-      if (s && s.parentNode) s.parentNode.removeChild(s);
-    }
-    window.addEventListener('afterprint', undo, { once: true });
-    setTimeout(undo, 60000);
+  function doPrint(pass) {
+    B.settle();
+    document.body.classList.remove('bk-pass-fronts', 'bk-pass-backs');
+    if (pass) document.body.classList.add('bk-pass-' + pass);
     window.print();
+  }
+  printBtn.addEventListener('click', function () {
+    doPrint(format === 'booklet' && !duplex ? 'fronts' : null);
+  });
+  backsBtn.addEventListener('click', function () { doPrint('backs'); });
+
+  // ── Printer setup ────────────────────────────────────────────────────────
+  // Two facts about the printer, asked once and remembered per device:
+  // does it print both sides, and does it flip the backs upside down. The
+  // second is answered by LOOKING at a test sheet, not by knowing what
+  // "long-edge binding" means (BOOKLET-CONTEXT.md §5.1).
+  var dlg = $('dlg-printer');
+  var pick = { duplex: null, upright: null, printedRotate: null };
+
+  function reflectDialog() {
+    document.querySelectorAll('[data-duplex]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-duplex') === pick.duplex));
+    });
+    document.querySelectorAll('[data-upright]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-upright') === pick.upright));
+    });
+    $('q-duplex-unsure').hidden = pick.duplex !== 'unsure';
+    $('q-rotate-set').hidden = pick.duplex === 'no';
+  }
+  $('btn-printer').addEventListener('click', function () {
+    pick = { duplex: duplex ? 'yes' : 'no', upright: null, printedRotate: null };
+    reflectDialog();
+    dlg.showModal();
+  });
+  document.querySelectorAll('[data-duplex]').forEach(function (b) {
+    b.addEventListener('click', function () { pick.duplex = b.getAttribute('data-duplex'); reflectDialog(); });
+  });
+  document.querySelectorAll('[data-upright]').forEach(function (b) {
+    b.addEventListener('click', function () { pick.upright = b.getAttribute('data-upright'); reflectDialog(); });
+  });
+  // Eight numbered half-pages — the cheap way to check fold order on a printer
+  // you have not used before, without spending a whole service. Always
+  // two-sided: it is the test of whether two-sided works.
+  $('btn-test').addEventListener('click', function () {
+    pick.printedRotate = rotate;
+    B.printTest({ duplex: true, rotateBack: rotate });
+  });
+  dlg.addEventListener('close', function () {
+    if (dlg.returnValue !== 'done') return;
+    var nextDuplex = pick.duplex === 'yes' ? true : pick.duplex === 'no' ? false : duplex;
+    var nextRotate = rotate;
+    if (nextDuplex && pick.upright) {
+      // The answer is about the sheet they are holding: upright means the
+      // rotation it was printed with is right; upside down means the other.
+      var printed = pick.printedRotate === null ? rotate : pick.printedRotate;
+      nextRotate = pick.upright === 'yes' ? printed : !printed;
+    }
+    var changed = nextDuplex !== duplex || nextRotate !== rotate;
+    duplex = nextDuplex; rotate = nextRotate;
+    B.setSetting('duplex', duplex);
+    B.setSetting('rotateBack', rotate);
+    if (changed && blocks) build(); else reflect();
   });
 
-  document.getElementById('btn-back').addEventListener('click', function () {
-    if (history.length > 1) history.back(); else location.href = '/';
-  });
+  // ── Fit ──────────────────────────────────────────────────────────────────
+  // A spread is 11in (1056px) wide. On a phone that is nearly three screens,
+  // so the preview is zoomed to the space beside (or under) the panel. Zoom
+  // (not transform) because it reflows, so the page keeps a correct height.
+  // Print resets it to 1 (`zoom: 1 !important`).
+  function fitPreview() {
+    var main = document.querySelector('.bk-main');
+    var cs = getComputedStyle(main);
+    var avail = Math.max(240, main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    var onePerRow = window.matchMedia('(max-width: 767px)').matches &&
+                    !document.body.classList.contains('bk-as-printed');
+    var zb = Math.min(1, avail / (onePerRow ? 528 : 1056));
+    var zs = Math.min(1, avail / 816);
+    $('bk-sheets').style.zoom = zb;
+    $('bk-source').style.zoom = zs;
+    $('bk-previewbar').style.maxWidth =
+      Math.round(format === 'full' ? 816 * zs : (onePerRow ? 528 : 1056) * zb) + 'px';
+    // Phone: keep the last page clear of the pinned Print bar.
+    var actions = document.querySelector('.bk-actions');
+    document.body.style.paddingBottom =
+      getComputedStyle(actions).position === 'fixed' ? (actions.offsetHeight + 12) + 'px' : '';
+  }
+  fitPreview();
+  window.addEventListener('resize', fitPreview);
 })();
 </script>
 </body>

@@ -145,14 +145,14 @@ describe('Booklet printing', () => {
       const h = getComputedStyle(document.documentElement);
       const b = getComputedStyle(document.body);
       const sp = document.querySelectorAll('#bk-root .bk-spread');
-      const first = sp[0] ? sp[0].getBoundingClientRect() : null;
+      const cover = document.querySelector('#bk-sheets .bk-half[data-page="1"]');
+      const r = cover ? cover.getBoundingClientRect() : null;
       return {
         hasAppShell: !!document.getElementById('view-main') || !!document.getElementById('panel'),
         htmlOverflow: h.overflow, bodyOverflow: b.overflow,
         docH: document.documentElement.scrollHeight, viewportH: window.innerHeight,
         spreads: sp.length,
-        firstW: first ? Math.round(first.width) : 0,
-        firstH: first ? Math.round(first.height) : 0,
+        coverW: r ? Math.round(r.width) : 0, coverH: r ? Math.round(r.height) : 0,
         viewportW: window.innerWidth,
         halvesPerSpread: [...sp].map(s => s.querySelectorAll(':scope > .bk-half').length),
       };
@@ -163,19 +163,26 @@ describe('Booklet printing', () => {
     assert.ok(m.docH > m.viewportH * 2, `the document must be taller than one page, got ${m.docH}`);
     assert.ok(m.spreads > 1, 'more than one spread, so pagination is exercised');
     assert.ok(m.halvesPerSpread.every(n => n === 2), 'each spread is exactly two half-pages');
-    // On screen the spreads are zoomed to fit the viewport: a spread is 11in
-    // (1056px) wide, and the first half-page of an imposed booklet is the back
-    // cover — often blank — so unscaled, a phone shows a wall of white with the
-    // content off-screen to the right. True size is asserted under print media
-    // in INV-11.
-    assert.ok(m.firstW <= m.viewportW + 2,
-      `a spread must fit the viewport on screen, got ${m.firstW} in ${m.viewportW}`);
-    assert.ok(m.firstH > 0 && m.firstW > 0, 'the spread has real geometry');
-    assert.ok(Math.abs(m.firstW / m.firstH - 1056 / 816) < 0.02,
-      'the spread keeps its 11:8.5 proportion when zoomed');
+    // On screen the preview is in READING order and zoomed to fit: a spread is
+    // 11in (1056px) wide, and the first half-page of an imposed booklet is the
+    // back cover — often blank — so unscaled, a phone shows a wall of white.
+    // True size and imposed order are asserted under print media in INV-11.
+    assert.ok(m.coverW <= m.viewportW + 2,
+      `the cover must fit the viewport on screen, got ${m.coverW} in ${m.viewportW}`);
+    assert.ok(m.coverH > 0 && m.coverW > 0, 'the cover has real geometry');
+    assert.ok(Math.abs(m.coverW / m.coverH - 528 / 816) < 0.02,
+      'a page keeps its 5.5:8.5 proportion when zoomed');
+
+    // "Show as printed" shows the imposed sheets, still fitted to the screen.
+    await page.check('#cb-as-printed');
+    const printed = await page.evaluate(() => {
+      const r = document.querySelector('#bk-root .bk-spread').getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), vw: window.innerWidth };
+    });
+    assert.ok(printed.w > 0 && printed.w <= printed.vw + 2, `a sheet fits the viewport, got ${printed.w}`);
+    assert.ok(Math.abs(printed.w / printed.h - 1056 / 816) < 0.02, 'a sheet keeps its 11:8.5 proportion');
     await page.close();
   });
-
   it('INV-5: the booklet is reachable by NAVIGATION, never a popup', async function () {
     if (!chromium) return;
     // Phones block popups by default, which is what made the booklet
@@ -249,9 +256,9 @@ describe('Booklet printing', () => {
     if (!chromium) return;
     // There used to be a chooser screen whose only job was to ask "booklet or
     // standard?". Its Booklet card was gold-filled, which reads as a SELECTED
-    // state rather than a thing to tap — people saw it as already chosen. The
-    // booklet page answers the question better by showing the booklet, so the
-    // screen is gone and the action is a filled button that says what it does.
+    // state rather than a thing to tap — people saw it as already chosen. Now
+    // the format is a switch beside the preview, already on Booklet, and the
+    // action is a filled button that says what it prints.
     const page = await browser.newPage(DESK);
     await openService(page);
     await page.click('#btn-print');
@@ -262,24 +269,27 @@ describe('Booklet printing', () => {
     const m = await page.evaluate(() => {
       const b = document.getElementById('btn-print');
       const cs = getComputedStyle(b);
+      const fmt = f => document.querySelector(`[data-format="${f}"]`);
       return {
+        name: b.getAttribute('aria-label') || b.textContent,
         label: b.textContent.replace(/\s+/g, ' ').trim(),
         bg: cs.backgroundColor,
         height: Math.round(b.getBoundingClientRect().height),
         disabled: b.disabled,
-        links: [...document.querySelectorAll('.bk-link')].map(l => l.textContent.trim()),
+        booklet: fmt('booklet') && fmt('booklet').getAttribute('aria-checked'),
+        full: fmt('full') && getComputedStyle(fmt('full')).display !== 'none',
         chooserGone: !document.getElementById('view-print') && !document.getElementById('pd-booklet'),
       };
     });
-    assert.match(m.label, /print booklet/i, 'the button says what it does');
+    assert.match(m.name, /print booklet/i, 'the button says what it prints');
+    assert.match(m.label, /\d+ sheets?/, 'and how much paper it takes');
     assert.notEqual(m.bg, 'rgba(0, 0, 0, 0)', 'a filled button reads as an action, not a state');
     assert.ok(m.height >= 44, `touch target ${m.height} must clear 44px`);
     assert.ok(!m.disabled, 'enabled once the booklet is built');
-    assert.ok(m.links.some(l => /standard print/i.test(l)),
-      'Standard print stays reachable, as a quiet link');
+    assert.equal(m.booklet, 'true', 'Booklet is the format already chosen (INV-7)');
+    assert.ok(m.full, 'Full pages (the old Standard print) stays one tap away');
     await page.close();
   });
-
   it('INV-8b: the app no longer carries a print chooser', async function () {
     if (!chromium) return;
     const page = await browser.newPage(DESK);
@@ -378,21 +388,34 @@ describe('Booklet printing', () => {
   it('INV-9: duplex defaults off on a phone and on at a desk', async function () {
     if (!chromium) return;
     // A phone user is often not at a duplexing copier. Guessing wrong there
-    // wastes a stack of paper; guessing wrong the other way costs one toggle.
+    // wastes a stack of paper; guessing wrong the other way costs one change.
+    // One-sided is TWO passes, each its own button, so nobody types page ranges.
     const phone = await browser.newPage(PHONE);
     await openBooklet(phone);
-    assert.equal(await phone.evaluate(() => window.OcaBooklet.defaultDuplex()), false);
-    assert.equal(await phone.evaluate(() => document.getElementById('cb-duplex').checked), false);
-    assert.equal(await phone.evaluate(() => document.getElementById('note-single').hidden), false,
-      'the one-sided re-feed note shows when duplex is off');
+    const p = await phone.evaluate(() => ({
+      dflt: window.OcaBooklet.defaultDuplex(),
+      summary: document.getElementById('printer-summary').textContent,
+      backs: !document.getElementById('step-backs').hidden,
+      label: document.getElementById('btn-print').textContent.replace(/\s+/g, ' ').trim(),
+    }));
+    assert.equal(p.dflt, false);
+    assert.match(p.summary, /one side/i, 'the panel says how the printer is set');
+    assert.ok(p.backs, 'one-sided offers a second pass for the backs');
+    assert.match(p.label, /print fronts/i, 'and the first pass says it prints the fronts');
     await phone.close();
 
     const desk = await browser.newPage(DESK);
     await openBooklet(desk);
-    assert.equal(await desk.evaluate(() => window.OcaBooklet.defaultDuplex()), true);
+    const d = await desk.evaluate(() => ({
+      dflt: window.OcaBooklet.defaultDuplex(),
+      summary: document.getElementById('printer-summary').textContent,
+      backs: !document.getElementById('step-backs').hidden,
+    }));
+    assert.equal(d.dflt, true);
+    assert.match(d.summary, /both sides/i);
+    assert.ok(!d.backs, 'two-sided is one pass');
     await desk.close();
   });
-
   it('INV-11: under PRINT media the booklet page renders full-size spreads', async function () {
     if (!chromium) return;
     // The gap that let two blank-preview bugs ship: every check looked at the
@@ -406,13 +429,12 @@ describe('Booklet printing', () => {
 
     await page.emulateMedia({ media: 'screen' });
     const screen = await page.evaluate(() => {
-      const sp = document.querySelectorAll('#bk-root .bk-spread');
-      const r = sp[0].getBoundingClientRect();
+      const r = document.querySelector('#bk-sheets .bk-half[data-page="1"]').getBoundingClientRect();
       return { w: Math.round(r.width), viewport: window.innerWidth,
-               barHidden: getComputedStyle(document.querySelector('.bk-bar')).display === 'none' };
+               barHidden: getComputedStyle(document.querySelector('.bk-panel')).display === 'none' };
     });
     assert.ok(screen.w <= screen.viewport + 2,
-      `on screen a spread must fit the viewport, got ${screen.w} in ${screen.viewport}`);
+      `on screen a page must fit the viewport, got ${screen.w} in ${screen.viewport}`);
     assert.ok(!screen.barHidden, 'the controls show on screen');
 
     await page.emulateMedia({ media: 'print' });
@@ -426,7 +448,11 @@ describe('Booklet printing', () => {
         w: r ? Math.round(r.width) : 0,
         h: r ? Math.round(r.height) : 0,
         docH: document.documentElement.scrollHeight,
-        barHidden: getComputedStyle(document.querySelector('.bk-bar')).display === 'none',
+        barHidden: getComputedStyle(document.querySelector('.bk-panel')).display === 'none',
+        previewbarHidden: getComputedStyle(document.querySelector('.bk-previewbar')).display === 'none',
+        // Imposed order, not reading order: the first sheet's right half is
+        // page 1 (the cover), its left the last page.
+        firstRight: (sp[0] && sp[0].children[1].getAttribute('data-page')) || null,
       };
     });
     assert.notEqual(print.rootDisplay, 'none', 'the booklet must not be hidden when printing');
@@ -436,6 +462,8 @@ describe('Booklet printing', () => {
     assert.ok(print.docH > print.h * 2,
       `the print document must hold every spread, got ${print.docH}`);
     assert.ok(print.barHidden, 'the controls must not print');
+    assert.ok(print.previewbarHidden, 'the preview caption must not print');
+    assert.equal(print.firstRight, '1', 'print is IMPOSED order — the reading-order preview is screen-only');
     await page.close();
   });
 
@@ -450,6 +478,122 @@ describe('Booklet printing', () => {
       const spreads = await page.evaluate(() => document.querySelectorAll('.bk-spread').length);
       assert.equal(spreads, 0, `nothing rendered for ${bad}`);
     }
+    await page.close();
+  });
+
+  it('INV-12: the test sheet hands the booklet back — preview, class and print', async function () {
+    if (!chromium) return;
+    // Test sheet borrowed #bk-sheets and never returned it: the preview stayed
+    // eight numbered pages, and cleanup() stripped the permanent `bk-printing`
+    // class, so the NEXT "Print booklet" printed nothing (INV-11's blank page,
+    // reached by a second road). iOS may never fire `afterprint`, so this does
+    // NOT dispatch it — the next Print must settle the test on its own.
+    const page = await browser.newPage(DESK);
+    await openBooklet(page);
+    await page.evaluate(() => { window.__prints = 0; window.print = () => { window.__prints++; }; });
+    const before = await page.evaluate(() => document.getElementById('bk-sheets').innerHTML);
+
+    await page.click('#btn-printer');
+    await page.click('#btn-test');
+    const during = await page.evaluate(() => document.querySelectorAll('#bk-sheets .test-page').length);
+    assert.equal(during, 8, 'the test sheet is what prints while it is pending');
+    await page.click('.bk-dialog-foot [value="cancel"]');
+
+    await page.click('#btn-print');
+    const after = await page.evaluate(() => ({
+      html: document.getElementById('bk-sheets').innerHTML,
+      cls: document.body.classList.contains('bk-printing'),
+      prints: window.__prints,
+    }));
+    assert.equal(after.prints, 2, 'both buttons reached print()');
+    assert.ok(after.cls, '/booklet keeps bk-printing after a test print');
+    assert.equal(after.html, before, 'the booklet is back in the preview before Print booklet prints');
+
+    await page.emulateMedia({ media: 'print' });
+    const shown = await page.evaluate(() => getComputedStyle(document.getElementById('bk-root')).display);
+    assert.notEqual(shown, 'none', 'the booklet is not hidden under print media');
+    await page.close();
+  });
+
+  it('INV-13: the preview reads in page order; the print stays imposed', async function () {
+    if (!chromium) return;
+    // The imposed sheets open on a blank back cover and half of them are
+    // upside down — accurate, and impossible to proofread. On screen the SAME
+    // half-page nodes re-flow by page number (no second copy in the DOM, so
+    // nothing that counts `#bk-root .bk-parish` sees double).
+    const page = await browser.newPage(DESK);
+    await openBooklet(page);
+    const m = await page.evaluate(() => {
+      const hs = [...document.querySelectorAll('#bk-sheets .bk-half[data-page]')];
+      const seen = hs.map(h => ({ p: +h.dataset.page, r: h.getBoundingClientRect() }))
+        .sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left)).map(x => x.p);
+      const cover = hs.find(h => h.dataset.page === '1').getBoundingClientRect();
+      const two = hs.find(h => h.dataset.page === '2').getBoundingClientRect();
+      const three = hs.find(h => h.dataset.page === '3').getBoundingClientRect();
+      return {
+        seen, n: hs.length,
+        coverAlone: two.top >= cover.bottom - 1,
+        facing: Math.abs(two.top - three.top) < 1 && three.left > two.left,
+        parishLines: document.querySelectorAll('#bk-root .bk-parish').length,
+      };
+    });
+    assert.deepEqual(m.seen, Array.from({ length: m.n }, (_, i) => i + 1), 'pages appear 1..n');
+    assert.ok(m.coverAlone, 'the cover stands alone, with no blank beside it');
+    assert.ok(m.facing, 'pages 2 and 3 face each other');
+    assert.ok(m.parishLines <= 1, 'the preview is not a second copy of the booklet');
+    await page.close();
+  });
+
+  it('INV-14: one-sided prints in two passes, each only its own half', async function () {
+    if (!chromium) return;
+    const page = await browser.newPage(DESK);
+    await page.addInitScript(() => { try { localStorage.setItem('booklet-duplex', 'false'); } catch (e) {} });
+    await openBooklet(page);
+    await page.evaluate(() => { window.print = () => {}; });
+    const visible = () => page.evaluate(() =>
+      [...document.querySelectorAll('#bk-sheets .bk-spread')]
+        .map((sp, i) => getComputedStyle(sp).display === 'none' ? null : i).filter(i => i !== null));
+    const total = await page.evaluate(() => document.querySelectorAll('#bk-sheets .bk-spread').length);
+
+    await page.click('#btn-print');
+    await page.emulateMedia({ media: 'print' });
+    const fronts = await visible();
+    await page.emulateMedia({ media: 'screen' });
+    await page.click('#btn-print-backs');
+    await page.emulateMedia({ media: 'print' });
+    const backs = await visible();
+
+    assert.deepEqual(fronts, Array.from({ length: total / 2 }, (_, i) => i), 'pass 1 prints only the fronts');
+    assert.deepEqual(backs, Array.from({ length: total / 2 }, (_, i) => i + total / 2), 'pass 2 prints only the backs');
+    await page.close();
+  });
+
+  it('INV-15: Full pages prints the plain service, and switching back restores the booklet', async function () {
+    if (!chromium) return;
+    const page = await browser.newPage(DESK);
+    await openBooklet(page);
+    await page.click('[data-format="full"]');
+    await page.emulateMedia({ media: 'print' });
+    const full = await page.evaluate(() => ({
+      root: getComputedStyle(document.getElementById('bk-root')).display,
+      source: getComputedStyle(document.getElementById('bk-source')).display,
+      len: document.getElementById('bk-source').textContent.trim().length,
+      letter: !!document.getElementById('bk-standard-page'),
+    }));
+    assert.equal(full.root, 'none', 'no booklet in a full-pages print');
+    assert.equal(full.source, 'block', 'the plain service prints');
+    assert.ok(full.len > 1000, 'and it is the whole service');
+    assert.ok(full.letter, 'on letter portrait');
+
+    await page.emulateMedia({ media: 'screen' });
+    await page.click('[data-format="booklet"]');
+    await page.emulateMedia({ media: 'print' });
+    const back = await page.evaluate(() => ({
+      root: getComputedStyle(document.getElementById('bk-root')).display,
+      letter: !!document.getElementById('bk-standard-page'),
+    }));
+    assert.notEqual(back.root, 'none', 'the booklet prints again');
+    assert.ok(!back.letter, 'and the letter-portrait rule is gone');
     await page.close();
   });
 });

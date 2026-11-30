@@ -265,7 +265,20 @@
       ['left', 'right'].forEach(function (side) {
         var half = document.createElement('div');
         half.className = 'bk-half';
-        if (spread[side] && spread[side].length > 0) half.innerHTML = spread[side].join('');
+        if (spread[side] && spread[side].length > 0) {
+          half.innerHTML = spread[side].join('');
+          // Its place in the FOLDED booklet. /booklet re-flows these same
+          // nodes into reading order on screen (CSS `order`), so the preview
+          // reads 1→n without a second copy of the pages in the DOM.
+          var n = pages.indexOf(spread[side]) + 1;
+          if (n > 0) {
+            half.setAttribute('data-page', String(n));
+            // Page 1 is the cover (a right-hand page); after it, even pages
+            // sit on the left of an opening and odd ones on the right.
+            half.setAttribute('data-face', n % 2 === 0 ? 'left' : 'right');
+            half.style.order = String(n);
+          }
+        }
         div.appendChild(half);
       });
       sheets.appendChild(div);
@@ -349,15 +362,20 @@
     if (root) { root.style.height = 'auto'; root.style.overflow = 'visible'; }
     var sheets = el('bk-sheets');
     if (sheets) sheets.style.visibility = 'visible';
+    // Returned so cleanup() can leave the class where it found it: /booklet
+    // carries `bk-printing` PERMANENTLY, and stripping it there hides the
+    // whole booklet under print media (main.css `body:not(.bk-printing)`).
+    var had = document.body.classList.contains('bk-printing');
     document.body.classList.add('bk-printing');
+    return had;
   }
 
   /** Undo everything enterPrintState() forced. Every inline style it sets MUST
    *  be reset here: iOS frequently never fires `afterprint`, so anything left
    *  behind stays on the page — a 29,000px booklet printed over the service
    *  list, which is what shipped on 2026-10-11. */
-  function cleanup() {
-    document.body.classList.remove('bk-printing');
+  function cleanup(keepClass) {
+    if (!keepClass) document.body.classList.remove('bk-printing');
     var root = el('bk-root');
     if (root) { root.style.height = ''; root.style.overflow = ''; }
     var sheets = el('bk-sheets');
@@ -368,10 +386,10 @@
   /** Prepare, then hand the document to the print dialog as a booklet. */
   function printBooklet(opts) {
     return prepare(opts).then(function (counts) {
-      enterPrintState();
+      var had = enterPrintState();
       addPageRule();
       var done = false;
-      function after() { if (done) return; done = true; cleanup(); }
+      function after() { if (done) return; done = true; cleanup(had); }
       global.addEventListener('afterprint', after, { once: true });
       // Safari/iOS do not always fire afterprint; belt and braces.
       setTimeout(after, 60000);
@@ -387,17 +405,40 @@
     });
   }
 
+  // A test print borrows #bk-sheets. On /booklet that container IS the
+  // booklet, so the test must hand it back — and iOS often never fires
+  // `afterprint`, so the next print (or rebuild) settles it first rather than
+  // trusting the event. Before 2026-11-30 the test sheet replaced the preview
+  // for good and stripped `bk-printing`, so the next "Print booklet" was blank.
+  var pendingRestore = null;
+  function settle() {
+    if (!pendingRestore) return;
+    var restore = pendingRestore;
+    pendingRestore = null;
+    restore();
+  }
+
   /** Eight numbered half-pages — the calibration sheet for a new printer. */
-  function printTest() {
+  function printTest(opts) {
+    opts = opts || {};
+    settle();
+    var sheets = el('bk-sheets');
+    var saved = sheets ? sheets.innerHTML : '';
     var pages = [];
     for (var i = 1; i <= 8; i++) {
       pages.push(['<div class="test-page"><span>' + i + '</span></div>']);
     }
-    renderSpreads(pages, getSetting('duplex', defaultDuplex()), getSetting('rotateBack', true));
-    enterPrintState();
+    renderSpreads(pages,
+      opts.duplex     !== undefined ? opts.duplex     : getSetting('duplex', defaultDuplex()),
+      opts.rotateBack !== undefined ? opts.rotateBack : getSetting('rotateBack', true));
+    var had = enterPrintState();
     addPageRule();
-    global.addEventListener('afterprint', cleanup, { once: true });
-    setTimeout(cleanup, 60000);
+    pendingRestore = function () {
+      cleanup(had);
+      if (sheets) sheets.innerHTML = saved;
+    };
+    global.addEventListener('afterprint', settle, { once: true });
+    setTimeout(settle, 60000);
     global.print();
   }
 
@@ -408,6 +449,7 @@
     prepare: prepare,
     print: printBooklet,
     printTest: printTest,
+    settle: settle,
     getSetting: getSetting,
     setSetting: setSetting,
     defaultDuplex: defaultDuplex,

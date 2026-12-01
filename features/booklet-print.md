@@ -166,12 +166,26 @@ page. Reproduced in real WebKit (a `WKWebView.printOperation` to PDF with the
 margin forced: 5 → 10 pages). WebKit ignores `zoom` in print, and iOS's own
 Scaling control did not help either, so the box itself has to fit.
 
-Printed spreads are now **10.3 x 7.8in**, centred (`margin: 0 auto`), under
-`@page { margin: 0.25in }`. Only each half-page's white border shrank: its
-text area is still **4.5 x 7.6in**, the size the paginator measures, so no page
-break moves and no type shrinks. Measured in WebKit: 5 pages at printer
-margins of 0, 0.12, 0.17, 0.25 and 0.3in. A box exactly the printable height
-(7.9in inside 0.3in) still spilled on rounding, hence the 0.1in to spare.
+**The margin was guessed once and guessed wrong.** The first fix assumed the
+printer's 0.17in and made the spread 10.3 x 7.8in. It cleared that in WebKit
+on the Mac, and the phone still printed blanks — in landscape only. (Portrait
+hides it: iOS shrinks a too-wide sheet to fit, which also makes it too small
+to fold.) The phone's preview put the cover text ~0.8in down the sheet, so iOS
+adds ~0.4in of its own. Measured in WebKit: the 7.8in box spills at any margin
+from 0.35in up.
+
+Printed spreads are now **10 x 7.45in**, centred (`margin: 0 auto`), under
+`@page { margin: 0.45in }`, and clear a margin up to **0.5in** on every side
+(WebKit: 5 pages at 0, 0.17, 0.35, 0.4, 0.45 and 0.5in). The half-page's text
+area is **4.5 x 7.35in** — exactly `PAGE_H` (705.6px), the deepest the
+paginator ever fills a page, and the width it measures at — so no page break
+moves and no type shrinks: half-page counts unchanged (Nov 30 Vespers 19,
+Oct 31 Great Vespers 27, Dec 4 Liturgy 44), and under print media no
+half-page's text runs past its box. Only the white border went: 0.25in each
+side of the fold, ~0.65in at the outer edges once iOS's margin is added.
+
+**Before changing this size again, measure iOS's margin from a real preview**;
+a WebKit run on the Mac only proves the box fits the margin you give it.
 
 This very likely explains the October spike, where two-sided was selected and
 the sheets came out one-sided: the same spill puts a blank on every back.
@@ -295,10 +309,10 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   on step 1 and step 2.
 - **INV-22** — a service that cannot load says so under the title, in the top
   half of the screen, with Try again after it and no preview or bar.
-- **INV-23** — with a printer margin of 0 to 0.3in forced over `@page` (what
-  iOS does), the fronts pass prints exactly half the spreads — no blank
-  overflow pages — and the half-page text area is still 4.5 x 7.6in, centred.
-  INV-11 now expects a 10.3 x 7.8in printed spread.
+- **INV-23** — with a margin of 0 to 0.5in forced over `@page` (what iOS
+  does), the fronts pass prints exactly half the spreads — no blank overflow
+  pages — and the half-page text area is 4.5 x 7.35in (`PAGE_H`), centred.
+  INV-11 expects a 10 x 7.45in printed spread.
 
 ## The three things that bite
 

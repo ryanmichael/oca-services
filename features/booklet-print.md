@@ -166,26 +166,35 @@ page. Reproduced in real WebKit (a `WKWebView.printOperation` to PDF with the
 margin forced: 5 → 10 pages). WebKit ignores `zoom` in print, and iOS's own
 Scaling control did not help either, so the box itself has to fit.
 
-**The margin was guessed once and guessed wrong.** The first fix assumed the
-printer's 0.17in and made the spread 10.3 x 7.8in. It cleared that in WebKit
-on the Mac, and the phone still printed blanks — in landscape only. (Portrait
-hides it: iOS shrinks a too-wide sheet to fit, which also makes it too small
-to fold.) The phone's preview put the cover text ~0.8in down the sheet, so iOS
-adds ~0.4in of its own. Measured in WebKit: the 7.8in box spills at any margin
-from 0.35in up.
+**Two guesses were wrong before it was measured.** Shrinking the sheet to
+clear a guessed margin (10.3 x 7.8in for the printer's 0.17in, then 10 x
+7.45in for ~0.4in) still printed blanks on the phone, in landscape only.
+Measured from the phone's own previews, the reason: **iOS scales the page so
+its widest content fills the printable width — up as well as down.** Narrowing
+the sheet made iOS ENLARGE it until it was too tall again. Compact lines sat
+19.4 device px apart in the preview of the 11in sheet and 21.2 in the 10in one,
+the 1.1 ratio fit-to-width predicts (10.66in printable / 10 vs / 11). The same
+previews put iOS's margins at ~0.17in left/right and ~0.3–0.42in top/bottom.
+(Portrait hides all this: the sheet is too wide, iOS shrinks it, and it is
+then too small to fold.)
 
-Printed spreads are now **10 x 7.45in**, centred (`margin: 0 auto`), under
-`@page { margin: 0.45in }`, and clear a margin up to **0.5in** on every side
-(WebKit: 5 pages at 0, 0.17, 0.35, 0.4, 0.45 and 0.5in). The half-page's text
-area is **4.5 x 7.35in** — exactly `PAGE_H` (705.6px), the deepest the
-paginator ever fills a page, and the width it measures at — so no page break
-moves and no type shrinks: half-page counts unchanged (Nov 30 Vespers 19,
-Oct 31 Great Vespers 27, Dec 4 Liturgy 44), and under print media no
-half-page's text runs past its box. Only the white border went: 0.25in each
-side of the fold, ~0.65in at the outer edges once iOS's margin is added.
+WebKit on the Mac does the same fit-to-width; earlier runs missed it only
+because equal margins on every side made the page exactly as wide as the
+sheet. With iOS's measured margins forced over `@page`, the Mac reproduces the
+phone: 10 pages for 5 fronts.
 
-**Before changing this size again, measure iOS's margin from a real preview**;
-a WebKit run on the Mac only proves the box fits the margin you give it.
+Printed spreads are now laid out the **full 11in wide** — so iOS always scales
+them DOWN (~0.97) and each page gains height — and **7.45in tall**, under
+`@page { margin: 0.45in 0 }` (no side margin: the sheet is the paper's width).
+The visible content is 10in, centred (`justify-content: center`), so the fold
+stays mid-paper. The half-page's text area is 4.5 x 7.35in — exactly `PAGE_H`,
+the deepest the paginator fills a page — so no page break moves. WebKit with
+iOS's margins (top/bottom x sides): 0.42 x 0.17, 0.3 x 0.17, 0.5 x 0.25,
+0.17 x 0.17 and 0 — 5 pages each; it spills only from ~0.6in top/bottom.
+
+**Before changing this size again, measure the phone's preview** (line pitch
+and margins in device px against the page's height); a Mac run proves only
+the margins you give it.
 
 This very likely explains the October spike, where two-sided was selected and
 the sheets came out one-sided: the same spill puts a blank on every back.
@@ -309,10 +318,12 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   on step 1 and step 2.
 - **INV-22** — a service that cannot load says so under the title, in the top
   half of the screen, with Try again after it and no preview or bar.
-- **INV-23** — with a margin of 0 to 0.5in forced over `@page` (what iOS
-  does), the fronts pass prints exactly half the spreads — no blank overflow
-  pages — and the half-page text area is 4.5 x 7.35in (`PAGE_H`), centred.
-  INV-11 expects a 10 x 7.45in printed spread.
+- **INV-23** — with iOS's margins forced over `@page` (0 to 0.5in
+  top/bottom, 0 to 0.25in sides) and the PDF scaled to fit the printed sheet's
+  width to the printable width, as iOS does, the fronts pass prints exactly
+  half the spreads — no blank overflow pages. The text area is 4.5 x 7.35in
+  (`PAGE_H`) and the sheet is centred. Fails against both earlier sizes.
+  INV-11 expects an 11 x 7.45in printed spread.
 
 ## The three things that bite
 

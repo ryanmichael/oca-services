@@ -25,8 +25,9 @@
 
   html, body { height: auto; overflow: visible; background: #e8e4dc; margin: 0; }
 
-  /* 0.45in, not 0: see "The sheet fits inside any printer's margins" below. */
-  @page { size: 11in 8.5in; margin: 0.45in; }
+  /* Top and bottom only: see "The sheet fits inside any printer's margins"
+     below. The sheet is laid out the full 11in wide, so no side margin. */
+  @page { size: 11in 8.5in; margin: 0.45in 0; }
 
   /* main.css parks #bk-root off-screen for the app. Here it IS the content. */
   #bk-root   { position: static; height: auto; overflow: visible; }
@@ -264,26 +265,28 @@
 
     /* THE SHEET FITS INSIDE ANY PRINTER'S MARGINS. A spread was exactly the
        paper, 11 x 8.5in, with `@page { margin: 0 }`. iOS ignores that rule
-       (as it ignores `size`) and prints inside its OWN margin, so every
-       spread spilled onto a second page: the fronts of a 5-sheet Vespers
+       (as it ignores `size`), prints inside its own margins, and spilled
+       every spread onto a second page: the fronts of a 5-sheet Vespers
        printed as 10 pages, every other one blank (iPhone + Brother
-       HL-L2460DW, 2026-11-30). WebKit ignores `zoom` in print, so the box
-       itself has to fit.
+       HL-L2460DW, 2026-11-30).
 
-       How big iOS's margin is was guessed once and guessed WRONG: 0.17in,
-       the printer's own, gave a 10.3 x 7.8in box that cleared it in WebKit
-       on the Mac and still spilled on the phone, in landscape only (portrait
-       hides it: iOS shrinks the too-wide sheet to fit). The phone's preview
-       put the cover text ~0.8in down the sheet, so iOS adds ~0.4in. Measured
-       in WebKit: the 7.8in box spills at any margin from 0.35in up.
+       iOS ALSO SCALES THE PAGE TO FIT ITS WIDTH — up as well as down. It
+       sizes the widest content to the printable width (~10.66in here). Two
+       fixes that shrank the sheet's WIDTH (10.3in, then 10in) made iOS
+       ENLARGE it (x1.07 for 10in) until it was too tall again, landscape
+       only (portrait shrinks it instead, too small to fold). Measured from
+       the phone's own previews: compact lines 19.4 device px apart with the
+       11in sheet and 21.2 with the 10in one — the 1.1 ratio that fit-to-width
+       predicts. WebKit on the Mac never upscales, which is why it passed.
 
-       So: 10 x 7.45in, which clears a margin up to 0.5in on every side. The
-       half-page's TEXT AREA is 4.5 x 7.35in — exactly as deep as the
-       paginator ever fills a page (PAGE_H, 705.6px) and as wide as it
-       measures — so no page break moves and no type shrinks; only the white
-       border went (0.25in each side of the fold). `margin: 0 auto` centres
-       the sheet, keeping the fold mid-paper when the margins are even. */
-    #bk-root .bk-spread { width: 10in; height: 7.45in; }
+       So the sheet keeps its full 11in LAYOUT width — iOS then always scales
+       DOWN (~0.97) and each page gains height — and is only 7.45in tall,
+       which clears top and bottom margins up to ~0.6in at that scale. The
+       visible content is 10in, centred (`justify-content: center`), so the
+       fold stays mid-paper. Each half-page's TEXT AREA is 4.5 x 7.35in:
+       exactly as deep as the paginator fills a page (PAGE_H) and as wide as
+       it measures, so no page break moves. */
+    #bk-root .bk-spread { width: 11in; height: 7.45in; margin: 0; justify-content: center; }
     #bk-root .bk-half   { width: 5in;  height: 7.45in; padding: 0.06in 0.25in 0.04in; }
     #bk-root .bk-spread:last-child { break-after: auto; }
 

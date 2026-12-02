@@ -109,4 +109,27 @@ describe('Feature contract: the temple patron is kept at vigil rank', () => {
       assert.match(h.label || '', /John/, 'and it says whose it is');
     }
   });
+
+  it('INV-5: the patronal eve is Great Vespers ALONE — dismissal, no Matins, no vigil row', async () => {
+    // The elevation gives the eve VIGIL rank, and a vigil-rank eve hands over
+    // to Matins unless the parish lists the day in greatVespersAloneOn. Tyler
+    // serves "Great Vespers w/litya for Patronal Feast Day" with no Matins
+    // (rector's schedule 2026-12-01; choir site "Great Vespers w/Litya 12/3"),
+    // so 12-4 is listed. Before that, the eve ended "Matins follows
+    // immediately" with no dismissal and was titled "All-Night Vigil".
+    // FALSIFIED BY: removing 12-4 from Tyler's parish_rubrics
+    // greatVespersAloneOn, or dropping the servedAlone check in for-date.js's
+    // serviceTitle.
+    const r = await get(PATRON_EVE + TYLER);
+    const bs = r.blocks;
+    assert.ok(!bs.some(b => b.id === 'vigil-to-matins'), 'no hand-over to Matins');
+    assert.equal(bs.at(-1).id, 'dis-amen', 'ends with the Vespers dismissal');
+    assert.ok(bs.some(b => b.id === 'dis-proper'), 'Vespers dismissal present');
+    assert.ok(bs.some(b => b.id === 'bob-psalm33'), 'Blessing of the Loaves kept');
+    assert.equal(r.serviceName, 'Great Vespers', 'titled as served, not "All-Night Vigil"');
+
+    const days = await get(`/api/days?from=2026-12-03&to=2026-12-03${TYLER}`);
+    assert.equal(days[0].services.greatVespers, true, 'day list: Great Vespers row');
+    assert.ok(!days[0].services.allNightVigil, 'day list: no vigil row');
+  });
 });

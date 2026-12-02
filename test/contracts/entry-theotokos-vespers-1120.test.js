@@ -104,6 +104,12 @@ describe('Entry of the Theotokos — Vespers 2026-11-20', () => {
 
     assert.equal((await get(`/api/vigil?date=2026-11-20&${TYLER}`)).status, 404);
     assert.equal((await get('/api/vigil?date=2026-11-20')).status, 200);
+
+    // The title follows what is served (fixed 2026-12-02; it still read
+    // "All-Night Vigil — Great Vespers" over a service that ends at Vespers).
+    assert.equal((await get(`/api/service?date=2026-11-20&${TYLER}`)).json.serviceName, 'Great Vespers');
+    assert.equal((await get('/api/service?date=2026-11-20')).json.serviceName,
+      'All-Night Vigil — Great Vespers', 'OCA base keeps the vigil title');
   });
 
   // The service LIST must offer what the parish serves. Before 2026-11-20 the

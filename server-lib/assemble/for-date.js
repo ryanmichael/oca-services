@@ -1181,11 +1181,14 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
 
   const svcType = calendarEntry.vespers?.serviceType;
   const svcKey  = calendarEntry.vespers?.serviceKey;
+  // A vigil-rank eve the parish serves as Great Vespers ALONE
+  // (rubrics.vespers.greatVespersAloneOn → vespers.servedAlone) keeps its
+  // vigil shape but no Matins follows, so it is titled plain Great Vespers.
   const serviceTitle = svcKey === 'burialVespers'
     ? 'Burial Vespers'
     : svcType === 'dailyVespers'
       ? 'Daily Vespers'
-      : svcType === 'all-night-vigil'
+      : svcType === 'all-night-vigil' && !calendarEntry.vespers?.servedAlone
         ? 'All-Night Vigil \u2014 Great Vespers'
         : 'Great Vespers';
   const tone = calendarEntry.vespers?.lordICall?.tone ?? calendarEntry.liturgicalContext?.tone ?? null;

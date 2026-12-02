@@ -18,7 +18,8 @@
     "vespers": {
       "omitReadKathisma": true,
       "greatVespersAloneOn": [
-        "11-21"
+        "11-21",
+        "12-4"
       ]
     },
     "liturgy": {

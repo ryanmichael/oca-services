@@ -1354,21 +1354,18 @@ async function init() {
 
   // Panel
   document.getElementById('btn-close').addEventListener('click', () => closePanel());
-  // At a desk, print goes straight to the booklet page: it shows the spreads,
-  // carries its own settings, and offers Standard print as a link, so a screen
-  // whose only job was to ask "booklet or standard?" was a stop on the way to
-  // the answer.
+  // Print goes straight to the booklet page, at a desk and on a phone alike:
+  // it shows the spreads, carries its own settings, and offers Full pages
+  // (the old Standard print) as a switch, so a screen whose only job was to
+  // ask "booklet or standard?" was a stop on the way to the answer.
   //
-  // On a PHONE it prints the service directly. The booklet renders and prints
-  // correctly from a phone, but a printer that silently ignores the two-sided
-  // request hands a choir director twenty loose sheets in fold order, and that
-  // is not yet solved (features/booklet-print.md, "Still open"). Standard
-  // print is the honest offer there until it is. /booklet still works if you
-  // navigate to it; it is simply not the phone's default.
-  document.getElementById('btn-print').addEventListener('click', () => {
-    if (isPhoneViewport()) { window.print(); return; }
-    printBooklet();
-  });
+  // From 2026-10-11 (4f46836) to 2026-12-03 a PHONE printed the service
+  // directly instead, for fear a printer would ignore the two-sided request.
+  // /booklet's phone bar now answers that (one-sided is two named passes,
+  // "Double-sided on|off" and Landscape are named before the tap), and the
+  // split meant a phone printed in reading order while a desk printed the
+  // imposed booklet. INV-8c.
+  document.getElementById('btn-print').addEventListener('click', () => printBooklet());
   document.getElementById('btn-share').addEventListener('click', shareService);
   placePrintButton();
   initRunningHead();
@@ -2259,10 +2256,6 @@ function renderChoirPanel() {
 // the app shell — clipped print, a transform capturing fixed children, a
 // measure node escaping its clip. A separate page has no shell to collide
 // with, is a normal navigation rather than a popup, and prints what it shows.
-/** The ≤767px breakpoint, as a query rather than a guess about the device. */
-function isPhoneViewport() {
-  try { return window.matchMedia('(max-width: 767px)').matches; } catch (e) { return false; }
-}
 
 function printBooklet() {
   const svc   = document.getElementById('p-svc').textContent;

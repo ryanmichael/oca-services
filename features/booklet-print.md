@@ -44,15 +44,20 @@ implementation — was deleted along the way, as `docs/BOOKLET-CONTEXT.md` asks.
 
 ## Where the booklet is offered
 
-**Desktop: the print control goes straight to `/booklet`.**
+**Desktop and phone alike: the print control goes straight to `/booklet`.**
 
-**Phone: it prints the service directly (Standard).** The booklet renders and
-prints correctly from a phone — but a printer that silently ignores the
-two-sided request hands a choir director twenty loose sheets in fold order, and
-that is not solved (see "Still open"). `/booklet` still works if you navigate
-to it; it is simply not the phone's default. One line in `app.js` re-enables it.
+From `4f46836` (2026-10-11) to 2026-12-03 a phone printed the service directly
+(Standard), for fear that a printer silently ignoring the two-sided request
+would hand a choir director twenty loose sheets in fold order. That split meant
+the same Print button gave a desk the imposed booklet and a phone the pages in
+reading order — "not the same order as desktop" (2026-12-03). The phone print
+bar ("The phone print bar" below) has since answered the fear: one-sided is two
+named passes, and "Double-sided on|off" and Landscape are named before the tap.
+A real-WebKit print of the live booklet as an iPhone imposed both passes
+correctly (fronts `blank|1, 34|3 … 20|17`, backs `2|35 … 18|19`). Full pages is
+one tap away on `/booklet`, so the direct print is not lost. INV-8c.
 
-Fixing that exposed a second thing: **Standard print had never worked on a
+When the phone printed directly, that exposed a second thing: **Standard print had never worked on a
 phone either.** The panel is `position: fixed` with a slide-in transform, inside
 a scroll chain whose containers are height-constrained — out of flow, so WebKit
 printed it on the first page only and the service came out as one clipped page.

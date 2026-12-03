@@ -316,22 +316,34 @@ describe('Booklet printing', () => {
     await page.close();
   });
 
-  it('INV-8c: a phone prints the service directly; the booklet is desk-only for now', async function () {
+  it('INV-8c: a phone prints the booklet too, the same order as a desk', async function () {
     if (!chromium) return;
-    // The booklet renders and prints correctly from a phone, but a printer
-    // that silently ignores the two-sided request hands a choir director
-    // twenty loose sheets in fold order. Until that is solved, the phone gets
-    // Standard print — which, with the panel's fixed positioning and scroll
-    // chain reset for print, now works there for the first time.
+    // From 4f46836 (2026-10-11) a phone printed the service directly, in
+    // reading order, while a desk printed the imposed booklet: the "same"
+    // Print gave two different stacks of paper (caught 2026-12-03). The
+    // booklet's phone bar answers the reason for the split, so a phone goes
+    // to /booklet like a desk, and Full pages is still one tap away there.
     const page = await browser.newPage(PHONE);
     await openService(page);
     let printed = false;
     await page.exposeFunction('__printed', () => { printed = true; });
     await page.evaluate(() => { window.print = () => window.__printed(); });
     await page.click('#btn-print');
-    await page.waitForTimeout(800);
-    assert.ok(printed, 'the phone prints directly');
-    assert.ok(!/\/booklet/.test(page.url()), `must not navigate to the booklet, got ${page.url()}`);
+    await page.waitForURL(/\/booklet\?/, { timeout: 15000 });
+    assert.ok(!printed, 'the phone must not print the reader directly');
+    await page.waitForFunction(
+      () => /sheet/.test(document.getElementById('bk-sub').textContent), { timeout: 40000 });
+    const m = await page.evaluate(() => {
+      const fmt = f => document.querySelector(`[data-format="${f}"]`);
+      return {
+        booklet: fmt('booklet') && fmt('booklet').getAttribute('aria-checked'),
+        full: !!fmt('full'),
+        spreads: document.querySelectorAll('#bk-sheets .bk-spread').length,
+      };
+    });
+    assert.equal(m.booklet, 'true', 'Booklet is the format already chosen');
+    assert.ok(m.full, 'Full pages (the old direct print) stays one tap away');
+    assert.ok(m.spreads >= 2, `the imposed spreads are built, got ${m.spreads}`);
     await page.close();
   });
 

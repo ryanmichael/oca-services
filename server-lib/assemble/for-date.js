@@ -959,7 +959,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           }
           autoSlot.aposticha.glory = { text: apostGlory.text, tone: apostGlory.tone, label: apostGlory.label };
         }
-        // If no doxastichon, keep the existing combinesGloryNow theotokion from calendar entry
+        // If no doxastichon, the calendar entry's Aposticha stands as shipped.
+        // On a weekday that is `glory: null` + a `now` Theotokion — NOT a
+        // combinesGloryNow Theotokion, as this comment used to claim — and
+        // assemblers/vespers-parts/aposticha.js prints "Glory… now and ever"
+        // over it when no Glory slot exists.
       }
 
       // ── Inject Litya stichera from DB (great feast and vigil services) ────

@@ -43,7 +43,11 @@ function nowAndEverHymn(blocks, section) {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     if ((b.section || '') !== section) continue;
-    if (!/Now and ever/.test(b.text || '')) continue;
+    // The doxology line that SAYS "now and ever" — capitalised alone, or
+    // lower-case inside "Glory… now and ever" when there is no doxastichon
+    // (aposticha-glory-before-now, 2026-12-02). A case-sensitive match found
+    // nothing on 10-07's Aposticha once its Glory was restored.
+    if (b.type !== 'doxology' || !/now and ever/i.test(b.text || '')) continue;
     for (let j = i + 1; j < blocks.length; j++) {
       if (blocks[j].type === 'hymn') return blocks[j];
     }

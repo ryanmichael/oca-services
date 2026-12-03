@@ -144,8 +144,22 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
       nowSource = resolveSource(apostichaSpec.now.source, apostichaSpec.now.key, sources);
       nowSrc = apostichaSpec.now.source;
     }
-    blocks.push(makeBlock('apost-now-label', section, 'doxology', null,
-      fixedTexts.doxology.nowOnly));
+    // With no Glory slot at all, the reader still says "Glory…" — it runs
+    // straight on into "now and ever" and the Theotokion follows. Printing
+    // "Now and ever" alone dropped the Glory on every weekday evening without
+    // a Menaion doxastichon (82 a year): the weekday generator ships
+    // `glory: null` for the server to fill, and nothing fills it on those days.
+    // Caught in church at Tyler on 2026-12-02. Connie's sheets spell out the
+    // rule: "Glory… ‹insert Glory verse, if it exists, or else continue with
+    // 'now and ever'›". Mirrors lord-i-call.js.
+    //
+    // A Glory slot that RESOLVED to nothing is deliberately not folded in
+    // here: it means a doxastichon is missing from the data, and the bare
+    // "Glory" label keeps that visible rather than looking finished.
+    const nowLabel = apostichaSpec.glory
+      ? fixedTexts.doxology.nowOnly
+      : fixedTexts.doxology.gloryNow;
+    blocks.push(makeBlock('apost-now-label', section, 'doxology', null, nowLabel));
     if (nowSource) {
       blocks.push(makeBlock('apost-now-hymn', section, 'hymn', 'choir',
         nowSource.text, { tone: nowSource.tone || apostichaSpec.now.tone, source: nowSrc, label: preferOwnAtNow(nowSource.label, apostichaSpec.now.label), provenance: apostichaSpec.now.provenance || nowSource.provenance }));

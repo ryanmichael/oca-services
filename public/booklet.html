@@ -41,12 +41,15 @@
     display: flex; flex-direction: column; gap: 22px;
   }
   .bk-panel hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
-  .bk-back {
+  /* `a.`, never bare `.bk-back`: the same class marks the BACK sheets for the
+     one-sided passes, and this rule's `gap: 6px` pushed every back's right
+     page 0.06in off the sheet (INV-25). */
+  a.bk-back {
     font-size: 16px; color: var(--rubric); text-decoration: none;
     display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
     align-self: flex-start;
   }
-  .bk-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a.bk-back:hover { text-decoration: underline; text-underline-offset: 3px; }
   .bk-svc {
     font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: .14em;
     text-transform: uppercase; color: var(--rubric); margin: 0; font-weight: 400;
@@ -284,13 +287,19 @@
 
        So the sheet keeps its full 11in LAYOUT width — iOS then always scales
        DOWN (~0.97) and each page gains height — and is only 7.45in tall,
-       which clears top and bottom margins up to ~0.6in at that scale. The
-       visible content is 10in, centred (`justify-content: center`), so the
-       fold stays mid-paper. Each half-page's TEXT AREA is 4.5 x 7.35in:
-       exactly as deep as the paginator fills a page (PAGE_H) and as wide as
-       it measures, so no page break moves. */
-    #bk-root .bk-spread { width: 11in; height: 7.45in; margin: 0; justify-content: center; }
-    #bk-root .bk-half   { width: 5in;  height: 7.45in; padding: 0.06in 0.25in 0.04in; }
+       which clears top and bottom margins up to ~0.6in at that scale. Each
+       half-page is the full 5.5in of folded paper, with 0.5in each side, so
+       its TEXT AREA is 4.5 x 7.35in: exactly as deep as the paginator fills
+       a page (PAGE_H) and as wide as it measures (MEASURE_W), so no page
+       break moves.
+
+       EQUAL MARGINS AT THE FOLD AND THE EDGE. de75ecf made each half 5in
+       with 0.25in padding and centred the 10in pair, so every page's text
+       sat 0.25in from the fold and 0.75in from the outer edge: the cover
+       printed crowded against the spine (2026-12-02, on paper). The screen
+       preview never showed it; main.css gives the screen 5.5in halves. INV-25. */
+    #bk-root .bk-spread { width: 11in; height: 7.45in; margin: 0; }
+    #bk-root .bk-half   { width: 5.5in; height: 7.45in; padding: 0.06in 0.5in 0.04in; }
     #bk-root .bk-spread:last-child { break-after: auto; }
 
     /* One-sided printing is two passes over the same sheets: the fronts, then

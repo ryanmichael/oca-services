@@ -336,7 +336,7 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   top/bottom, 0 to 0.25in sides) and the PDF scaled to fit the printed sheet's
   width to the printable width, as iOS does, the fronts pass prints exactly
   half the spreads — no blank overflow pages. The text area is 4.5 x 7.35in
-  (`PAGE_H`) and the sheet is centred. Fails against both earlier sizes.
+  (`PAGE_H`) and the two halves meet mid-sheet. Fails against both earlier sizes.
   INV-11 expects an 11 x 7.45in printed spread.
 - **INV-24** — what each printed sheet side carries, left and right. Each
   half-page is identified by its TEXT (where it falls in the service), never
@@ -348,6 +348,19 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   (`1|28` where `28|1` belongs) — the sequence a real Chromium PDF shows for
   every commit `53cb137`..`de75ecf` (and `28|1` for `b1839d9` before them),
   and a real WebKit print (`wkprint.swift`) shows for `7a7801e`.
+- **INV-25** — every printed page's TEXT sits 0.5in from the fold and 0.5in
+  from the paper edge. Measured from the ink (text line boxes) under print
+  media, fronts and backs, never from padding or a class: no page tighter than
+  0.4in on either side (glyphs reach ~0.06in past the measure), and the typical
+  page's lines start 0.5in in. `de75ecf` printed 5in halves with 0.25in padding
+  centred on the 11in sheet, so every page sat 0.25in from the fold and 0.75in
+  from the edge: the cover printed crowded against the spine (on paper,
+  2026-12-02). Halves are now the full 5.5in with 0.5in each side, as `main.css`
+  gives the screen and `MEASURE_W` assumes, so no page break moves. Fails
+  against `19c4d50` ("0.25in from the fold"). It also caught a second fault:
+  the "← Service" link's bare `.bk-back` rule (`gap: 6px`) also styled the
+  BACK sheets, which share the class, pushing each back's right page 0.06in
+  off the sheet. The link rule is now `a.bk-back`.
 
 ## The three things that bite
 

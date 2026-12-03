@@ -882,7 +882,10 @@ describe('Booklet printing', () => {
     });
     assert.equal(Math.round(box.w), 432, 'text area 4.5in wide, as measured');
     assert.ok(Math.abs(box.h - 705.6) < 1, `text area 7.35in tall, as deep as a page is filled (got ${box.h})`);
-    assert.ok(Math.abs(box.left - box.right) < 1 && box.left > 0,
+    // Was `box.left > 0`: de75ecf kept a 0.5in blank OUTSIDE each 5in half,
+    // which is what put the text 0.25in from the fold. The halves now fill the
+    // 11in sheet (INV-25); what matters is that they still meet mid-paper.
+    assert.ok(Math.abs(box.left - box.right) < 1,
       `the sheet is centred, keeping the fold mid-paper (${box.left} | ${box.right})`);
     await page.close();
   });
@@ -1023,6 +1026,71 @@ describe('Booklet printing', () => {
       const back = tops.findIndex((t, i) => i > 0 && t < tops[i - 1] - 1);
       assert.equal(back, -1, 'every line prints below the one before it');
       await page.close();
+    }
+  });
+
+  it('INV-25: every printed page sits 0.5in from the fold AND from the paper edge', async function () {
+    if (!chromium) return;
+    // de75ecf printed each half-page 5in wide with 0.25in padding and centred
+    // the pair on the 11in sheet. Every page's text then sat 0.25in from the
+    // fold and 0.75in from the outer edge: the cover printed crowded against
+    // the spine (Tyler Daily Vespers, on paper, 2026-12-02). Screen preview,
+    // INV-11 (sheet size) and INV-23 (no blank pages) all stayed green: none
+    // looked at where the TEXT lands on the paper.
+    //
+    // So: under print media, the fold is the middle of the 11in sheet and the
+    // edges are its sides. Measure the ink (text line boxes), never the
+    // padding, per printed half, fronts and turned backs alike. A line may end
+    // short of the measure (ragged right) and a page may hold only indented
+    // lines, so each page is held to "no tighter than 0.4in" on both sides
+    // (ink, not layout: a glyph or a full measure can reach ~0.06in in),
+    // and the TYPICAL page's line start to 0.5in (median), which catches the
+    // whole text block shifting toward either side.
+    const page = await browser.newPage(PHONE);
+    await openBooklet(page);
+    await page.emulateMedia({ media: 'print' });
+    const halves = await page.evaluate(() => {
+      const IN = 96;
+      const out = [];
+      document.querySelectorAll('#bk-sheets .bk-spread').forEach((sp, s) => {
+        const r = sp.getBoundingClientRect();
+        if (!r.height) return;
+        const fold = r.left + r.width / 2;
+        [...sp.children].forEach(h => {
+          let L = Infinity, R = -Infinity;
+          const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) {
+            if (!w.currentNode.textContent.trim()) continue;
+            const rg = document.createRange(); rg.selectNodeContents(w.currentNode);
+            for (const c of rg.getClientRects()) if (c.width) { L = Math.min(L, c.left); R = Math.max(R, c.right); }
+          }
+          if (L === Infinity) return;   // a blank page has no margin to get wrong
+          const right = (L + R) / 2 > fold;
+          // Lines start at the LEFT of the text box. On a turned back the box
+          // is rotated 180deg, so they start at its right, on paper.
+          const turned = sp.classList.contains('rotated');
+          out.push({
+            sheet: s, right, turned,
+            fold: ((right ? L - fold : fold - R) / IN),
+            edge: ((right ? r.right - R : L - r.left) / IN),
+            start: (turned ? (r.right - R) - (right ? 0 : r.width / 2) : (L - r.left) - (right ? r.width / 2 : 0)) / IN,
+          });
+        });
+      });
+      return out;
+    });
+    await page.close();
+    assert.ok(halves.length > 4, `measured ${halves.length} printed pages`);
+    for (const h of halves) {
+      const where = `sheet ${h.sheet} ${h.right ? 'right' : 'left'} half${h.turned ? ' (turned back)' : ''}`;
+      assert.ok(h.fold >= 0.4, `${where}: text ${h.fold.toFixed(2)}in from the fold, needs >= 0.4in`);
+      assert.ok(h.edge >= 0.4, `${where}: text ${h.edge.toFixed(2)}in from the paper edge, needs >= 0.4in`);
+    }
+    for (const right of [false, true]) {
+      const starts = halves.filter(h => h.right === right).map(h => h.start).sort((a, b) => a - b);
+      const median = starts[Math.floor(starts.length / 2)];
+      assert.ok(Math.abs(median - 0.5) <= 0.03,
+        `${right ? 'right' : 'left'} halves: lines typically start ${median.toFixed(2)}in into the page, expected 0.5in`);
     }
   });
 });

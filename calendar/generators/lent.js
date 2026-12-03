@@ -342,6 +342,22 @@ function generateLentenSunday(dateStr, weekOfLent, tone, litKey) {
   };
   const name = sundayNames[weekOfLent] || `Sunday of Great Lent (week ${weekOfLent})`;
 
+  // Cross Sunday's Aposticha has ONE doxastichon for "Glory… now and ever":
+  // the OCA service texts (storage/raw/2026-0315-texts-tt.xml, -yy.xml) print
+  // "Glory to the Father…; now and ever…" and then Tone 4 "The humble David
+  // defeated his enemies by Thy help, O Lord". The DB rows carry exactly that:
+  // a glory_marker directly followed by a now_marker, then one hymn at
+  // position 'now' — there is no separate Glory hymn. Asking for a Glory AND a
+  // Now printed a bare "Glory…" with nothing under it (2027-04-03 eve).
+  // Sundays 1, 2, 4, 5 have a separate Glory and Now in the same source, so
+  // they keep the split spec.
+  const apostichaGloryNow = weekOfLent === 3
+    ? { glory: { source: 'db', key: `${litKey}.vespers.aposticha.now`, tone, combinesGloryNow: true } }
+    : {
+        glory: { source: 'db', key: `${litKey}.vespers.aposticha.glory`, tone },
+        now:   { source: 'db', key: `${litKey}.vespers.aposticha.now`,   tone, label: 'Theotokion' },
+      };
+
   return {
     _meta: {
       generated:   true,
@@ -377,8 +393,7 @@ function generateLentenSunday(dateStr, weekOfLent, tone, litKey) {
           { position: 3, source: 'db', key: `${litKey}.vespers.aposticha.hymns.2`, tone, label: 'Sticheron' },
           { position: 4, source: 'db', key: `${litKey}.vespers.aposticha.hymns.3`, tone, label: 'Sticheron' },
         ],
-        glory: { source: 'db', key: `${litKey}.vespers.aposticha.glory`, tone },
-        now:   { source: 'db', key: `${litKey}.vespers.aposticha.now`,   tone, label: 'Theotokion' },
+        ...apostichaGloryNow,
       },
       troparia: {
         source: 'db',

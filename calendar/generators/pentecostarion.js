@@ -201,6 +201,22 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
     'pentecostarion.pentecost':     3,
   };
 
+  // Thomas, Ascension and Pentecost each have ONE Aposticha doxastichon for
+  // "Glory… now and ever". The OCA service texts print "Glory to the Father…;
+  // now and ever…" and then a single hymn:
+  //   Thomas     storage/raw/2026-0419-texts-tt.xml — Tone 5 "How great is the abundance of Thy compassion"
+  //   Ascension  storage/raw/2025-0529-texts-tt.xml — Tone 6 "God has gone up with a shout"
+  //   Pentecost  storage/raw/2025-0608-texts-tt.xml — Tone 8 "The arrogance of building the tower"
+  // (and the -yy files alike). The DB rows match: a glory_marker directly
+  // followed by a now_marker, then one hymn at position 'now'. Asking for a
+  // separate Glory printed a bare "Glory…" with nothing under it (2027-05-08,
+  // 06-09, 06-19 eves). Holy Fathers (week 7) has a separate Glory and Now.
+  const APOSTICHA_GLORY_NOW_COMBINED = new Set([
+    'pentecostarion.week.2.sunday',
+    'pentecostarion.ascension',
+    'pentecostarion.pentecost',
+  ]);
+
   let apostichaSlots, apostichaGlory, apostichaNow;
   if (useDbAposticha) {
     // Each slot must point to a specific hymn index (hymns.0, hymns.1, …) —
@@ -214,8 +230,14 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
       tone,
       label: 'Sticheron',
     }));
-    apostichaGlory = { source: 'db', key: `${litKey}.vespers.aposticha.glory`, tone };
-    apostichaNow = { source: 'db', key: `${litKey}.vespers.aposticha.now`, tone, label: 'Theotokion' };
+    if (APOSTICHA_GLORY_NOW_COMBINED.has(litKey)) {
+      // One doxastichon for "Glory… now and ever" — see the set's comment.
+      apostichaGlory = { source: 'db', key: `${litKey}.vespers.aposticha.now`, tone, combinesGloryNow: true };
+      apostichaNow = null;
+    } else {
+      apostichaGlory = { source: 'db', key: `${litKey}.vespers.aposticha.glory`, tone };
+      apostichaNow = { source: 'db', key: `${litKey}.vespers.aposticha.now`, tone, label: 'Theotokion' };
+    }
   } else if (isPentSunday) {
     // 1 Resurrectional idiomelon + 4 Paschal stichera (with Ps 67 verses)
     apostichaSlots = [
@@ -322,7 +344,7 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
       aposticha: {
         slots: apostichaSlots,
         ...(apostichaGlory ? { glory: apostichaGlory } : {}),
-        now: apostichaNow,
+        ...(apostichaNow ? { now: apostichaNow } : {}),
       },
       troparia: {
         slots: (() => {

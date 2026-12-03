@@ -12264,13 +12264,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.week.2.sunday.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 1
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.week.2.sunday.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 1
         },
@@ -15720,13 +15715,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.ascension.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 5
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.ascension.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 5
         },
@@ -16879,13 +16869,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.pentecost.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 0
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.pentecost.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 0
         },
@@ -40517,13 +40502,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "lent.sunday.3.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 6
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "lent.sunday.3.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 6
         },
@@ -44150,13 +44130,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.week.2.sunday.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 1
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.week.2.sunday.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 1
         },
@@ -47663,13 +47638,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.ascension.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 5
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.ascension.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 5
         },
@@ -48781,13 +48751,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.pentecost.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 0
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.pentecost.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 0
         },
@@ -72880,13 +72845,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "lent.sunday.3.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 7
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "lent.sunday.3.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 7
         },
@@ -76580,13 +76540,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.week.2.sunday.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 1
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.week.2.sunday.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 1
         },
@@ -80044,13 +79999,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.ascension.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 5
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.ascension.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 5
         },
@@ -81219,13 +81169,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.pentecost.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 0
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.pentecost.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 0
         },
@@ -107730,13 +107675,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "lent.sunday.3.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 3
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "lent.sunday.3.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 3
         },
@@ -111380,13 +111320,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.week.2.sunday.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 1
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.week.2.sunday.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 1
         },
@@ -114836,13 +114771,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.ascension.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 5
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.ascension.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 5
         },
@@ -115995,13 +115925,8 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "key": "pentecostarion.pentecost.vespers.aposticha.glory",
-          "source": "db",
-          "tone": 0
-        },
-        "now": {
+          "combinesGloryNow": true,
           "key": "pentecostarion.pentecost.vespers.aposticha.now",
-          "label": "Theotokion",
           "source": "db",
           "tone": 0
         },

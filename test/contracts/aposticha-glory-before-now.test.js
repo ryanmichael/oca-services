@@ -92,6 +92,33 @@ const NO_DOXASTICHON_EVES = {
   '2026-12-17': 'Thu', '2026-12-18': 'Fri', '2027-01-04': 'Mon',
 };
 
+/**
+ * A bare "Glory…": a Glory-only doxology with another doxology straight after
+ * it, i.e. nothing sung under the Glory. Returns a reason string, else null.
+ */
+function bareGlory(ap) {
+  for (let i = 0; i < ap.length - 1; i++) {
+    const b = ap[i];
+    if (b.type === 'doxology' && GLORY.test(b.text) && !NOW.test(b.text)
+        && ap[i + 1].type === 'doxology') {
+      return `"${b.text}" (${b.id}) has no hymn under it; next is "${ap[i + 1].text}"`;
+    }
+  }
+  return null;
+}
+
+// Evenings whose Aposticha has ONE doxastichon for "Glory… now and ever".
+// The OCA service texts print "Glory to the Father…; now and ever…" and then
+// a single hymn (storage/raw/<file>-tt.xml, -yy.xml). Before 2026-12-02 the
+// generators asked for a separate Glory and Now, and these printed a bare
+// "Glory…" with nothing under it.
+const COMBINED_GLORY_NOW_EVES = {
+  '2027-04-03': { feast: 'Cross Sunday',  src: '2026-0315-texts', tone: 4, incipit: /^The humble David/ },
+  '2027-05-08': { feast: 'Thomas Sunday', src: '2026-0419-texts', tone: 5, incipit: /^How great is the abundance of Thy compassion/ },
+  '2027-06-09': { feast: 'Ascension',     src: '2025-0529-texts', tone: 6, incipit: /^God has gone up with a shout/ },
+  '2027-06-19': { feast: 'Pentecost',     src: '2025-0608-texts', tone: 8, incipit: /^The arrogance of building the tower/ },
+};
+
 describe('Feature contract: Aposticha "Glory" before "Now and ever"', () => {
   it('INV-1: 2026-12-02 eve (the night it was caught) says "Glory… now and ever" over the Theotokion, base and Tyler', async () => {
     for (const q of ['', TYLER]) {
@@ -139,5 +166,38 @@ describe('Feature contract: Aposticha "Glory" before "Now and ever"', () => {
       { type: 'hymn', text: 'Rejoice, O Virgin' },
     ];
     assert.notEqual(gloryPrecedesNow(before), null);
+  });
+
+  it('INV-5: Cross Sunday, Thomas, Ascension, Pentecost eves sing ONE doxastichon under "Glory… now and ever" — no bare Glory', async () => {
+    for (const [date, want] of Object.entries(COMBINED_GLORY_NOW_EVES)) {
+      for (const q of ['', TYLER]) {
+        const tag = `${date} ${want.feast} ${q ? 'Tyler' : 'base'}`;
+        const { ap } = await aposticha(date, q);
+        assert.equal(bareGlory(ap), null, tag);
+        assert.equal(gloryPrecedesNow(ap), null, tag);
+        // By position: the last doxology says both Glory and now-and-ever, the
+        // very next block is the cited doxastichon, and it closes the Aposticha.
+        const doxIdx = ap.map((b, i) => (b.type === 'doxology' ? i : -1)).filter(i => i >= 0);
+        const last = doxIdx[doxIdx.length - 1];
+        assert.ok(last >= 0, `${tag}: a doxology`);
+        assert.match(ap[last].text, /^Glory to the Father.*now and ever/is, `${tag}: combined label`);
+        const hymn = ap[last + 1];
+        assert.ok(hymn && hymn.type === 'hymn', `${tag}: a hymn under the Glory/Now`);
+        assert.match(hymn.text, want.incipit, `${tag}: doxastichon per OCA ${want.src}`);
+        assert.equal(hymn.tone, want.tone, `${tag}: tone`);
+        assert.equal(last + 1, ap.length - 1, `${tag}: nothing after the doxastichon`);
+        assert.equal(doxIdx.length, 1, `${tag}: exactly one doxology in the Aposticha`);
+      }
+    }
+  });
+
+  it('INV-6: the bare-Glory rule itself can fail — the pre-fix shape is rejected', () => {
+    const preFix = [
+      { id: 'apost-hymn-2', type: 'hymn', text: 'x' },
+      { id: 'apost-glory-label', type: 'doxology', text: 'Glory to the Father, and to the Son, and to the Holy Spirit.' },
+      { id: 'apost-now-label', type: 'doxology', text: 'Now and ever and unto ages of ages. Amen.' },
+      { id: 'apost-now-hymn', type: 'hymn', text: 'The humble David' },
+    ];
+    assert.notEqual(bareGlory(preFix), null);
   });
 });

@@ -10184,12 +10184,12 @@
     "commemoration": {
      "month": 4,
      "day": 4,
-     "title": "The Raising of Lazarus (Lazarus Saturday)"
+     "title": "Venerable Joseph the Hymnographer"
     },
     "hymn": {
      "table": "stichera",
      "section": "lordICall",
-     "order": 7
+     "order": 2
     },
     "expect": [
      "0a2095d839c9a13e61c1689d6ced905a98b40b72c4a47d85b344a9976f6c3698"
@@ -10214,12 +10214,12 @@
     "commemoration": {
      "month": 4,
      "day": 4,
-     "title": "The Raising of Lazarus (Lazarus Saturday)"
+     "title": "Venerable Joseph the Hymnographer"
     },
     "hymn": {
      "table": "stichera",
      "section": "lordICall",
-     "order": 6
+     "order": 1
     },
     "expect": [
      "318ab0a2342520cf3fa955196dadd85ecb55f674b76c299109eab1bc54b631c2"
@@ -10244,12 +10244,12 @@
     "commemoration": {
      "month": 4,
      "day": 4,
-     "title": "The Raising of Lazarus (Lazarus Saturday)"
+     "title": "Venerable Joseph the Hymnographer"
     },
     "hymn": {
      "table": "stichera",
      "section": "lordICall",
-     "order": 8
+     "order": 3
     },
     "expect": [
      "8f6e6f5b6398a637a07d1f9be5f52a792559a695f0aba89b361aeff278f1e576"

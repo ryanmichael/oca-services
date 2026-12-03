@@ -47,7 +47,13 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     calendarDay.liturgicalContext?.season === 'greatLent';
   const isPaschalVespers = calendarDay.vespers?.paschalAposticha ||
     (calendarDay.liturgicalContext?.season === 'brightWeek' && calendarDay.dayOfWeek === 'sunday');
-  const verseTexts = isPaschalVespers
+  // A feast with its own Aposticha verses names them (`verseSet`). Thomas,
+  // Ascension and Pentecost each have their own psalm (147, 46, 50 in the OCA
+  // texts). Without this they fell through to the Paschal Ps. 67 or the weekday
+  // Ps. 122 verses.
+  const feastVerses = apostichaSpec.verseSet
+    && fixedTexts.aposticha.feastVerses?.[apostichaSpec.verseSet];
+  const verseTexts = feastVerses ? feastVerses : isPaschalVespers
     ? fixedTexts.aposticha.paschalVerses
     : (isSundayVespers && !isLentenSaturday)
       ? fixedTexts.aposticha.saturdayVerses

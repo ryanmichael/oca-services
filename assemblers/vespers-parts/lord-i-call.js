@@ -33,7 +33,18 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
       // the matching ones (robust against data ordering / index drift).
       // `appendHymns` carries the resurrectional doxastichon displaced by a
       // Menaion Glory, which the typikon sings as the last numbered sticheron.
-      const allHymns = [...(sourceTexts.hymns || []), ...(slot.appendHymns || [])];
+      // `appendNumberedGlory` (Triodion Sundays, lent.js) does the same from the
+      // spec. When the slot wants more stichera than the tone publishes, the
+      // tone's Glory text is appended if octoechos.json marks it
+      // `_alsoNumberedSticheron`. The Triodion claims the Glory on those days,
+      // so it cannot also sing there.
+      let numberedGlory = [];
+      if (slot.appendNumberedGlory && slot.source === 'octoechos'
+          && (sourceTexts.hymns || []).length < slot.count) {
+        const g = resolveSource('octoechos', slot.key.replace(/\.resurrectional$/, '.glory'), sources);
+        if (g?.text && g._alsoNumberedSticheron) numberedGlory = [g];
+      }
+      const allHymns = [...(sourceTexts.hymns || []), ...(slot.appendHymns || []), ...numberedGlory];
       const hymns = slot.category
         ? allHymns.filter(h => h && h.category === slot.category)
         : allHymns;
@@ -147,7 +158,9 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
       // "(for the Image)" in the DB and is exactly what the OCA order calls for
       // ("Glory… Image, Tone 8"), but printed as "Afterfeast of the Dormition".
       // A bare "Glory" label (129 rows carry it) names nothing, so it never wins.
-      { tone: glorySpec.tone, source: glorySpec.source,
+      // `ownTone` (Triodion Sundays): the doxastichon's own tone, which differs
+      // from the week's. Opt-in, so every other Glory keeps the spec tone.
+      { tone: glorySpec.ownTone ? (glorySource.tone ?? glorySpec.tone) : glorySpec.tone, source: glorySpec.source,
         // Route through the shared rule rather than taking the row label raw:
         // a bare descriptor must not beat the slot's own title. On 2026-10-04
         // the Glory is labelled "the holy hieromartyr" against a slot titled

@@ -70,6 +70,10 @@ function categorizeHymn(label) {
   if (/for the (Samaritan Woman|Paralytic|Blind Man|Myrrhbearers)/i.test(label)) return 'feastIdiomela';
   if (/for Thomas/i.test(label) || /for Antipascha/i.test(label)) return 'feastIdiomela';
   if (/from the Pentecostarion/i.test(label))              return 'feastIdiomela';
+  // Lenten Sunday Triodion stichera, so a Lord I Call slot can take them apart
+  // from the stored "for the Resurrection" rows, whose tone is the year they
+  // were scraped (calendar/generators/lent.js).
+  if (/from the (Lenten )?Triodion/i.test(label))          return 'triodionIdiomela';
   if (/by (Romanos|John the Monk|Anatolius)/i.test(label)) return 'feastIdiomela';
   return null;
 }

@@ -217,6 +217,15 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
     'pentecostarion.pentecost',
   ]);
 
+  // Their Aposticha verses are their own psalm, not the Paschal Ps. 67 nor the
+  // weekday Ps. 122 (same OCA files): Thomas Ps. 147:1-2, Ascension Ps. 46:1,5,
+  // Pentecost Ps. 50:10-11. Texts in vespers-fixed.json aposticha.feastVerses.
+  const APOSTICHA_VERSE_SET = {
+    'pentecostarion.week.2.sunday': 'thomas',
+    'pentecostarion.ascension':     'ascension',
+    'pentecostarion.pentecost':     'pentecost',
+  };
+
   let apostichaSlots, apostichaGlory, apostichaNow;
   if (useDbAposticha) {
     // Each slot must point to a specific hymn index (hymns.0, hymns.1, …) —
@@ -343,6 +352,7 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
       })() : {}),
       aposticha: {
         slots: apostichaSlots,
+        ...(APOSTICHA_VERSE_SET[litKey] ? { verseSet: APOSTICHA_VERSE_SET[litKey] } : {}),
         ...(apostichaGlory ? { glory: apostichaGlory } : {}),
         ...(apostichaNow ? { now: apostichaNow } : {}),
       },

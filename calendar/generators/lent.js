@@ -358,6 +358,55 @@ function generateLentenSunday(dateStr, weekOfLent, tone, litKey) {
         now:   { source: 'db', key: `${litKey}.vespers.aposticha.now`,   tone, label: 'Theotokion' },
       };
 
+  // The Resurrection hymns of a Lenten Sunday are the Octoechos of THIS year's
+  // tone. The `lent.sunday.N` rows in `blocks` are one year's OCA service
+  // texts (2026-0301..0329), so their "for the Resurrection" stichera and
+  // Resurrection troparion are 2026's tone: 5, 6, 7, 8, 1. In 2027 the tones are
+  // 1, 2, 3, 4, 5, and Cross Sunday sang tone-7 hymns over a tone-3 Dogmatikon.
+  // octoechos.json holds the same OCA translation; the 2026 rows match it hymn
+  // for hymn in their own tone, differing only in punctuation.
+  //
+  // Only the Resurrection hymns move. The Triodion's own stichera, Glory,
+  // doxastica and Aposticha Glory/Now stay in the DB, picked by category.
+  // TRIODION_LIC_COUNT is how many Triodion stichera the OCA order appoints at
+  // Lord I Call, and the Octoechos fills the rest of the 10. Source:
+  // reference/orders/2026-0301, 0308, 0315, 0329 give "6 stichera of the
+  // Resurrection / 4 stichera from the Triodion"; 2026-0322 (Climacus) gives
+  // 7 + 3. Where the DB holds only 3 Triodion rows (weeks 2 and 5), the slot
+  // sings the first of them twice. When 7 Resurrection stichera are wanted
+  // and the tone publishes 6, `appendNumberedGlory` adds the tone's
+  // `_alsoNumberedSticheron` (lord-i-call.js). The Triodion claims the Glory, so
+  // that text can never sing twice. This is the same rule for-date.js applies
+  // when the Menaion claims the Glory. It mirrors the Pentecostarion Sundays
+  // (pentecostarion.js PENT_SUNDAY_LIC_LAYOUT).
+  const TRIODION_LIC_COUNT = { 1: 4, 2: 4, 3: 4, 4: 3, 5: 4 };
+  const triCount = TRIODION_LIC_COUNT[weekOfLent];
+  const resurrectionFromOctoechos = triCount !== undefined;
+  const licSlots = resurrectionFromOctoechos
+    ? [
+        { verses: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].slice(0, 10 - triCount), count: 10 - triCount,
+          source: 'octoechos', key: `${tk}.saturday.vespers.lordICall.resurrectional`, tone, label: 'for the Resurrection',
+          appendNumberedGlory: true },
+        { verses: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].slice(10 - triCount), count: triCount,
+          source: 'db', key: `${litKey}.vespers.lordICall`, category: 'triodionIdiomela', tone, label: 'from the Lenten Triodion' },
+      ]
+    : [
+        { verses: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], count: 10, source: 'db', key: `${litKey}.vespers.lordICall`, tone, label: 'Stichera' },
+      ];
+  const apostichaSlots = [0, 1, 2, 3].map(i => (resurrectionFromOctoechos
+    ? { position: i + 1, source: 'octoechos', key: `${tk}.saturday.vespers.aposticha.hymns.${i}`, tone, label: 'Sticheron' }
+    : { position: i + 1, source: 'db', key: `${litKey}.vespers.aposticha.hymns.${i}`, tone, label: 'Sticheron' }));
+  // The Triodion's Lord I Call Glory sings in its OWN tone (the row's), not
+  // the week's. The 2026 rows' tones equal the OCA orders' "Glory… Triodion,
+  // Tone N" for all five Sundays. Before this split the row label leaked
+  // through and hid the wrong tone from audit D24.
+  const licGlory = resurrectionFromOctoechos
+    ? { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone, ownTone: true, label: 'from the Lenten Triodion' }
+    : { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone };
+  const troparionSlot = resurrectionFromOctoechos
+    ? { order: 1, tone, source: 'octoechos', key: `${tk}.saturday.vespers.troparion`, label: 'Resurrectional Troparion' }
+    : { order: 1, tone, source: 'db', key: `${litKey}.vespers.troparia` };
+
   return {
     _meta: {
       generated:   true,
@@ -379,27 +428,18 @@ function generateLentenSunday(dateStr, weekOfLent, tone, litKey) {
       lordICall: {
         tone,
         totalStichera: 10,
-        slots: [
-          { verses: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], count: 10, source: 'db', key: `${litKey}.vespers.lordICall`, tone, label: 'Stichera' },
-        ],
-        glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone },
+        slots: licSlots,
+        glory: licGlory,
         now:   { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Theotokion — Dogmatikon' },
       },
       prokeimenon: { ...SATURDAY_GREAT_VESPERS_PROKEIMENON },
       aposticha: {
-        slots: [
-          { position: 1, source: 'db', key: `${litKey}.vespers.aposticha.hymns.0`, tone, label: 'Sticheron' },
-          { position: 2, source: 'db', key: `${litKey}.vespers.aposticha.hymns.1`, tone, label: 'Sticheron' },
-          { position: 3, source: 'db', key: `${litKey}.vespers.aposticha.hymns.2`, tone, label: 'Sticheron' },
-          { position: 4, source: 'db', key: `${litKey}.vespers.aposticha.hymns.3`, tone, label: 'Sticheron' },
-        ],
+        slots: apostichaSlots,
         ...apostichaGloryNow,
       },
       troparia: {
         source: 'db',
-        slots: [
-          { order: 1, tone, source: 'db', key: `${litKey}.vespers.troparia` },
-        ],
+        slots: [troparionSlot],
       },
     },
   };

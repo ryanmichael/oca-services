@@ -239,7 +239,22 @@
       "As smoke vanishes so let them vanish; as wax melts before the fire! (Ps. 67:2a)",
       "So the sinners will perish before the face of God; but let the righteous be glad! (Ps. 67:2b-3a)",
       "This is the day which the Lord has made. Let us rejoice and be glad in it! (Ps. 117:24)"
-    ]
+    ],
+    "feastVerses": {
+      "_source": "OCA service texts, Aposticha verses: thomas = storage/raw/2026-0419-texts-tt.xml; ascension = 2025-0529-texts-tt.xml; pentecost = 2025-0608-texts-tt.xml. Selected by the calendar entry's aposticha.verseSet.",
+      "thomas": [
+        "Praise the Lord, O Jerusalem! Praise thy God, O Zion! (Ps. 147:1)",
+        "For He strengthens the bars of thy gates; He blesses thy children within thee! (Ps. 147:2)"
+      ],
+      "ascension": [
+        "Oh, clap your hands, all you peoples; shout to God with loud songs of joy! (Ps. 46:1)",
+        "God has gone up with a shout; the Lord with the sound of a trumpet! (Ps. 46:5)"
+      ],
+      "pentecost": [
+        "Create in me a clean heart, O God, and renew a right Spirit within me! (Ps. 50:10)",
+        "Cast me not away from Thy presence, and take not Thy Holy Spirit from me! (Ps. 50:11)"
+      ]
+    }
   },
   "paschalAposticha": {
     "_note": "Paschal aposticha stichera — sung with Ps. 67 verses at Vespers during the Pentecostarion (Pascha through Pentecost). The same stichera each Sunday. Verses are in aposticha.paschalVerses; these are just the hymn texts.",

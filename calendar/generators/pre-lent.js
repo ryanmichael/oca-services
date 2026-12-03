@@ -75,29 +75,54 @@ function generatePreLentenDay(dateStr, dow, tone, litKey) {
     vespers: {
       serviceType: 'greatVespers',
       rubricNote: `${name} — Great Vespers (sung on Saturday evening)`,
-      lordICall: {
-        tone,
-        totalStichera: 6,
-        slots: [
-          { verses: [6, 5, 4, 3, 2, 1], count: 6, source: 'db', key: `${litKey}.vespers.lordICall`, tone, label: 'Stichera' },
-        ],
-        glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone },
-        now:   { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Dogmatikon' },
-      },
+      lordICall: litKey === 'triodion.meatfareSunday'
+        // Meatfare: reference/orders/2026-0215 appoints "6 stichera of the
+        // Resurrection / 4 stichera from the Triodion" with no Menaion. The
+        // Resurrection six are the Octoechos of THIS year's tone (the DB rows
+        // are 2026's tone 3). P&P, Prodigal and Forgiveness keep the DB rows:
+        // their 2026 orders split 4 + 3 + 3 around a Menaion (Meeting forefeast,
+        // Forerunner) that is not there in other years, and no source here gives
+        // the split without it.
+        ? {
+            tone,
+            totalStichera: 10,
+            slots: [
+              { verses: [10, 9, 8, 7, 6, 5], count: 6, source: 'octoechos', key: `${tk}.saturday.vespers.lordICall.resurrectional`, tone, label: 'for the Resurrection' },
+              { verses: [4, 3, 2, 1], count: 4, source: 'db', key: `${litKey}.vespers.lordICall`, category: 'triodionIdiomela', tone, label: 'from the Lenten Triodion' },
+            ],
+            // Own tone: the order's "Glory… Triodion, Tone 8" is the row's tone (see lent.js).
+            glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone, ownTone: true, label: 'from the Lenten Triodion' },
+            now:   { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Dogmatikon' },
+          }
+        : {
+            tone,
+            totalStichera: 6,
+            slots: [
+              { verses: [6, 5, 4, 3, 2, 1], count: 6, source: 'db', key: `${litKey}.vespers.lordICall`, tone, label: 'Stichera' },
+            ],
+            glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone },
+            now:   { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Dogmatikon' },
+          },
       prokeimenon: { ...SATURDAY_GREAT_VESPERS_PROKEIMENON },
+      // The four Aposticha stichera are the Octoechos Resurrection stichera of
+      // THIS year's tone. The `triodion.*` rows in `blocks` are 2026's OCA
+      // texts: four distinct "for the Resurrection" stichera in 2026's tone,
+      // matching octoechos.json in that tone up to punctuation. The old spec
+      // took the first of them and repeated it three times, so it sang the
+      // wrong tone and also dropped three stichera. Glory and Now stay the
+      // Triodion's, from the DB.
       aposticha: {
-        slots: [
-          { position: 1, source: 'db', key: `${litKey}.vespers.aposticha`, tone, label: 'Sticheron' },
-          { position: 2, repeatPrevious: true },
-          { position: 3, repeatPrevious: true },
-        ],
+        slots: [0, 1, 2, 3].map(i => ({
+          position: i + 1, source: 'octoechos', key: `${tk}.saturday.vespers.aposticha.hymns.${i}`, tone, label: 'Sticheron',
+        })),
         glory: { source: 'db', key: `${litKey}.vespers.aposticha.glory`, tone },
         now:   { source: 'db', key: `${litKey}.vespers.aposticha.now`,   tone, label: 'Theotokion' },
       },
       troparia: {
         source: 'db',
         slots: [
-          { order: 1,          tone, source: 'db', key: `${litKey}.vespers.troparia` },
+          // Resurrection troparion of this year's tone (see the Aposticha note).
+          { order: 1,          tone, source: 'octoechos', key: `${tk}.saturday.vespers.troparion`, label: 'Resurrectional Troparion' },
           { position: 'glory', tone, source: 'db', key: `${litKey}.vespers.troparia.glory` },
           { position: 'now',   tone, source: 'octoechos', key: `${tk}.saturday.vespers.dismissalTheotokion`, label: 'Dismissal Theotokion' },
         ],

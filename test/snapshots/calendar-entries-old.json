@@ -4433,19 +4433,32 @@
         },
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.aposticha",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 5
           },
           {
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 5
+          },
+          {
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 5
           }
         ]
       },
@@ -4490,9 +4503,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
@@ -5010,19 +5024,32 @@
         },
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.aposticha",
+            "key": "tone6.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
+            "key": "tone6.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 6
           },
           {
+            "key": "tone6.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 6
+          },
+          {
+            "key": "tone6.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 6
           }
         ]
       },
@@ -5067,9 +5094,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.troparia",
+            "key": "tone6.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
@@ -5616,25 +5644,40 @@
         },
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.aposticha",
+            "key": "tone7.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
+            "key": "tone7.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 7
           },
           {
+            "key": "tone7.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 7
+          },
+          {
+            "key": "tone7.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 7
           }
         ]
       },
       "lordICall": {
         "glory": {
           "key": "triodion.meatfareSunday.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 7
         },
@@ -5647,13 +5690,27 @@
         "slots": [
           {
             "count": 6,
+            "key": "tone7.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
+            "tone": 7,
+            "verses": [
+              10,
+              9,
+              8,
+              7,
+              6,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
             "key": "triodion.meatfareSunday.vespers.lordICall",
-            "label": "Stichera",
+            "label": "from the Lenten Triodion",
             "source": "db",
             "tone": 7,
             "verses": [
-              6,
-              5,
               4,
               3,
               2,
@@ -5662,7 +5719,7 @@
           }
         ],
         "tone": 7,
-        "totalStichera": 6
+        "totalStichera": 10
       },
       "prokeimenon": {
         "pattern": "weekday",
@@ -5673,9 +5730,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.troparia",
+            "key": "tone7.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
@@ -6193,19 +6251,32 @@
         },
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.aposticha",
+            "key": "tone8.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
+          },
+          {
+            "key": "tone8.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 8
           }
         ]
       },
@@ -6250,9 +6321,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.troparia",
+            "key": "tone8.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
@@ -7004,31 +7076,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.0",
+            "key": "tone1.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.1",
+            "key": "tone1.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.2",
+            "key": "tone1.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.3",
+            "key": "tone1.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ]
@@ -7036,6 +7108,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.1.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -7047,10 +7121,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.1.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone1.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 1,
             "verses": [
               10,
@@ -7058,7 +7133,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.1.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 1,
+            "verses": [
               4,
               3,
               2,
@@ -7078,9 +7163,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.troparia",
+            "key": "tone1.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ],
@@ -7816,31 +7902,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.0",
+            "key": "tone2.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.1",
+            "key": "tone2.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.2",
+            "key": "tone2.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.3",
+            "key": "tone2.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           }
         ]
@@ -7848,6 +7934,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.2.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -7859,10 +7947,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.2.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone2.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 2,
             "verses": [
               10,
@@ -7870,7 +7959,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.2.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 2,
+            "verses": [
               4,
               3,
               2,
@@ -7890,9 +7989,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.troparia",
+            "key": "tone2.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           }
         ],
@@ -9369,31 +9469,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.0",
+            "key": "tone4.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.1",
+            "key": "tone4.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.2",
+            "key": "tone4.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.3",
+            "key": "tone4.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ]
@@ -9401,6 +9501,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.4.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -9412,10 +9514,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.4.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 7,
+            "key": "tone4.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 4,
             "verses": [
               10,
@@ -9424,7 +9527,17 @@
               7,
               6,
               5,
-              4,
+              4
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 3,
+            "key": "lent.sunday.4.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 4,
+            "verses": [
               3,
               2,
               1
@@ -9443,9 +9556,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.troparia",
+            "key": "tone4.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ],
@@ -10153,31 +10267,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.0",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.1",
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.2",
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.3",
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ]
@@ -10185,6 +10299,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.5.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -10196,10 +10312,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.5.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone5.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 5,
             "verses": [
               10,
@@ -10207,7 +10324,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.5.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 5,
+            "verses": [
               4,
               3,
               2,
@@ -10227,9 +10354,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ],
@@ -12291,7 +12419,8 @@
             "source": "db",
             "tone": 1
           }
-        ]
+        ],
+        "verseSet": "thomas"
       },
       "isPentecostarionSunday": true,
       "lordICall": {
@@ -15742,7 +15871,8 @@
             "source": "db",
             "tone": 5
           }
-        ]
+        ],
+        "verseSet": "ascension"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -16896,7 +17026,8 @@
             "source": "db",
             "tone": 0
           }
-        ]
+        ],
+        "verseSet": "pentecost"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -36334,19 +36465,32 @@
         },
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.aposticha",
+            "key": "tone8.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
+          },
+          {
+            "key": "tone8.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 8
           }
         ]
       },
@@ -36411,9 +36555,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.troparia",
+            "key": "tone8.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
@@ -36896,19 +37041,32 @@
         },
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.aposticha",
+            "key": "tone1.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
+            "key": "tone1.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 1
           },
           {
+            "key": "tone1.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 1
+          },
+          {
+            "key": "tone1.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 1
           }
         ]
       },
@@ -36953,9 +37111,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.troparia",
+            "key": "tone1.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
@@ -37502,25 +37661,40 @@
         },
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.aposticha",
+            "key": "tone2.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
+            "key": "tone2.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 2
           },
           {
+            "key": "tone2.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 2
+          },
+          {
+            "key": "tone2.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 2
           }
         ]
       },
       "lordICall": {
         "glory": {
           "key": "triodion.meatfareSunday.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -37533,13 +37707,27 @@
         "slots": [
           {
             "count": 6,
+            "key": "tone2.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
+            "tone": 2,
+            "verses": [
+              10,
+              9,
+              8,
+              7,
+              6,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
             "key": "triodion.meatfareSunday.vespers.lordICall",
-            "label": "Stichera",
+            "label": "from the Lenten Triodion",
             "source": "db",
             "tone": 2,
             "verses": [
-              6,
-              5,
               4,
               3,
               2,
@@ -37548,7 +37736,7 @@
           }
         ],
         "tone": 2,
-        "totalStichera": 6
+        "totalStichera": 10
       },
       "prokeimenon": {
         "pattern": "weekday",
@@ -37559,9 +37747,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.troparia",
+            "key": "tone2.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
@@ -38079,19 +38268,32 @@
         },
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.aposticha",
+            "key": "tone3.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           },
           {
+            "key": "tone3.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 3
           },
           {
+            "key": "tone3.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 3
+          },
+          {
+            "key": "tone3.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 3
           }
         ]
       },
@@ -38136,9 +38338,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.troparia",
+            "key": "tone3.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           },
           {
@@ -38873,31 +39076,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.0",
+            "key": "tone4.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.1",
+            "key": "tone4.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.2",
+            "key": "tone4.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.3",
+            "key": "tone4.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ]
@@ -38905,6 +39108,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.1.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -38916,10 +39121,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.1.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone4.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 4,
             "verses": [
               10,
@@ -38927,7 +39133,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.1.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 4,
+            "verses": [
               4,
               3,
               2,
@@ -38947,9 +39163,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.troparia",
+            "key": "tone4.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ],
@@ -39685,31 +39902,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.0",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.1",
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.2",
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.3",
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ]
@@ -39717,6 +39934,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.2.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -39728,10 +39947,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.2.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone5.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 5,
             "verses": [
               10,
@@ -39739,7 +39959,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.2.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 5,
+            "verses": [
               4,
               3,
               2,
@@ -39759,9 +39989,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ],
@@ -40509,31 +40740,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.0",
+            "key": "tone6.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.1",
+            "key": "tone6.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.2",
+            "key": "tone6.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.3",
+            "key": "tone6.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           }
         ]
@@ -40541,6 +40772,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.3.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -40552,10 +40785,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.3.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone6.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 6,
             "verses": [
               10,
@@ -40563,7 +40797,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.3.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 6,
+            "verses": [
               4,
               3,
               2,
@@ -40583,9 +40827,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.troparia",
+            "key": "tone6.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           }
         ],
@@ -41321,31 +41566,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.0",
+            "key": "tone7.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.1",
+            "key": "tone7.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.2",
+            "key": "tone7.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.3",
+            "key": "tone7.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           }
         ]
@@ -41353,6 +41598,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.4.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 7
         },
@@ -41364,10 +41611,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.4.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 7,
+            "key": "tone7.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 7,
             "verses": [
               10,
@@ -41376,7 +41624,17 @@
               7,
               6,
               5,
-              4,
+              4
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 3,
+            "key": "lent.sunday.4.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 7,
+            "verses": [
               3,
               2,
               1
@@ -41395,9 +41653,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.troparia",
+            "key": "tone7.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           }
         ],
@@ -42105,31 +42364,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.0",
+            "key": "tone8.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.1",
+            "key": "tone8.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.2",
+            "key": "tone8.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.3",
+            "key": "tone8.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           }
         ]
@@ -42137,6 +42396,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.5.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 8
         },
@@ -42148,10 +42409,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.5.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone8.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 8,
             "verses": [
               10,
@@ -42159,7 +42421,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.5.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 8,
+            "verses": [
               4,
               3,
               2,
@@ -42179,9 +42451,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.troparia",
+            "key": "tone8.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           }
         ],
@@ -44157,7 +44430,8 @@
             "source": "db",
             "tone": 1
           }
-        ]
+        ],
+        "verseSet": "thomas"
       },
       "isPentecostarionSunday": true,
       "lordICall": {
@@ -47665,7 +47939,8 @@
             "source": "db",
             "tone": 5
           }
-        ]
+        ],
+        "verseSet": "ascension"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -48778,7 +49053,8 @@
             "source": "db",
             "tone": 0
           }
-        ]
+        ],
+        "verseSet": "pentecost"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -68725,19 +69001,32 @@
         },
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.aposticha",
+            "key": "tone1.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
+            "key": "tone1.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 1
           },
           {
+            "key": "tone1.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 1
+          },
+          {
+            "key": "tone1.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 1
           }
         ]
       },
@@ -68782,9 +69071,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.troparia",
+            "key": "tone1.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
@@ -69302,19 +69592,32 @@
         },
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.aposticha",
+            "key": "tone2.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
+            "key": "tone2.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 2
           },
           {
+            "key": "tone2.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 2
+          },
+          {
+            "key": "tone2.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 2
           }
         ]
       },
@@ -69359,9 +69662,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.troparia",
+            "key": "tone2.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
@@ -70439,19 +70743,32 @@
         },
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.aposticha",
+            "key": "tone4.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
+            "key": "tone4.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 4
           },
           {
+            "key": "tone4.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 4
+          },
+          {
+            "key": "tone4.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 4
           }
         ]
       },
@@ -70496,9 +70813,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.troparia",
+            "key": "tone4.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
@@ -71233,31 +71551,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.0",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.1",
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.2",
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.3",
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ]
@@ -71265,6 +71583,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.1.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -71276,10 +71596,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.1.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone5.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 5,
             "verses": [
               10,
@@ -71287,7 +71608,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.1.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 5,
+            "verses": [
               4,
               3,
               2,
@@ -71307,9 +71638,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ],
@@ -72045,31 +72377,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.0",
+            "key": "tone6.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.1",
+            "key": "tone6.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.2",
+            "key": "tone6.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.3",
+            "key": "tone6.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           }
         ]
@@ -72077,6 +72409,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.2.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -72088,10 +72422,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.2.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone6.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 6,
             "verses": [
               10,
@@ -72099,7 +72434,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.2.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 6,
+            "verses": [
               4,
               3,
               2,
@@ -72119,9 +72464,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.troparia",
+            "key": "tone6.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           }
         ],
@@ -72852,31 +73198,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.0",
+            "key": "tone7.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.1",
+            "key": "tone7.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.2",
+            "key": "tone7.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.3",
+            "key": "tone7.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           }
         ]
@@ -72884,6 +73230,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.3.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 7
         },
@@ -72895,10 +73243,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.3.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone7.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 7,
             "verses": [
               10,
@@ -72906,7 +73255,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.3.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 7,
+            "verses": [
               4,
               3,
               2,
@@ -72926,9 +73285,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.troparia",
+            "key": "tone7.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           }
         ],
@@ -73664,31 +74024,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.0",
+            "key": "tone8.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.1",
+            "key": "tone8.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.2",
+            "key": "tone8.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.3",
+            "key": "tone8.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           }
         ]
@@ -73696,6 +74056,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.4.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 8
         },
@@ -73707,10 +74069,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.4.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 7,
+            "key": "tone8.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 8,
             "verses": [
               10,
@@ -73719,7 +74082,17 @@
               7,
               6,
               5,
-              4,
+              4
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 3,
+            "key": "lent.sunday.4.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 8,
+            "verses": [
               3,
               2,
               1
@@ -73755,9 +74128,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.troparia",
+            "key": "tone8.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           }
         ],
@@ -74465,31 +74839,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.0",
+            "key": "tone1.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.1",
+            "key": "tone1.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.2",
+            "key": "tone1.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.3",
+            "key": "tone1.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ]
@@ -74497,6 +74871,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.5.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -74508,10 +74884,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.5.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone1.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 1,
             "verses": [
               10,
@@ -74519,7 +74896,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.5.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 1,
+            "verses": [
               4,
               3,
               2,
@@ -74539,9 +74926,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.troparia",
+            "key": "tone1.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ],
@@ -76567,7 +76955,8 @@
             "source": "db",
             "tone": 1
           }
-        ]
+        ],
+        "verseSet": "thomas"
       },
       "isPentecostarionSunday": true,
       "lordICall": {
@@ -80026,7 +80415,8 @@
             "source": "db",
             "tone": 5
           }
-        ]
+        ],
+        "verseSet": "ascension"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -81196,7 +81586,8 @@
             "source": "db",
             "tone": 0
           }
-        ]
+        ],
+        "verseSet": "pentecost"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -103492,19 +103883,32 @@
         },
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.aposticha",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 5
           },
           {
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 5
+          },
+          {
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 5
           }
         ]
       },
@@ -103549,9 +103953,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.publicanPharisee.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
@@ -104069,19 +104474,32 @@
         },
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.aposticha",
+            "key": "tone6.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
+            "key": "tone6.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 6
           },
           {
+            "key": "tone6.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 6
+          },
+          {
+            "key": "tone6.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 6
           }
         ]
       },
@@ -104126,9 +104544,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.prodigalSon.vespers.troparia",
+            "key": "tone6.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 6
           },
           {
@@ -104675,25 +105094,40 @@
         },
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.aposticha",
+            "key": "tone7.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
+            "key": "tone7.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 7
           },
           {
+            "key": "tone7.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 7
+          },
+          {
+            "key": "tone7.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 7
           }
         ]
       },
       "lordICall": {
         "glory": {
           "key": "triodion.meatfareSunday.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 7
         },
@@ -104706,13 +105140,27 @@
         "slots": [
           {
             "count": 6,
+            "key": "tone7.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
+            "tone": 7,
+            "verses": [
+              10,
+              9,
+              8,
+              7,
+              6,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
             "key": "triodion.meatfareSunday.vespers.lordICall",
-            "label": "Stichera",
+            "label": "from the Lenten Triodion",
             "source": "db",
             "tone": 7,
             "verses": [
-              6,
-              5,
               4,
               3,
               2,
@@ -104721,7 +105169,7 @@
           }
         ],
         "tone": 7,
-        "totalStichera": 6
+        "totalStichera": 10
       },
       "prokeimenon": {
         "pattern": "weekday",
@@ -104732,9 +105180,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.meatfareSunday.vespers.troparia",
+            "key": "tone7.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 7
           },
           {
@@ -105252,19 +105701,32 @@
         },
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.aposticha",
+            "key": "tone8.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.1",
+            "label": "Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
           },
           {
+            "key": "tone8.saturday.vespers.aposticha.hymns.2",
+            "label": "Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "octoechos",
+            "tone": 8
+          },
+          {
+            "key": "tone8.saturday.vespers.aposticha.hymns.3",
+            "label": "Sticheron",
+            "position": 4,
+            "source": "octoechos",
+            "tone": 8
           }
         ]
       },
@@ -105309,9 +105771,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "triodion.forgivenessSunday.vespers.troparia",
+            "key": "tone8.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 8
           },
           {
@@ -106046,31 +106509,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.0",
+            "key": "tone1.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.1",
+            "key": "tone1.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.2",
+            "key": "tone1.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           },
           {
-            "key": "lent.sunday.1.vespers.aposticha.hymns.3",
+            "key": "tone1.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ]
@@ -106078,6 +106541,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.1.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -106089,10 +106554,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.1.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone1.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 1,
             "verses": [
               10,
@@ -106100,7 +106566,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.1.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 1,
+            "verses": [
               4,
               3,
               2,
@@ -106120,9 +106596,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.1.vespers.troparia",
+            "key": "tone1.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 1
           }
         ],
@@ -106875,31 +107352,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.0",
+            "key": "tone2.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.1",
+            "key": "tone2.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.2",
+            "key": "tone2.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           },
           {
-            "key": "lent.sunday.2.vespers.aposticha.hymns.3",
+            "key": "tone2.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           }
         ]
@@ -106907,6 +107384,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.2.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -106918,10 +107397,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.2.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone2.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 2,
             "verses": [
               10,
@@ -106929,7 +107409,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.2.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 2,
+            "verses": [
               4,
               3,
               2,
@@ -106949,9 +107439,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.2.vespers.troparia",
+            "key": "tone2.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 2
           }
         ],
@@ -107682,31 +108173,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.0",
+            "key": "tone3.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.1",
+            "key": "tone3.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.2",
+            "key": "tone3.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           },
           {
-            "key": "lent.sunday.3.vespers.aposticha.hymns.3",
+            "key": "tone3.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           }
         ]
@@ -107714,6 +108205,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.3.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -107725,10 +108218,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.3.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone3.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 3,
             "verses": [
               10,
@@ -107736,7 +108230,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.3.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 3,
+            "verses": [
               4,
               3,
               2,
@@ -107756,9 +108260,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.3.vespers.troparia",
+            "key": "tone3.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 3
           }
         ],
@@ -108425,31 +108930,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.0",
+            "key": "tone4.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.1",
+            "key": "tone4.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.2",
+            "key": "tone4.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           },
           {
-            "key": "lent.sunday.4.vespers.aposticha.hymns.3",
+            "key": "tone4.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ]
@@ -108457,6 +108962,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.4.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -108468,10 +108975,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.4.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 7,
+            "key": "tone4.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 4,
             "verses": [
               10,
@@ -108480,7 +108988,17 @@
               7,
               6,
               5,
-              4,
+              4
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 3,
+            "key": "lent.sunday.4.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 4,
+            "verses": [
               3,
               2,
               1
@@ -108499,9 +109017,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.4.vespers.troparia",
+            "key": "tone4.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 4
           }
         ],
@@ -109209,31 +109728,31 @@
         },
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.0",
+            "key": "tone5.saturday.vespers.aposticha.hymns.0",
             "label": "Sticheron",
             "position": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.1",
+            "key": "tone5.saturday.vespers.aposticha.hymns.1",
             "label": "Sticheron",
             "position": 2,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.2",
+            "key": "tone5.saturday.vespers.aposticha.hymns.2",
             "label": "Sticheron",
             "position": 3,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           },
           {
-            "key": "lent.sunday.5.vespers.aposticha.hymns.3",
+            "key": "tone5.saturday.vespers.aposticha.hymns.3",
             "label": "Sticheron",
             "position": 4,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ]
@@ -109241,6 +109760,8 @@
       "lordICall": {
         "glory": {
           "key": "lent.sunday.5.vespers.lordICall.glory",
+          "label": "from the Lenten Triodion",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -109252,10 +109773,11 @@
         },
         "slots": [
           {
-            "count": 10,
-            "key": "lent.sunday.5.vespers.lordICall",
-            "label": "Stichera",
-            "source": "db",
+            "appendNumberedGlory": true,
+            "count": 6,
+            "key": "tone5.saturday.vespers.lordICall.resurrectional",
+            "label": "for the Resurrection",
+            "source": "octoechos",
             "tone": 5,
             "verses": [
               10,
@@ -109263,7 +109785,17 @@
               8,
               7,
               6,
-              5,
+              5
+            ]
+          },
+          {
+            "category": "triodionIdiomela",
+            "count": 4,
+            "key": "lent.sunday.5.vespers.lordICall",
+            "label": "from the Lenten Triodion",
+            "source": "db",
+            "tone": 5,
+            "verses": [
               4,
               3,
               2,
@@ -109283,9 +109815,10 @@
       "troparia": {
         "slots": [
           {
-            "key": "lent.sunday.5.vespers.troparia",
+            "key": "tone5.saturday.vespers.troparion",
+            "label": "Resurrectional Troparion",
             "order": 1,
-            "source": "db",
+            "source": "octoechos",
             "tone": 5
           }
         ],
@@ -111347,7 +111880,8 @@
             "source": "db",
             "tone": 1
           }
-        ]
+        ],
+        "verseSet": "thomas"
       },
       "isPentecostarionSunday": true,
       "lordICall": {
@@ -114798,7 +115332,8 @@
             "source": "db",
             "tone": 5
           }
-        ]
+        ],
+        "verseSet": "ascension"
       },
       "isPentecostarionSunday": false,
       "litya": {
@@ -115952,7 +116487,8 @@
             "source": "db",
             "tone": 0
           }
-        ]
+        ],
+        "verseSet": "pentecost"
       },
       "isPentecostarionSunday": false,
       "litya": {

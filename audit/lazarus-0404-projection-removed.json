@@ -1,0 +1,193 @@
+{
+ "created": "2026-12-03",
+ "why": "Commemoration 668 'The Raising of Lazarus (Lazarus Saturday)' sat on FIXED 4-4: Lazarus Saturday fell on 2026-04-04, and the 4-4 rows were scraped 2024-04-04. As the first 4-4 comm with stichera+troparion it ranked principal, so Cross Sunday 2027-04-04's Liturgy sang the Lazarus troparion and kontakion. Its stichera 1-5 are the Lenten Thursday service (also in blocks under lent.week.3.thursday, a pure projection). Stichera 6-8 are Ven. Joseph the Hymnographer's own OCA stichera ('from the Menaion, for Ven. Joseph'; also in blocks lent.week.5.friday = 2026-04-03 eve). They move to Joseph's comm 669 as orders 1-3, replacing the Lambertsen gap-fill of the same three hymns, which only existed because the OCA rows were mis-keyed (Lambertsen ingest rule: never stand in for OCA rows).",
+ "restore": "Re-insert commemorations/troparia/stichera rows verbatim (ids preserved); set stichera 7166-7168 back to commemoration_id 668, orders 6-8.",
+ "commemorations": [
+  {
+   "id": 668,
+   "month": 4,
+   "day": 4,
+   "rank": null,
+   "title": "The Raising of Lazarus (Lazarus Saturday)",
+   "oca_slug": null,
+   "tone": null,
+   "saint_type": null
+  }
+ ],
+ "troparia": [
+  {
+   "id": 37873,
+   "commemoration_id": 668,
+   "type": "kontakion",
+   "tone": 2,
+   "text": "Christ the Joy, the Truth and the Light of all,\nthe Life of the World and the Resurrection\nhas appeared in His goodness, to those on earth.\nHe has become the Image of our Resurrection,\ngranting divine forgiveness to all!",
+   "pronoun": "tt",
+   "source": "algorithmic-yy2tt"
+  },
+  {
+   "id": 1085,
+   "commemoration_id": 668,
+   "type": "kontakion",
+   "tone": 2,
+   "text": "Christ the Joy, the Truth and the Light of all,\nthe Life of the World and the Resurrection\nhas appeared in His goodness, to those on earth.\nHe has become the Image of our Resurrection,\ngranting divine forgiveness to all!",
+   "pronoun": "yy",
+   "source": "oca-menaion"
+  },
+  {
+   "id": 37874,
+   "commemoration_id": 668,
+   "type": "troparion",
+   "tone": 1,
+   "text": "By raising Lazarus from the dead before Thy passion,\nThou didst confirm the universal Resurrection, O Christ God!\nLike the children with the palms of victory,\nwe cry out to Thee, O Vanquisher of death:\nHosanna in the Highest!\nBlessed is He that comes in the Name of the Lord!",
+   "pronoun": "tt",
+   "source": "algorithmic-yy2tt"
+  },
+  {
+   "id": 1084,
+   "commemoration_id": 668,
+   "type": "troparion",
+   "tone": 1,
+   "text": "By raising Lazarus from the dead before Your passion,\nYou did confirm the universal Resurrection, O Christ God!\nLike the children with the palms of victory,\nwe cry out to You, O Vanquisher of death:\nHosanna in the Highest!\nBlessed is He that comes in the Name of the Lord!",
+   "pronoun": "yy",
+   "source": "oca-menaion"
+  }
+ ],
+ "stichera_deleted": [
+  {
+   "id": 7161,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 1,
+   "tone": 4,
+   "label": "Idiomelon(from the Lenten Triodion)",
+   "text": "Like the Prodigal, I recklessly squandered my Father’s riches. Forlorn and destitute, I dwelt in a land of evil men. In my foolishness I became like the senseless beasts, stripped of all divine grace. But now I have returned and cry to Thee, the compassionate and merciful Father:\n“I have sinned, O God, but receive me in repentance, and have mercy on me!”",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7162,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 2,
+   "tone": 4,
+   "label": "(for the Martyrs)",
+   "text": "O Martyrs of the Lord, living sacrifices, spiritual oblations, perfect victims, sheep who know God and are known by Him, whose fold no wolf can enter;\npray that we too may graze with you beside still waters!",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7163,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 3,
+   "tone": 6,
+   "label": "(from the Triodion, by Joseph) (Having placed all their hope)",
+   "text": "O Apostles, eyewitnesses of God, rays of light from the spiritual Sun: entreat Him to enlighten our souls and deliver us from the dark night of passions! Pray that we may see the day of salvation! By your prayers and intercessions, may our hearts, which the Evil One has wounded, be cleansed, so that, saved by faith, we may always honor you,\nwho save the world by your wise preaching.",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7164,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 4,
+   "tone": 6,
+   "label": "(from the Triodion, by Joseph) (Having placed all their hope)",
+   "text": "Like the Prodigal, I wandered off into an evil land. I recklessly squandered the riches that Thou gavest me. Now I pine with hunger, starved of good deeds. Stripped of divine grace, I am clothed with the shame of sin. I have sinned, and yet I know Thy goodness. Receive me as one of Thy hired servants, O compassionate Christ,\nby the prayers of the Apostles, who loved Thee!",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7165,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 5,
+   "tone": 6,
+   "label": "(from the Triodion, by Theodore) (At the right hand of the Savior)",
+   "text": "O Apostles of the Savior, lights of the world, its benefactors and its saviors, like the heavens you tell the glory of God, adorned with stars of miracles and signs of healing. Fervently intercede before the Lord for us, that He may accept our prayers as incense, and make us worthy to behold and kiss the life-giving Cross with fear! As we venerate Thy Cross, O Savior,\nsend down on us great mercy in Thy love for mankind!",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  }
+ ],
+ "stichera_moved": [
+  {
+   "id": 7166,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 6,
+   "tone": 2,
+   "label": "(from the Menaion, for Ven. Joseph) (Joseph of Arimathea)",
+   "text": "Thou didst follow in the footsteps of the Word of God, Who created all from nothingness, shaking away, as He commanded, love of worldly things together with love of all passions. Thou didst take up the Cross on thy shoulders and wast crucified to the world. Therefore, O Father, shining forth with virtues through godly works,\nthou didst receive an eternal inheritance.",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7167,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 7,
+   "tone": 2,
+   "label": "(from the Menaion, for Ven. Joseph) (Joseph of Arimathea)",
+   "text": "Thou wast revealed to be a mystical trumpet, calling all on high with spiritual hymns. Thou wast a divinely-sounded harp, praising the armies of God, glorifying all the saints and proclaiming their victories. Thou didst draw a depth of words from the fountain of salvation,\nenriching the house of God.",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  },
+  {
+   "id": 7168,
+   "commemoration_id": 668,
+   "section": "lordICall",
+   "order": 8,
+   "tone": 2,
+   "label": "(from the Menaion, for Ven. Joseph) (Joseph of Arimathea)",
+   "text": "Crucified with love, thou wast shown to be a treasury of virtues. Aflame with love and chanting sacred hymns, thou didst seek all those who were well-pleasing to God through their faith and repentance. By these thou wast thyself a participant in the divine image,\nand wast revealed as a partaker of sweetness.",
+   "source_date": "2024-04-04",
+   "source": "oca-menaion",
+   "group_role": null
+  }
+ ],
+ "lambertsen_replaced": [
+  {
+   "id": 9722,
+   "commemoration_id": 669,
+   "section": "lordICall",
+   "order": 1,
+   "tone": 2,
+   "label": "Saint Joseph",
+   "text": "Thou didst take thy cross upon thy shoulder, and crucify thyself to the world, and didst follow in the steps of God the Word Who created all things out of nothingness, as He said, and didst shake off the love of the world and every passionate attachment. Wherefore, shining forth in the virtues, O father, through divine works thou didst receive an eternal inheritance.",
+   "source_date": null,
+   "source": "lambertsen",
+   "group_role": "saint"
+  },
+  {
+   "id": 9723,
+   "commemoration_id": 669,
+   "section": "lordICall",
+   "order": 2,
+   "tone": 2,
+   "label": "Saint Joseph",
+   "text": "Thou wast shown to be a mystic clarion rousing all to spiritual hymnody, and a harp sounded by God, praising the regiments of God, glorifying all the saints and proclaiming their victories. For thou didst draw forth an abyss of words from the springs of salvation, giving drink to the house of God.",
+   "source_date": null,
+   "source": "lambertsen",
+   "group_role": "saint"
+  },
+  {
+   "id": 9724,
+   "commemoration_id": 669,
+   "section": "lordICall",
+   "order": 3,
+   "tone": 2,
+   "label": "Saint Joseph",
+   "text": "Crucified with love, thou wast shown to be a treasury of the virtues, and, chanting sacred hymns, thou didst seek out all who were well-pleasing to God in their lives, emulating with faith their divine corrections; and sharing therein in godly manner, thou wast shown to be a partaker of sweetness.",
+   "source_date": null,
+   "source": "lambertsen",
+   "group_role": "saint"
+  }
+ ]
+}

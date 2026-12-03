@@ -164,7 +164,10 @@
       display: flex; flex-wrap: wrap; width: 11in; margin: 0 auto; row-gap: 14px;
     }
     body:not(.bk-as-printed) #bk-sheets .bk-spread { display: contents; }
+    /* `order` lives HERE, screen-only, read from --bk-page. Set inline it
+       reached print as well and mirrored every front (INV-24). */
     body:not(.bk-as-printed) #bk-sheets .bk-half {
+      order: var(--bk-page, 0);
       box-shadow: 0 2px 12px rgba(0,0,0,.18); border-right: 0;
     }
     body:not(.bk-as-printed) #bk-sheets .bk-half:not([data-page]) { display: none; }

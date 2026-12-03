@@ -105,11 +105,21 @@ chose the **print-dialog side panel** from a mock-up board
 - **The preview reads in page order.** The imposed sheets open on a blank back
   cover and half of them are upside down. On screen the *same* half-page nodes
   re-flow: each `.bk-spread` becomes `display: contents` and each half takes
-  `order` = its page number (`data-page`, set by `renderSpreads`), two to an
-  11in row — one to a row on a phone, where an opening is too small to read.
-  The cover sits alone. There is no second copy of the booklet in the DOM, and
-  print media never sees any of it. "Show as printed" (`bk-as-printed`) shows
-  the imposed sheets.
+  `order` = its page number, two to an 11in row — one to a row on a phone,
+  where an opening is too small to read. The cover sits alone. There is no
+  second copy of the booklet in the DOM, and print media never sees any of it.
+  "Show as printed" (`bk-as-printed`) shows the imposed sheets.
+  **`order` is set ONLY by the screen rule**, from a `--bk-page` custom
+  property `renderSpreads` puts on each half. As first built (`53cb137`) it
+  was an inline `style.order`, which print media sees too: a spread is
+  `display: flex` in print, so the two halves of every sheet sorted by page
+  number and **every front printed mirrored** — cover on the left, back cover
+  on the right; a folded booklet read 1, 3, 2, 5, 4… The backs, already
+  low-left, were untouched. It shipped through every iOS fix after it
+  (`5e8be76`…`de75ecf`) and the Parish Book insert, which shares
+  `renderSpreads`; "Show as printed" showed the same mirror, and INV-1/3
+  (the pure function) and INV-11 (DOM child order) all stayed green. Found
+  from paper 2026-12-02; INV-24 reads the printed positions.
 
 The preview's zoom changed with it: at a desk it now fits the space beside the
 panel (0.84 at 1280px), so anything measuring the preview with
@@ -324,6 +334,16 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   half the spreads — no blank overflow pages. The text area is 4.5 x 7.35in
   (`PAGE_H`) and the sheet is centred. Fails against both earlier sizes.
   INV-11 expects an 11 x 7.45in printed spread.
+- **INV-24** — what each printed sheet side carries, left and right. Each
+  half-page is identified by its TEXT (where it falls in the service), never
+  `data-page` or a class; left/right and upside-down come from print-media
+  geometry, sheet order from the print flow; the expected imposition is
+  written out in the test. Two-sided (backs turned and not), the one-sided
+  fronts and backs passes, and Full pages top to bottom. Fails against the
+  `7a7801e` renderer, two-sided and fronts pass alike, with the fronts mirrored
+  (`1|28` where `28|1` belongs) — the sequence a real Chromium PDF shows for
+  every commit `53cb137`..`de75ecf` (and `28|1` for `b1839d9` before them),
+  and a real WebKit print (`wkprint.swift`) shows for `7a7801e`.
 
 ## The three things that bite
 

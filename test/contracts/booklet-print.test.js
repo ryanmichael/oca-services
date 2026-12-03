@@ -881,4 +881,143 @@ describe('Booklet printing', () => {
       `the sheet is centred, keeping the fold mid-paper (${box.left} | ${box.right})`);
     await page.close();
   });
+  it('INV-24: the PRINTED sheets carry the right half-page at each position of each side', async function () {
+    if (!chromium) return;
+    // INV-1 and INV-3 check the imposition FUNCTION, and INV-11 checks the
+    // DOM's child order. All three stayed green from 53cb137 to 2026-12-02
+    // while every front printed mirrored — cover on the LEFT, back cover on the
+    // right — because the reading-order preview set `order` = page number
+    // INLINE on each half-page, and a spread is `display: flex` under print
+    // too, so the two halves of every sheet were sorted by page number. Backs
+    // already run low-left, so only the fronts moved: a folded booklet that
+    // reads 1, 3, 2, 5, 4, ... (and the Parish Book insert, which shares the
+    // renderer, likewise).
+    //
+    // So this reads only what the paper shows. Each half-page is identified by
+    // its TEXT — where it falls in the service it was cut from — never by
+    // `data-page` or a class. Left/right and upside-down are read from print-
+    // media geometry; sheet order is the order the sheets fall in the print
+    // flow (one per printed page). The expected layout is written out here,
+    // not borrowed from booklet.js.
+    async function printed(page) {
+      await page.emulateMedia({ media: 'print' });
+      const r = await page.evaluate(() => {
+        const flat = s => s.replace(/\s+/g, '');
+        const source = flat(document.getElementById('bk-source').textContent);
+        const text = (h) => {
+          const c = h.cloneNode(true);
+          c.querySelectorAll('.bk-parish, .bk-title, .bk-subtitle').forEach(n => n.remove());
+          return flat(c.textContent);
+        };
+        const every = [...document.querySelectorAll('#bk-sheets .bk-spread')];
+        const sheets = every
+          .map(sp => ({ sp, r: sp.getBoundingClientRect() }))
+          .filter(x => x.r.height > 0)
+          .sort((a, b) => a.r.top - b.r.top);
+        // Where each page's text sits in the service. Pages tile the source,
+        // so place the longest first and give each its first occurrence not
+        // already claimed — a short last page ("... Amen.") also occurs earlier.
+        // Every sheet, printed in this pass or not, so page numbers are the
+        // booklet's, not this pass's.
+        const halves = every.flatMap(sp => [...sp.children]);
+        const found = new Map(), claimed = [], missing = [];
+        halves.map(h => ({ h, t: text(h), title: !!h.querySelector('.bk-title') }))
+          .filter(x => x.t || x.title)
+          .sort((a, b) => b.t.length - a.t.length)
+          .forEach(({ h, t, title }) => {
+            if (title) { found.set(h, -1); return; }
+            for (let at = source.indexOf(t); at !== -1; at = source.indexOf(t, at + 1)) {
+              if (!claimed.some(([a, b]) => at < b && at + t.length > a)) {
+                claimed.push([at, at + t.length]); found.set(h, at); return;
+              }
+            }
+            missing.push(t.slice(0, 60));
+          });
+        return {
+          missing,
+          positions: [...found.values()],
+          sides: sheets.map(({ sp, r }) => {
+            const mid = r.left + r.width / 2;
+            const at = { L: null, R: null };
+            let upside = null;
+            [...sp.children].forEach(h => {
+              const hr = h.getBoundingClientRect();
+              at[hr.left + hr.width / 2 < mid ? 'L' : 'R'] = found.has(h) ? found.get(h) : null;
+              // Upside down when its first line sits BELOW its last.
+              const kids = [...h.children].filter(k => k.getBoundingClientRect().height > 0);
+              if (kids.length > 1) {
+                upside = kids[0].getBoundingClientRect().top > kids[kids.length - 1].getBoundingClientRect().top;
+              }
+            });
+            return { L: at.L, R: at.R, upside };
+          }),
+        };
+      });
+      await page.emulateMedia({ media: 'screen' });
+      // Reading order is source order: rank every found position.
+      assert.deepEqual(r.missing, [], 'every printed half-page is a run of the service text');
+      const rank = new Map([...r.positions].sort((a, b) => a - b).map((p, i) => [p, i + 1]));
+      return r.sides.map(s => `${s.L === null ? 0 : rank.get(s.L)}|${s.R === null ? 0 : rank.get(s.R)}${s.upside ? '*' : ''}`);
+    }
+    // Sheet k (0-based) of an N-page booklet: the front carries N-2k on the
+    // left and 2k+1 on the right; the back 2k+2 left, N-1-2k right. A back
+    // turned for the long-edge flip shows that same back rotated: N-1-2k on
+    // the left, 2k+2 on the right, both upside down.
+    const front = (N, k) => `${N - 2 * k}|${2 * k + 1}`;
+    const back = (N, k, turned) => turned ? `${N - 1 - 2 * k}|${2 * k + 2}*` : `${2 * k + 2}|${N - 1 - 2 * k}`;
+    const pad = n => Math.ceil(n / 4) * 4;
+    const halves = page => page.evaluate(() =>
+      document.querySelectorAll('#bk-sheets .bk-half[data-page]').length);
+
+    // Two-sided, backs turned (the default calibration).
+    for (const rotate of [true, false]) {
+      const page = await browser.newPage(DESK);
+      await page.addInitScript((rot) => {
+        localStorage.setItem('booklet-duplex', 'true');
+        localStorage.setItem('booklet-rotateBack', String(rot));
+      }, rotate);
+      await openBooklet(page);
+      await page.evaluate(() => { window.print = () => {}; });
+      await page.click('#btn-print');
+      const N = pad(await halves(page));
+      assert.ok(N >= 8, 'a booklet of more than one sheet');
+      const want = [];
+      for (let k = 0; k < N / 4; k++) want.push(front(N, k), back(N, k, rotate));
+      assert.deepEqual(await printed(page), want,
+        `two-sided${rotate ? ', backs turned' : ''}: printed sheet sides, left|right (* = upside down)`);
+      await page.close();
+    }
+
+    // One-sided: the fronts pass, then the backs pass, each upright.
+    {
+      const page = await browser.newPage(DESK);
+      await page.addInitScript(() => { localStorage.setItem('booklet-duplex', 'false'); });
+      await openBooklet(page);
+      await page.evaluate(() => { window.print = () => {}; });
+      const N = pad(await halves(page));
+      await page.click('#btn-print');   // Print fronts
+      const fronts = await printed(page);
+      await page.click('#btn-print');   // Print backs (INV-17)
+      const backs = await printed(page);
+      assert.deepEqual(fronts, Array.from({ length: N / 4 }, (_, k) => front(N, k)), 'the fronts pass, sheet by sheet');
+      assert.deepEqual(backs, Array.from({ length: N / 4 }, (_, k) => back(N, k, false)), 'the backs pass, sheet by sheet');
+      await page.close();
+    }
+
+    // Full pages: the plain service, top to bottom in its own order.
+    {
+      const page = await browser.newPage(DESK);
+      await openBooklet(page);
+      await page.click('[data-format="full"]');
+      await page.emulateMedia({ media: 'print' });
+      const tops = await page.evaluate(() =>
+        [...document.getElementById('bk-source').querySelectorAll('*')]
+          .filter(e => e.children.length === 0 && e.getBoundingClientRect().height > 0 && e.textContent.trim())
+          .map(e => e.getBoundingClientRect().top));
+      assert.ok(tops.length > 50, 'the plain service prints');
+      const back = tops.findIndex((t, i) => i > 0 && t < tops[i - 1] - 1);
+      assert.equal(back, -1, 'every line prints below the one before it');
+      await page.close();
+    }
+  });
 });

@@ -372,7 +372,12 @@
             // Page 1 is the cover (a right-hand page); after it, even pages
             // sit on the left of an opening and odd ones on the right.
             half.setAttribute('data-face', n % 2 === 0 ? 'left' : 'right');
-            half.style.order = String(n);
+            // A custom property, NEVER an inline `order`. A spread is
+            // `display: flex` in print too, so an inline `order` sorted the
+            // two halves of every sheet by page number: each FRONT printed
+            // mirrored (cover on the left), from 53cb137 until 2026-12-02.
+            // Only /booklet's screen-only reading-order rule reads this.
+            half.style.setProperty('--bk-page', String(n));
           }
         }
         div.appendChild(half);

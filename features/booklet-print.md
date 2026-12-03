@@ -148,9 +148,13 @@ https://claude.ai/artifact/MPHg2FrZKe9epkqYYSykT9) and approved as drawn.
   rendering after `print()` returns, so it changes only on the next print. Any
   rebuild returns to step 1 — new sheets, none printed. 199px → 139px (step 1),
   176px (step 2) on an SE.
-- **Name the print-sheet setting before the tap (P2).** iOS ignores `@page
-  size` and opens portrait. "Next screen: ▭ Landscape" (plus "· Double-sided
-  on" for a two-sided printer) sits **above** the button in full-size ink. It
+- **Name the print-sheet settings before the tap (P2).** iOS ignores `@page
+  size` and opens portrait. "Next screen: ▭ Landscape · Double-sided on|off"
+  sits **above** the button in full-size ink. The two-sided switch is named
+  BOTH ways: iOS turns Double-sided on by default for a two-sided printer, and
+  the first build named it only when on — so the one-sided "Print fronts" pass
+  printed with it on, and every back carried another sheet's front, upside
+  down (iPhone + Brother HL-L2460DW, 2026-11-30). It
   used to be 14px grey italic below the button. Gated on `isIOS()`; hidden for
   Full pages, which is letter portrait.
 - **Say when the printer is our guess (P3).** Until the setup dialog is
@@ -466,10 +470,10 @@ did not, and a crafted `/booklet` link could run script on the site. Contract:
   facts above were measured with `scripts/webkit-print/wkprint.swift` by hand.
   The e2e asserts the split structure, which holds in any engine, but a new
   WebKit-only print defect would again need that harness to see.
-- **Two iOS print-sheet questions need a real iPhone.** Does it keep
-  Landscape between the fronts and the backs? (If so, step 2 can drop its
-  "Next screen" line.) Is Double-sided already on by default for a two-sided
-  printer? (If so, that line can say Landscape only.)
+- **Does iOS keep Landscape between the fronts and the backs?** If so, step
+  2 can drop its "Next screen" line. (The other question is answered: iOS
+  turns Double-sided ON by default for a two-sided printer — hence "off" in
+  the one-sided flow, 2026-11-30.)
 - **The two-pass flow and the printer dialog have not met a real printer.**
   Print media was asserted in Chromium (INV-14); "face-down" is the common
   case, not a universal one.

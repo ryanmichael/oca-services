@@ -719,14 +719,19 @@ describe('Booklet printing', () => {
           text: n.textContent.replace(/\s+/g, ' ').trim(),
           size: parseFloat(getComputedStyle(n.querySelector('b')).fontSize),
           italic: getComputedStyle(n).fontStyle,
-          double: document.getElementById('note-duplex').getClientRects().length > 0,
+          double: document.getElementById('note-duplex').getClientRects().length > 0
+            ? document.getElementById('note-duplex-text').textContent : null,
         };
       });
       assert.ok(m.shown, 'iOS gets the note');
       assert.ok(m.above, 'it is read before the tap');
       assert.match(m.text, /Landscape/);
       assert.ok(m.size >= 16 && m.italic === 'normal', `full-size ink, got ${m.size}px ${m.italic}`);
-      assert.equal(m.double, wantDouble, `"Double-sided on" only for a two-sided printer (duplex=${duplex})`);
+      // Always named, both ways: iOS defaults Double-sided ON for a two-sided
+      // printer, and left on, the one-sided "fronts" pass printed another
+      // sheet's front on every back (2026-11-30).
+      assert.equal(m.double, wantDouble ? 'Double-sided on' : 'Double-sided off',
+        `the two-sided switch is named for this printer (duplex=${duplex})`);
 
       await page.click('[data-format="full"]');
       assert.equal(await page.evaluate(() => document.getElementById('note-next').getClientRects().length), 0,

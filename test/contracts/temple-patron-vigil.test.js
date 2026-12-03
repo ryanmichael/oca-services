@@ -126,10 +126,14 @@ describe('Feature contract: the temple patron is kept at vigil rank', () => {
     assert.equal(bs.at(-1).id, 'dis-amen', 'ends with the Vespers dismissal');
     assert.ok(bs.some(b => b.id === 'dis-proper'), 'Vespers dismissal present');
     assert.ok(bs.some(b => b.id === 'bob-psalm33'), 'Blessing of the Loaves kept');
-    assert.equal(r.serviceName, 'Great Vespers', 'titled as served, not "All-Night Vigil"');
+    // "Great Vespers w/Litya" is how the parish names it; the title says so
+    // because the page prints a Litya section (added 2026-12-03).
+    assert.ok(bs.some(b => b.section === 'The Litya'), 'the Litya is served');
+    assert.equal(r.serviceName, 'Great Vespers with Litya', 'titled as served, not "All-Night Vigil"');
 
     const days = await get(`/api/days?from=2026-12-03&to=2026-12-03${TYLER}`);
     assert.equal(days[0].services.greatVespers, true, 'day list: Great Vespers row');
     assert.ok(!days[0].services.allNightVigil, 'day list: no vigil row');
+    assert.equal(days[0].vespersLitya, true, 'day list: the row is named "with Litya"');
   });
 });

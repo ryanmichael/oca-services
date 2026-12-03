@@ -283,6 +283,11 @@ async function fetchSearch(query) {
 // ─── Service list rendering ───────────────────────────────────────────────────
 
 function getServiceRows(day) {
+  // "Great Vespers with Litya" when this evening's Vespers carries one — the
+  // same name /api/service gives the panel title, so the row and the page
+  // agree. Kept inside: test/contracts/weekday-vigil-service-row.test.js
+  // slices this function out of the file and evaluates it alone.
+  const greatVespersName = (d) => d.vespersLitya ? 'Great Vespers with Litya' : 'Great Vespers';
   const dow = day.dayOfWeek;
   const rows = [];
 
@@ -307,7 +312,7 @@ function getServiceRows(day) {
       rows.push({ key: 'paschalHours', name: 'Paschal Hours', available: true });
     }
     if (!day.services.vesperalLiturgy) {
-      const vigilName = day.services.allNightVigil ? 'All-Night Vigil' : 'Great Vespers';
+      const vigilName = day.services.allNightVigil ? 'All-Night Vigil' : greatVespersName(day);
       rows.push({ key: day.services.allNightVigil ? 'vigil' : 'greatVespers', name: vigilName, available: day.services.greatVespers || day.services.allNightVigil });
       if (day.services.dailyVespers) rows.push({ key: 'dailyVespers', name: 'Daily Vespers', available: true });
       rows.push({ key: 'matins',  name: 'Matins',        available: day.services.matins });
@@ -315,7 +320,7 @@ function getServiceRows(day) {
     }
   } else if (dow === 'sunday') {
     if (day.services.greatVespers || day.services.allNightVigil) {
-      rows.push({ key: day.services.allNightVigil ? 'vigil' : 'greatVespers', name: day.services.allNightVigil ? 'All-Night Vigil' : 'Great Vespers', available: true });
+      rows.push({ key: day.services.allNightVigil ? 'vigil' : 'greatVespers', name: day.services.allNightVigil ? 'All-Night Vigil' : greatVespersName(day), available: true });
     }
     rows.push({ key: 'matins',       name: 'Matins',        available: day.services.matins });
     rows.push({ key: 'liturgy',      name: 'Divine Liturgy', available: day.services.liturgy });
@@ -374,7 +379,7 @@ function getServiceRows(day) {
       && (day.services.greatVespers || day.services.allNightVigil)) {
     rows.push({
       key: day.services.allNightVigil ? 'vigil' : 'greatVespers',
-      name: day.services.allNightVigil ? 'All-Night Vigil' : 'Great Vespers',
+      name: day.services.allNightVigil ? 'All-Night Vigil' : greatVespersName(day),
       available: true,
     });
   }

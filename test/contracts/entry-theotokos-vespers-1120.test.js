@@ -107,7 +107,8 @@ describe('Entry of the Theotokos — Vespers 2026-11-20', () => {
 
     // The title follows what is served (fixed 2026-12-02; it still read
     // "All-Night Vigil — Great Vespers" over a service that ends at Vespers).
-    assert.equal((await get(`/api/service?date=2026-11-20&${TYLER}`)).json.serviceName, 'Great Vespers');
+    // Tyler's schedule calls it "Great Vespers w/Litya"; the Litya is kept.
+    assert.equal((await get(`/api/service?date=2026-11-20&${TYLER}`)).json.serviceName, 'Great Vespers with Litya');
     assert.equal((await get('/api/service?date=2026-11-20')).json.serviceName,
       'All-Night Vigil — Great Vespers', 'OCA base keeps the vigil title');
   });

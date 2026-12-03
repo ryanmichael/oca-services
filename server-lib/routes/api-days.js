@@ -123,6 +123,11 @@ function handle(req, res, ctx) {
           commemorations,
           liturgicalLabel,
           services,
+          // This evening's Vespers carries a Litya (after the parish's Litya
+          // policy), so the list can name the row "Great Vespers with Litya"
+          // as /api/service titles it. The Litya assembler emits its section
+          // whenever the entry has the spec, so the two agree.
+          vespersLitya: !!vespersEntry?.vespers?.litya,
         });
 
         cur = new Date(cur.getTime() + DAY_MS_LOCAL);

@@ -72,6 +72,21 @@ describe('weekday vigil service row', () => {
       `expected a Great Vespers row, got [${rows.join(', ')}]`);
   });
 
+  // INV-2b: a Great Vespers that carries a Litya is named for it ("Great
+  // Vespers w/Litya" — Tyler, 2026-12-03); one without stays plain, and the
+  // vigil row keeps its own name either way.
+  test('INV-2b: the Great Vespers row says "with Litya" only when one is served', () => {
+    for (const dow of ['friday', 'saturday', 'sunday']) {
+      const withL = names(getServiceRows({ ...day(dow, { greatVespers: true, matins: true, liturgy: true }), vespersLitya: true }));
+      assert.ok(withL.includes('Great Vespers with Litya'), `${dow}: got [${withL.join(', ')}]`);
+      const without = names(getServiceRows(day(dow, { greatVespers: true, matins: true, liturgy: true })));
+      assert.ok(without.includes('Great Vespers') && !without.includes('Great Vespers with Litya'),
+        `${dow}: got [${without.join(', ')}]`);
+    }
+    const vigil = names(getServiceRows({ ...day('friday', { allNightVigil: true, matins: true, liturgy: true }), vespersLitya: true }));
+    assert.ok(vigil.includes('All-Night Vigil'), `vigil row renamed: [${vigil.join(', ')}]`);
+  });
+
   // INV-3: Sat/Sun already emitted the row in their own branches — the weekday
   // tail must not double it up.
   test('INV-3: Saturday and Sunday emit the vigil exactly once', () => {

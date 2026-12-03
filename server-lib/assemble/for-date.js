@@ -1188,13 +1188,19 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
   // A vigil-rank eve the parish serves as Great Vespers ALONE
   // (rubrics.vespers.greatVespersAloneOn → vespers.servedAlone) keeps its
   // vigil shape but no Matins follows, so it is titled plain Great Vespers.
+  // A Great Vespers that carries a Litya says so: "Great Vespers with Litya"
+  // is how the parish names it (Tyler's schedule and choir site, 2026-12). The
+  // test is the rendered section, not the entry's litya spec, so the title
+  // cannot claim a Litya the page does not print. The vigil title is left
+  // alone: a Litya at a vigil is the expected shape, not a distinction.
+  const servesLitya = blocks.some(b => b.section === 'The Litya');
   const serviceTitle = svcKey === 'burialVespers'
     ? 'Burial Vespers'
     : svcType === 'dailyVespers'
       ? 'Daily Vespers'
       : svcType === 'all-night-vigil' && !calendarEntry.vespers?.servedAlone
         ? 'All-Night Vigil \u2014 Great Vespers'
-        : 'Great Vespers';
+        : servesLitya ? 'Great Vespers with Litya' : 'Great Vespers';
   const tone = calendarEntry.vespers?.lordICall?.tone ?? calendarEntry.liturgicalContext?.tone ?? null;
 
   return { blocks, calendarEntry, serviceTitle, tone };

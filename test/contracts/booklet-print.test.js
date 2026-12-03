@@ -1105,4 +1105,20 @@ describe('Booklet printing', () => {
         `${right ? 'right' : 'left'} halves: lines typically start ${median.toFixed(2)}in into the page, expected 0.5in`);
     }
   });
+  it('INV-26: the booklet page turns off iOS text autosizing', async function () {
+    if (!chromium) return;
+    // iOS Safari enlarges text in blocks wider than the screen; the 11in sheet
+    // is, so a phone drew the booklet ~1.4x larger than it was paginated at and
+    // clipped the bottom of every page (2026-12-03). Chromium here does not
+    // autosize, so this cannot reproduce the clip: it guards the declaration
+    // that prevents it. Verified on a real iPhone, not here.
+    const page = await browser.newPage(PHONE);
+    await openBooklet(page);
+    const adj = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return cs.getPropertyValue('-webkit-text-size-adjust') || cs.getPropertyValue('text-size-adjust');
+    });
+    assert.equal(adj, '100%', `html text-size-adjust must be 100%, got "${adj}"`);
+    await page.close();
+  });
 });

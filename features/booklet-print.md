@@ -366,6 +366,12 @@ The phone print bar, in `test/contracts/booklet-print.test.js` (numbered there):
   the "← Service" link's bare `.bk-back` rule (`gap: 6px`) also styled the
   BACK sheets, which share the class, pushing each back's right page 0.06in
   off the sheet. The link rule is now `a.bk-back`.
+- **INV-26** — `/booklet` sets `text-size-adjust: 100%` on `html`. iOS Safari
+  enlarges text in blocks wider than the screen, and the 11in sheet is; on an
+  iPhone the preview drew the 13px text ~1.4x larger than it was paginated at,
+  so the bottom ~15 lines of every page fell outside its half and were clipped
+  (2026-12-03, user's screenshot). Chromium does not autosize, so the test
+  guards the declaration only; the clip itself was checked on a real iPhone.
 
 ## The three things that bite
 

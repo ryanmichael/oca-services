@@ -25,6 +25,15 @@
 
   html, body { height: auto; overflow: visible; background: #e8e4dc; margin: 0; }
 
+  /* iOS Safari ENLARGES text in a block wider than the screen ("text
+     autosizing"), and the 11in sheet is ~2.8 phones wide. On a phone the
+     preview drew the 13px booklet text ~1.4x larger than it was paginated at,
+     so every page's bottom ~15 lines fell outside the half and were clipped
+     (2026-12-03, Tyler 12-03 Vespers, user's iPhone screenshot: page 1 stopped
+     at "Himself, our King and our God." instead of "Thou makest springs").
+     The booklet's size is pinned (INV-16); nothing may scale it. INV-26. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
   /* Top and bottom only: see "The sheet fits inside any printer's margins"
      below. The sheet is laid out the full 11in wide, so no side margin. */
   @page { size: 11in 8.5in; margin: 0.45in 0; }

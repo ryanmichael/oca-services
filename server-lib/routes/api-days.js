@@ -101,7 +101,7 @@ function handle(req, res, ctx) {
         let feast = null;
         let commemorations = [];
         try {
-          const dayList = getMenaionDayList(mm, dd);
+          const dayList = getMenaionDayList(mm, dd, { temple: rubrics?.temple });
           if (dayList) {
             feast          = dayList.principal;
             commemorations = dayList.commemorations;

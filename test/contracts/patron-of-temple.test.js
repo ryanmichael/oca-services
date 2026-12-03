@@ -301,6 +301,14 @@ describe('Feature contract: Patron of Temple', () => {
       '12-06 keeps the Nativity-Fast stichera');
   });
 
+  it('INV-6g: the day list heads the patron\'s day with the patron (parish only)', async () => {
+    const tyler = await get(`/api/days?from=2026-12-04&to=2026-12-04&translation=${TYLER}`);
+    assert.equal(tyler.json[0].feast, PATRON_TITLE);
+    assert.equal(tyler.json[0].commemorations[0], PATRON_TITLE);
+    const base = await get('/api/days?from=2026-12-04&to=2026-12-04&translation=oca');
+    assert.notEqual(base.json[0].feast, PATRON_TITLE, 'the OCA base keeps its own principal');
+  });
+
   it('INV-6d: a feast window keeps the day from the patron', () => {
     const { applyTemplePrincipal } = require('../../server-lib/sources/menaion-principal');
     const temple = { commemorationId: 2, naturalKey: '12-4/x' };

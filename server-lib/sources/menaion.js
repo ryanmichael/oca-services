@@ -180,14 +180,20 @@ function getMenaionRanked(month, day, opts = {}) {
  * Avoids loading full troparia/stichera text for every day in the view.
  *
  * Returns: { principal: string, commemorations: string[] } | null
+ *
+ * opts.temple (a parish's rubrics.temple): on the temple patron's own day the
+ * patron heads the list, by the same rule the services use
+ * (applyTemplePrincipal). Without it the day list headed Tyler's 12-04 with
+ * "Glorification of … Hotovitzky" — the DB's first row — while every service
+ * for that parish already led with St John of Damascus. Found 2026-12-03.
  */
-function getMenaionDayList(month, day) {
+function getMenaionDayList(month, day, opts = {}) {
   let db;
   try {
     db = openDb();
     if (!db) return null;
     const rows = db.prepare(`
-      SELECT c.title
+      SELECT c.id, c.title
       FROM commemorations c
       JOIN troparia t ON t.commemoration_id = c.id
       WHERE c.month = ? AND c.day = ? AND t.type = 'troparion'
@@ -196,6 +202,14 @@ function getMenaionDayList(month, day) {
       ORDER BY c.id
     `).all(month, day);
     if (rows.length === 0) return null;
+    if (opts.temple) {
+      const { applyTemplePrincipal } = require('./menaion-principal');
+      const head = applyTemplePrincipal(month, day, rows, rows[0], opts.temple);
+      if (head && head !== rows[0]) {
+        rows.splice(rows.indexOf(head), 1);
+        rows.unshift(head);
+      }
+    }
     return { principal: rows[0].title, commemorations: rows.map(r => r.title) };
   } catch { return null; }
   finally { db?.close(); }

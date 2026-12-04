@@ -290,13 +290,40 @@ function assembleLiturgy(calendarDay, liturgyFixed, sources, opts = {}) {
   //     labels (reference-only, full text already above). Sung as the clergy
   //     commune behind the curtain. With `liturgy.silentCommunionPrayers` the
   //     cues give way to the silent pre-Communion prayer instead.
-  blocks.push(..._litCommunionHymn(spec.communionHymn, spec, liturgyFixed, opts.rubrics || {}));
+  const communionHymnBlocks = _litCommunionHymn(spec.communionHymn, spec, liturgyFixed, opts.rubrics || {});
 
   // 28. Communion Prayer — 'In the fear of God...' + 'Blessed is He...' +
   //     'I believe, O Lord, and I confess...'. Order depends on the parish
   //     `confessFirst` rubric; Paschal-period renders only the prayer.
-  blocks.push(..._litCommunionPrayer(liturgyFixed,
-    { confessFirst, paschal: paschalCommunionOrder }));
+  const communionPrayerBlocks = _litCommunionPrayer(liturgyFixed,
+    { confessFirst, paschal: paschalCommunionOrder });
+
+  // Parish rubric `liturgy.communionHymnsAfterPrayer` (requires confessFirst):
+  // the faithful say "I believe, O Lord…" straight after the Koinonikon, and
+  // the wait while the clergy commune comes AFTER it — the hymns sung then
+  // and the silent prayer. St John of Damascus, Tyler (heard 2026-12-04).
+  // Shape: Communion Hymn (Koinonikon only) → Communion Prayer (the three
+  // prayers) → While the Clergy Commune → Communion of the Faithful, which
+  // opens with "In the fear of God…" / "Blessed is He…" — the call to approach
+  // is where the faithful's Communion starts. See
+  // features/communion-hymns-after-prayer.md.
+  const drawNearAt = communionPrayerBlocks.findIndex(b => b.id === 'pc-draw-near');
+  const hymnsAfterPrayer = confessFirst
+    && opts.rubrics?.liturgy?.communionHymnsAfterPrayer === true
+    && drawNearAt > 0;
+  if (hymnsAfterPrayer) {
+    const KOINONIKON = /^ch-(?:label|text|2-label|2-text)$/;
+    const WAIT_SECTION = 'While the Clergy Commune';
+    blocks.push(...communionHymnBlocks.filter(b => KOINONIKON.test(b.id)));
+    blocks.push(...communionPrayerBlocks.slice(0, drawNearAt));
+    blocks.push(...communionHymnBlocks.filter(b => !KOINONIKON.test(b.id))
+      .map(b => ({ ...b, section: WAIT_SECTION })));
+    blocks.push(...communionPrayerBlocks.slice(drawNearAt)
+      .map(b => ({ ...b, section: 'Communion of the Faithful' })));
+  } else {
+    blocks.push(...communionHymnBlocks);
+    blocks.push(...communionPrayerBlocks);
+  }
 
   // 28b. Communion of the Faithful — Body of Christ + procession rubric.
   blocks.push(..._litCommunionOfFaithful(spec, liturgyFixed, paschalCommunionOrder));

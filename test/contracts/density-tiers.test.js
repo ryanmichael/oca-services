@@ -189,6 +189,30 @@ describe('density tiers', () => {
       'these litany clergy texts print at body size instead of `compact`');
   });
 
+  // Heard at St John's 2026-12-04: the litany before the Lord's Prayer
+  // printed at full hymn size, because it sat in a section named "The Lord's
+  // Prayer" and the litany rule keys on the section name. By POSITION: every
+  // deacon petition and choir answer between the end of the Anaphora and the
+  // Our Father (said by `all`) — whatever its section is called — is stepped
+  // down. The priest's exclamation that introduces the Our Father is not a
+  // petition and is left out of the window.
+  it('INV-5b — the litany before the Lord\'s Prayer is stepped down like every litany', async () => {
+    for (const date of ['2026-12-04', '2026-12-06']) {
+      const bl = await blocks(`/api/liturgy?date=${date}&pronoun=tt${TYLER}`);
+      const ourFather = bl.findIndex(b => b.speaker === 'all' && /^Our Father/.test(b.text || ''));
+      const anaphoraEnd = bl.map(b => /anaphora|hymn to the theotokos/i.test(b.section || '')).lastIndexOf(true);
+      assert.ok(anaphoraEnd >= 0 && ourFather > anaphoraEnd, `${date}: anchors found`);
+      const window = bl.slice(anaphoraEnd + 1, ourFather);
+      const petitions = window.filter(b => b.type === 'prayer' && b.speaker === 'deacon');
+      const answers   = window.filter(b => b.type === 'response' && b.speaker === 'choir');
+      assert.ok(petitions.length >= 8, `${date}: the litany is there (${petitions.length} petitions)`);
+      assert.deepEqual(petitions.filter(b => b.density !== 'compact').map(b => b.id), [],
+        `${date}: petitions print at body size`);
+      assert.deepEqual(answers.filter(b => b.density !== 'cue').map(b => b.id), [],
+        `${date}: answers print at body size`);
+    }
+  });
+
   it('INV-6 — the psalmody read to the congregation carries `compact`', async () => {
     const bl = await blocks(`/api/service?date=2026-10-31&pronoun=tt${TYLER}`);
     for (const id of ['ps103-intro', 'ps103-body', 'ps140', 'ps141']) {

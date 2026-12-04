@@ -79,6 +79,10 @@ function legacyBuildRubrics(row, picks = {}) {
     r.liturgy = { ...(r.liturgy || {}), silentCommunionPrayers: true };
   if (picked('silentCommunionPrayersInAppendix') && coerce(picks.silentCommunionPrayersInAppendix, 'boolean') === true)
     r.liturgy = { ...(r.liturgy || {}), silentCommunionPrayersInAppendix: true };
+  // features/communion-hymns-after-prayer.md — the wait while the clergy commune
+  // follows the Communion Prayer (assemblers/liturgy.js).
+  if (picked('communionHymnsAfterPrayer') && coerce(picks.communionHymnsAfterPrayer, 'boolean') === true)
+    r.liturgy = { ...(r.liturgy || {}), communionHymnsAfterPrayer: true };
   if (picked('sungVenerationEnding') && coerce(picks.sungVenerationEnding, 'boolean') === true)
     r.liturgy = { ...(r.liturgy || {}), sungVenerationEnding: true };
   // features/beatitudes-print-cues.md — assemblers/liturgy-parts/antiphons.js.

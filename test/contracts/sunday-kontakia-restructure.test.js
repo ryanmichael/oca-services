@@ -108,14 +108,22 @@ describe('Feature contract: Sunday Kontakia Restructure', () => {
     assert.ok(theoLabelIdx >  nowIdx, `Kontakion-Theotokion (${theoLabelIdx}) must follow Now (${nowIdx})`);
   });
 
-  it('INV-3: weekday Liturgy — Sunday restructure does not apply; no Kontakion-Theotokion', async () => {
-    // 2026-06-22 — Monday, Hieromartyr Eusebius.
+  // Until 2026-12-04 this pinned "weekdays are left unchanged" — bare
+  // kontakia, no Glory/Now, no Theotokion. St John's 12-04 Liturgy showed that
+  // was wrong; weekdays now get their own shape
+  // (features/weekday-kontakia-glory-now.md). What stays Sunday-only is the
+  // Resurrection kontakion.
+  it('INV-3: weekday Liturgy — no Resurrection kontakion; the weekday shape closes with the Theotokion at "Now"', async () => {
+    // 2026-06-22 — Monday, Hieromartyr Eusebius (after the Pentecostarion).
     const { json } = await get('/api/liturgy?date=2026-06-22');
     const ks = kontakiaBlocks(json);
 
-    const theoBlock = ks.find(b => /Kontakion-Theotokion/i.test(b.text || ''));
-    assert.equal(theoBlock, undefined,
-      `Kontakion-Theotokion must not appear on weekday Liturgy; found: ${theoBlock?.text || ''}`);
+    assert.equal(ks.find(b => /Resurrection/i.test(b.text || '')), undefined,
+      'the Resurrection kontakion is Sunday-only');
+    const theoLabelIdx = ks.findIndex(b => /Kontakion-Theotokion/i.test(b.text || ''));
+    const nowIdx = ks.findIndex(b => b.type === 'doxology' && /^Now and ever/i.test(b.text || ''));
+    assert.ok(nowIdx >= 0 && theoLabelIdx === nowIdx + 1,
+      `the Kontakion-Theotokion (${theoLabelIdx}) is announced right after "Now and ever" (${nowIdx})`);
   });
 
   it('INV-4: feastOnly Sunday (Great Feast) — restructure skipped; no Kontakion-Theotokion', async () => {

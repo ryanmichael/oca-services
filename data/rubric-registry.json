@@ -50,7 +50,7 @@
     },
     "includeSecondKoinonikon": {
       "label": "Second communion verse",
-      "description": "Three states, not two. The default sings a polyeleos saint's own Communion Verse \u2014 OCA practice \u2014 while leaving a cocelebrated feast's extra verse off. Turning it OFF suppresses the saint's verse too.",
+      "description": "Three states, not two. The default sings a polyeleos saint's own Communion Verse — OCA practice — while leaving a cocelebrated feast's extra verse off. Turning it OFF suppresses the saint's verse too.",
       "namespace": "readings.includeSecondKoinonikon",
       "type": "boolean",
       "default": false,
@@ -236,6 +236,16 @@
       "label": "Print the silent pre-Communion prayer at the back",
       "description": "Requires silentCommunionPrayers. In print (the booklet and the Parish Book) the prayer of St. John Chrysostom moves to an appendix at the back of the book, and the Communion Hymn section prints a note pointing to it (with the page number where the book prints them). On screen the prayer stays where it is.",
       "namespace": "liturgy.silentCommunionPrayersInAppendix",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "liturgy"
+      ]
+    },
+    "communionHymnsAfterPrayer": {
+      "label": "Hymns while the clergy commune come after the Communion Prayer",
+      "description": "Requires confessFirst. The faithful say “I believe, O Lord…” straight after the Communion Hymn; the hymns sung while the clergy commune (and the silent pre-Communion prayer) follow it, and “In the fear of God…” opens the Communion of the Faithful. Not applied in the Paschal period, which has its own order.",
+      "namespace": "liturgy.communionHymnsAfterPrayer",
       "type": "boolean",
       "default": false,
       "appliesTo": [

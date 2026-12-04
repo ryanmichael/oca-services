@@ -239,9 +239,13 @@ describe('Feature contract: Patron of Temple', () => {
     const kont = hymnBlocksIn(json.blocks, 'Kontakia');
     assert.equal(trop.length, 1, 'one troparion: the patron\'s');
     assert.match(trop[0].text, JOHN_TROPARION);
-    assert.equal(kont.length, 1, 'one kontakion: the patron\'s (weekday — it used to be lost)');
-    assert.match(kont[0].text, /hymnographer, John/);
-    for (const b of [...trop, ...kont]) assert.doesNotMatch(b.text, OTHER_SAINTS);
+    // Since 2026-12-04 a weekday closes with "Now and ever…" + the
+    // Kontakion-Theotokion (features/weekday-kontakia-glory-now.md); it is not
+    // another saint's kontakion, so it is set aside here.
+    const saintKont = kont.filter(b => !/Protect(ion|ress) of Christians/i.test(b.text));
+    assert.equal(saintKont.length, 1, 'one saint\'s kontakion: the patron\'s (weekday — it used to be lost)');
+    assert.match(saintKont[0].text, /hymnographer, John/);
+    for (const b of [...trop, ...saintKont]) assert.doesNotMatch(b.text, OTHER_SAINTS);
   });
 
   it('INV-6c: patron-day logic is parish-only — the OCA base keeps its own principal', async () => {
@@ -291,13 +295,17 @@ describe('Feature contract: Patron of Temple', () => {
     const prok = hymnBlocksIn(json.blocks, 'Prokeimenon');
     assert.equal(prok[0]?.tone, 4);
     assert.match(prok[0]?.text || '', /^God is wondrous in His saints/);
-    const comm = hymnBlocksIn(json.blocks, 'Communion Hymn').map(b => b.text);
+    // The hymns sung while the clergy commune follow the Communion Prayer at
+    // Tyler since 2026-12-04, in their own section
+    // (features/communion-hymns-after-prayer.md).
+    const commHymns = (bl) => [...hymnBlocksIn(bl, 'Communion Hymn'), ...hymnBlocksIn(bl, 'While the Clergy Commune')];
+    const comm = commHymns(json.blocks).map(b => b.text);
     assert.match(comm[0] || '', /^Rejoice in the Lord, O you righteous/);
     assert.equal(comm.filter(t => /^O most blessed God-bearer John,/.test(t)).length, 2, 'first sticheron twice');
     assert.ok(!comm.some(t => /^Rejoice, Isaiah/.test(t)), 'the Nativity-Fast set yields on the patronal day');
     // ...and only that day: the narrowest range wins, the season still holds around it.
     const next = await get(`/api/liturgy?date=2026-12-06&translation=${TYLER}`);
-    assert.ok(hymnBlocksIn(next.json.blocks, 'Communion Hymn').some(b => /^Rejoice, Isaiah/.test(b.text)),
+    assert.ok(commHymns(next.json.blocks).some(b => /^Rejoice, Isaiah/.test(b.text)),
       '12-06 keeps the Nativity-Fast stichera');
   });
 

@@ -164,8 +164,10 @@ still 12 sheets. The prayer keeps `density: 'fine'`.
   silent-prayer block.
 - **INV-2** — on for Tyler the prayer appears and **every `ch-cycle-*` cue
   rubric is gone**. It replaces, never accompanies.
-- **INV-3** — position: the prayer sits inside Communion Hymn, *after* the
-  koinonikon hymns, and the section still precedes Communion Prayer.
+- **INV-3** — position: the prayer comes *after* the koinonikon. At Tyler
+  (`liturgy.communionHymnsAfterPrayer`, 2026-12-04) it sits in "While the
+  Clergy Commune": after "I believe, O Lord…" and before "In the fear of God…".
+  See features/communion-hymns-after-prayer.md.
 - **INV-4** — the prayer is spoken by `all` and is immediately preceded by a
   rubric that says it is prayed **silently**.
 - **INV-5** — all ten paragraphs survive, first and last anchored.
@@ -179,12 +181,13 @@ still 12 sheets. The prayer keeps `density: 'fine'`.
 - **INV-10** — the block carries `density: 'fine'`, both renderers stamp the
   class, and `.prayer.fine` is styled smaller than `.prayer.compact`.
 - **INV-12** — with the appendix rubric on, the API order is unchanged: the
-  prayer is still in Communion Hymn immediately before Communion Prayer; the
-  pointer and the prayer name the same appendix.
+  prayer stays in service order (Tyler: in the wait, immediately before "In the
+  fear of God…"); the pointer and the prayer name the same appendix.
 - **INV-13** — print render: the prayer appears once, inside the appendix,
-  which is the last section; the pointer sits in Communion Hymn, before
-  Communion Prayer.
-- **INV-14** — screen render: the prayer is inline and there is no pointer.
+  which is the last section; the pointer sits where the prayer was (Tyler:
+  after the Communion Prayer, before the Communion of the Faithful).
+- **INV-14** — screen render: the prayer is inline (Tyler: in the wait) and
+  there is no pointer.
 - **INV-15** — with the appendix rubric off, no block carries a print hint;
   on, the same ids and texts in the same order.
 - **INV-16** — the static renderer wraps the prayer for `printBooklet()` and

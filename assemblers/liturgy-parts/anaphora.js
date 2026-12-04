@@ -118,26 +118,34 @@ function _litAnaphora(isBasil, f, megalynarionSpec) {
   return blocks;
 }
 
+// The litany is its own section, "Litany before the Lord's Prayer", so the
+// litany type size reaches it: normalizeDensity (assemblers/index.js) steps
+// down every section whose name says litany, and under "The Lord's Prayer"
+// these petitions printed at full hymn size (heard at St John of Damascus,
+// Tyler, 2026-12-04). The priest's "And make us worthy…" introduces the Our
+// Father, so it opens "The Lord's Prayer". Block ids are unchanged.
+const LITANY_SECTION = 'Litany before the Lord\'s Prayer';
+
 function _litLordsPrayer(isBasil, f) {
   const section = 'The Lord\'s Prayer';
   const lit = mustGet(f, 'litany-lords-prayer', { scope: section });
   const lp  = mustGet(f, 'lords-prayer', { scope: section });
   if (!lit || !lp) return [];
   const blocks = [
-    makeBlock('lp-opening',  section, 'prayer',   'deacon', lit.opening),
-    makeBlock('lp-response', section, 'response', 'choir',  lit.response),
+    makeBlock('lp-opening',  LITANY_SECTION, 'prayer',   'deacon', lit.opening),
+    makeBlock('lp-response', LITANY_SECTION, 'response', 'choir',  lit.response),
   ];
   (lit.petitions || []).forEach((p, i) => {
     const isAskPetition = p.includes('ask of the Lord') || p.includes('let us ask');
     const resp = isAskPetition
       ? (lit.petitionResponse || 'Grant this, O Lord.')
       : 'Lord, have mercy.';
-    blocks.push(makeBlock(`lp-p${i}`, section, 'prayer', 'deacon', p));
-    blocks.push(makeBlock(`lp-pr${i}`, section, 'response', 'choir', resp));
+    blocks.push(makeBlock(`lp-p${i}`, LITANY_SECTION, 'prayer', 'deacon', p));
+    blocks.push(makeBlock(`lp-pr${i}`, LITANY_SECTION, 'response', 'choir', resp));
   });
   blocks.push(
-    makeBlock('lp-comm',      section, 'prayer',   'deacon', lit.commemoration),
-    makeBlock('lp-comm-resp', section, 'response', 'choir',  lit.commemorationResponse),
+    makeBlock('lp-comm',      LITANY_SECTION, 'prayer',   'deacon', lit.commemoration),
+    makeBlock('lp-comm-resp', LITANY_SECTION, 'response', 'choir',  lit.commemorationResponse),
     makeBlock('lp-excl',      section, 'prayer',   'priest',
       isBasil ? lit['exclamation-basil'] : lit['exclamation-chrysostom']),
     makeBlock('lords-prayer', section, 'prayer',   'all',    lp.text),

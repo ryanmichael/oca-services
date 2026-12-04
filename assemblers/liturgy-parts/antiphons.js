@@ -129,7 +129,14 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
   if (!beatitudesSpec || !beatitudesSpec.troparia || beatitudesSpec.troparia.length === 0) {
     blocks.push(makeBlock('beat-rubric', section, 'rubric', null,
       'Beatitudes troparia for this day are not yet in the system. Verses continue without interspersed troparia.'));
-    verses.slice(1).forEach((v, i) =>
+    // The ten Beatitudes only, ending at "Rejoice, and be glad…". The
+    // "Glory…" and "Now and ever…" stichoi (verses[11], verses[12]) exist to
+    // carry the last two troparia — the hymn to the Trinity and the Theotokion
+    // — so with no troparia inserted they are not sung: the Beatitudes are
+    // sung straight through and end at "Rejoice" (Royster, The Third Antiphon;
+    // heard at St John of Damascus, Tyler, 2026-12-04, where the Glory/Now came
+    // among the kontakia instead). Same 1..10 slice as the troparia path below.
+    verses.slice(1, 11).forEach((v, i) =>
       blocks.push(makeBlock(`beat-v${i + 1}`, section, 'verse', 'choir', v)));
     return blocks;
   }

@@ -65,6 +65,13 @@ async function blocks(url) {
   return r.json.blocks || [];
 }
 const inSection = (bl, section) => bl.filter(b => b.section === section);
+// Since 2026-12-04 Tyler sings the wait AFTER the Communion Prayer, in its own
+// section (`liturgy.communionHymnsAfterPrayer`,
+// features/communion-hymns-after-prayer.md). What these invariants pin about
+// the prayer — it replaces the cues, follows the koinonikon, is said silently,
+// prints at the back — holds in either section.
+const WAIT = 'While the Clergy Commune';
+const inCommunionTime = (bl) => bl.filter(b => b.section === 'Communion Hymn' || b.section === WAIT);
 
 describe('silent pre-Communion prayer', () => {
   it('INV-1 — off by default: the OCA base keeps its choir cues and prints no prayer', async () => {
@@ -79,32 +86,31 @@ describe('silent pre-Communion prayer', () => {
   });
 
   it('INV-2 — on for Tyler the prayer REPLACES the cues, never accompanies them', async () => {
-    const ch = inSection(await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`), 'Communion Hymn');
+    const ch = inCommunionTime(await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`));
     assert.ok(ch.some(b => b.id === SILENT), 'the prayer should be present');
     const cues = ch.filter(b => /^ch-cycle-/.test(b.id)).map(b => b.id);
     assert.deepEqual(cues, [],
       `every cue rubric must be gone, found: ${cues.join(', ')}`);
   });
 
-  it('INV-3 — it sits in Communion Hymn after the koinonikon, and before Communion Prayer', async () => {
+  it('INV-3 — it follows the koinonikon; at Tyler it fills the wait between "I believe…" and "In the fear of God…"', async () => {
     const bl = await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`);
     const idx = id => bl.findIndex(b => b.id === id);
     const prayerAt = idx(SILENT);
     assert.ok(prayerAt > -1, 'prayer block present');
-    assert.equal(bl[prayerAt].section, 'Communion Hymn', 'section');
+    assert.equal(bl[prayerAt].section, WAIT, 'section');
 
-    // After every koinonikon hymn of the section, not interleaved with them.
+    // After the koinonikon, not interleaved with it.
     const koinonika = inSection(bl, 'Communion Hymn')
       .filter(b => b.type === 'hymn').map(b => idx(b.id));
     assert.ok(koinonika.length > 0, 'at least one koinonikon');
     assert.ok(Math.max(...koinonika) < prayerAt,
       'the prayer must follow the koinonikon, not precede it');
 
-    // The section as a whole still precedes the call to the chalice.
-    const firstCommunionPrayer = bl.findIndex(b => b.section === 'Communion Prayer');
-    assert.ok(firstCommunionPrayer > -1, 'Communion Prayer section present');
-    assert.ok(prayerAt < firstCommunionPrayer,
-      'Communion Hymn must still come before Communion Prayer');
+    // The wait comes after the prayers said aloud and before the call to the chalice.
+    const lastAloud = bl.map(b => b.section === 'Communion Prayer').lastIndexOf(true);
+    assert.ok(lastAloud > -1 && lastAloud < prayerAt, 'after "I believe, O Lord…"');
+    assert.ok(prayerAt < idx('pc-draw-near'), 'before "In the fear of God…"');
   });
 
   it('INV-4 — prayed by all, and the rubric immediately before it says silently', async () => {
@@ -117,7 +123,7 @@ describe('silent pre-Communion prayer', () => {
     // test pins the POSITION of the "silently" rubric rather than merely that
     // one exists somewhere in the section.
     const preceding = bl.slice(0, at).reverse()
-      .filter(b => b.section === 'Communion Hymn' && b.type === 'rubric')
+      .filter(b => b.section === bl[at].section && b.type === 'rubric')
       .slice(0, 2).map(b => b.text);
     assert.ok(preceding.some(t => /\bsilent/i.test(t)),
       `a rubric just before the prayer must say it is prayed silently, saw: ${JSON.stringify(preceding)}`);
@@ -129,7 +135,7 @@ describe('silent pre-Communion prayer', () => {
     const bl = await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`);
     const at = bl.findIndex(b => b.id === SILENT);
     const instruction = bl.slice(0, at).reverse()
-      .filter(b => b.section === 'Communion Hymn' && b.type === 'rubric')
+      .filter(b => b.section === bl[at].section && b.type === 'rubric')
       .slice(0, 2).map(b => b.text).join(' ');
     assert.match(instruction, /\bwait\b/i,
       `the rubric must say there is a wait, saw: ${JSON.stringify(instruction)}`);
@@ -202,7 +208,7 @@ describe('silent pre-Communion prayer', () => {
   it('INV-11 — Nativity-Fast pre-communion hymns: St John sings them, before the silent prayer; nobody else, and not outside the fast', async () => {
     // variable-sources/seasonal-communion-hymns.json (empty base) + the Tyler
     // overlay, from the Liturgy packet 11.29.26 pp.9-11. Added 2026-11-25.
-    const ch = (blocks) => (blocks || []).filter(b => b.section === 'Communion Hymn');
+    const ch = (blocks) => inCommunionTime(blocks || []);
     const tyler = ch((await get('/api/liturgy?date=2026-11-29&translation=st-john-damascus-tyler')).json.blocks);
     const season = tyler.filter(b => /^ch-season-\d+$/.test(b.id));
     assert.equal(season.length, 7, 'all seven forefeast stichera as the packet prints them');
@@ -236,8 +242,8 @@ describe('silent pre-Communion prayer', () => {
   it('INV-12 — the API order is unchanged; only print hints are added', async () => {
     const bl = await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`);
     const i = bl.findIndex(b => b.id === SILENT);
-    assert.equal(bl[i].section, 'Communion Hymn', 'still in the Communion Hymn in service order');
-    assert.equal(bl[i + 1].section, 'Communion Prayer', 'still immediately before the Communion Prayer');
+    assert.equal(bl[i].section, WAIT, 'in the wait, in service order');
+    assert.equal(bl[i + 1].id, 'pc-draw-near', 'immediately before "In the fear of God…"');
     const rubric = bl.find(b => b.id === 'ch-silent-rubric');
     assert.ok(rubric.print && rubric.print.pointer, 'the rubric carries the print pointer');
     assert.equal(bl[i].print.appendix, rubric.print.appendix, 'prayer and pointer name the same appendix');
@@ -256,11 +262,11 @@ describe('silent pre-Communion prayer', () => {
     // Every other section ends before the appendix starts: nothing after it.
     assert.equal(html.slice(appendixAt + 1).indexOf('<div class="svc-sec"'), -1,
       'the appendix is the last section');
-    // The pointer is where the prayer was: after the koinonikon, before the
-    // Communion Prayer heading.
+    // The pointer is where the prayer was: in the wait, after the Communion
+    // Prayer, before the Communion of the Faithful.
     const pointerAt = html.indexOf('print-pointer');
-    assert.ok(pointerAt > html.indexOf('COMMUNION HYMN') && pointerAt < html.indexOf('COMMUNION PRAYER'),
-      'the pointer replaces the prayer in the Communion Hymn');
+    assert.ok(pointerAt > html.indexOf('COMMUNION PRAYER') && pointerAt < html.indexOf('COMMUNION OF THE FAITHFUL'),
+      'the pointer replaces the prayer in the wait');
     assert.match(html.slice(pointerAt, pointerAt + 400), /back of this book/);
   });
 
@@ -268,7 +274,8 @@ describe('silent pre-Communion prayer', () => {
     const bl = await blocks(`/api/liturgy?date=${DATE}&pronoun=tt${TYLER}`);
     const html = panel()(bl, {});
     assert.equal(count(html, OPENING), 1);
-    assert.ok(html.indexOf(OPENING) < html.indexOf('COMMUNION PRAYER'), 'inline, before the Communion Prayer');
+    assert.ok(html.indexOf(OPENING) > html.indexOf('COMMUNION PRAYER')
+      && html.indexOf(OPENING) < html.indexOf('COMMUNION OF THE FAITHFUL'), 'inline, in the wait');
     assert.equal(count(html, 'print-pointer') + count(html, 'print-appendix'), 0);
   });
 

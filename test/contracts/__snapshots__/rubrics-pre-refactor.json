@@ -26,6 +26,7 @@
       "prayersOfThanksgiving": true,
       "silentCommunionPrayers": true,
       "silentCommunionPrayersInAppendix": true,
+      "communionHymnsAfterPrayer": true,
       "sungVenerationEnding": true
     },
     "aposticha": {

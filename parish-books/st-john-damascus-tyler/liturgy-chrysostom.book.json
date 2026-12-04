@@ -7,7 +7,7 @@
   "translation": "st-john-damascus-tyler"
  },
  "builtFrom": {
-  "commit": "4dd388e",
+  "commit": "76cf699",
   "sampleYears": [
    2026,
    2027,
@@ -252,12 +252,12 @@
   "pc-elevation-d",
   "pc-elevation-p",
   "pc-elevation-r",
-  "ch-silent-rubric",
-  "ch-silent-chrysostom-roof-label",
-  "ch-silent-chrysostom-roof",
   "pc-prayer-1",
   "pc-prayer-2",
   "pc-prayer-3",
+  "ch-silent-rubric",
+  "ch-silent-chrysostom-roof-label",
+  "ch-silent-chrysostom-roof",
   "pc-draw-near",
   "pc-blessed",
   "cof-rubric",
@@ -515,30 +515,30 @@
   "{\"id\":\"interc-resp\",\"section\":\"Anaphora\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Amen.\"}",
   "{\"id\":\"anaphora-blessing\",\"section\":\"Anaphora\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"And may the mercies of our great God and Savior Jesus Christ be with all of you.\"}",
   "{\"id\":\"anaphora-blessing-r\",\"section\":\"Anaphora\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"And with thy spirit.\"}",
-  "{\"id\":\"lp-opening\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Having remembered all the saints, again and again in peace, let us pray to the Lord.\"}",
-  "{\"id\":\"lp-response\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\"}",
-  "{\"id\":\"lp-p0\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"For the precious Gifts offered and sanctified, let us pray to the Lord.\"}",
-  "{\"id\":\"lp-pr0\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\"}",
-  "{\"id\":\"lp-p1\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That our God, Who loveth mankind, receiving them upon His holy, heavenly, and ideal altar as a sweet spiritual fragrance, will send down upon us in return His divine grace and the gift of the Holy Spirit, let us pray to the Lord.\"}",
-  "{\"id\":\"lp-pr1\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\"}",
-  "{\"id\":\"lp-p2\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"For our deliverance from all affliction, wrath, danger, and necessity, let us pray to the Lord.\"}",
-  "{\"id\":\"lp-pr2\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\"}",
-  "{\"id\":\"lp-p3\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Help us, save us, have mercy on us, and keep us, O God, by Thy grace.\"}",
-  "{\"id\":\"lp-pr3\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\"}",
-  "{\"id\":\"lp-p4\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That the whole day may be perfect, holy, peaceful, and sinless, let us ask of the Lord.\"}",
-  "{\"id\":\"lp-pr4\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-p5\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord.\"}",
-  "{\"id\":\"lp-pr5\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-p6\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Pardon and remission of our sins and transgressions, let us ask of the Lord.\"}",
-  "{\"id\":\"lp-pr6\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-p7\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"All things that are good and profitable for our souls, and peace for the world, let us ask of the Lord.\"}",
-  "{\"id\":\"lp-pr7\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-p8\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That we may complete the remaining time of our life in peace and repentance, let us ask of the Lord.\"}",
-  "{\"id\":\"lp-pr8\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-p9\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"A Christian ending to our life: painless, blameless, and peaceful; and a good defense before the dread judgment seat of Christ, let us ask.\"}",
-  "{\"id\":\"lp-pr9\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\"}",
-  "{\"id\":\"lp-comm\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Having asked for the unity of the faith and the communion of the Holy Spirit, let us commend ourselves and each other and all our life unto Christ our God.\"}",
-  "{\"id\":\"lp-comm-resp\",\"section\":\"The Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"To Thee, O Lord.\"}",
+  "{\"id\":\"lp-opening\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Having remembered all the saints, again and again in peace, let us pray to the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-response\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p0\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"For the precious Gifts offered and sanctified, let us pray to the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr0\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p1\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That our God, Who loveth mankind, receiving them upon His holy, heavenly, and ideal altar as a sweet spiritual fragrance, will send down upon us in return His divine grace and the gift of the Holy Spirit, let us pray to the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr1\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p2\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"For our deliverance from all affliction, wrath, danger, and necessity, let us pray to the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr2\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p3\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Help us, save us, have mercy on us, and keep us, O God, by Thy grace.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr3\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Lord, have mercy.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p4\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That the whole day may be perfect, holy, peaceful, and sinless, let us ask of the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr4\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p5\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr5\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p6\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Pardon and remission of our sins and transgressions, let us ask of the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr6\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p7\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"All things that are good and profitable for our souls, and peace for the world, let us ask of the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr7\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p8\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"That we may complete the remaining time of our life in peace and repentance, let us ask of the Lord.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr8\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-p9\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"A Christian ending to our life: painless, blameless, and peaceful; and a good defense before the dread judgment seat of Christ, let us ask.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-pr9\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Grant this, O Lord.\",\"density\":\"cue\"}",
+  "{\"id\":\"lp-comm\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Having asked for the unity of the faith and the communion of the Holy Spirit, let us commend ourselves and each other and all our life unto Christ our God.\",\"density\":\"compact\"}",
+  "{\"id\":\"lp-comm-resp\",\"section\":\"Litany before the Lord's Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"To Thee, O Lord.\",\"density\":\"cue\"}",
   "{\"id\":\"lp-excl\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"And make us worthy, O Master, that with boldness and without condemnation, we may dare to call on Thee, the heavenly God, as Father, and to say:\"}",
   "{\"id\":\"lords-prayer\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"Our Father, Who art in heaven, hallowed be Thy Name. Thy Kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one.\"}",
   "{\"id\":\"lp-doxology\",\"section\":\"The Lord's Prayer\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"For Thine is the Kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now and ever, and unto ages of ages.\"}",
@@ -551,14 +551,14 @@
   "{\"id\":\"pc-elevation-d\",\"section\":\"Pre-Communion\",\"type\":\"prayer\",\"speaker\":\"deacon\",\"text\":\"Let us attend.\"}",
   "{\"id\":\"pc-elevation-p\",\"section\":\"Pre-Communion\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"The holy Things are for the holy!\"}",
   "{\"id\":\"pc-elevation-r\",\"section\":\"Pre-Communion\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"One is holy, one is Lord, Jesus Christ, to the glory of God the Father. Amen.\"}",
-  "{\"id\":\"ch-silent-rubric\",\"section\":\"Communion Hymn\",\"type\":\"rubric\",\"text\":\"While the clergy commune there is a wait of several minutes. The faithful may pray silently, saying this quietly to themselves:\",\"print\":{\"pointer\":\"While the clergy commune there is a wait of several minutes. The faithful may pray silently the Prayer of St. John Chrysostom, found at the back of this book\",\"appendix\":\"Prayers Before Holy Communion\"}}",
-  "{\"id\":\"ch-silent-chrysostom-roof-label\",\"section\":\"Communion Hymn\",\"type\":\"rubric\",\"text\":\"Prayer of St. John Chrysostom:\",\"print\":{\"appendix\":\"Prayers Before Holy Communion\"}}",
-  "{\"id\":\"ch-silent-chrysostom-roof\",\"section\":\"Communion Hymn\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"O Lord my God, I know that I am not worthy nor sufficiently pleasing that Thou shouldst come under the roof of the house of my soul for it is entirely desolate and fallen in ruin and Thou wilt not find in me a place worthy to lay Thy head. But as Thou didst humble Thyself from on high for our sake, so now humble Thyself to my lowliness.\\n\\nAs Thou didst deign to lie in a cavern, in a manger of dumb beasts, so now deign to enter in to the manger of my beastly soul, and into my soiled body.\\n\\nAnd as Thou didst not disdain to enter and to eat with sinners in the house of Simon the leper, so now be pleased to enter into the house of my soul, humble and leprous and sinful.\\n\\nAnd as Thou didst not cast out the prostitute, the sinful woman who came to touch Thee, so have compassion on me a sinner who comes to touch Thee.\\n\\nAnd as Thou didst not abhor the kiss of her sin-stained and unclean mouth, do not abhor my mouth, worse stained and more unclean than hers, nor my stained and shamed and unclean lips, nor my still more impure tongue.\\n\\nBut let the fiery coal of Thy most pure Body and Thy most precious Blood bring me sanctification, enlightenment and strengthening of my lowly soul and body, relief from the burden of my many transgressions, protection against every action of the devil, repulsion and victory over my wicked and evil habits, mortification of my passions, accomplishment of Thy commandments, increase of Thy divine grace, and inheritance of Thy kingdom.\\n\\nFor I do not come to Thee in presumption, O Christ my God, but made bold by Thine unspeakable goodness, lest I stray far away from Thy flock, O Master, and become caught by the wolf of souls.\\n\\nTherefore I pray Thee, O Master, for Thou alone art holy, sanctify my soul and body, my mind and heart, my muscles and bones. Renew me entirely. Implant Thy fear in my fleshly members and let Thy sanctification never be removed from me.\\n\\nBe my helper and defender, guide my life in peace and make me worthy to stand at Thy right hand with all Thy saints.\\n\\nBy the prayers and supplications of Thy most pure Mother, of Thy spiritual servants, the most pure angelic powers, and of all the saints who from all ages have been well-pleasing to Thee. Amen.\",\"density\":\"fine\",\"print\":{\"appendix\":\"Prayers Before Holy Communion\"}}",
   "{\"id\":\"pc-prayer-1\",\"section\":\"Communion Prayer\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"I believe, O Lord, and I confess that Thou art truly the Christ, the Son of the living God, who didst come into the world to save sinners, of whom I am first. And I believe that this is thine own immaculate Body, and that this is thine own precious Blood. Wherefore, I pray thee, have mercy on me, and pardon my trespasses, voluntary and involuntary, in word or in deed, in knowledge and in ignorance, and make me worthy without condemnation to partake of thine immaculate Mysteries, unto forgiveness of sins and unto life eternal.\"}",
   "{\"id\":\"pc-prayer-2\",\"section\":\"Communion Prayer\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"Of thy mystical Supper, O Son of God, accept me today as a communicant, for I will not speak of Thy Mystery to thine enemies, neither will I give thee a kiss as did Judas, but like the thief will I confess thee: Remember me, O Lord, in thy kingdom.\"}",
   "{\"id\":\"pc-prayer-3\",\"section\":\"Communion Prayer\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"Not unto judgment nor unto condemnation be my partaking of thy holy Mysteries, O Lord, but unto healing of soul and body. Amen.\"}",
-  "{\"id\":\"pc-draw-near\",\"section\":\"Communion Prayer\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"In the fear of God and with faith, draw near!\"}",
-  "{\"id\":\"pc-blessed\",\"section\":\"Communion Prayer\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Blessed is He that comes in the Name of the Lord; God is the Lord and has revealed Himself unto us!\"}",
+  "{\"id\":\"ch-silent-rubric\",\"section\":\"While the Clergy Commune\",\"type\":\"rubric\",\"text\":\"While the clergy commune there is a wait of several minutes. The faithful may pray silently, saying this quietly to themselves:\",\"print\":{\"pointer\":\"While the clergy commune there is a wait of several minutes. The faithful may pray silently the Prayer of St. John Chrysostom, found at the back of this book\",\"appendix\":\"Prayers Before Holy Communion\"}}",
+  "{\"id\":\"ch-silent-chrysostom-roof-label\",\"section\":\"While the Clergy Commune\",\"type\":\"rubric\",\"text\":\"Prayer of St. John Chrysostom:\",\"print\":{\"appendix\":\"Prayers Before Holy Communion\"}}",
+  "{\"id\":\"ch-silent-chrysostom-roof\",\"section\":\"While the Clergy Commune\",\"type\":\"prayer\",\"speaker\":\"all\",\"text\":\"O Lord my God, I know that I am not worthy nor sufficiently pleasing that Thou shouldst come under the roof of the house of my soul for it is entirely desolate and fallen in ruin and Thou wilt not find in me a place worthy to lay Thy head. But as Thou didst humble Thyself from on high for our sake, so now humble Thyself to my lowliness.\\n\\nAs Thou didst deign to lie in a cavern, in a manger of dumb beasts, so now deign to enter in to the manger of my beastly soul, and into my soiled body.\\n\\nAnd as Thou didst not disdain to enter and to eat with sinners in the house of Simon the leper, so now be pleased to enter into the house of my soul, humble and leprous and sinful.\\n\\nAnd as Thou didst not cast out the prostitute, the sinful woman who came to touch Thee, so have compassion on me a sinner who comes to touch Thee.\\n\\nAnd as Thou didst not abhor the kiss of her sin-stained and unclean mouth, do not abhor my mouth, worse stained and more unclean than hers, nor my stained and shamed and unclean lips, nor my still more impure tongue.\\n\\nBut let the fiery coal of Thy most pure Body and Thy most precious Blood bring me sanctification, enlightenment and strengthening of my lowly soul and body, relief from the burden of my many transgressions, protection against every action of the devil, repulsion and victory over my wicked and evil habits, mortification of my passions, accomplishment of Thy commandments, increase of Thy divine grace, and inheritance of Thy kingdom.\\n\\nFor I do not come to Thee in presumption, O Christ my God, but made bold by Thine unspeakable goodness, lest I stray far away from Thy flock, O Master, and become caught by the wolf of souls.\\n\\nTherefore I pray Thee, O Master, for Thou alone art holy, sanctify my soul and body, my mind and heart, my muscles and bones. Renew me entirely. Implant Thy fear in my fleshly members and let Thy sanctification never be removed from me.\\n\\nBe my helper and defender, guide my life in peace and make me worthy to stand at Thy right hand with all Thy saints.\\n\\nBy the prayers and supplications of Thy most pure Mother, of Thy spiritual servants, the most pure angelic powers, and of all the saints who from all ages have been well-pleasing to Thee. Amen.\",\"density\":\"fine\",\"print\":{\"appendix\":\"Prayers Before Holy Communion\"}}",
+  "{\"id\":\"pc-draw-near\",\"section\":\"Communion of the Faithful\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"In the fear of God and with faith, draw near!\"}",
+  "{\"id\":\"pc-blessed\",\"section\":\"Communion of the Faithful\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Blessed is He that comes in the Name of the Lord; God is the Lord and has revealed Himself unto us!\"}",
   "{\"id\":\"cof-rubric\",\"section\":\"Communion of the Faithful\",\"type\":\"rubric\",\"text\":\"During the Communion of the Faithful:\"}",
   "{\"id\":\"cof-body-of-christ\",\"section\":\"Communion of the Faithful\",\"type\":\"hymn\",\"speaker\":\"choir\",\"text\":\"Body of Christ, receive; taste of the fountain of immortality.\"}",
   "{\"id\":\"pcb-priest\",\"section\":\"Post-Communion Blessing\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"O God, save Thy people, and bless Thine inheritance!\"}",
@@ -655,7 +655,15 @@
      "text": "Praise the Lord from the heavens, praise Him in the highest. Alleluia, Alleluia, Alleluia!"
     }
    ],
-   "usualShare": 0.536,
+   "usualShare": 0.619,
+   "varies": true
+  },
+  {
+   "id": "slot-pc-prayer-3",
+   "gap": 237,
+   "section": "While the Clergy Commune",
+   "usual": [],
+   "usualShare": 0.876,
    "varies": true
   },
   {
@@ -2895,240 +2903,264 @@
    "kind": "block",
    "block": {
     "id": "lp-opening",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "Having remembered all the saints, again and again in peace, let us pray to the Lord."
+    "text": "Having remembered all the saints, again and again in peace, let us pray to the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-response",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Lord, have mercy."
+    "text": "Lord, have mercy.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p0",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "For the precious Gifts offered and sanctified, let us pray to the Lord."
+    "text": "For the precious Gifts offered and sanctified, let us pray to the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr0",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Lord, have mercy."
+    "text": "Lord, have mercy.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p1",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "That our God, Who loveth mankind, receiving them upon His holy, heavenly, and ideal altar as a sweet spiritual fragrance, will send down upon us in return His divine grace and the gift of the Holy Spirit, let us pray to the Lord."
+    "text": "That our God, Who loveth mankind, receiving them upon His holy, heavenly, and ideal altar as a sweet spiritual fragrance, will send down upon us in return His divine grace and the gift of the Holy Spirit, let us pray to the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr1",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Lord, have mercy."
+    "text": "Lord, have mercy.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p2",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "For our deliverance from all affliction, wrath, danger, and necessity, let us pray to the Lord."
+    "text": "For our deliverance from all affliction, wrath, danger, and necessity, let us pray to the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr2",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Lord, have mercy."
+    "text": "Lord, have mercy.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p3",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace."
+    "text": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr3",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Lord, have mercy."
+    "text": "Lord, have mercy.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p4",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "That the whole day may be perfect, holy, peaceful, and sinless, let us ask of the Lord."
+    "text": "That the whole day may be perfect, holy, peaceful, and sinless, let us ask of the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr4",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p5",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord."
+    "text": "An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr5",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p6",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "Pardon and remission of our sins and transgressions, let us ask of the Lord."
+    "text": "Pardon and remission of our sins and transgressions, let us ask of the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr6",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p7",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "All things that are good and profitable for our souls, and peace for the world, let us ask of the Lord."
+    "text": "All things that are good and profitable for our souls, and peace for the world, let us ask of the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr7",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p8",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "That we may complete the remaining time of our life in peace and repentance, let us ask of the Lord."
+    "text": "That we may complete the remaining time of our life in peace and repentance, let us ask of the Lord.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr8",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-p9",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "A Christian ending to our life: painless, blameless, and peaceful; and a good defense before the dread judgment seat of Christ, let us ask."
+    "text": "A Christian ending to our life: painless, blameless, and peaceful; and a good defense before the dread judgment seat of Christ, let us ask.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-pr9",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "Grant this, O Lord."
+    "text": "Grant this, O Lord.",
+    "density": "cue"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-comm",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "prayer",
     "speaker": "deacon",
-    "text": "Having asked for the unity of the faith and the communion of the Holy Spirit, let us commend ourselves and each other and all our life unto Christ our God."
+    "text": "Having asked for the unity of the faith and the communion of the Holy Spirit, let us commend ourselves and each other and all our life unto Christ our God.",
+    "density": "compact"
    }
   },
   {
    "kind": "block",
    "block": {
     "id": "lp-comm-resp",
-    "section": "The Lord's Prayer",
+    "section": "Litany before the Lord's Prayer",
     "type": "response",
     "speaker": "choir",
-    "text": "To Thee, O Lord."
+    "text": "To Thee, O Lord.",
+    "density": "cue"
    }
   },
   {
@@ -3260,47 +3292,6 @@
   {
    "kind": "block",
    "block": {
-    "id": "ch-silent-rubric",
-    "section": "Communion Hymn",
-    "type": "rubric",
-    "speaker": null,
-    "text": "While the clergy commune there is a wait of several minutes. The faithful may pray silently, saying this quietly to themselves:",
-    "print": {
-     "pointer": "While the clergy commune there is a wait of several minutes. The faithful may pray silently the Prayer of St. John Chrysostom, found at the back of this book",
-     "appendix": "Prayers Before Holy Communion"
-    }
-   }
-  },
-  {
-   "kind": "block",
-   "block": {
-    "id": "ch-silent-chrysostom-roof-label",
-    "section": "Communion Hymn",
-    "type": "rubric",
-    "speaker": null,
-    "text": "Prayer of St. John Chrysostom:",
-    "print": {
-     "appendix": "Prayers Before Holy Communion"
-    }
-   }
-  },
-  {
-   "kind": "block",
-   "block": {
-    "id": "ch-silent-chrysostom-roof",
-    "section": "Communion Hymn",
-    "type": "prayer",
-    "speaker": "all",
-    "text": "O Lord my God, I know that I am not worthy nor sufficiently pleasing that Thou shouldst come under the roof of the house of my soul for it is entirely desolate and fallen in ruin and Thou wilt not find in me a place worthy to lay Thy head. But as Thou didst humble Thyself from on high for our sake, so now humble Thyself to my lowliness.\n\nAs Thou didst deign to lie in a cavern, in a manger of dumb beasts, so now deign to enter in to the manger of my beastly soul, and into my soiled body.\n\nAnd as Thou didst not disdain to enter and to eat with sinners in the house of Simon the leper, so now be pleased to enter into the house of my soul, humble and leprous and sinful.\n\nAnd as Thou didst not cast out the prostitute, the sinful woman who came to touch Thee, so have compassion on me a sinner who comes to touch Thee.\n\nAnd as Thou didst not abhor the kiss of her sin-stained and unclean mouth, do not abhor my mouth, worse stained and more unclean than hers, nor my stained and shamed and unclean lips, nor my still more impure tongue.\n\nBut let the fiery coal of Thy most pure Body and Thy most precious Blood bring me sanctification, enlightenment and strengthening of my lowly soul and body, relief from the burden of my many transgressions, protection against every action of the devil, repulsion and victory over my wicked and evil habits, mortification of my passions, accomplishment of Thy commandments, increase of Thy divine grace, and inheritance of Thy kingdom.\n\nFor I do not come to Thee in presumption, O Christ my God, but made bold by Thine unspeakable goodness, lest I stray far away from Thy flock, O Master, and become caught by the wolf of souls.\n\nTherefore I pray Thee, O Master, for Thou alone art holy, sanctify my soul and body, my mind and heart, my muscles and bones. Renew me entirely. Implant Thy fear in my fleshly members and let Thy sanctification never be removed from me.\n\nBe my helper and defender, guide my life in peace and make me worthy to stand at Thy right hand with all Thy saints.\n\nBy the prayers and supplications of Thy most pure Mother, of Thy spiritual servants, the most pure angelic powers, and of all the saints who from all ages have been well-pleasing to Thee. Amen.",
-    "density": "fine",
-    "print": {
-     "appendix": "Prayers Before Holy Communion"
-    }
-   }
-  },
-  {
-   "kind": "block",
-   "block": {
     "id": "pc-prayer-1",
     "section": "Communion Prayer",
     "type": "prayer",
@@ -3329,10 +3320,55 @@
    }
   },
   {
+   "kind": "slot",
+   "slot": "slot-pc-prayer-3"
+  },
+  {
+   "kind": "block",
+   "block": {
+    "id": "ch-silent-rubric",
+    "section": "While the Clergy Commune",
+    "type": "rubric",
+    "speaker": null,
+    "text": "While the clergy commune there is a wait of several minutes. The faithful may pray silently, saying this quietly to themselves:",
+    "print": {
+     "pointer": "While the clergy commune there is a wait of several minutes. The faithful may pray silently the Prayer of St. John Chrysostom, found at the back of this book",
+     "appendix": "Prayers Before Holy Communion"
+    }
+   }
+  },
+  {
+   "kind": "block",
+   "block": {
+    "id": "ch-silent-chrysostom-roof-label",
+    "section": "While the Clergy Commune",
+    "type": "rubric",
+    "speaker": null,
+    "text": "Prayer of St. John Chrysostom:",
+    "print": {
+     "appendix": "Prayers Before Holy Communion"
+    }
+   }
+  },
+  {
+   "kind": "block",
+   "block": {
+    "id": "ch-silent-chrysostom-roof",
+    "section": "While the Clergy Commune",
+    "type": "prayer",
+    "speaker": "all",
+    "text": "O Lord my God, I know that I am not worthy nor sufficiently pleasing that Thou shouldst come under the roof of the house of my soul for it is entirely desolate and fallen in ruin and Thou wilt not find in me a place worthy to lay Thy head. But as Thou didst humble Thyself from on high for our sake, so now humble Thyself to my lowliness.\n\nAs Thou didst deign to lie in a cavern, in a manger of dumb beasts, so now deign to enter in to the manger of my beastly soul, and into my soiled body.\n\nAnd as Thou didst not disdain to enter and to eat with sinners in the house of Simon the leper, so now be pleased to enter into the house of my soul, humble and leprous and sinful.\n\nAnd as Thou didst not cast out the prostitute, the sinful woman who came to touch Thee, so have compassion on me a sinner who comes to touch Thee.\n\nAnd as Thou didst not abhor the kiss of her sin-stained and unclean mouth, do not abhor my mouth, worse stained and more unclean than hers, nor my stained and shamed and unclean lips, nor my still more impure tongue.\n\nBut let the fiery coal of Thy most pure Body and Thy most precious Blood bring me sanctification, enlightenment and strengthening of my lowly soul and body, relief from the burden of my many transgressions, protection against every action of the devil, repulsion and victory over my wicked and evil habits, mortification of my passions, accomplishment of Thy commandments, increase of Thy divine grace, and inheritance of Thy kingdom.\n\nFor I do not come to Thee in presumption, O Christ my God, but made bold by Thine unspeakable goodness, lest I stray far away from Thy flock, O Master, and become caught by the wolf of souls.\n\nTherefore I pray Thee, O Master, for Thou alone art holy, sanctify my soul and body, my mind and heart, my muscles and bones. Renew me entirely. Implant Thy fear in my fleshly members and let Thy sanctification never be removed from me.\n\nBe my helper and defender, guide my life in peace and make me worthy to stand at Thy right hand with all Thy saints.\n\nBy the prayers and supplications of Thy most pure Mother, of Thy spiritual servants, the most pure angelic powers, and of all the saints who from all ages have been well-pleasing to Thee. Amen.",
+    "density": "fine",
+    "print": {
+     "appendix": "Prayers Before Holy Communion"
+    }
+   }
+  },
+  {
    "kind": "block",
    "block": {
     "id": "pc-draw-near",
-    "section": "Communion Prayer",
+    "section": "Communion of the Faithful",
     "type": "prayer",
     "speaker": "priest",
     "text": "In the fear of God and with faith, draw near!"
@@ -3342,7 +3378,7 @@
    "kind": "block",
    "block": {
     "id": "pc-blessed",
-    "section": "Communion Prayer",
+    "section": "Communion of the Faithful",
     "type": "response",
     "speaker": "choir",
     "text": "Blessed is He that comes in the Name of the Lord; God is the Lord and has revealed Himself unto us!"
@@ -4045,5 +4081,5 @@
   ],
   "fitting": 97
  },
- "fingerprint": "20c5b1ee2856"
+ "fingerprint": "5f4ea64f66c2"
 }

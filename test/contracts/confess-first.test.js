@@ -95,7 +95,12 @@ describe('Feature contract: confessFirst', () => {
   it('INV-2: confessFirst=true (Tyler overlay) — order is prayer → draw-near → blessed', async () => {
     // 2026-06-21 — ordinary Sunday, Tyler overlay sets confessFirst: true.
     const { json } = await get(`/api/liturgy?date=2026-06-21&translation=${TYLER}`);
-    const ids = idsIn(json.blocks, 'Communion Prayer');
+    // The whole service, not one section: since 2026-12-04 Tyler also sets
+    // `liturgy.communionHymnsAfterPrayer`, which moves "In the fear of God…"
+    // to open the Communion of the Faithful (after the wait). The rule pinned
+    // here is the ORDER, wherever the section lines fall
+    // (features/communion-hymns-after-prayer.md).
+    const ids = json.blocks.map(b => b.id);
 
     const drawIdx    = ids.indexOf('pc-draw-near');
     const blessedIdx = ids.indexOf('pc-blessed');

@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { getMenaionPatron } = require('../sources/menaion');
 const { isTemplePatronDay } = require('../sources/calendar');
 const { applyPractice }    = require('../practice');
+const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
 
@@ -350,6 +351,18 @@ function handle(req, res, ctx) {
                 ...(feastK ? [{ ...feastK, connector: 'Now and ever, and unto ages of ages. Amen.' }] : []),
               ];
             }
+          } else {
+            // Triodion (Publican & Pharisee, Pascha−70) through the Saturday
+            // before All Saints (Pascha+56): the season's own kontakion holds
+            // "Now and ever…", and it is not tagged upstream.
+            const pascha = calculatePascha(d.getUTCFullYear());
+            const sincePascha = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+              - Date.UTC(pascha.getUTCFullYear(), pascha.getUTCMonth(), pascha.getUTCDate())) / 864e5);
+            applyWeekdayKontakiaShape(calendarEntry.liturgy, {
+              patronKontakion,
+              theotokion: liturgyFixedResolved['kontakion-theotokion'],
+              movableSeason: sincePascha >= -70 && sincePascha <= 56,
+            });
           }
         }
 

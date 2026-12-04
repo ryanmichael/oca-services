@@ -175,6 +175,10 @@ function boot() {
 
   const matinsFixed = loadOrExit('Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/matins-fixed.json');
+    // Registered so a parish layer can override Matins-only keys (the Passion
+    // Gospels dismissal reads matins-fixed directly). No translation overlay on
+    // disk carries a matins-fixed.json, so the earlier drift pass loses nothing.
+    registerBaseFixed('matins', t);
     console.log('Matins fixed texts loaded.');
     return t;
   });

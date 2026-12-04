@@ -12,14 +12,16 @@ const _emitLittleLitany                   = require('./common-parts/emit-little-
  * sessional hymns, beatitudes, prokeimenon, canon, lauds, and aposticha.
  * Content lives in fixed-texts/passion-gospels-fixed.json.
  */
-function assemblePassionGospels(f) {
+function assemblePassionGospels(f, opts = {}) {
   warnings.reset();
   const blocks = [];
   const S = (id, section, type, speaker, text, extras) =>
     makeBlock(id, section, type, speaker, text, extras);
 
   const vf = getVespersFixed();
-  const mf = getMatinsFixed();
+  // opts.matinsFixed: the translation/parish-resolved matins-fixed, so a
+  // parish's dismissal wording ("Establish, O God…") reaches this service.
+  const mf = opts.matinsFixed || getMatinsFixed();
   const psalter = getPsalter();
 
   const preGospelResp = f.preGospelResponse || 'Glory to Thy passion, O Lord.';

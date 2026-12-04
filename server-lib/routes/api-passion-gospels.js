@@ -66,7 +66,10 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        blocks = assemblePassionGospels(passionGospelsFixed);
+        const translation = resolveTranslation(q);
+        const matinsFixedResolved = translation ? getOverlayFixed('matins', translation) : null;
+        blocks = assemblePassionGospels(passionGospelsFixed,
+          matinsFixedResolved ? { matinsFixed: matinsFixedResolved } : {});
       } catch (err) {
         console.error('assemblePassionGospels error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });

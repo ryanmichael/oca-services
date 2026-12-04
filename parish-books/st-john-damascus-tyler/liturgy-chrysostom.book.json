@@ -7,7 +7,7 @@
   "translation": "st-john-damascus-tyler"
  },
  "builtFrom": {
-  "commit": "49371a1",
+  "commit": "4dd388e",
   "sampleYears": [
    2026,
    2027,
@@ -590,7 +590,7 @@
   "{\"id\":\"cd-glory\",\"section\":\"Closing Doxology\",\"type\":\"prayer\",\"speaker\":\"priest\",\"text\":\"Glory to Thee, O Christ our God and our hope, glory to Thee.\"}",
   "{\"id\":\"cd-glory-r\",\"section\":\"Closing Doxology\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen. Lord, have mercy. Lord, have mercy. Lord, have mercy. Father, bless.\"}",
   "{\"id\":\"dis-amen\",\"section\":\"Dismissal\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Amen.\"}",
-  "{\"id\":\"dis-preserve\",\"section\":\"Dismissal\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.\"}",
+  "{\"id\":\"dis-preserve\",\"section\":\"Dismissal\",\"type\":\"response\",\"speaker\":\"choir\",\"text\":\"Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.\"}",
   "{\"id\":\"pot-rubric\",\"section\":\"Prayers of Thanksgiving\",\"type\":\"rubric\",\"text\":\"After the dismissal, while the faithful venerate the cross and receive the priest's blessing, the reader says the Prayers of Thanksgiving.\"}",
   "{\"id\":\"pot-glory\",\"section\":\"Prayers of Thanksgiving\",\"type\":\"response\",\"speaker\":\"priest\",\"text\":\"Glory to Thee, O God!\",\"repetitions\":3}",
   "{\"id\":\"pot-thanksgiving-label\",\"section\":\"Prayers of Thanksgiving\",\"type\":\"rubric\",\"text\":\"Prayer of Thanksgiving:\"}",
@@ -3686,7 +3686,8 @@
     "section": "Dismissal",
     "type": "response",
     "speaker": "choir",
-    "text": "Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+    "text": "Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.",
+    "_overlay": "st-john-damascus-tyler"
    }
   },
   {
@@ -4044,5 +4045,5 @@
   ],
   "fitting": 97
  },
- "fingerprint": "417468cd0955"
+ "fingerprint": "20c5b1ee2856"
 }

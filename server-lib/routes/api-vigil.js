@@ -180,7 +180,7 @@ function handle(req, res, ctx) {
       };
 
       try {
-        const matinsBlocks = assembleMatins(matinsDay, matinsFixed, fixedTexts, reqSources,
+        const matinsBlocks = assembleMatins(matinsDay, matinsFixed, vespersFixedResolved, reqSources,
           { rubrics: overlayRubrics });
         allBlocks.push(serviceTitle(2, 'Matins'));
         allBlocks.push(...namespace('mt', matinsBlocks));

@@ -115,7 +115,11 @@ function _litDismissal(dismissalSpec, isBasil, isPaschalPeriod, liturgyFixed) {
   // "Preserve, O God…" / Many-Years) — after the dismissal, not before it.
   blocks.push(makeBlock('dis-proper',   section, 'prayer',  'priest', `${opening} ${closing}`));
   blocks.push(makeBlock('dis-amen',     section, 'response','choir',  'Amen.'));
-  blocks.push(makeBlock('dis-preserve', section, 'response','choir',  'Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.'));
+  // The acclamation lives in liturgy-fixed.json so a parish layer can carry its
+  // own wording (e.g. "Establish, O God…") through the variant library.
+  const preserve = (liturgyFixed && liturgyFixed['dismissal-preserve'])
+    || 'Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.';
+  blocks.push(makeBlock('dis-preserve', section, 'response','choir',  preserve));
 
   return blocks;
 }

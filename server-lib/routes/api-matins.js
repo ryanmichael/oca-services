@@ -152,7 +152,13 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        blocks = assembleMatins(calendarDay, matinsFixed, fixedTexts, reqSources, { rubrics: overlayRubrics });
+        // Matins reads its shared texts (litanies, dismissal) from vespers-fixed;
+        // resolve them through the translation/parish overlay like Vespers does,
+        // so a parish's dismissal wording reaches Matins too.
+        const vespersFixedResolved = translation
+          ? (getOverlayFixed('vespers', translation) || fixedTexts)
+          : fixedTexts;
+        blocks = assembleMatins(calendarDay, matinsFixed, vespersFixedResolved, reqSources, { rubrics: overlayRubrics });
       } catch (err) {
         console.error('assembleMatins error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });

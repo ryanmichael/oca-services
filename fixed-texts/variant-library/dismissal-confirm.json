@@ -1,0 +1,36 @@
+{
+ "key": "dismissal-confirm",
+ "_version": 1,
+ "_label": "Dismissal acclamation at Vespers and Matins (\"Amen. Preserve, O God…\")",
+ "_target": {
+  "service": "vespers",
+  "path": "dismissal.confirm"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "The choir's answer to \"Blessed be He Who Is…\" in the common Vespers/Matins dismissal (assemblers/common-parts/dismissal.js). Matins reads this same vespers-fixed key, so one pick covers Daily Vespers, Great Vespers, the Vigil and Matins. The Liturgy and the Passion Gospels carry their own copies: see liturgy-dismissal-acclamation.json and matins-dismissal-confirm.json.",
+ "variants": [
+  {
+   "id": "oca",
+   "label": "OCA (\"Amen. Preserve, O God…\")",
+   "_provenance": {
+    "origin": "extracted-from-overlay",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "fixed-texts/vespers-fixed.json → dismissal.confirm (OCA base)"
+   },
+   "value": "Amen. Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+  },
+  {
+   "id": "establish",
+   "label": "\"Amen. Establish, O God…\"",
+   "_provenance": {
+    "origin": "choir-correction",
+    "parish_id": "st-john-damascus-tyler",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "Sung by the St. John of Damascus (Tyler) choir at Vespers 2026-12-03, reported by the admin from the service; the parish sings \"Establish\" at every service's dismissal acclamation. Wording after the verb follows the OCA base, pending a printed parish source."
+   },
+   "value": "Amen. Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+  }
+ ]
+}

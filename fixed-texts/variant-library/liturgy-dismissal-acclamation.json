@@ -1,0 +1,36 @@
+{
+ "key": "liturgy-dismissal-acclamation",
+ "_version": 1,
+ "_label": "Dismissal acclamation at the Divine Liturgy (\"Preserve, O God…\")",
+ "_target": {
+  "service": "liturgy",
+  "path": "dismissal-preserve"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "Sung after the choir's \"Amen.\" to the priest's dismissal (assemblers/liturgy-parts/dismissal.js, block dis-preserve). The \"Amen.\" is its own block here, so these values omit it.",
+ "variants": [
+  {
+   "id": "oca",
+   "label": "OCA (\"Preserve, O God…\")",
+   "_provenance": {
+    "origin": "extracted-from-overlay",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "fixed-texts/liturgy-fixed.json → dismissal-preserve (formerly hard-coded in the assembler)"
+   },
+   "value": "Preserve, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+  },
+  {
+   "id": "establish",
+   "label": "\"Establish, O God…\"",
+   "_provenance": {
+    "origin": "choir-correction",
+    "parish_id": "st-john-damascus-tyler",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "Sung by the St. John of Damascus (Tyler) choir at Vespers 2026-12-03, reported by the admin from the service; the parish sings \"Establish\" at every service's dismissal acclamation. Wording after the verb follows the OCA base, pending a printed parish source."
+   },
+   "value": "Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+  }
+ ]
+}

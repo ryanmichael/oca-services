@@ -1,0 +1,36 @@
+{
+ "key": "matins-dismissal-confirm",
+ "_version": 1,
+ "_label": "Dismissal acclamation from matins-fixed (\"Confirm, O God…\") — the Twelve Passion Gospels",
+ "_target": {
+  "service": "matins",
+  "path": "dismissal.confirm"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "Only the Twelve Passion Gospels (assemblers/passion-gospels.js) reads matins-fixed dismissal.confirm; ordinary Matins reads vespers-fixed (see dismissal-confirm.json). The base has no \"Amen.\" here, so neither do the variants.",
+ "variants": [
+  {
+   "id": "oca",
+   "label": "OCA Daily Matins (\"Confirm, O God…\")",
+   "_provenance": {
+    "origin": "extracted-from-overlay",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "fixed-texts/matins-fixed.json → dismissal.confirm (OCA Office of Daily Matins, 2021-11-19)"
+   },
+   "value": "Confirm, O God, the holy Orthodox faith of Orthodox Christians, unto ages of ages."
+  },
+  {
+   "id": "establish",
+   "label": "\"Establish, O God…\"",
+   "_provenance": {
+    "origin": "choir-correction",
+    "parish_id": "st-john-damascus-tyler",
+    "contributor": "admin",
+    "date": "2026-12-03",
+    "source_citation": "Sung by the St. John of Damascus (Tyler) choir at Vespers 2026-12-03, reported by the admin from the service; the parish sings \"Establish\" at every service's dismissal acclamation. Wording after the verb follows the OCA base, pending a printed parish source."
+   },
+   "value": "Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages."
+  }
+ ]
+}

@@ -106,5 +106,23 @@
       "text": "O Lord, we shall walk in the light of Thy countenance, and shall exult in Thy name forever. Alleluia, Alleluia, Alleluia!",
       "prescribed": true
     }
+  },
+  "12-6": {
+    "propersOnly": true,
+    "_note": "St Nicholas has his own Liturgy prokeimenon and alleluia; without this entry the polyeleos path attached the General Menaion hierarch common (Tone 1 'My mouth shall speak wisdom' / Tone 2 'The mouth of the righteous'). OCA appoints Tone 7 + Tone 4: reference/orders/2026-1206-order-services.txt ('St. Nicholas, Tone 7: The righteous shall rejoice in the Lord…', 'Alleluia: … St. Nicholas, Tone 4'); texts verbatim from reference/scrape/2024-12-06.docx. The Tyler choir sheet agrees (docs/choir-packets/2026-12-04, liturgy p.7, Tone 7). The koinonikon is the hierarch common's ('The righteous shall be in everlasting remembrance'), which the OCA text also prints, so it is not repeated here. Added 2026-12-04.",
+    "prokeimenon": {
+      "tone": 7,
+      "label": "Saint Nicholas the Wonderworker, Archbishop of Myra in Lycia",
+      "refrain": "The righteous shall rejoice in the Lord, and shall hope in Him.",
+      "verse": "Hear my voice, O God, when I pray to Thee!"
+    },
+    "alleluia": {
+      "tone": 4,
+      "label": "Saint Nicholas the Wonderworker, Archbishop of Myra in Lycia",
+      "verses": [
+        "Thy priests shall be clothed in righteousness, and Thy saints shall rejoice.",
+        "The Lord has chosen Zion; He has desired it for His habitation."
+      ]
+    }
   }
 }

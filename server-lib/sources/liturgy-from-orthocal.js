@@ -295,7 +295,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
 
   // Co-celebrated overlays (defined at module scope, see top).
   const dateKey = `${mo}-${dy}`;
-  const overlay = COCELEBRATED_OVERLAYS[dateKey] || null;
+  // Read through the variable-source cascade so a stack can carry its own
+  // wording for a date's saint propers (Tyler's choir sings St Nicholas'
+  // prokeimenon as "The righteous one shall rejoice…", 12-04 packet p.7).
+  const overlay = loadVariableSourceJSON('cocelebrated-overlays.json', opts.stack)?.[dateKey]
+               || COCELEBRATED_OVERLAYS[dateKey] || null;
 
   // ── Scripture readings from the API ──────────────────────────────────────────
   const readings   = orthocalData.readings || [];
@@ -901,6 +905,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Attach co-celebrated secondary prokeimenon (e.g., Constantine & Helen on Ascension)
   if (prokeimenon && overlay?.prokeimenon) {
     prokeimenon = { ...prokeimenon, secondary: overlay.prokeimenon };
+  } else if (!prokeimenon && isWeekdayGreatSaintFeast && overlay?.propersOnly && overlay.prokeimenon) {
+    // Weekday great-saint feast: the daily cycle is suppressed above, so a
+    // `propersOnly` entry — the saint's OWN prokeimenon, standing in for the
+    // General Menaion category common — is the primary set, and the common
+    // below must not stack on it (12-06 St Nicholas on a weekday would
+    // otherwise sing the hierarch common's Tone 1 instead of his Tone 7).
+    // Only `propersOnly` entries: 5-21's Constantine & Helen entry carries no
+    // verse and is a co-celebration secondary, not a replacement.
+    prokeimenon = { ...overlay.prokeimenon, ownPropers: true };
   }
   // Holy Fathers Sunday: the Fathers' Tone-4 prokeimenon alongside the Sunday one.
   if (holyFathersSunday && prokeimenon && !prokeimenon.secondary && HOLY_FATHERS_PROPER?.prokeimenon) {
@@ -936,7 +949,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
                       || inferSaintTypeFromTitle(menaionPrincipal?.title);
   const gmp         = isPolyeleos && gmpKey ? GENERAL_MENAION_PROPERS[gmpKey] : null;
   const gmpLabel    = gmp && menaionPrincipal ? menaionPrincipal.title : null;
-  if (gmp && !prokeimenon && isWeekdayGreatSaintFeast) {
+  if (prokeimenon?.ownPropers) {
+    // The saint's own propers already stand in for the category common.
+  } else if (gmp && !prokeimenon && isWeekdayGreatSaintFeast) {
     // Weekday great-saint feast: daily cycle suppressed; gmp becomes primary.
     prokeimenon = { ...gmp.prokeimenon, label: gmpLabel };
   } else if (gmp && prokeimenon && !prokeimenon.secondary) {
@@ -1034,8 +1049,14 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Attach co-celebrated secondary alleluia (e.g., Constantine & Helen on Ascension)
   if (alleluia && overlay?.alleluia) {
     alleluia = { ...alleluia, secondary: overlay.alleluia };
+  } else if (!alleluia && isWeekdayGreatSaintFeast && overlay?.propersOnly && overlay.alleluia) {
+    // Same precedence as the prokeimenon above: the saint's own alleluia is
+    // primary on a weekday great-saint feast, ahead of the category common.
+    alleluia = { ...overlay.alleluia, ownPropers: true };
   }
-  if (gmp && !alleluia && isWeekdayGreatSaintFeast) {
+  if (alleluia?.ownPropers) {
+    // The saint's own propers already stand in for the category common.
+  } else if (gmp && !alleluia && isWeekdayGreatSaintFeast) {
     alleluia = { ...gmp.alleluia, label: gmpLabel };
   } else if (gmp && alleluia && !alleluia.secondary) {
     alleluia = { ...alleluia, secondary: { ...gmp.alleluia, label: gmpLabel } };
@@ -1302,7 +1323,10 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // Used by the patron-of-temple rubric: when true on a Sunday, the patron's
     // kontakion is dropped (single Glory slot is claimed by the principal saint);
     // when false, the patron holds Glory on simple-rank Sundays.
-    hasCocelebratedOverlay: !!overlay,
+    // A `propersOnly` entry (12-6 St Nicholas) only supplies a saint's own
+    // prokeimenon/alleluia; it does not make the day a principal-feast Sunday
+    // on which the patron of the temple yields (api-liturgy.js).
+    hasCocelebratedOverlay: !!overlay && !overlay.propersOnly,
     feastAntiphons,
     paschalAntiphons12,
     beatitudes: feastAntiphons ? null : { troparia: pentOverride?.beatitudesTroparia || buildBeatitudesTroparia(isSunday, tone, srcs, dateStr, fathersBeatitudesCanon, opts.stack) },

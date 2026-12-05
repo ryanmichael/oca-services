@@ -59,5 +59,32 @@
  },
  "9-6": {
   "exclude": "docs/choir-packets/2026-09-04/pdf/great-vespers-2026-09-05.pdf — Lord I Call for the Miracle at Colossae is the OCA text in thee/thou ('O Michael, the Chief Captain, thou hast been revealed as the brightest attendant of the triply-radiant Godhead'), not Raphaela ('Michael, the supreme commander, you have been revealed as the bright messenger…'). Caught by packet-diff 2026-11-20 (9/9 -> 8/9 with the layer on)."
+ },
+ "12-6": {
+  "_evidence": "docs/choir-packets/2026-12-04/pdf/great-vespers-2026-12-05.pdf, read VISUALLY. p.4: 'What crowns of praise shall we weave the bishop?' marked '(twice)' — the base stores the OCA repeat as a duplicate row (8098 + 10845, the OCA's '(Repeat: \"What crowns of praise…\")'), and two identical rows tie for one corpus hymn, so content pairing left the repeat on the OCA text. p.8: 'Glory… Tone 2 / O Man of God, faithful servant, and minister of the Lord… Let your supplication for us to the King be unceasing!' then 'Now and ever… (Theotokion of the Preparation) / Unwedded Virgin, from where have you come?' — the corpus December 06 Aposticha (Glory Tone 2, Now of the Preparation). The base (OCA) prints the Glory in Tone 6, so the tone filter kept content pairing from reaching either. Added 2026-12-04.",
+  "lordICall": [
+   {
+    "baseId": 8098,
+    "file": "December 06",
+    "index": 4
+   },
+   {
+    "baseId": 10845,
+    "file": "December 06",
+    "index": 4
+   }
+  ],
+  "aposticha": [
+   {
+    "baseId": 8105,
+    "file": "December 06",
+    "index": 3
+   },
+   {
+    "baseId": 8104,
+    "file": "December 06",
+    "index": 4
+   }
+  ]
  }
 }

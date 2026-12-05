@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "_note": "Sparse overlay onto variable-sources/cocelebrated-overlays.json for St John of Damascus (Tyler). Objects deep-merge; arrays replace wholesale (see ../README.md).",
+    "_source": "St John of Damascus choir packets (Connie Russell, director) — feedback_tyler_match_connie"
+  },
+  "12-6": {
+    "prokeimenon": {
+      "refrain": "The righteous one shall rejoice in the Lord, and shall set his hope on Him.",
+      "verse": "Hearken, O God, to my voice, when I pray unto thee.",
+      "_provenance": "docs/choir-packets/2026-12-04/pdf/liturgy-2026-12-06.pdf p.7, \"Prokeimenon: Forerunner; A Service for a Martyr (and Tuesday)\", Tone 7, Znamenny chant: \"The righteous one shall rejoice in the Lord, and shall set his hope on Him. Vs: Hearken, O God, to my voice, when I pray unto thee.\" Read visually. Tone and alleluia inherit from the base (OCA, Tone 7 / Tone 4); the sheet prints no alleluia."
+    }
+  }
+}

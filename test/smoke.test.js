@@ -602,7 +602,9 @@ describe('Per-feast Matins contracts', () => {
     await assertFestalMatins('2026-12-06', {
       feastName: 'St Nicholas',
       minBlocks: 320,
-      troparionText: 'icon of meekness, and teacher of temperance',
+      // OCA DLMT wording since 2026-12-04 (was St-Sergius "icon of meekness…"),
+      // so the troparion reads the same at Vespers, Matins and Liturgy.
+      troparionText: 'an image of humility and a teacher of abstinence',
       minCanonBlocks: 100,
       minLaudsBlocks: 5,
     });

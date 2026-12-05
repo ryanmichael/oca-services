@@ -1,0 +1,56 @@
+{
+  "key": "martyrs-menas-lic-now",
+  "_version": 1,
+  "_label": "Now and ever at Lord-I-Call, Martyrs Menas, Hermogenes and Eugraphus (12-10)",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 10,
+      "title": "Martyrs Menas, Hermogenes, and Eugraphus, of Alexandria"
+    },
+    "hymn": {
+      "table": "stichera",
+      "section": "lordICall",
+      "order": -1
+    },
+    "expect": [
+      "972baca4f495be53d9c73560147e373cf163c6f97226b8207324b954cf031544"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "Which Theotokion follows the martyrs' three stichera. The base (St Sergius Menaion, stichera.id=9501) appoints its own Tone 1 Theotokion \"Without corruption…\". The parish's Menaion page prints \"Glory…now and ever…Theotokion in the tone of the week\" and the choir sings the Wednesday-evening Octoechos Theotokion, Tone 2. Added 2026-12-04 from the 12-04 packet.",
+  "variants": [
+    {
+      "id": "st-sergius-menaion",
+      "label": "St Sergius Menaion: Theotokion \"Without corruption…\", Tone 1 (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-04",
+        "source_citation": "stichera.id=9501 (stSergius), re-keyed order 0 → -1 2026-12-04",
+        "translation_family": "stSergius"
+      },
+      "value": {
+        "tone": 1,
+        "text": "Without corruption didst thou give birth unto God * Who hath destroyed corruption and poured forth incorruption, * O incorrupt and blameless one. * Wherefore, I pray thee: * By thy supplications renew me * who am become corrupt through evil, O pure one, * that I may glorify thee * and magnify thee with love ** who hast magnified our race."
+      }
+    },
+    {
+      "id": "octoechos-week-tone",
+      "label": "Octoechos Theotokion in the tone of the week (Wednesday eve, Tone 2), as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-04",
+        "source_citation": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.3 (\"December 10: Holy Martyrs Mennas, Hermogenes and Eugraphus\" … \"Glory…now and ever…Theotokion in the tone of the week\") and p.4 (\"Lord I have Cried (continued) / glory… now and ever… (Tone 2)\", footer \"Octoechos – Tone 2 / Wed Eve Vespers\"). Read VISUALLY from the scan. Chant mark (//) kept as printed."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Like a great Sun, the Word,\nWho is equal in honor with the Father and the Spirit,\nand who in latter times shone forth upon the earth\nthrough the divine Virgin Maiden,\nemitted you, O glorious apostles,\nlike rays illumining with the light of Faith\nall men who languish in the darkness of deception. //\nWith divine teachings lead them unto Him."
+      }
+    }
+  ]
+}

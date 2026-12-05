@@ -1,14 +1,14 @@
 {
   "generated": "scripts/choir-index-build.js — do not hand-edit",
-  "packets": 19,
+  "packets": 20,
   "counts": {
-    "service": 46,
+    "service": 49,
     "tone": 13,
     "block": 97,
     "day": 20,
     "standing": 1,
     "unbound": 10,
-    "assets": 187
+    "assets": 190
   },
   "assets": {
     "92817f66af30": {
@@ -482,6 +482,30 @@
       "filename": "12.04 Festal Liturgy St John of Damascus.pdf",
       "bytes": 3902779,
       "pages": 6
+    },
+    "a134709b7404": {
+      "id": "a134709b7404",
+      "sha256": "a134709b7404d579501b8b9e9ba4505dd8730bdf31f93fad10237a0dd25be944",
+      "path": "2026-12-04/pdf/great-vespers-2026-12-05.pdf",
+      "filename": "12.05.26 Great Vespers.pdf",
+      "bytes": 6190686,
+      "pages": 11
+    },
+    "29ca50e4302e": {
+      "id": "29ca50e4302e",
+      "sha256": "29ca50e4302eff1ec87a36ee98a128f25cbdfaa1da86b77befee1fb9c2ce02bd",
+      "path": "2026-12-04/pdf/liturgy-2026-12-06.pdf",
+      "filename": "12.06.26 Divine Liturgy.pdf",
+      "bytes": 5058439,
+      "pages": 8
+    },
+    "f01e6f99a3ef": {
+      "id": "f01e6f99a3ef",
+      "sha256": "f01e6f99a3ef17bc0adf2666fb79dd32184d26c455e222aafb521e757eaa06c6",
+      "path": "2026-12-04/pdf/daily-vespers-2026-12-09.pdf",
+      "filename": "12.09.26 Daily Vespers.pdf",
+      "bytes": 4551777,
+      "pages": 9
     },
     "bd5c7c855c6c": {
       "id": "bd5c7c855c6c",
@@ -2007,6 +2031,36 @@
       "tone": null,
       "asset": "615f5724352c",
       "packet": "2026-11-30"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-05",
+      "contentDate": "2026-12-06",
+      "service": "greatVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "a134709b7404",
+      "packet": "2026-12-04"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-06",
+      "contentDate": "2026-12-06",
+      "service": "liturgy",
+      "role": "booklet",
+      "tone": null,
+      "asset": "29ca50e4302e",
+      "packet": "2026-12-04"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-09",
+      "contentDate": "2026-12-10",
+      "service": "dailyVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "f01e6f99a3ef",
+      "packet": "2026-12-04"
     },
     {
       "kind": "block",

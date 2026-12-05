@@ -1356,6 +1356,12 @@
       "via": "index",
       "sha256": "7c87993136e015634f2248427f561467b0c0a5eabece062c00e1c80f63b3e303",
       "bytes": 30314
+    },
+    "2026-1220-order-services.docx": {
+      "url": "https://www.oca.org/PDF/Music/Rubrics/2026-1220-order-services.docx",
+      "via": "index",
+      "sha256": "91f83f735a38722382a134853aa7368ace688b1eb7d90df3fb6ce3fb956d1cde",
+      "bytes": 29434
     }
   }
 }

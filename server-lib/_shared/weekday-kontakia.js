@@ -26,9 +26,17 @@
  * Left untouched — each already has its own order:
  *   - a list where any kontakion already carries a connector;
  *   - feast-only days (Great Feasts), which set their own connector upstream;
- *   - the Triodion and Pentecostarion (`movableSeason`), whose own kontakion
- *     holds "Now and ever…" and is NOT tagged `feastCycle` upstream: shaped
- *     here it would take the Glory with "Steadfast Protectress" after it;
+ *   - the days whose kontakia the Triodion or Pentecostarion supplies
+ *     (`movableSeasonOwnsKontakia`): Meatfare and Cheesefare Saturdays, and
+ *     every day from Clean Monday through the Saturday before All Saints.
+ *     Their own kontakion holds "Now and ever…" — the OCA weekday texts print
+ *     the Pentecostarion kontakion LAST, after the saint, with no Theotokion
+ *     (2026-04-21, -04-30, -05-07, -05-11) — but on a weekday we do not
+ *     supply it (`pentOverride` is Sundays only), and shaped here the day
+ *     would close on "Steadfast Protectress", which OCA does not sing then.
+ *     The pre-Lenten weekdays (Publican, Prodigal and Cheesefare weeks) ARE
+ *     shaped: the Triodion appoints nothing for them, and the OCA texts carry
+ *     only the Menaion's hymns (2025-02-24, 2025-02-27, 2026-02-03);
  *   - a day carrying a moveable-cycle kontakion that is not tagged
  *     `feastCycle` (e.g. "Second Day of the Nativity", a lesser feast's
  *     window) — same reason; no order in hand says how those connect;
@@ -45,10 +53,32 @@ const GLORY_NOW = 'Glory to the Father, and to the Son, and to the Holy Spirit. 
 // "Kontakion of <titles>, Tone N:" → "<titles>"
 const titleOf = (k) => (/^Kontakion of (.+?), Tone \d+:?\s*$/.exec((k && k.rubric) || '') || [])[1] || '';
 
+// Days counted from Pascha (Pascha = 0).
+const MEATFARE_SATURDAY   = -57;
+const CHEESEFARE_SATURDAY = -50;
+const CLEAN_MONDAY        = -48;
+const SATURDAY_BEFORE_ALL_SAINTS = 55;
+
+/**
+ * Does the Triodion or Pentecostarion supply this day's kontakia? True from
+ * Clean Monday through the Saturday before All Saints, and on the two
+ * pre-Lenten Saturdays. False on the other pre-Lenten weekdays (the Triodion
+ * appoints no weekday hymns in the Publican, Prodigal and Cheesefare weeks)
+ * and outside the moveable cycle. Judged by the day's position, never by the
+ * row's title: in 2027 those Saturdays carry ordinary saints (the 2026 rows
+ * are keyed to fixed dates), and the Triodion still owns them.
+ */
+function movableSeasonOwnsKontakia(sincePascha) {
+  if (!Number.isFinite(sincePascha)) return false;
+  if (sincePascha === MEATFARE_SATURDAY || sincePascha === CHEESEFARE_SATURDAY) return true;
+  return sincePascha >= CLEAN_MONDAY && sincePascha <= SATURDAY_BEFORE_ALL_SAINTS;
+}
+
 function applyWeekdayKontakiaShape(lit, {
-  patronKontakion = null, theotokion = null, movableSeason = false,
+  patronKontakion = null, theotokion = null, sincePascha = null,
 } = {}) {
-  if (!lit || lit.feastOnly || movableSeason || !Array.isArray(lit.kontakia)) return lit;
+  if (!lit || lit.feastOnly || !Array.isArray(lit.kontakia)) return lit;
+  if (movableSeasonOwnsKontakia(sincePascha)) return lit;
   if (!lit.kontakia.length) return lit;
   if (lit.kontakia.some(k => k && k.connector)) return lit;
   if (lit.kontakia.some(k => k && !k.feastCycle && MOVEABLE_CYCLE_TITLE.test(titleOf(k)))) return lit;
@@ -90,4 +120,4 @@ function applyWeekdayKontakiaShape(lit, {
   return lit;
 }
 
-module.exports = { applyWeekdayKontakiaShape };
+module.exports = { applyWeekdayKontakiaShape, movableSeasonOwnsKontakia };

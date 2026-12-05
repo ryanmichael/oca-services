@@ -131,9 +131,53 @@ describe('Feature contract: weekday Glory/Now among the kontakia', () => {
     assert.equal(john.length, 1);
   });
 
-  it('INV-5 — the Pentecostarion is left alone: no connector on a Paschaltide weekday', async () => {
-    const bl = await liturgy('2027-05-03', TYLER);
-    const dox = bl.filter(b => b.section === 'Kontakia' && b.type === 'doxology');
-    assert.deepEqual(dox.map(b => b.text), []);
+  it('INV-5 — a Paschaltide weekday never closes on "Steadfast Protectress" and gets no connector', async () => {
+    // OCA's weekday texts print the Pentecostarion kontakion LAST, in the
+    // Theotokion's place (2026-04-21, -04-30, -05-07, -05-11). We do not supply
+    // it on a weekday, so the day is left bare rather than closed on the
+    // Theotokion. 2027-05-11 is Tuesday of Thomas week (Pascha+9).
+    for (const q of ['', TYLER]) {
+      const k = (await liturgy('2027-05-11', q)).filter(b => b.section === 'Kontakia' && !/^pre-tris/.test(b.id));
+      assert.ok(k.some(b => b.type === 'hymn'), `precondition: 2027-05-11 has a kontakion (${q || 'base'})`);
+      assert.deepEqual(k.filter(b => b.type === 'doxology').map(b => b.text), [], `no connector (${q || 'base'})`);
+      assert.ok(!k.some(b => b.type === 'hymn' && THEOTOKION_K.test(b.text)), `no Theotokion-Kontakion (${q || 'base'})`);
+    }
+  });
+
+  it('INV-6 — pre-Lenten Triodion weekdays take the ordinary shape (Publican, Prodigal, Cheesefare weeks)', async () => {
+    // The Triodion appoints nothing for these weekdays; OCA's texts carry only
+    // the Menaion's hymns (2025-02-24, 2025-02-27, 2026-02-03).
+    // 2027: 02-23 = Pascha-68 (Publican week), 03-04 = Pascha-59 (Prodigal),
+    // 03-09 = Pascha-54 (Cheesefare week).
+    for (const date of ['2027-02-23', '2027-03-04', '2027-03-09']) {
+      for (const q of ['', TYLER]) {
+        assert.equal(weekdayShape(await liturgy(date, q)), null, `${date} ${q || 'base'}`);
+      }
+    }
+  });
+
+  it('INV-7 — the Triodion\'s own days stay untouched: Meatfare and Cheesefare Saturdays, Lent', async () => {
+    // Judged by the day's position from Pascha, not the row's title. In 2027
+    // these Saturdays carry ordinary saints (the 2026 Triodion rows are keyed to
+    // fixed dates) — the Glory/Theotokion would dress up the wrong day.
+    // 03-06 = Pascha-57, 03-13 = Pascha-50, 03-27 = 2nd Saturday of Lent.
+    for (const date of ['2027-03-06', '2027-03-13', '2027-03-27']) {
+      for (const q of ['', TYLER]) {
+        const k = (await liturgy(date, q)).filter(b => b.section === 'Kontakia' && !/^pre-tris/.test(b.id));
+        assert.ok(k.some(b => b.type === 'hymn'), `precondition: ${date} has a kontakion (${q || 'base'})`);
+        assert.deepEqual(k.filter(b => b.type === 'doxology').map(b => b.text), [], `${date} ${q || 'base'}`);
+      }
+    }
+  });
+
+  it('INV-8 — the season boundary, by days from Pascha', () => {
+    const { movableSeasonOwnsKontakia: owns } = require(path.join(ROOT, 'server-lib/_shared/weekday-kontakia'));
+    const expect = {
+      [-69]: false, [-58]: false, [-57]: true, [-55]: false, [-51]: false, [-50]: true,
+      [-48]: true, [-1]: true, [1]: true, [55]: true, [57]: false, [null]: false,
+    };
+    for (const [d, want] of Object.entries(expect)) {
+      assert.equal(owns(d === 'null' ? null : Number(d)), want, `Pascha${d >= 0 ? '+' : ''}${d}`);
+    }
   });
 });

@@ -352,16 +352,15 @@ function handle(req, res, ctx) {
               ];
             }
           } else {
-            // Triodion (Publican & Pharisee, Pascha−70) through the Saturday
-            // before All Saints (Pascha+56): the season's own kontakion holds
-            // "Now and ever…", and it is not tagged upstream.
+            // Which days of the Triodion/Pentecostarion are left alone is
+            // decided in weekday-kontakia.js (`movableSeasonOwnsKontakia`).
             const pascha = calculatePascha(d.getUTCFullYear());
             const sincePascha = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
               - Date.UTC(pascha.getUTCFullYear(), pascha.getUTCMonth(), pascha.getUTCDate())) / 864e5);
             applyWeekdayKontakiaShape(calendarEntry.liturgy, {
               patronKontakion,
               theotokion: liturgyFixedResolved['kontakion-theotokion'],
-              movableSeason: sincePascha >= -70 && sincePascha <= 56,
+              sincePascha,
             });
           }
         }

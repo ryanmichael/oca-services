@@ -53,6 +53,37 @@
       }
     }
   },
+  "tone2": {
+    "wednesday": {
+      "vespers": {
+        "aposticha": {
+          "_note": "St John of Damascus (Tyler) sings Connie's typed sheet for the Wednesday-evening Tone 2 Aposticha (\"always defer to Connie's packet\", 2026-12-05). The sheet mixes registers within a hymn — \"ye protect your people\", \"Not only did you defeat the enemy in thy sufferings\", \"O Savior: ye have magnified\" — kept as printed by the parish's decision, not corrected. ARRAY REPLACES WHOLESALE: all three hymns are restated, with the base verses copied unchanged. Glory/Theotokion inherit (p.6 \"As a fruitful olive tree\" = base).",
+          "hymns": [
+            {
+              "order": 1,
+              "text": "O Savior: ye have magnified throughout the world,\nthe names of thy chief apostles,\nfor they learned heavenly mysteries,\nand granted wholeness to mankind.\nEven only their shadow healed passions.\nOne, a fisherman, performed miracles,\nthe other, a Hebrew, explained the teachings of grace.\nBecause of them, O Merciful One, //\ngrant us great mercy.",
+              "_source": "mtMaryDailyOctoechos",
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.5 (\"DAILY VESPERS / APOSTICHA / WEDNESDAY STICHERA / TONE 2\"). Read VISUALLY from the scan; transcribed AS PRINTED, including the sheet's own register mix and the // chant marks."
+            },
+            {
+              "order": 2,
+              "text": "Our unrighteous deeds have become our enemies,\nand we run to thee, the existing God.\nWe offer thee the words of thy disciple:\n“Save us, O Lord, before we perish.”\nShow thyself now to our enemies,\nfor by the prayers of the apostles\nye protect your people and save them from danger,\noverlooking all their sins in your great goodness.//\nO Lord: glory to thee.",
+              "verse": "Unto Thee have I lifted up mine eyes, unto Thee that dwellest in heaven. Behold, as the eyes of servants look unto the hands of their masters, as the eyes of the handmaid look unto the hands of her Mistress, so do our eyes look unto the Lord our God, * until He take pity on us.",
+              "_source": "mtMaryDailyOctoechos",
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.5 (\"DAILY VESPERS / APOSTICHA / WEDNESDAY STICHERA / TONE 2\"). Read VISUALLY from the scan; transcribed AS PRINTED, including the sheet's own register mix and the // chant marks."
+            },
+            {
+              "order": 3,
+              "text": "Great is the glory ye obtained by faith, O saints.\nNot only did you defeat the enemy in thy sufferings,\nbut even after death ye drive out spirits,\nhealing the sick, O physicians of souls and bodies.//\nentreat the Lord to have mercy on our souls.",
+              "verse": "Have mercy on us, О Lord, have mercy on us, for greatly are we filled with abasement. Greatly hath our soul been filled therewith; let reproach come upon them that prosper, * and abasement on the proud.",
+              "_source": "mtMaryDailyOctoechos",
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.5 (\"DAILY VESPERS / APOSTICHA / WEDNESDAY STICHERA / TONE 2\"). Read VISUALLY from the scan; transcribed AS PRINTED, including the sheet's own register mix and the // chant marks."
+            }
+          ]
+        }
+      }
+    }
+  },
   "tone6": {
     "saturday": {
       "vespers": {

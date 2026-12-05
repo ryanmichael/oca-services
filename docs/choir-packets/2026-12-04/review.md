@@ -42,3 +42,12 @@ Tuesday" — reused sheets, texts correct for St Nicholas.
   "Praise the Lord…" + "The righteous shall be in everlasting remembrance" ✓.
 - DV: 3 Octoechos Wed LIC stichera T2 + 3 Martyrs T1 (Raphaela layer, verbatim to Connie);
   Wed prokeimenon; Aposticha structure; troparion T8 + Wednesday dismissal Theotokion T8.
+
+## Resolution
+
+- #1–8 fixed in `944490a`; #9 (Tyler Aposticha Glory → Raphaela Tone 2 "Man of God") in the same commit.
+- 2026-12-05, standing rule: **always defer to Connie's packet** (text, tone and register; no "ask Connie").
+  - #10 was already covered by the `martyrs-menas-lic-now` variant ("Like a great Sun…").
+  - #11 → Tyler Octoechos overlay `tone2.wednesday.vespers.aposticha`, transcribed as printed (register mix kept).
+    Reaches every Tone 2 Wednesday evening: 12-09, 2027-02-03, 05-19, 09-08, 11-03.
+  - #12 → variants `nicholas-lic-living-in-myra` and `nicholas-lic-glory`, pinned for Tyler (the director's "O"s).

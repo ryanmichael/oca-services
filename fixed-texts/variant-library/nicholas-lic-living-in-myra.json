@@ -1,0 +1,57 @@
+{
+  "key": "nicholas-lic-living-in-myra",
+  "_version": 1,
+  "_label": "First St Nicholas sticheron at Lord-I-Call, \"O Nicholas, living in Myra\" (12-6)",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 6,
+      "title": "Saint Nicholas the Wonderworker, Archbishop of Myra in Lycia"
+    },
+    "hymn": {
+      "table": "stichera",
+      "section": "lordICall",
+      "order": 1
+    },
+    "expect": [
+      "fdbee1f78761205fd4f265d590264e8f454671646d8cf0f493afcf564120cd54"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish's sheet is Mother Raphaela's Menaion text with the director's own vocative \"O\"s (\"O Nicholas\", \"O bishop\", \"O Father\", \"O Ye\"), which the generated Raphaela layer does not carry. Added 2026-12-05 under the standing rule \"always defer to Connie's packet\". An explicit pick outranks the Raphaela layer (menaion-overrides.js overridesFrom).",
+  "variants": [
+    {
+      "id": "oca-menaion",
+      "label": "OCA Menaion (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-05",
+        "source_citation": "stichera.id=8094 (oca-menaion)",
+        "translation_family": "oca-menaion"
+      },
+      "value": {
+        "tone": 2,
+        "text": "O Nicholas, living in Myra, thou wast anointed with spiritual myrrh, and wast revealed to be truly myrrh, O bishop of Christ. Thou makest fragrant with myrrh those who keep thy memorial with faith and love, freeing them from misery, danger and affliction,\nby thine intercessions to Christ, O holy Father."
+      }
+    },
+    {
+      "id": "st-john-packet",
+      "label": "As printed in the St John of Damascus choir packet (Raphaela text, director's edits)",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-05",
+        "source_citation": "docs/choir-packets/2026-12-04/pdf/great-vespers-2026-12-05.pdf p.3 (\"Tone 2 / \\\"Lord I Have Cried...\\\" / To the special melody Joseph of Arimathea\"). Read VISUALLY from the scan. Chant mark (//) kept as printed.",
+        "translation_family": "raphaela"
+      },
+      "value": {
+        "tone": 2,
+        "text": "O Nicholas, living in Myra,\nyou were manifested as myrrh, O bishop of Christ,\nanointed with the myrrh of the mind:\nYou make fragrant with myrrh those who keep your memorial with faith and love,\nloosing them, O Father, from misery, danger and affliction,//\nby your intercessions to Christ."
+      }
+    }
+  ]
+}

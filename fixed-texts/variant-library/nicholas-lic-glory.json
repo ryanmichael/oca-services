@@ -1,0 +1,57 @@
+{
+  "key": "nicholas-lic-glory",
+  "_version": 1,
+  "_label": "Glory at Lord-I-Call, St Nicholas (12-6), \"O Ye that love the feasts\"",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 6,
+      "title": "Saint Nicholas the Wonderworker, Archbishop of Myra in Lycia"
+    },
+    "hymn": {
+      "table": "stichera",
+      "section": "lordICall",
+      "order": 0
+    },
+    "expect": [
+      "21036b90b4d56059fc519b65e958fbd9a530fbd297189070f20cf3367d484840"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish's sheet is Mother Raphaela's Menaion text with the director's own vocative \"O\"s (\"O Nicholas\", \"O bishop\", \"O Father\", \"O Ye\"), which the generated Raphaela layer does not carry. Added 2026-12-05 under the standing rule \"always defer to Connie's packet\". An explicit pick outranks the Raphaela layer (menaion-overrides.js overridesFrom).",
+  "variants": [
+    {
+      "id": "oca-menaion",
+      "label": "OCA Menaion (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-05",
+        "source_citation": "stichera.id=8102 (oca-menaion)",
+        "translation_family": "oca-menaion"
+      },
+      "value": {
+        "tone": 6,
+        "text": "You that love the feasts, let us gather and sing the praises of the fair ornament of bishops, the glory of the Fathers, the fount of wonders and the great protector of the faithful. Let us say: “Rejoice, guardian of the people of Myra, their chief and honored counselor and the pillar that cannot be moved! Rejoice, light filled with brightness! Thou makest the ends of the world shine with wonders. Rejoice, divine delight of the afflicted, the fervent advocate of those who suffer from injustice! And now, all-blessed Nicholas, never cease praying to Christ our God\nfor those who honor the high feast of thy memorial with faith and love!“"
+      }
+    },
+    {
+      "id": "st-john-packet",
+      "label": "As printed in the St John of Damascus choir packet (Raphaela text, director's edits)",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-05",
+        "source_citation": "docs/choir-packets/2026-12-04/pdf/great-vespers-2026-12-05.pdf p.5 (\"Glory... / Tone 6\"). Read VISUALLY from the scan. Chant mark (//) kept as printed.",
+        "translation_family": "raphaela"
+      },
+      "value": {
+        "tone": 6,
+        "text": "O Ye that love the feasts,\nlet us gather and sing the praises of the fair ornament of the bishops,\nthe glory of the Fathers,\nthe fount of wonders and the great protector of the faithful.\nLet us say: Rejoice, guardian of the people of Myra,\ntheir chief and honored counselor and the pillar that cannot be moved!\nRejoice, light filled with brightness!\nYou make the ends of the world shine with wonders.\nRejoice, divine delight of the afflicted,\nthe fervent advocate of those who suffer from injustice!\nAnd now, all-blessed Nicholas,\nnever cease praying to Christ our God//\nfor those who honor the high feast of your memorial with faith and love."
+      }
+    }
+  ]
+}

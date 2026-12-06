@@ -98,13 +98,30 @@ function _litCommunionPrayer(f, opts = {}) {
  * @param {object} f              liturgy fixed texts (for the prayer)
  * @param {object} rubrics        overlay rubrics, dotted as `liturgy.*`
  */
+// The refrain that closes a koinonikon, with any space or punctuation before it.
+const TRAILING_ALLELUIA = /[\s,;:]*Alleluia(?:[\s,]+Alleluia)*[.!]?\s*$/;
+
 function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
   const section = 'Communion Hymn';
   const blocks = [];
   if (communionHymn) {
     if (communionHymn.label)
       blocks.push(makeBlock('ch-label', section, 'rubric', null, communionHymn.label));
-    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', communionHymn.text));
+    // Two koinonika are sung as one hymn: the first runs straight into the
+    // second and "Alleluia" (thrice) is sung ONCE, after the second. Every
+    // paired day in OCA's own service texts prints it that way (40 of 40 in
+    // reference/scrape/, e.g. 2023-06-25 "Praise the Lord… / The righteous
+    // shall be… / Alleluia ×3"), and so the Tyler choir sang it 2026-12-06.
+    // Each source text carries its own refrain, so the first loses it here —
+    // only when the second still ends with one, so the refrain never vanishes.
+    let primaryText = communionHymn.text;
+    const sec0 = communionHymn.secondary;
+    if (sec0 && typeof primaryText === 'string' && typeof sec0.text === 'string'
+        && TRAILING_ALLELUIA.test(sec0.text) && TRAILING_ALLELUIA.test(primaryText)) {
+      const stripped = primaryText.replace(TRAILING_ALLELUIA, '');
+      primaryText = /[.!?]$/.test(stripped) ? stripped : `${stripped}!`;
+    }
+    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', primaryText));
     if (communionHymn.secondary) {
       const sec = communionHymn.secondary;
       if (sec.label)
@@ -112,29 +129,14 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       blocks.push(makeBlock('ch-2-text', section, 'hymn', 'choir', sec.text));
     }
   }
-  // Seasonal hymns the choir sings while the clergy commune (opt-in per stack
-  // via variable-sources/seasonal-communion-hymns.json). They come first; the
-  // silent prayer or the cue rubrics below still follow for the faithful.
-  const pch = spec && spec.preCommunionHymns;
-  if (pch && Array.isArray(pch.hymns) && pch.hymns.length) {
-    if (pch.label) blocks.push(makeBlock('ch-season-label', section, 'rubric', null, `${pch.label}:`));
-    pch.hymns.forEach((h, i) => {
-      // Same `{ doxology }` entry the seasonal-layer groups below accept:
-      // Tyler's 12-04 set sings St John's Praises with a "Glory…" before the
-      // last (11-30 packet). Added 2026-11-30.
-      if (h && h.doxology) {
-        blocks.push(makeBlock(`ch-season-dox-${i + 1}`, section, 'doxology', 'choir', h.doxology));
-        return;
-      }
-      if (!h || !h.text) return;
-      blocks.push(makeBlock(`ch-season-${i + 1}`, section, 'hymn', 'choir', h.text,
-        h.tone ? { tone: h.tone } : {}));
-    });
-  }
-  // A parish's dated seasonal layer can add its own set (St John of Damascus's
-  // "Liturgy #2" sings "O Lord, born of the Virgin"); see
-  // server-lib/overlays/seasonal-layers.js. A group may interleave the
-  // "Glory…" / "Both now…" doxologies between its troparia.
+  // While the clergy commune, the parish's standing set comes FIRST, then any
+  // dated stichera below. St John of Damascus's "Liturgy #2" (a dated
+  // seasonal layer, server-lib/overlays/seasonal-layers.js) sings "O Lord,
+  // born of the Virgin" — its Glory / "How dare I" / Both now / "Great is the
+  // multitude" sequence — and only then the Stikhera for the Preparation of
+  // Nativity: heard in church 2026-12-06. (Until then the order was a guess,
+  // "unconfirmed" in the 11-25 packet review: neither packet nor the Liturgy
+  // #2 booklet prints both.) A group may interleave the doxologies.
   const extra = (spec && Array.isArray(spec.communionHymnsExtra)) ? spec.communionHymnsExtra : [];
   extra.forEach((g, gi) => {
     if (!g || !Array.isArray(g.hymns) || !g.hymns.length) return;
@@ -150,6 +152,26 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       }
     });
   });
+  // Then the dated stichera the choir sings while the clergy commune (opt-in
+  // per stack via variable-sources/seasonal-communion-hymns.json): the
+  // Nativity-Fast Preparation stichera, St John's on his feast. The silent
+  // prayer or the cue rubrics below still follow for the faithful.
+  const pch = spec && spec.preCommunionHymns;
+  if (pch && Array.isArray(pch.hymns) && pch.hymns.length) {
+    if (pch.label) blocks.push(makeBlock('ch-season-label', section, 'rubric', null, `${pch.label}:`));
+    pch.hymns.forEach((h, i) => {
+      // Same `{ doxology }` entry the seasonal-layer groups above accept:
+      // Tyler's 12-04 set sings St John's Praises with a "Glory…" before the
+      // last (11-30 packet). Added 2026-11-30.
+      if (h && h.doxology) {
+        blocks.push(makeBlock(`ch-season-dox-${i + 1}`, section, 'doxology', 'choir', h.doxology));
+        return;
+      }
+      if (!h || !h.text) return;
+      blocks.push(makeBlock(`ch-season-${i + 1}`, section, 'hymn', 'choir', h.text,
+        h.tone ? { tone: h.tone } : {}));
+    });
+  }
 
   // Parish opted into the silent prayer: it takes the place of the cue
   // rubrics, and we return before emitting them.

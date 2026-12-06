@@ -137,15 +137,18 @@ describe('Seasonal layers — St John of Damascus "Liturgy #2"', () => {
     assert.match(text(await liturgy('2026-11-22'), 'anamnesis-r'), /^We praise Thee/);
   });
 
-  it('INV-7: "O Lord, born of the Virgin" at communion, after the Nativity-Fast stichera, before the silent prayer', async () => {
+  // Order heard in church 2026-12-06: "O Lord, born of the Virgin" and its
+  // sequence FIRST, then the Stikhera for the Preparation of Nativity (it had
+  // been the other way round, an unconfirmed guess from the 11-25 packet).
+  it('INV-7: "O Lord, born of the Virgin" at communion, before the Nativity-Fast stichera and the silent prayer', async () => {
     const s = await liturgy('2026-11-29');
     const ids = s.blocks.map(b => b.id);
-    const lastSeason = ids.lastIndexOf('ch-season-7');
+    const firstSeason = ids.indexOf('ch-season-label');
     const label = ids.indexOf('ch-born-of-virgin-label');
     const silent = ids.indexOf('ch-silent-rubric');
-    assert.ok(lastSeason > 0 && label === lastSeason + 1, 'follows the seasonal stichera directly');
-    assert.ok(silent > label, 'precedes the silent prayer');
-    const group = s.blocks.slice(label, silent);
+    assert.ok(label > 0 && firstSeason > label, 'precedes the seasonal stichera');
+    assert.ok(silent > firstSeason, 'both precede the silent prayer');
+    const group = s.blocks.slice(label, firstSeason);
     assert.deepEqual(group.map(b => b.type), ['rubric', 'hymn', 'doxology', 'hymn', 'doxology', 'hymn']);
     assert.match(group[1].text, /^O Lord, born of the Virgin, regard not my transgressions/);
     assert.equal(group[1].tone, 6);

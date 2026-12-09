@@ -1,0 +1,58 @@
+{
+  "key": "martyrs-menas-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Martyrs Menas, Hermogenes and Eugraphus (12-10), Tone 8",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 10,
+      "title": "Martyrs Menas, Hermogenes, and Eugraphus, of Alexandria"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "a72edd85243697562e9c605d5c7709619a7a192104d6dd8ace28e7f92d97158e"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2006, Russian Imperial Court Chant arr. L'vov/Bakhmetev), which reads \"naked bones pour forth healing\" where the OCA service text (troparia.id=4064 / tt row 40688, identical) reads \"bare bones\". Only that word differs. The sheet also prints \"though their ascetic labors\" — taken as an engraving typo for \"through\" and NOT carried here (flag to the director). Added 2026-12-09 from the 12-04 packet, DV 12-09.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, \"bare bones\" (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-09",
+        "source_citation": "oca.db troparia.id=4064 (oca-menaion) and 40688 (tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 8,
+        "text": "Having slain the fiery ragings and fierce movements of the passions through their ascetic labors,\nthe Martyrs of Christ, Menas, Hermogenes, and Eugraphus, received grace to dispel the afflictions of the infirm and to work wonders both while alive and after death.\nIt is a truly great wonder that bare bones pour forth healing.\nGlory to our only God and Creator."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it (\"naked bones\")",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-09",
+        "source_citation": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf pp.7-8, \"Menaion: 10 December … Troparion - Tone 8\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2006 Orthodox Church in America\". Read VISUALLY from the scan: p.8 \"It is a truly great wonder that naked bones pour forth healing.\"",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator. Declared explicitly because the citation prose names no bare \"OCA\" token for familyOfProse to find."
+      },
+      "value": {
+        "tone": 8,
+        "text": "Having slain the fiery ragings and fierce movements of the passions through their ascetic labors,\nthe Martyrs of Christ, Menas, Hermogenes, and Eugraphus, received grace to dispel the afflictions of the infirm and to work wonders both while alive and after death.\nIt is a truly great wonder that naked bones pour forth healing.\nGlory to our only God and Creator."
+      }
+    }
+  ]
+}

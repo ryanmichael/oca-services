@@ -56,6 +56,50 @@
   "tone2": {
     "wednesday": {
       "vespers": {
+        "lordICall": {
+          "_note": "St John of Damascus (Tyler) sings Connie's typed sheet for the three Wednesday-evening Tone 2 Lord-I-Call stichera (\"always defer to Connie's packet\", 2026-12-05). Audible difference from the base: sticheron 2 opens \"O stars of the spiritual east; shining lights of the sun\" (base: \"Stars…; O shining lights\"); the others differ in spelling only (ploughed, travelled, Word, faith, Heaven). ARRAY REPLACES WHOLESALE: every base hymn is restated, verses and hymns 4-6 copied unchanged. glory/theotokion inherit from the base.",
+          "hymns": [
+            {
+              "text": "As streams of the Spirit,\ndividing and going forth from Eden,\nye watered the whole earth,\nO disciples of the Lord.\nYe ploughed and planted with the Word of salvation,\nreaping an abundant harvest of the souls of the saved//\nstoring them as a reasonable wealth in spiritual treasuries.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "If Thou shouldest mark iniquities, О Lord, О Lord, who shall stand? * For with Thee there is forgiveness.",
+              "order": 1,
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 2\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, line breaks and // chant marks kept."
+            },
+            {
+              "text": "O stars of the spiritual east;\nshining lights of the sun:\nye announced Him to all mankind,\ndispersing the night of error.\nFree my heart abandoned to passionate vices\nfrom the darkness of passion and sensual things;\nand as eye-witnesses of the Lord,//\nentreat Him to enlighten our minds.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "For Thy name’s sake have I patiently waited for Thee, О Lord; my soul hath waited patiently for Thy word, * my soul hath hoped in the Lord.",
+              "order": 2,
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 2\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, line breaks and // chant marks kept."
+            },
+            {
+              "text": "As new tablets of grace, truly inscribed by God;\nas living scrolls initiated into His mysteries,\nholding the Word of salvation written with the finger of the Father\nye travelled over the ends of the earth,\nshowing the Orthodox faith clearly to all mankind://\nthe path leading to Heaven.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "From the morning watch until night, from the morning watch * let Israel hope in the Lord.",
+              "order": 3,
+              "_provenance": "docs/choir-packets/2026-12-04/pdf/daily-vespers-2026-12-09.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 2\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, line breaks and // chant marks kept."
+            },
+            {
+              "text": "Having lived bodily in Myra, * thou wast truly revealed to be myrrh; * and, anointed with noetic myrrh, * О holy Nicholas, hierarch of Christ, * thou didst spread the sweet-smelling fragrance of immortality * upon those who with faith have recourse to thy protection, * releasing them from perils, * misfortunes and tribulations ** by thy supplications to the Lord, О father.",
+              "_source": "stSergius",
+              "verse": "For with the Lord there is mercy, and with Him there is plenteous redemption; * and He shall redeem Israel out of all his iniquities.",
+              "order": 4
+            },
+            {
+              "text": "Held fast by a multitude of temptations, * surrounded by the threefold billows of life, * engulfed by the waves of evil circumstances, * and beset by griefs, * I place all my hope in thee, * О father Nicholas. * By thy prayers unto God our Master, * О blessed one, grant me remission ** of all mine evils.",
+              "_source": "stSergius",
+              "verse": "О praise the Lord, all ye nations; * praise Him, all ye peoples.",
+              "order": 5
+            },
+            {
+              "text": "Come, and with the light of grace * illumine me who am beset by the darkness * and the gloom of wicked thoughts * and the delusions of the demons, * for tempest-tossed by carnal passions, * I have been overcome by the law of sin; * for, thou art illumined with divine effulgence, * О right blessed Nicholas, ** and a light amid the world.",
+              "_source": "stSergius",
+              "verse": "For He hath made His mercy to prevail over us, * and the truth of the Lord abideth forever.",
+              "order": 6
+            }
+          ]
+        },
         "aposticha": {
           "_note": "St John of Damascus (Tyler) sings Connie's typed sheet for the Wednesday-evening Tone 2 Aposticha (\"always defer to Connie's packet\", 2026-12-05). The sheet mixes registers within a hymn — \"ye protect your people\", \"Not only did you defeat the enemy in thy sufferings\", \"O Savior: ye have magnified\" — kept as printed by the parish's decision, not corrected. ARRAY REPLACES WHOLESALE: all three hymns are restated, with the base verses copied unchanged. Glory/Theotokion inherit (p.6 \"As a fruitful olive tree\" = base).",
           "hymns": [

@@ -51,3 +51,17 @@ Tuesday" — reused sheets, texts correct for St Nicholas.
   - #11 → Tyler Octoechos overlay `tone2.wednesday.vespers.aposticha`, transcribed as printed (register mix kept).
     Reaches every Tone 2 Wednesday evening: 12-09, 2027-02-03, 05-19, 09-08, 11-03.
   - #12 → variants `nicholas-lic-living-in-myra` and `nicholas-lic-glory`, pinned for Tyler (the director's "O"s).
+
+### 2026-12-09 re-check before the service (DV 12-09)
+
+A line-by-line re-read of the DV sheet against the live Tyler render found two
+audible differences the first pass had counted as matched:
+
+- LIC Wednesday Tone 2 sticheron (5): sheet "**O** stars of the spiritual east; shining
+  lights of the sun" vs ours "Stars…; **O** shining lights" → Tyler Octoechos overlay
+  `tone2.wednesday.vespers.lordICall`, all three stichera transcribed as printed
+  (others differ in spelling only: ploughed, travelled, Word, faith, Heaven).
+- Martyrs' troparion T8 (pp.7–8): sheet "**naked** bones pour forth healing" vs ours
+  "**bare** bones" → variant `martyrs-menas-troparion/oca-music`, pinned for Tyler.
+  The sheet's "**though** their ascetic labors" reads as an engraving typo for
+  "through" and is NOT carried — flag to the director.

@@ -33,10 +33,10 @@ const fixture = require('./fixtures/oca-office-of-vespers.json');
 // (see the report's Divergences table). Nothing may join this list silently.
 const KNOWN_DIVERGENCES = [
   'prokeimenon.announcement', // "prokeimenon" vs OCA "prokimenon" (spelling)
-  'dismissal.confirm',        // "Preserve … and" (Liturgy wording, f8844b7) vs OCA "Confirm … of"
 ];
-// Pinned keys as of 2026-12-09. The pin set may grow, never shrink.
-const MIN_PINNED = 100;
+// Pinned keys as of 2026-12-10 (dismissal.confirm joined: "Confirm … of", the Office's wording).
+// The pin set may grow, never shrink.
+const MIN_PINNED = 101;
 
 const PINNED = new Set(['matches', 'punctuation only']);
 
@@ -94,7 +94,7 @@ describe('Contract: Vespers base pinned to the OCA Office of Vespers', () => {
     // And a one-word change to a prayer.
     base.prayers.nuncDimittis = base.prayers.nuncDimittis.replace('lettest', 'letteth');
     // A known, unpinned divergence is not reported.
-    base.dismissal.confirm = 'Amen. Establish, O God, the holy Orthodox faith and Orthodox Christians, unto ages of ages.';
+    base.prokeimenon.announcement = base.prokeimenon.announcement.replace('in the', 'of the');
     const failures = pinFailures(base);
     assert.equal(failures.length, 2, failures.join('\n'));
     assert.match(failures[0] + failures[1], /psalm140\.text/);

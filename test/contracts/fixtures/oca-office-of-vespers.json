@@ -999,10 +999,9 @@
         "dismissal",
         "confirm"
       ],
-      "status": "different translation",
+      "status": "matches",
       "page": "13",
-      "oca": "Amen. Confirm, O God, the holy Orthodox faith of Orthodox Christians, unto ages of ages.",
-      "note": "f8844b7 copied the Divine Liturgy acclamation (\"Preserve … and Orthodox Christians\") into Vespers. The Office of Vespers, and our own matins-fixed.json dismissal.confirm, say \"Confirm … of Orthodox Christians\". variant-library/dismissal-confirm.json labels the \"Preserve\" wording \"OCA\"."
+      "oca": "Amen. Confirm, O God, the holy Orthodox faith of Orthodox Christians, unto ages of ages."
     },
     "dismissal.mostHolyTheotokos": {
       "path": [

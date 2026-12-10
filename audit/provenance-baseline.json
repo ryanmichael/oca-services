@@ -2,10 +2,10 @@
   "vespers": {
     "dates": 365,
     "rendered": 365,
-    "sung": 4599,
+    "sung": 4611,
     "resolved": 4003,
-    "unresolved": 596,
-    "defaulted": 594,
+    "unresolved": 608,
+    "defaulted": 606,
     "pass": 242,
     "fail": 122,
     "noContent": 1,

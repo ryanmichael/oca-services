@@ -123,18 +123,21 @@
 
   // The pew's own text, which the booklet's Text size enlarges
   // (features/booklet-print.md, "Text size"). It is the body-size tier — what
-  // the people sing or say — minus what the clergy say. Speaker alone is not
-  // the test: the Our Father, the Trisagion prayers, "Vouchsafe" and the Nunc
-  // Dimittis are tagged `reader` and are said by everyone. A density tier
-  // (`compact` readings and petitions, `cue` acclamations, `fine` silent
+  // the people sing or say — minus what the clergy and the Reader say. What
+  // everyone says is tagged `all` (the Creed, the Lord's Prayer, the
+  // pre-Communion prayers); a `reader` block is the Reader's own part, even
+  // at body size: the opening "Amen.", the Beatitude troparia, the Epistle
+  // announcement. `reader` was first included, and the first staging test
+  // (2026-12-10) caught the Reader's opening "Amen." enlarged. A density
+  // tier (`compact` readings and petitions, `cue` acclamations, `fine` silent
   // prayer) means the text is not the pew's to read in full, so it never
   // scales; nor do verses, rubrics or instructions.
-  const CLERGY = new Set(['priest', 'deacon', 'bishop', 'hierarch']);
+  const NOT_PEW = new Set(['priest', 'deacon', 'bishop', 'hierarch', 'reader']);
   const PEW_TYPES = new Set(['prayer', 'response', 'hymn', 'doxology']);
   function isPew(block) {
     if (!block || block.density) return false;
     if (!PEW_TYPES.has(block.type)) return false;
-    return !CLERGY.has(block.speaker);
+    return !NOT_PEW.has(block.speaker);
   }
 
   function renderBlock(block, opts) {

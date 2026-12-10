@@ -279,30 +279,39 @@ bugs shipped without it.
 **Contract test:** `test/contracts/booklet-text-size.test.js`
 
 The print screen has a **Text size** switch, **Standard · Large · Larger**,
-under Format. It enlarges **only the pew's own text**. Readings, petitions and
-the clergy's parts keep their size, so the booklet grows only by what the
-people read.
+under Format. It enlarges **only the pew's own text**. Readings, petitions,
+the clergy's parts and the Reader's parts keep their size, so the booklet
+grows only by what the people read.
 
 **What counts as the pew's text.** A block is `.pew` when it is at body size
-(no density tier) and its speaker is not `priest`, `deacon`, `bishop` or
-`hierarch`. Only `prayer`, `response`, `hymn` and `doxology` blocks qualify,
+(no density tier) and its speaker is not `priest`, `deacon`, `bishop`,
+`hierarch` or `reader`. Only `prayer`, `response`, `hymn` and `doxology` blocks qualify,
 plus the print-only `.prayer.sung` verses that the pew follows on its own (see
 `beatitudes-print-cues.md`). One function decides this, `isPew()` in
 `public/scripts/renderer.js`, and it marks blocks only when `opts.print` is set.
 The panel's markup is unchanged.
 
-Speaker alone is not the test. The Our Father, the Trisagion prayers,
-"Vouchsafe, O Lord" and the Nunc Dimittis are tagged `reader` but are said by
-everyone. They are also the texts `booklet-density-tiers.md` keeps at body
-size on purpose. A density tier already says "not the pew's to read in full",
-so those blocks never scale:
+**The Reader's parts do not scale, even at body size.** The texts everyone
+says are tagged `all`: in the Liturgy, the Creed, the Lord's Prayer and the
+pre-Communion prayers. A `reader` block is the Reader's own part: the opening
+"Amen.", Psalm 103's Glory and Alleluia, the Beatitude troparia, and the
+Epistle announcement. The first version included `reader` so that Vespers'
+Our Father, Trisagion prayers, "Vouchsafe" and Nunc Dimittis would grow. The
+first staging test (2026-12-10) caught the Reader's "Amen." enlarged on page 1,
+and the Epistle announcement was growing too, so `reader` is out. At Vespers,
+those prayers are the Reader's to read and stay at 15pt. If a parish wants them
+large, the fix is to tag them `all` in that parish's layer, not to widen this
+rule.
+
+A density tier already says "not the pew's to read in full", so those blocks
+never scale either:
 
 | Never scales | Why |
 |---|---|
 | `compact` (readings, psalmody, petitions) | spoken *to* the pew |
 | `cue` ("Lord, have mercy.") | a place-marker, small on purpose |
 | `fine` (silent prayer) | read privately |
-| clergy exclamations | not the pew's |
+| clergy exclamations, the Reader's parts | not the pew's |
 | verses, rubrics, instructions, stich labels, speaker labels, headings | navigation, not text to read |
 
 **Sizes**, measured on 2026-12-10 with the real paginator (Tyler, `tt`):
@@ -310,8 +319,8 @@ so those blocks never scale:
 | | pew text | Great Vespers 12-12 | Liturgy 12-13 | Daily Vespers 12-09 |
 |---|---|---|---|---|
 | Standard | 15pt | 26 pp · 7 sheets | 48 pp · 12 sheets | 21 pp · 6 sheets |
-| **Large** ×1.2 | 18pt | 31 pp · 8 sheets | 55 pp · 14 sheets | 25 pp · 7 sheets |
-| **Larger** ×1.4 | 21pt | 38 pp · 10 sheets | 63 pp · 16 sheets | 29 pp · 8 sheets |
+| **Large** ×1.2 | 18pt | 30 pp · 8 sheets | 55 pp · 14 sheets | 23 pp · 6 sheets |
+| **Larger** ×1.4 | 21pt | 36 pp · 9 sheets | 63 pp · 16 sheets | 26 pp · 7 sheets |
 
 18pt is the usual definition of large print. 21pt is a clear step above it.
 Larger steps cost more paper than they gain (×1.5 = 22.5pt takes the Liturgy

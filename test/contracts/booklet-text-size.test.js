@@ -3,8 +3,9 @@
  * Spec: features/booklet-print.md, "Text size"
  *
  * Standard / Large / Larger enlarges ONLY the pew's own text, the body-size
- * blocks not said by the clergy, by x1.2 / x1.4. Readings, petitions, cues,
- * clergy exclamations, verses, labels and headings keep their size.
+ * blocks not said by the clergy or the Reader, by x1.2 / x1.4. Readings,
+ * petitions, cues, clergy exclamations, the Reader's parts, verses, labels
+ * and headings keep their size.
  *
  * The targets are chosen from the service DATA (speaker, type, density), and
  * found on the laid-out pages by their TEXT, never by the `.pew` class: an
@@ -25,7 +26,8 @@ try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
 const PORT = 3163; // distinct: see sibling contract tests for the port ledger
 const BASE = `http://localhost:${PORT}`;
 const SRC = '/api/service?date=2026-12-12&translation=st-john-damascus-tyler&pronoun=tt';
-let serverProcess, browser, blocks;
+const LIT = '/api/liturgy?date=2026-12-13&translation=st-john-damascus-tyler&pronoun=tt';
+let serverProcess, browser, blocks, litBlocks;
 
 async function waitForServer(maxMs = 20000) {
   const start = Date.now();
@@ -42,8 +44,8 @@ async function waitForServer(maxMs = 20000) {
 const DESK  = { viewport: { width: 1280, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true };
 
-async function openBooklet(page, query = '') {
-  await page.goto(`${BASE}/booklet?src=${encodeURIComponent(SRC)}&title=T&sub=s${query}`,
+async function openBooklet(page, query = '', src = SRC) {
+  await page.goto(`${BASE}/booklet?src=${encodeURIComponent(src)}&title=T&sub=s${query}`,
     { waitUntil: 'domcontentloaded' });
   await waitBuilt(page);
 }
@@ -65,12 +67,12 @@ const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 
 /** A target: the opening of a block's text, unique enough that every element
  *  on the sheets starting with it belongs to blocks of ONE kind. */
-function target(name, pred) {
-  const hits = blocks.filter(b => b.text && pred(b));
+function target(name, pred, from = blocks) {
+  const hits = from.filter(b => b.text && pred(b));
   assert.ok(hits.length, `${name}: no such block in the service`);
   for (const b of hits) {
     const prefix = norm(b.text).slice(0, 24);
-    const same = blocks.filter(x => x.text && norm(x.text).startsWith(prefix));
+    const same = from.filter(x => x.text && norm(x.text).startsWith(prefix));
     if (same.every(pred)) return { name, prefix };
   }
   assert.fail(`${name}: every candidate shares its opening with another kind of block`);
@@ -96,6 +98,20 @@ async function sizesOf(page, targets) {
   }, targets);
 }
 
+/** Font size (pt) of the element laid out right after the one whose text
+ *  starts with `anchor`. For a block whose text is not unique, like the
+ *  Reader's "Amen." (the choir sings full-size "Amen."s too). */
+async function sizeAfter(page, anchor) {
+  return page.evaluate((anchor) => {
+    const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
+    const els = [...document.querySelectorAll('#bk-sheets .bk-half[data-page] > *')];
+    const i = els.findIndex(el => norm(el.textContent).replace(/^Priest /, '').startsWith(anchor));
+    const next = els[i + 1];
+    return i < 0 || !next ? null
+      : { text: norm(next.textContent), pt: +(parseFloat(getComputedStyle(next).fontSize) * 72 / 96).toFixed(2) };
+  }, anchor);
+}
+
 /** Font sizes (pt) of navigation text that never scales. */
 async function chromeSizes(page) {
   return page.evaluate(() => {
@@ -118,6 +134,9 @@ before(async () => {
   const data = await (await fetch(BASE + SRC)).json();
   assert.equal(data.serviceType, 'greatVespers', 'the source must be the Saturday Great Vespers');
   blocks = data.blocks;
+  const lit = await (await fetch(BASE + LIT)).json();
+  assert.equal(lit.serviceType, 'liturgy', 'the second source must be the Divine Liturgy');
+  litBlocks = lit.blocks;
   browser = await chromium.launch();
 });
 
@@ -128,14 +147,25 @@ after(async () => {
 
 const CLERGY = ['priest', 'deacon'];
 
+/** Pick a size and assert each target grew by k (or stayed at 15pt when k = 1). */
+async function assertScaled(page, targets, k, size) {
+  const now = await sizesOf(page, targets);
+  for (const t of targets) {
+    assert.ok(now[t.name].length, `${t.name} found on the sheets`);
+    for (const v of now[t.name]) {
+      assert.ok(Math.abs(v - 15 * k) < 0.05, `${t.name} at ${size}: ${v}pt, expected ${15 * k}pt`);
+    }
+  }
+}
+
 describe('Booklet text size', () => {
   it('TS-1: Large and Larger enlarge what the people sing and say, by x1.2 and x1.4', async function () {
     if (!chromium) return;
     const grows = [
       target('choir hymn', b => b.speaker === 'choir' && b.type === 'hymn' && !b.density),
-      // Tagged `reader`, said by everyone: the reason speaker alone is not the test.
-      target('Our Father', b => /^Our Father/.test(b.text)),
-      target('Vouchsafe', b => /^Vouchsafe/.test(b.text)),
+      target('choir response', b => b.speaker === 'choir' && b.type === 'response' && !b.density),
+      // No speaker: the Glory / Now and ever the choir sings at Lord, I Call.
+      target('sung doxology', b => !b.speaker && b.type === 'doxology'),
     ];
     const page = await browser.newPage(DESK);
     await openBooklet(page);
@@ -154,13 +184,35 @@ describe('Booklet text size', () => {
     await page.close();
   });
 
-  it('TS-2: clergy parts, readings, petitions, cues and navigation keep their size', async function () {
+  it('TS-1b: in the Liturgy, what ALL say grows; the Reader\'s announcement does not', async function () {
+    if (!chromium) return;
+    const grows = [
+      target('Creed', b => b.speaker === 'all' && /^I believe in one God/.test(b.text), litBlocks),
+      target('pre-Communion prayer', b => b.speaker === 'all' && /^I believe, O Lord/.test(b.text), litBlocks),
+    ];
+    const stays = [
+      target('Epistle announcement', b => b.speaker === 'reader' && /^The reading from/.test(b.text), litBlocks),
+    ];
+    const page = await browser.newPage(DESK);
+    await openBooklet(page, '', LIT);
+    await assertScaled(page, [...grows, ...stays], 1, 'standard');
+    await pickSize(page, 'larger');
+    await assertScaled(page, grows, 1.4, 'larger');
+    await assertScaled(page, stays, 1, 'larger');
+    await page.close();
+  });
+
+  it('TS-2: clergy parts, the Reader\'s parts, readings, petitions, cues and navigation keep their size', async function () {
     if (!chromium) return;
     const stays = [
       target('priest exclamation', b => b.speaker === 'priest' && b.type === 'prayer' && !b.density),
       target('deacon petition', b => b.speaker === 'deacon' && b.density === 'compact'),
       target('reader psalmody', b => b.speaker === 'reader' && b.density === 'compact'),
       target('cue', b => b.density === 'cue' && b.text.length > 15),
+      // The Reader's parts at body size: caught enlarged on staging (the
+      // opening "Amen."), so they are named here, not left to the rule.
+      target('Reader: Our Father', b => /^Our Father/.test(b.text) && b.speaker === 'reader'),
+      target('Reader: Vouchsafe', b => /^Vouchsafe/.test(b.text) && b.speaker === 'reader'),
     ];
     assert.ok(blocks.some(b => CLERGY.includes(b.speaker)), 'the service has clergy parts');
     const page = await browser.newPage(DESK);
@@ -168,8 +220,12 @@ describe('Booklet text size', () => {
     const base = await sizesOf(page, stays);
     const baseChrome = await chromeSizes(page);
     for (const t of stays) assert.ok(base[t.name].length, `${t.name} found on the sheets`);
+    // The case caught on staging: the Reader's "Amen." after the opening blessing.
+    const amen = () => sizeAfter(page, 'Blessed is our God always');
+    assert.deepEqual(await amen(), { text: 'Reader Amen.', pt: 15 });
     for (const size of ['large', 'larger']) {
       await pickSize(page, size);
+      assert.deepEqual(await amen(), { text: 'Reader Amen.', pt: 15 }, `the Reader's Amen at ${size}`);
       assert.deepEqual(await sizesOf(page, stays), base, `text sizes unchanged at ${size}`);
       assert.deepEqual(await chromeSizes(page), baseChrome, `labels and headings unchanged at ${size}`);
     }

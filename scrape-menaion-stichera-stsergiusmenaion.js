@@ -101,6 +101,24 @@ function extractGreatVespersSection(text) {
 
 // ── Roman numeral helper ──────────────────────────────────────────────────────
 
+// ── stripRubricResidue ───────────────────────────────────────────────────────
+// A Glory / Both-now header line carries rubric words before the hymn, e.g.
+//   "Glory ..., in Tone V, the composition of the Studite: Having made good…"
+// The header handlers strip "Glory ...," and ", in Tone V" but not what follows,
+// so the hymn used to begin ", the composition of the Studite: Having…" (Dec 11)
+// or ", or this Upon beholding…" (Feb 13). Strip that leading residue.
+function stripRubricResidue(text) {
+  let t = text, prev;
+  do {
+    prev = t;
+    t = t
+      .replace(/^[\s,;:.]+/, '')
+      .replace(/^or\s+this\b,?\s*((Stavro)?theotokion)?:?\s*/i, '')
+      .replace(/^the\s+composition\s+of\s+[^:*]{1,60}:\s*/i, '');
+  } while (t !== prev);
+  return t;
+}
+
 function romanToInt(s) {
   const map = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
   const upper = s.toUpperCase().trim();
@@ -165,7 +183,7 @@ function parseGreatVespers(section, month, day) {
   // ── flushHymn ────────────────────────────────────────────────────────────
   function flushHymn() {
     if (!hymnLines.length) return;
-    const text = hymnLines.join(' ').replace(/\s+/g, ' ').trim();
+    const text = stripRubricResidue(hymnLines.join(' ').replace(/\s+/g, ' ').trim());
     hymnLines = [];
     if (!text) return;
 
@@ -699,4 +717,8 @@ async function main() {
   console.log(`\nDone. Added ${totalInserted} stichera to ${totalDays} day(s). Skipped ${skippedDays} day(s).${dryTag}`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  main().catch(err => { console.error(err); process.exit(1); });
+}
+
+module.exports = { stripRubricResidue };

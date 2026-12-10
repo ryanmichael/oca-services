@@ -1,14 +1,14 @@
 {
   "generated": "scripts/choir-index-build.js — do not hand-edit",
-  "packets": 20,
+  "packets": 21,
   "counts": {
-    "service": 49,
+    "service": 52,
     "tone": 13,
     "block": 97,
     "day": 20,
     "standing": 1,
     "unbound": 10,
-    "assets": 190
+    "assets": 193
   },
   "assets": {
     "92817f66af30": {
@@ -505,6 +505,30 @@
       "path": "2026-12-04/pdf/daily-vespers-2026-12-09.pdf",
       "filename": "12.09.26 Daily Vespers.pdf",
       "bytes": 4551777,
+      "pages": 9
+    },
+    "bfe0ebcf96f4": {
+      "id": "bfe0ebcf96f4",
+      "sha256": "bfe0ebcf96f443d2b288f6d7c42dfaffc1ef6a2e1d025613408d87e60f2509e7",
+      "path": "2026-12-10/pdf/daily-vespers-2026-12-16.pdf",
+      "filename": "Daily Vespers 12.16.26.pdf",
+      "bytes": 2126099,
+      "pages": 4
+    },
+    "87dfdbedaffd": {
+      "id": "87dfdbedaffd",
+      "sha256": "87dfdbedaffda7261516b70266f7fe830c9c7b0cb3116e1d4881708c76612ecc",
+      "path": "2026-12-10/pdf/liturgy-2026-12-13.pdf",
+      "filename": "Divine Liturgy 12.13.26.pdf",
+      "bytes": 5341430,
+      "pages": 10
+    },
+    "4e866067961b": {
+      "id": "4e866067961b",
+      "sha256": "4e866067961bc46bfe2c1fc7fb95705a2b1604951e66339ad3b4990d73eaf2ca",
+      "path": "2026-12-10/pdf/great-vespers-2026-12-12.pdf",
+      "filename": "Great Vespers 12.12.26.pdf",
+      "bytes": 5784521,
       "pages": 9
     },
     "bd5c7c855c6c": {
@@ -2061,6 +2085,36 @@
       "tone": null,
       "asset": "f01e6f99a3ef",
       "packet": "2026-12-04"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-16",
+      "contentDate": "2026-12-17",
+      "service": "dailyVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "bfe0ebcf96f4",
+      "packet": "2026-12-10"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-13",
+      "contentDate": "2026-12-13",
+      "service": "liturgy",
+      "role": "booklet",
+      "tone": null,
+      "asset": "87dfdbedaffd",
+      "packet": "2026-12-10"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-12",
+      "contentDate": "2026-12-13",
+      "service": "greatVespers",
+      "role": "booklet",
+      "tone": null,
+      "asset": "4e866067961b",
+      "packet": "2026-12-10"
     },
     {
       "kind": "block",

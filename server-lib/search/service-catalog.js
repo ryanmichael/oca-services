@@ -51,7 +51,10 @@ const SERVICE_CATALOG = [
     // Vespers here, not a vigil: /api/vigil 404s for it by design, so offering
     // the vigil row left the service unreachable. Tyler 2026-11-20 — the list
     // showed "All-Night Vigil" → "Service not available for this date".
-    isServed: (d) => (d.vespersEntry?.vespers?.serviceType === 'greatVespers' && !d.vespersEntry?.vespers?.serviceKey)
+    // `eveNotServed`: Holy Saturday evening, whose Vespers entry is Pascha's —
+    // that Vespers is sung on Pascha evening (calendar/generators/bright-week.js).
+    isServed: (d) => (d.vespersEntry?.vespers?.serviceType === 'greatVespers' && !d.vespersEntry?.vespers?.serviceKey
+        && !d.vespersEntry?.vespers?.eveNotServed)
       || (d.vespersEntry?.vespers?.serviceType === 'all-night-vigil' && d.vespersEntry?.vespers?.servedAlone === true),
   },
   {

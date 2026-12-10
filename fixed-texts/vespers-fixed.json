@@ -241,7 +241,7 @@
       "This is the day which the Lord has made. Let us rejoice and be glad in it! (Ps. 117:24)"
     ],
     "feastVerses": {
-      "_source": "OCA service texts, Aposticha verses: thomas = storage/raw/2026-0419-texts-tt.xml; ascension = 2025-0529-texts-tt.xml; pentecost = 2025-0608-texts-tt.xml. Selected by the calendar entry's aposticha.verseSet.",
+      "_source": "OCA service texts, Aposticha verses: thomas = storage/raw/2026-0419-texts-tt.xml; ascension = 2025-0529-texts-tt.xml; pentecost = 2025-0608-texts-tt.xml. Selected by the calendar entry's aposticha.verseSet. lifeGivingSpring = 2026-0417-texts-tt.xml (Bright Friday).",
       "thomas": [
         "Praise the Lord, O Jerusalem! Praise thy God, O Zion! (Ps. 147:1)",
         "For He strengthens the bars of thy gates; He blesses thy children within thee! (Ps. 147:2)"
@@ -253,6 +253,10 @@
       "pentecost": [
         "Create in me a clean heart, O God, and renew a right Spirit within me! (Ps. 50:10)",
         "Cast me not away from Thy presence, and take not Thy Holy Spirit from me! (Ps. 50:11)"
+      ],
+      "lifeGivingSpring": [
+        "The Most High has sanctified His tabernacle. (Ps. 45:4b)",
+        "The rushings of the river make glad the city of God. (Ps. 45:4a)"
       ]
     }
   },
@@ -344,6 +348,22 @@
     "mostHolyTheotokos": "Most holy Theotokos, save us.",
     "magnification": "More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, without corruption thou gavest birth to God the Word: true Theotokos, we magnify thee.",
     "gloryChrist": "Glory to Thee, O Christ our God and our hope, glory to Thee.",
-    "finalResponse": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen. Lord, have mercy. Lord, have mercy. Lord, have mercy. Father, bless."
+    "finalResponse": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen. Lord, have mercy. Lord, have mercy. Lord, have mercy. Father, bless.",
+    "paschal": {
+      "_source": "The Bright Week rubric printed in the OCA service texts (storage/raw/2026-0413-texts-tt.xml): instead of “Glory to Thee, O Christ our God…” the priest sings “Christ is risen…” and the choir concludes; the priest gives the Dismissal; “Christ is risen” (thrice); “And unto us He has given eternal life…”.",
+      "christIsRisenPriest": "Christ is risen from the dead, trampling down death by death,",
+      "christIsRisenChoir": "and upon those in the tombs bestowing life!",
+      "opening": "May Christ our true God, Who rose from the dead, trampling down death by death, and upon those in the tombs bestowing life,",
+      "greetingPriest": "Christ is risen!",
+      "greetingPeople": "Indeed He is risen!",
+      "christIsRisenThrice": "Christ is risen from the dead, trampling down death by death, and upon those in the tombs bestowing life! (thrice)",
+      "untoUs": "And unto us He has given eternal life. Let us worship His Resurrection on the third day!"
+    }
+  },
+  "paschal": {
+    "_source": "OCA service texts for Bright Week, storage/raw/2026-0413…0418-texts-tt.xml. The Bright Week ending: features/bright-week-vespers-ending.md.",
+    "apostichaRubric": "(Then the Paschal Stichera with their verses from Psalm 67)",
+    "springRubric": "(And immediately, we continue with the hymns for the Theotokos:)",
+    "christIsRisenThrice": "“Christ is risen from the dead,\ntrampling down death by death,\nand upon those in the tombs bestowing life!” (thrice)"
   }
 }

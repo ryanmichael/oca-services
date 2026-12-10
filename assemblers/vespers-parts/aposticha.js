@@ -90,6 +90,12 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     if (!sourceObj) continue;
 
     const prov = slot.provenance || sourceObj.provenance;
+    // A rubric the book prints between stichera, e.g. Bright Week's "(Then the
+    // Paschal Stichera with their verses from Psalm 67)".
+    if (slot.rubricBefore) {
+      const rubric = deepGet(fixedTexts, slot.rubricBefore);
+      if (rubric) blocks.push(makeBlock(`apost-rubric-${i}`, section, 'rubric', null, rubric));
+    }
     // Prefer the hymn's own tone (from the source) over the slot's outer tone,
     // which is often the weekly tone (0 for fixed-tone feasts).
     const effTone = sourceObj.tone || slot.tone;
@@ -101,8 +107,11 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     } else {
       // Subsequent stichera — verse then hymn
       // Prefer explicit verse from slot spec (e.g. Holy Friday), fall back to fixed verse table
-      const verseIndex = slot.position - 2;
-      const verseText = slot.verse || verseTexts[verseIndex];
+      // `noVerse`: the book runs this sticheron straight on from the last
+      // (Bright Friday's first Spring sticheron). `verseIndex` re-bases the
+      // verse table when a verseless sticheron precedes it.
+      const verseIndex = slot.verseIndex ?? slot.position - 2;
+      const verseText = slot.noVerse ? null : (slot.verse || verseTexts[verseIndex]);
       if (verseText) {
         blocks.push(makeBlock(`apost-verse-${i}`, section, 'verse', 'reader',
           `V. ${verseText}`));
@@ -132,7 +141,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     }
     if (glorySource) {
       blocks.push(makeBlock('apost-glory-hymn', section, 'hymn', 'choir',
-        glorySource.text, { tone: glorySource.tone || apostichaSpec.glory.tone, source: glorySrc, label: preferOwn(glorySource.label, apostichaSpec.glory.label), provenance: apostichaSpec.glory.provenance || glorySource.provenance }));
+        withAppended(glorySource.text, apostichaSpec.glory.appendKey, fixedTexts), { tone: glorySource.tone || apostichaSpec.glory.tone, source: glorySrc, label: preferOwn(glorySource.label, apostichaSpec.glory.label), provenance: apostichaSpec.glory.provenance || glorySource.provenance }));
     }
   }
 
@@ -168,11 +177,22 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     blocks.push(makeBlock('apost-now-label', section, 'doxology', null, nowLabel));
     if (nowSource) {
       blocks.push(makeBlock('apost-now-hymn', section, 'hymn', 'choir',
-        nowSource.text, { tone: nowSource.tone || apostichaSpec.now.tone, source: nowSrc, label: preferOwnAtNow(nowSource.label, apostichaSpec.now.label), provenance: apostichaSpec.now.provenance || nowSource.provenance }));
+        withAppended(nowSource.text, apostichaSpec.now.appendKey, fixedTexts), { tone: nowSource.tone || apostichaSpec.now.tone, source: nowSrc, label: preferOwnAtNow(nowSource.label, apostichaSpec.now.label), provenance: apostichaSpec.now.provenance || nowSource.provenance }));
     }
   }
 
   return blocks;
+}
+
+// "This is the day of resurrection… and so let us cry:" is stored without the
+// "Christ is risen… (thrice)" it introduces (the scraper took those lines for
+// the troparion). `appendKey` names the fixed text that completes the hymn; a
+// row that already carries it is left alone.
+function withAppended(text, appendKey, fixedTexts) {
+  if (!appendKey || !text) return text;
+  const tail = deepGet(fixedTexts, appendKey);
+  if (!tail || /Christ is risen from the dead/i.test(text)) return text;
+  return `${text.replace(/\s+$/, '')}\n${tail}`;
 }
 
 module.exports = assembleAposticha;

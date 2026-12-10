@@ -82,6 +82,14 @@ function transformSectionBlocks(section, blocks) {
   const hymns = [];
   let glory      = null;
   let now        = null;
+  // Every Now-position hymn, in document order. `now` keeps the LAST one (the
+  // long-standing behaviour); `nows` lets a spec name the section's OWN Now
+  // when a scrape appended a second Glory/Now pair to the section. Bright
+  // Tuesday 2026 is the case: St Tikhon was transferred there that year, and
+  // his troparion + a Dismissal Theotokion were stored as a trailing pair in
+  // the Aposticha rows, so `now` is the Theotokion rather than "This is the
+  // day of resurrection" (features/bright-week-vespers-ending.md).
+  const nows       = [];
   let seenVerse  = false;
 
   // When the data has no verse-type blocks (sparse scraped data), don't apply
@@ -95,7 +103,7 @@ function transformSectionBlocks(section, blocks) {
     if (b.type !== 'hymn')         { continue; }
 
     if (b.position === 'glory') { glory = { text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }; continue; }
-    if (b.position === 'now')   { now   = { text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }; continue; }
+    if (b.position === 'now')   { now   = { text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }; nows.push(now); continue; }
 
     // lordICall only: skip the opening refrain (appears before any psalm verse)
     // Only applies when verse blocks exist — sparse data has no refrain block.
@@ -116,6 +124,7 @@ function transformSectionBlocks(section, blocks) {
     hymns,
     ...(glory ? { glory } : {}),
     ...(now   ? { now }   : {}),
+    ...(nows.length ? { nows } : {}),
   };
 }
 

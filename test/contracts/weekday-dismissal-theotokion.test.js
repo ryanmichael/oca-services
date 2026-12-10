@@ -46,12 +46,16 @@ function get(urlPath) {
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
-/** The hymn after the final "Now and ever…" in the Troparia section. */
+/**
+ * The hymn after the final "…now and ever…" in the Troparia section. Unanchored:
+ * on a weekday the verse is "Glory to the Father… now and ever…" (one troparion,
+ * nothing at the Glory). See troparia-glory-before-now.test.js.
+ */
 function closingTheotokion(blocks) {
   const trop = (blocks || []).filter((b) => b.section === 'Troparia');
   let nowIdx = -1;
   trop.forEach((b, i) => {
-    if (b.type === 'doxology' && /^Now and ever/i.test(b.text || '')) nowIdx = i;
+    if (b.type === 'doxology' && /now and ever/i.test(b.text || '')) nowIdx = i;
   });
   if (nowIdx === -1) return null;
   return trop.slice(nowIdx + 1).find((b) => b.type === 'hymn') || null;

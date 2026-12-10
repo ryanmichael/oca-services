@@ -21,6 +21,7 @@ function assembleTroparia(tropariaSpec, sources, opts = {}) {
     blocks.push(makeBlock('trop-thrice-rubric', section, 'rubric', null,
       'The Troparion is sung thrice:'));
   }
+  let gloryEmitted = false;
   for (const slot of slots) {
     const sourceObj = resolveSource(slot.source || tropariaSpec.source, slot.key, sources);
     if (!sourceObj) continue;
@@ -41,12 +42,17 @@ function assembleTroparia(tropariaSpec, sources, opts = {}) {
     }
 
     if (slot.position === 'glory') {
+      gloryEmitted = true;
       blocks.push(makeBlock('trop-glory-label', section, 'doxology', null, 'Glory to the Father, and to the Son, and to the Holy Spirit.'));
     } else if (slot.position === 'now') {
-      // A feast that claims both halves ("Glory… now and ever… Troparion of
-      // the Feast" — a Great-Feast window on a Saturday eve with no saint
-      // singing at the Glory) carries combinesGloryNow on the Now slot.
-      blocks.push(makeBlock('trop-now-label', section, 'doxology', null, slot.combinesGloryNow
+      // The Now half stands alone only when a Glory troparion was sung before
+      // it. With nothing at the Glory (one troparion, then the Theotokion or
+      // the Feast's troparion) the choir sings "Glory… now and ever…" as one
+      // verse. A feast that claims both halves (a Great-Feast window on a
+      // Saturday eve) also carries combinesGloryNow on the Now slot.
+      // Weekday Daily Vespers printed a bare "Now and ever" on 229 evenings a
+      // year until 2026-12-10 (heard in church at Tyler, DV 12-09).
+      blocks.push(makeBlock('trop-now-label', section, 'doxology', null, (slot.combinesGloryNow || !gloryEmitted)
         ? 'Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen.'
         : 'Now and ever and unto ages of ages. Amen.'));
     }

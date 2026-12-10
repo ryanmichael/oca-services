@@ -157,9 +157,11 @@ describe('Feature contract: Vespers Assembly', () => {
     assert.equal(first.type, 'hymn',
       `Troparia must lead with a hymn (saint troparion), not a ${first.type}`);
 
-    // Trailing Now-and-ever + Theotokion present.
-    const hasNow = hasDoxology(trop, /^Now and ever/i);
-    assert.ok(hasNow, 'Troparia must contain a trailing "Now and ever" doxology');
+    // Trailing "Glory… now and ever" + Theotokion present. One troparion, so
+    // nothing is sung at the Glory and the two are said as one verse (bare
+    // "Now and ever" was the 2026-12-09 defect; troparia-glory-before-now).
+    const hasNow = hasDoxology(trop, /^Glory to the Father.*now and ever/is);
+    assert.ok(hasNow, 'Troparia must contain a trailing "Glory… now and ever" doxology');
 
     const theotokion = findHymnByLabel(trop, /theotokion/i);
     assert.ok(theotokion, 'Troparia must end with a Theotokion hymn');

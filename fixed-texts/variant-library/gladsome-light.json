@@ -1,0 +1,35 @@
+{
+ "key": "gladsome-light",
+ "_version": 1,
+ "_label": "Gladsome Light",
+ "_target": {
+  "service": "vespers",
+  "path": "gladsome-light"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "Base = the OCA Office of Vespers text, which opens \"Gladsome Light\" with no vocative \"O\". Variants REPLACE the whole hymn.",
+ "variants": [
+  {
+   "id": "oca-office-vespers",
+   "label": "OCA Office of Vespers",
+   "value": "Gladsome Light of the Holy Glory of the Immortal Father, Heavenly, Holy, Blessed: O Jesus Christ. Now that we have come to the setting of the sun, and behold the light of evening, we praise God: Father, Son, and Holy Spirit, for meet it is at all times to worship Thee with voices of praise, O Son of God and Giver of life: therefore, all the world doth glorify Thee.",
+   "_provenance": {
+    "origin": "seed",
+    "date": "2026-12-09",
+    "source_citation": "OCA, The Office of Vespers (Horologion rubrics, 2021-11-19)"
+   }
+  },
+  {
+   "id": "o-gladsome-light",
+   "label": "OCA text, opening \"O Gladsome Light\"",
+   "value": "O Gladsome Light of the Holy Glory of the Immortal Father, Heavenly, Holy, Blessed: O Jesus Christ. Now that we have come to the setting of the sun, and behold the light of evening, we praise God: Father, Son, and Holy Spirit, for meet it is at all times to worship Thee with voices of praise, O Son of God and Giver of life: therefore, all the world doth glorify Thee.",
+   "_provenance": {
+    "origin": "choir-correction",
+    "parish_id": "st-john-damascus-tyler",
+    "contributor": "admin",
+    "date": "2026-12-09",
+    "source_citation": "Heard at St John of Damascus (Tyler) Daily Vespers 2026-12-09: sung \"O Gladsome Light\"; otherwise the OCA text"
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "key": "lic-psalm-141",
+ "_version": 1,
+ "_label": "Psalm 141 at Lord, I Call (read by the reader)",
+ "_target": {
+  "service": "vespers",
+  "path": "lordICall.psalmVerses.psalm141.text"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "The base carries the OCA Office of Vespers text (OCA Horologion rubrics, rev. 2021-11-19), which an OCA parish reader reads from. Commit 183e79f (2026-07-07) had swapped the base to a Septuagint psalter, leaving base Vespers mixed (Psalm 103 and the Lord-I-Call verses OCA, Psalms 140/141 Septuagint); restored 2026-12-09 after the St John of Damascus (Tyler) reader read the OCA text at Daily Vespers. The Septuagint rendering is kept here so a parish whose reader uses that psalter can pick it. Pick lic-psalm-140 and lic-psalm-141 together: the two psalms are read back to back.",
+ "variants": [
+  {
+   "id": "oca-office-vespers",
+   "label": "OCA Office of Vespers (RSV-based)",
+   "value": "I cry with my voice to the Lord, with my voice I make supplication to the Lord, I pour out my complaint before Him, I tell my trouble before Him. When my spirit is faint, Thou knowest my way. In the path where I walk they have hidden a trap for me. I look to the right and watch, but there is none who takes notice of me; no refuge remains to me, no man cares for me. I cry to Thee, O Lord; I say, Thou art my refuge, my portion in the land of the living. Give heed to my cry; for I am brought very low. Deliver me from my persecutors; for they are too strong for me.",
+   "_provenance": {
+    "origin": "seed",
+    "date": "2026-12-09",
+    "source_citation": "OCA, The Office of Vespers (Horologion rubrics, 2021-11-19), Psalms 140-141"
+   }
+  },
+  {
+   "id": "septuagint",
+   "label": "Septuagint psalter (\"a door of enclosure\")",
+   "value": "With my voice unto the Lord have I cried, with my voice unto the Lord have I made supplication. I will pour out before Him my supplication, mine affliction before Him will I declare. When my spirit was fainting within me, then Thou knewest my paths. In this way wherein I have walked they hid for me a snare. I looked upon my right hand, and beheld, and there was none that did know me. Flight hath failed me, and there is none that watcheth out for my soul. I have cried unto Thee, O Lord; I said: Thou art my hope, my portion art Thou in the land of the living. Attend unto my supplication, for I am brought very low. Deliver me from them that persecute me, for they are stronger than I.",
+   "aliases": [
+    "legacy-pre-20261209"
+   ],
+   "_provenance": {
+    "origin": "displaced-by-base-edit",
+    "date": "2026-12-09",
+    "source_citation": "Base text 2026-07-07..2026-12-09 (commit 183e79f). Septuagint psalter in the HTM/Jordanville tradition; exact edition not verified."
+   }
+  }
+ ]
+}

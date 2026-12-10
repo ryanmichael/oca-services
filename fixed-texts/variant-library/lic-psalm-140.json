@@ -1,0 +1,36 @@
+{
+ "key": "lic-psalm-140",
+ "_version": 1,
+ "_label": "Psalm 140 at Lord, I Call (read by the reader)",
+ "_target": {
+  "service": "vespers",
+  "path": "lordICall.psalmVerses.psalm140.text"
+ },
+ "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+ "_note": "The base carries the OCA Office of Vespers text (OCA Horologion rubrics, rev. 2021-11-19), which an OCA parish reader reads from. Commit 183e79f (2026-07-07) had swapped the base to a Septuagint psalter, leaving base Vespers mixed (Psalm 103 and the Lord-I-Call verses OCA, Psalms 140/141 Septuagint); restored 2026-12-09 after the St John of Damascus (Tyler) reader read the OCA text at Daily Vespers. The Septuagint rendering is kept here so a parish whose reader uses that psalter can pick it. Pick lic-psalm-140 and lic-psalm-141 together: the two psalms are read back to back.",
+ "variants": [
+  {
+   "id": "oca-office-vespers",
+   "label": "OCA Office of Vespers (RSV-based)",
+   "value": "Set a guard over my mouth, O Lord, keep watch over the door of my lips. Incline not my heart to any evil, to busy myself with wicked deeds in company with men who work iniquity; and let me not eat of their dainties. Let a good man strike or rebuke me in kindness, but let the oil of the wicked never anoint my head; for my prayer is continually against their wicked deeds. When they are given over to those who shall condemn them, then they shall learn that the word of the Lord is true. As a rock which one cleaves and shatters on the land, so shall their bones be strewn at the mouth of Sheol. But my eyes are toward Thee, O Lord God; in Thee I seek refuge; leave me not defenseless. Keep me from the trap which they have laid for me, and from the snares of evildoers. Let the wicked together fall into their own nets, while I escape.",
+   "_provenance": {
+    "origin": "seed",
+    "date": "2026-12-09",
+    "source_citation": "OCA, The Office of Vespers (Horologion rubrics, 2021-11-19), Psalms 140-141"
+   }
+  },
+  {
+   "id": "septuagint",
+   "label": "Septuagint psalter (\"a door of enclosure\")",
+   "value": "Set, O Lord, a watch before my mouth, and a door of enclosure round about my lips. Incline not my heart unto words of evil, to make excuse with excuses in sins, with men that work iniquity; and I will not join with their chosen. The righteous man will chasten me with mercy and reprove me; as for the oil of the sinner, let it not anoint my head. For yet more is my prayer in the presence of their pleasures; swallowed up near by the rock have their judges been. They shall hear my words, for they be sweetened; as a clod of earth is broken upon the earth, so have their bones been scattered nigh unto hades. For unto Thee, O Lord, O Lord, are mine eyes, in Thee have I hoped; take not my soul away. Keep me from the snare which they have laid for me, and from the stumbling-blocks of them that work iniquity. The sinners shall fall into their own net; I am alone until I pass by.",
+   "aliases": [
+    "legacy-pre-20261209"
+   ],
+   "_provenance": {
+    "origin": "displaced-by-base-edit",
+    "date": "2026-12-09",
+    "source_citation": "Base text 2026-07-07..2026-12-09 (commit 183e79f). Septuagint psalter in the HTM/Jordanville tradition; exact edition not verified."
+   }
+  }
+ ]
+}

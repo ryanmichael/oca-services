@@ -41,7 +41,7 @@ function assemblePsalm103(fixedTexts) {
   return [
     makeBlock('ps103-intro', section, 'prayer', 'reader', p.intro, SAID),
     makeBlock('ps103-body', section, 'prayer', 'reader', p.body, SAID),
-    makeBlock('ps103-refrain', section, 'rubric', 'reader', p.refrain),
+    makeBlock('ps103-refrain', section, 'prayer', 'reader', p.refrain, SAID),
     makeBlock('ps103-close', section, 'doxology', 'reader', p.close),
     makeBlock('alleluia-3', section, 'response', 'reader', fixedTexts.responses.alleluiaThrice),
   ];

@@ -11848,6 +11848,7 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
           "key": "brightWeek.sunday.vespers.aposticha.now",
           "source": "db"
@@ -11890,6 +11891,10 @@
           }
         ]
       },
+      "dismissal": {
+        "opening": "paschal"
+      },
+      "eveNotServed": true,
       "lordICall": {
         "glory": {
           "key": "brightWeek.sunday.vespers.lordICall.glory",
@@ -11919,6 +11924,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -11926,26 +11933,7 @@
       },
       "rubricNote": "Holy Pascha — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-06": {
@@ -11963,27 +11951,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.monday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.monday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.monday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.monday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12014,6 +12027,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -12021,26 +12036,7 @@
       },
       "rubricNote": "Bright Monday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-07": {
@@ -12058,27 +12054,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.tuesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.tuesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.tuesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12109,6 +12130,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "ourGodIsInHeaven",
@@ -12116,26 +12139,7 @@
       },
       "rubricNote": "Bright Tuesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-08": {
@@ -12153,27 +12157,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.wednesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.wednesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.wednesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12221,6 +12250,8 @@
           "pericope": "4:20-5:5"
         }
       ],
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iCriedAloud",
@@ -12228,26 +12259,7 @@
       },
       "rubricNote": "Bright Wednesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-09": {
@@ -12265,27 +12277,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.thursday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.thursday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.thursday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12316,6 +12353,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "hearkenUntoMyPrayer",
@@ -12323,26 +12362,7 @@
       },
       "rubricNote": "Bright Thursday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-10": {
@@ -12360,27 +12380,50 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "combinesGloryNow": true,
-          "key": "brightWeek.friday.vespers.aposticha.now",
-          "label": "Theotokion",
+          "key": "brightWeek.friday.vespers.aposticha.glory",
+          "label": "for the Theotokos",
           "source": "db"
+        },
+        "now": {
+          "appendKey": "paschal.christIsRisenThrice",
+          "key": "brightWeek.friday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.friday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.friday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.1",
+            "label": "for the Theotokos",
+            "noVerse": true,
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.springRubric",
+            "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.2",
+            "label": "for the Theotokos",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "verseIndex": 0
+          },
+          {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.3",
+            "label": "for the Theotokos",
+            "position": 4,
+            "source": "db",
+            "verseIndex": 1
           }
-        ]
+        ],
+        "verseSet": "lifeGivingSpring"
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12428,6 +12471,8 @@
           "pericope": "4:20-5:5"
         }
       ],
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iLoveThee",
@@ -12435,26 +12480,7 @@
       },
       "rubricNote": "Bright Friday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-11": {
@@ -12472,27 +12498,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.saturday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.saturday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.saturday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -12541,6 +12592,8 @@
           "pericope": "4:7-15"
         }
       ],
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "pattern": "weekday",
@@ -12548,26 +12601,7 @@
       },
       "rubricNote": "Bright Saturday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2024-05-12": {
@@ -43727,6 +43761,7 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
           "key": "brightWeek.sunday.vespers.aposticha.now",
           "source": "db"
@@ -43769,6 +43804,10 @@
           }
         ]
       },
+      "dismissal": {
+        "opening": "paschal"
+      },
+      "eveNotServed": true,
       "lordICall": {
         "glory": {
           "key": "brightWeek.sunday.vespers.lordICall.glory",
@@ -43798,6 +43837,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -43805,26 +43846,7 @@
       },
       "rubricNote": "Holy Pascha — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-21": {
@@ -43842,27 +43864,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.monday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.monday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.monday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.monday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -43893,6 +43940,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -43900,26 +43949,7 @@
       },
       "rubricNote": "Bright Monday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-22": {
@@ -43937,27 +43967,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.tuesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.tuesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.tuesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -43988,6 +44043,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "ourGodIsInHeaven",
@@ -43995,26 +44052,7 @@
       },
       "rubricNote": "Bright Tuesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-23": {
@@ -44032,27 +44070,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.wednesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.wednesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.wednesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -44083,6 +44146,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iCriedAloud",
@@ -44090,26 +44155,7 @@
       },
       "rubricNote": "Bright Wednesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-24": {
@@ -44127,27 +44173,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.thursday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.thursday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.thursday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -44178,6 +44249,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "hearkenUntoMyPrayer",
@@ -44185,26 +44258,7 @@
       },
       "rubricNote": "Bright Thursday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-25": {
@@ -44222,27 +44276,50 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "combinesGloryNow": true,
-          "key": "brightWeek.friday.vespers.aposticha.now",
-          "label": "Theotokion",
+          "key": "brightWeek.friday.vespers.aposticha.glory",
+          "label": "for the Theotokos",
           "source": "db"
+        },
+        "now": {
+          "appendKey": "paschal.christIsRisenThrice",
+          "key": "brightWeek.friday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.friday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.friday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.1",
+            "label": "for the Theotokos",
+            "noVerse": true,
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.springRubric",
+            "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.2",
+            "label": "for the Theotokos",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "verseIndex": 0
+          },
+          {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.3",
+            "label": "for the Theotokos",
+            "position": 4,
+            "source": "db",
+            "verseIndex": 1
           }
-        ]
+        ],
+        "verseSet": "lifeGivingSpring"
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -44290,6 +44367,8 @@
           "pericope": "2:1-13"
         }
       ],
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iLoveThee",
@@ -44297,26 +44376,7 @@
       },
       "rubricNote": "Bright Friday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-26": {
@@ -44334,27 +44394,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.saturday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.saturday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.saturday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -44385,6 +44470,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "pattern": "weekday",
@@ -44392,26 +44479,7 @@
       },
       "rubricNote": "Bright Saturday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2025-04-27": {
@@ -76305,6 +76373,7 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
           "key": "brightWeek.sunday.vespers.aposticha.now",
           "source": "db"
@@ -76347,6 +76416,10 @@
           }
         ]
       },
+      "dismissal": {
+        "opening": "paschal"
+      },
+      "eveNotServed": true,
       "lordICall": {
         "glory": {
           "key": "brightWeek.sunday.vespers.lordICall.glory",
@@ -76376,6 +76449,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -76383,26 +76458,7 @@
       },
       "rubricNote": "Holy Pascha — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-13": {
@@ -76420,27 +76476,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.monday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.monday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.monday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.monday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76471,6 +76552,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -76478,26 +76561,7 @@
       },
       "rubricNote": "Bright Monday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-14": {
@@ -76515,27 +76579,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.tuesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.tuesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.tuesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76566,6 +76655,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "ourGodIsInHeaven",
@@ -76573,26 +76664,7 @@
       },
       "rubricNote": "Bright Tuesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-15": {
@@ -76610,27 +76682,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.wednesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.wednesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.wednesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76661,6 +76758,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iCriedAloud",
@@ -76668,26 +76767,7 @@
       },
       "rubricNote": "Bright Wednesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-16": {
@@ -76705,27 +76785,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.thursday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.thursday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.thursday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76756,6 +76861,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "hearkenUntoMyPrayer",
@@ -76763,26 +76870,7 @@
       },
       "rubricNote": "Bright Thursday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-17": {
@@ -76800,27 +76888,50 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "combinesGloryNow": true,
-          "key": "brightWeek.friday.vespers.aposticha.now",
-          "label": "Theotokion",
+          "key": "brightWeek.friday.vespers.aposticha.glory",
+          "label": "for the Theotokos",
           "source": "db"
+        },
+        "now": {
+          "appendKey": "paschal.christIsRisenThrice",
+          "key": "brightWeek.friday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.friday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.friday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.1",
+            "label": "for the Theotokos",
+            "noVerse": true,
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.springRubric",
+            "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.2",
+            "label": "for the Theotokos",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "verseIndex": 0
+          },
+          {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.3",
+            "label": "for the Theotokos",
+            "position": 4,
+            "source": "db",
+            "verseIndex": 1
           }
-        ]
+        ],
+        "verseSet": "lifeGivingSpring"
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76851,6 +76962,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iLoveThee",
@@ -76858,26 +76971,7 @@
       },
       "rubricNote": "Bright Friday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-18": {
@@ -76895,27 +76989,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.saturday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.saturday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.saturday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -76946,6 +77065,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "pattern": "weekday",
@@ -76953,26 +77074,7 @@
       },
       "rubricNote": "Bright Saturday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2026-04-19": {
@@ -111391,6 +111493,7 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
           "key": "brightWeek.sunday.vespers.aposticha.now",
           "source": "db"
@@ -111433,6 +111536,10 @@
           }
         ]
       },
+      "dismissal": {
+        "opening": "paschal"
+      },
+      "eveNotServed": true,
       "lordICall": {
         "glory": {
           "key": "brightWeek.sunday.vespers.lordICall.glory",
@@ -111462,6 +111569,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -111469,26 +111578,7 @@
       },
       "rubricNote": "Holy Pascha — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.sunday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-03": {
@@ -111506,27 +111596,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.monday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.monday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.monday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.monday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.monday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -111557,6 +111672,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "whoIsSoGreat",
@@ -111564,26 +111681,7 @@
       },
       "rubricNote": "Bright Monday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.monday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-04": {
@@ -111601,27 +111699,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.tuesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.tuesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.tuesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.tuesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -111652,6 +111775,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "ourGodIsInHeaven",
@@ -111659,26 +111784,7 @@
       },
       "rubricNote": "Bright Tuesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.tuesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-05": {
@@ -111696,27 +111802,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.wednesday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.wednesday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.wednesday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.wednesday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -111747,6 +111878,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iCriedAloud",
@@ -111754,26 +111887,7 @@
       },
       "rubricNote": "Bright Wednesday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.wednesday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-06": {
@@ -111791,27 +111905,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.thursday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.thursday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.thursday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.thursday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -111842,6 +111981,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "hearkenUntoMyPrayer",
@@ -111849,26 +111990,7 @@
       },
       "rubricNote": "Bright Thursday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.thursday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-07": {
@@ -111886,27 +112008,50 @@
     "vespers": {
       "aposticha": {
         "glory": {
-          "combinesGloryNow": true,
-          "key": "brightWeek.friday.vespers.aposticha.now",
-          "label": "Theotokion",
+          "key": "brightWeek.friday.vespers.aposticha.glory",
+          "label": "for the Theotokos",
           "source": "db"
+        },
+        "now": {
+          "appendKey": "paschal.christIsRisenThrice",
+          "key": "brightWeek.friday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.friday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.friday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.1",
+            "label": "for the Theotokos",
+            "noVerse": true,
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.springRubric",
+            "source": "db"
           },
           {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.2",
+            "label": "for the Theotokos",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "verseIndex": 0
+          },
+          {
+            "key": "brightWeek.friday.vespers.aposticha.hymns.3",
+            "label": "for the Theotokos",
+            "position": 4,
+            "source": "db",
+            "verseIndex": 1
           }
-        ]
+        ],
+        "verseSet": "lifeGivingSpring"
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -111937,6 +112082,8 @@
         ],
         "totalStichera": 6
       },
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "key": "iLoveThee",
@@ -111944,26 +112091,7 @@
       },
       "rubricNote": "Bright Friday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.friday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-08": {
@@ -111981,27 +112109,52 @@
     "vespers": {
       "aposticha": {
         "glory": {
+          "appendKey": "paschal.christIsRisenThrice",
           "combinesGloryNow": true,
-          "key": "brightWeek.saturday.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db"
+          "key": "brightWeek.saturday.vespers.aposticha.nows.0",
+          "source": "db",
+          "tone": 5
         },
         "slots": [
           {
-            "key": "brightWeek.saturday.vespers.aposticha",
-            "label": "Sticheron",
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.0",
+            "label": "for the Resurrection",
             "position": 1,
             "source": "db"
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.1",
+            "label": "Paschal Sticheron",
             "position": 2,
-            "repeatPrevious": true
+            "rubricBefore": "paschal.apostichaRubric",
+            "source": "db",
+            "tone": 5
           },
           {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.2",
+            "label": "Paschal Sticheron",
             "position": 3,
-            "repeatPrevious": true
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.3",
+            "label": "Paschal Sticheron",
+            "position": 4,
+            "source": "db",
+            "tone": 5
+          },
+          {
+            "key": "brightWeek.saturday.vespers.aposticha.hymns.4",
+            "label": "Paschal Sticheron",
+            "position": 5,
+            "source": "db",
+            "tone": 5
           }
         ]
+      },
+      "dismissal": {
+        "opening": "paschal"
       },
       "lordICall": {
         "glory": {
@@ -112049,6 +112202,8 @@
           "pericope": "4:20-5:5"
         }
       ],
+      "paschalAposticha": true,
+      "paschalEnding": true,
       "paschalOpening": true,
       "prokeimenon": {
         "pattern": "weekday",
@@ -112056,26 +112211,7 @@
       },
       "rubricNote": "Bright Saturday — Paschal Vespers",
       "serviceType": "greatVespers",
-      "troparia": {
-        "slots": [
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "order": 1,
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia",
-            "position": "glory",
-            "source": "db"
-          },
-          {
-            "key": "brightWeek.saturday.vespers.troparia.now",
-            "position": "now",
-            "source": "db"
-          }
-        ],
-        "source": "db"
-      }
+      "troparia": null
     }
   },
   "2027-05-09": {

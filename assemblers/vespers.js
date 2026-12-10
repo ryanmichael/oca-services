@@ -100,11 +100,19 @@ function assembleVespers(calendarDay, fixedTexts, sources, opts = {}) {
   // ── 12. Aposticha ───────────────────────────────────────────────────────────
   blocks.push(...assembleAposticha(vespers.aposticha, calendarDay, fixedTexts, sources));
 
+  // Bright Week (paschalEnding): the OCA texts end the service on the
+  // Aposticha's "This is the day… Christ is risen (thrice)". There is no
+  // "Lord, now lettest Thou", no Trisagion prayers and no Troparia; the
+  // Paschal dismissal follows at once. features/bright-week-vespers-ending.md
+  const paschalEnding = !!vespers.paschalEnding;
+
   // ── 13. Nunc Dimittis ───────────────────────────────────────────────────────
-  blocks.push(...assembleNuncDimittis(fixedTexts));
+  if (!paschalEnding) blocks.push(...assembleNuncDimittis(fixedTexts));
 
   // ── 14. Troparia ────────────────────────────────────────────────────────────
-  blocks.push(...assembleTroparia(vespers.troparia, sources, { repeatThrice: isVigil }));
+  if (!paschalEnding && vespers.troparia) {
+    blocks.push(...assembleTroparia(vespers.troparia, sources, { repeatThrice: isVigil }));
+  }
 
   // ── 15. Augmented Litany (Daily Vespers — after troparia) ───────────────────
   if (!isGreatVespers) {

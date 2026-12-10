@@ -12,6 +12,10 @@ function assembleDismissal(fixedTexts, dismissalSpec) {
   const section = 'Dismissal';
   const d = fixedTexts.dismissal;
 
+  if (dismissalSpec?.opening === 'paschal' && d.paschal) {
+    return assemblePaschalDismissal(section, d);
+  }
+
   // Build proper dismissal text
   let properText = '[Proper Dismissal for the day]';
   if (dismissalSpec) {
@@ -54,6 +58,40 @@ function assembleDismissal(fixedTexts, dismissalSpec) {
     makeBlock('dis-proper', section, 'prayer', 'priest', properText),
     makeBlock('dis-amen', section, 'response', 'choir', 'Amen.'),
   ];
+}
+
+/**
+ * Bright Week. The OCA service texts print the rubric (2026-0413-texts-tt.xml):
+ * instead of "Glory to Thee, O Christ our God…" the priest sings "Christ is
+ * risen from the dead, trampling down death by death," and the choir concludes
+ * "and upon those in the tombs bestowing life"; the priest gives the
+ * Dismissal; "Christ is risen" (thrice); "And unto us He has given eternal
+ * life…". As at Paschal Matins (assemblers/paschal-matins.js), "Most holy
+ * Theotokos, save us" / "More honorable…" and the Glory/Lord-have-mercy
+ * response drop out, and the Bright Week dismissal names no weekday patron.
+ * The opening exchange keeps the overlay's own wording ("Confirm" /
+ * "Establish"). features/bright-week-vespers-ending.md
+ */
+function assemblePaschalDismissal(section, d) {
+  const p = d.paschal;
+  const blocks = [
+    makeBlock('dis-wisdom', section, 'prayer', 'deacon', d.wisdom),
+    makeBlock('dis-father-bless', section, 'response', 'choir', d.fatherBless),
+    makeBlock('dis-blessed', section, 'prayer', 'priest', d.blessedHeWhoIs),
+    makeBlock('dis-confirm', section, 'response', 'choir', d.confirm),
+    makeBlock('dis-christ-is-risen-priest', section, 'hymn', 'priest', p.christIsRisenPriest),
+    makeBlock('dis-christ-is-risen-choir', section, 'hymn', 'choir', p.christIsRisenChoir),
+    makeBlock('dis-proper', section, 'prayer', 'priest',
+      `${p.opening} through the prayers of His most pure Mother; and of all the saints, have mercy on us and save us, forasmuch as He is good and loveth mankind.`),
+    makeBlock('dis-amen', section, 'response', 'choir', 'Amen.'),
+  ];
+  for (let i = 1; i <= 3; i++) {
+    blocks.push(makeBlock(`dis-greeting-${i}`, section, 'prayer', 'priest', p.greetingPriest));
+    blocks.push(makeBlock(`dis-greeting-${i}-resp`, section, 'response', 'all', p.greetingPeople));
+  }
+  blocks.push(makeBlock('dis-christ-is-risen-thrice', section, 'hymn', 'choir', p.christIsRisenThrice));
+  blocks.push(makeBlock('dis-unto-us', section, 'hymn', 'choir', p.untoUs));
+  return blocks;
 }
 
 module.exports = assembleDismissal;

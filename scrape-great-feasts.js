@@ -317,6 +317,11 @@ function parseFeastLitya(paras, startIdx, endIdx) {
   let atGlory   = false;
   let atNow     = false;
   let inHymn    = false;
+  // "Glory…" directly followed by "now and ever…" with no hymn between them is
+  // ONE doxastichon for both (Nativity of the Theotokos, Exaltation). Same rule
+  // as parseFeastLordICall.
+  let combinesGloryNow = false;
+  let gloryHymnSeen    = false;
   // Litya hymns have no verse markers — consecutive hymns flow as plain text.
   // Detect boundaries using the // pattern: after //, one more closing line,
   // then the next text paragraph starts a new hymn.
@@ -326,7 +331,10 @@ function parseFeastLitya(paras, startIdx, endIdx) {
   function flush() {
     if (hymnLines.length === 0) return;
     const text = cleanText(hymnLines);
-    if (text) allHymns.push({ isGlory: atGlory, isNow: atNow, tone, label, text });
+    if (text) {
+      allHymns.push({ isGlory: atGlory, isNow: atNow, tone, label, text });
+      if (atGlory) gloryHymnSeen = true;
+    }
     hymnLines = [];
     hymnComplete   = false;
     sawDoubleSlash = false;
@@ -335,21 +343,41 @@ function parseFeastLitya(paras, startIdx, endIdx) {
   for (const p of section) {
     // Doxology markers
     if (DOXOLOGY_RE.test(p.text)) {
+      const gloryStillEmpty = atGlory && !gloryHymnSeen && hymnLines.length === 0;
       flush();
-      atGlory = /^Glory/i.test(p.text);
-      atNow   = /^Now and ever/i.test(p.text);
+      if (/^Glory/i.test(p.text)) {
+        atGlory = true;
+        atNow   = false;
+        gloryHymnSeen = false;
+        if (/now and ever/i.test(p.text)) combinesGloryNow = true;
+      } else if (/^Now and ever/i.test(p.text) && gloryStillEmpty) {
+        // Nothing was sung under the Glory: the next hymn is the Glory/Now
+        // doxastichon. Keep atGlory so it lands at order 0.
+        combinesGloryNow = true;
+      } else {
+        atGlory = false;
+        atNow   = /^Now and ever/i.test(p.text);
+      }
       inHymn  = true;
       continue;
     }
 
-    // Label paragraph: bold tone + italic/red label
+    // Label paragraph: bold tone + italic/red label. A label straight after a
+    // Glory/Now marker belongs to the hymn under that marker ("Tone 5 (by
+    // Theophanes)" under the Dormition's Glory), so it must not clear the
+    // marker. It clears it only when it closes a hymn already begun. Until
+    // 2026-12-10 it always cleared it, and the Meeting, Dormition, Nativity of
+    // the Theotokos and Exaltation Litya lost their Glory (and Meeting its Now).
     if (p.hasItalicRed && p.runs.some(r => r.bold && !r.italic && !r.red)) {
+      const closesHymn = hymnLines.length > 0;
       flush();
       const parsed = parseToneFromLabel(p);
       tone  = parsed.tone ?? tone;
       label = parsed.label;
-      atGlory = false;
-      atNow   = false;
+      if (closesHymn) {
+        atGlory = false;
+        atNow   = false;
+      }
       inHymn  = true;
       continue;
     }
@@ -359,6 +387,9 @@ function parseFeastLitya(paras, startIdx, endIdx) {
       flush();
       const tm = p.text.match(/\d+/);
       if (tm) tone = parseInt(tm[0], 10);
+      // A bare "Tone N" names no author: don't carry the previous hymn's
+      // "(by Theophanes)" onto this one (Dormition's Now, "Sing, O people").
+      label  = '';
       inHymn = true;
       continue;
     }
@@ -391,7 +422,7 @@ function parseFeastLitya(paras, startIdx, endIdx) {
   let order = 1;
   for (const h of allHymns) {
     if (h.isGlory) {
-      glory = { tone: h.tone, label: h.label, text: h.text };
+      glory = { tone: h.tone, label: h.label, text: h.text, combinesGloryNow };
     } else if (h.isNow) {
       now = { tone: h.tone, label: h.label, text: h.text };
     } else {
@@ -532,6 +563,21 @@ function parseFeastTroparion(paras, apostEnd) {
 
 // ─── Per-feast scraper ───────────────────────────────────────────────────────
 
+/** The Litya of a parsed document (shared with test/contracts/litya-glory-now). */
+function lityaOf(paras, bounds) {
+  const lityaStart = bounds.litya ?? -1;
+  const apostStart = bounds.aposticha ?? -1;
+  const end        = bounds.end ?? paras.length;
+  const lityaEnd   = apostStart > lityaStart ? apostStart : end;
+  return lityaStart >= 0 ? parseFeastLitya(paras, lityaStart, lityaEnd) : { stichera: [], glory: null, now: null };
+}
+
+/** Litya of a document.xml string, for tests against reference/scrape/*.docx. */
+function lityaFromXml(xml) {
+  const paras = extractParagraphs(xml);
+  return lityaOf(paras, findSectionBounds(paras));
+}
+
 async function scrapeFeast(feast, dryRun) {
   const { month, day, year, name, commId, urlSuffix } = feast;
   const mm  = String(month).padStart(2, '0');
@@ -563,12 +609,11 @@ async function scrapeFeast(feast, dryRun) {
   const end = bounds.end ?? paras.length;
 
   const licEnd   = lityaStart > licStart ? lityaStart : (apostStart > licStart ? apostStart : end);
-  const lityaEnd = apostStart > lityaStart ? apostStart : end;
   const apostEnd = end;
 
   // Parse each section
   const lic    = licStart >= 0 ? parseFeastLordICall(paras, licStart, licEnd) : { stichera: [], glory: null };
-  const litya  = lityaStart >= 0 ? parseFeastLitya(paras, lityaStart, lityaEnd) : { stichera: [], glory: null, now: null };
+  const litya  = lityaOf(paras, bounds);
   const apost  = apostStart >= 0 ? parseFeastAposticha(paras, apostStart, apostEnd) : { stichera: [], glory: null };
 
   // Parse troparion
@@ -707,4 +752,8 @@ async function main() {
   console.log(`\nTotal: ${totalStored} stichera stored across ${feastKeys.length} feast(s).`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+module.exports = { lityaFromXml, FEASTS };
+
+if (require.main === module) {
+  main().catch(err => { console.error(err); process.exit(1); });
+}

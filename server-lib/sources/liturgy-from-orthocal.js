@@ -582,7 +582,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // orthocal lists only under `saints` (the bracketed "sung whenever the
   // Superior wishes" ones) is not added. Matched on shared name words.
   const movablePrincipal = movableEntry(menaionPrincipal?.title);
-  const movableCoComms = (movablePrincipal && !includeLesserSaints)
+  // The Sunday before the Nativity is the opposite case (`displacesSaints`):
+  // 2026-1220 prints "Resurrection / Fathers / Forefeast; Glory… Fathers / Now
+  // and ever… Forefeast", though orthocal lists St John of Kronstadt among
+  // that day's feasts.
+  const movableCoComms = (movablePrincipal && !movablePrincipal.displacesSaints && !includeLesserSaints)
     ? orthocalFeastCommemorations(ranked?.notable, menaionPrincipal, orthocalData.feasts)
     : [];
 

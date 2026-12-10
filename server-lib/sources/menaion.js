@@ -5,7 +5,7 @@ const { deduplicateBySource } = require('../../oca-psalter');
 const {
   applyToStichera, applyToTroparia, overridesFrom,
 } = require('./menaion-overrides');
-const { relocateCommemorations } = require('./movable-commemorations');
+const { relocateCommemorations, displacingEntryOn, rowSungOn } = require('./movable-commemorations');
 
 /**
  * Returns the primary commemoration for a day — the first one that has a
@@ -143,6 +143,18 @@ function getMenaionRanked(month, day, opts = {}) {
         order: s.order, section: s.section, tone: s.tone, label: s.label, text: s.text,
         groupRole: s.group_role, dbSource: s.dbSource,
       });
+    }
+    // A registered movable Sunday sings some rows only on part of its window
+    // (the Holy Fathers' Forefeast stichera from 12-20), and one that
+    // displaces the day's saints leaves only its own stichera — the troparia
+    // stay, so the Forefeast's troparion still closes the Vespers troparia.
+    // See movable-commemorations.js.
+    const displacer = displacingEntryOn(month, day, opts.weekday);
+    for (const c of comms) {
+      if (!sticheraMap[c.id]) continue;
+      if (displacer && c.title !== displacer.title) { delete sticheraMap[c.id]; continue; }
+      sticheraMap[c.id] = sticheraMap[c.id].filter(s => rowSungOn(c.title, s, month, day));
+      if (!sticheraMap[c.id].length) delete sticheraMap[c.id];
     }
     // Prefer OCA source when multiple translations exist for the same slot
     for (const [commId, stichera] of Object.entries(sticheraMap)) {

@@ -971,8 +971,13 @@ function stripDiacritics(s) {
 // "Thekla" while every sticheron says "Thecla", so 9 Thecla stichera keyed onto
 // the Synaxis of Alaska Saints (1969) never matched their sibling and sang in
 // prod under the wrong heading. Found 2026-09-23.
+// y→i the same way: Mother Raphaela spells "Spiridon" where the 12-12 title
+// says "Spyridon", so his seven Lord-I-Call rows keyed onto Saint Mardarije
+// (2515) stemmed to "spirid" against "spyrid" and never matched their sibling.
+// In 2027 the Forefathers' eve gave the troparia Glory to Mardarije. Found
+// 2026-12-10.
 function nameStem(w) {
-  const s = stripDiacritics(w || '').toLowerCase().replace(/k/g, 'c');
+  const s = stripDiacritics(w || '').toLowerCase().replace(/k/g, 'c').replace(/y/g, 'i');
   return s.length >= 6 ? s.slice(0, 6) : s;
 }
 function titleStems(title) {
@@ -1674,7 +1679,91 @@ function validateDepartedTextMiskey() {
   }
 }
 
+// A stichera row's `source_date` is the date of the OCA text it was scraped
+// from. When that date was the Sunday a REGISTERED movable commemoration fell
+// on (server-lib/sources/movable-commemorations.js), the row belongs to that
+// movable row — wherever else it sits, a movable service has been keyed onto a
+// fixed month-day. And a row ON a movable row scraped from any other date is the
+// reverse: a fixed day's service stored under the movable title.
+//
+// Found 2026-12-10, twice over. The Holy Fathers' set from 2024-12-22 sat on the
+// Forefeast of 12-22 (weekdays sang "Daniel, the man of desires"), and the
+// Holy Fathers' own row on 12-20 held the 2024-12-20 weekday set (the real
+// Sunday sang St Ignatius under the Fathers' name). The Forefathers fix the same
+// day had found three more (12-13/14/15). Every one was labelled correctly for
+// where it sat, so audit:date and the subject checks stayed clean. This reads
+// dates, not labels or text.
+//
+// Rows scraped from the movable Sunday that really are the fixed day's own,
+// each with its evidence. Keyed by stichera id.
+const KNOWN_MOVABLE_SCRAPE_ROWS = new Map([
+  // 12-22's own Forefeast stichera, Tone 6 — Mother Raphaela's December 22
+  // prints them for the weekday. 2565 carries a copy for the Sunday.
+  [8171, '12-22 Forefeast (Raphaela December 22)'],
+  [8172, '12-22 Forefeast (Raphaela December 22)'],
+  [8173, '12-22 Forefeast (Raphaela December 22)'],
+  // The Forefeast's troparion and kontakion, filed by the scraper as Aposticha
+  // stichera — the same shape every Forefeast row 12-20..12-23 carries.
+  [8181, '12-22 Forefeast troparion filed as aposticha'],
+  [8183, '12-22 Forefeast kontakion filed as aposticha'],
+]);
+
+function validateMovableScrapeProjection() {
+  const { openDb } = require('../cache/sqlite');
+  const { MOVABLE_COMMEMORATIONS, entriesFallingOn } = require('../sources/movable-commemorations');
+  const db = openDb();
+  if (!db) return { ok: true, warnings: 0 };
+  try {
+    const exists = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='stichera'"
+    ).get();
+    if (!exists) return { ok: true, warnings: 0 };
+
+    const rows = db.prepare(`
+      SELECT s.id, s.commemoration_id AS cid, s.source_date AS sd, s.section, s."order" AS ord,
+             c.title, c.month, c.day
+      FROM stichera s JOIN commemorations c ON c.id = s.commemoration_id
+      WHERE s.source_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+    `).all();
+
+    const isRegistered = (r) => MOVABLE_COMMEMORATIONS.some(
+      e => e.title === r.title && e.fixed[0] === r.month && e.fixed[1] === r.day);
+    const byComm = new Map(); // cid -> { r, kind, slots[] }
+    for (const r of rows) {
+      if (KNOWN_MOVABLE_SCRAPE_ROWS.has(r.id)) continue;
+      const d = new Date(`${r.sd}T12:00:00Z`);
+      const movable = entriesFallingOn(d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCDay());
+      let kind = null;
+      if (movable.length && !movable.some(e => e.title === r.title)) {
+        kind = `scraped on ${r.sd}, the ${movable.map(e => e.title).join(' / ')}`;
+      } else if (!movable.length && isRegistered(r)) {
+        kind = `scraped on ${r.sd}, which is not this movable Sunday`;
+      }
+      if (!kind) continue;
+      const k = `${r.cid}|${kind}`;
+      if (!byComm.has(k)) byComm.set(k, { r, kind, slots: [] });
+      byComm.get(k).slots.push(`${r.section}[${r.ord}]#${r.id}`);
+    }
+
+    let warnings = 0;
+    for (const { r, kind, slots } of byComm.values()) {
+      warnings++;
+      console.warn(
+        `Commemoration ${r.cid} "${r.title}" (${r.month}-${r.day}) holds stichera ${kind}: ` +
+        `${slots.join(', ')}. A movable service and a fixed day have been keyed onto each ` +
+        `other's row — move the rows to the commemoration whose service they are, or add the ` +
+        `ids to KNOWN_MOVABLE_SCRAPE_ROWS with the evidence that they belong here.`
+      );
+    }
+    if (warnings === 0) console.log('Movable-Sunday scrape projection: clean.');
+    return { ok: warnings === 0, warnings };
+  } finally {
+    db.close();
+  }
+}
+
 module.exports = {
+  validateMovableScrapeProjection,
   collectKeyPaths,
   warnUnknownKeys,
   validateAllTranslations,

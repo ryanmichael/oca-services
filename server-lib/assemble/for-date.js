@@ -691,6 +691,22 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // doxastichon was sung under a collapsed "Glory… now and ever".
           // Sibling of the weekday branch above; found 2026-09-05 against the
           // Tyler 09.05.26 Great Vespers booklet.
+          // A movable Sunday inside a forefeast sings the Forefeast at "Now and
+          // ever…", not the Dogmatikon: the Holy Fathers on 2024-12-22 and
+          // 2026-12-20, "Glory… Fathers, Tone 6 / Now and ever… Forefeast, Tone
+          // 6". Its own order=-1 row is present only on the days it applies
+          // (movable-commemorations.js `forefeastFrom`); otherwise the
+          // Dogmatikon stands, as 2022-12-18 prints it. The Saturday entry
+          // usually ships the Dogmatikon in `lic.now` already, so this
+          // replaces it rather than filling an empty slot.
+          if (isSaturdayInjection && movableEntry(sticheraData?.[0]?.title)?.licNowFromOwnRow) {
+            const own = sticheraData[0].stichera.find(
+              s => s.section === 'lordICall' && s.order === -1 && s.groupRole !== 'stavrotheotokion');
+            if (own) {
+              lic.now = { source: 'menaion', provenance: provOf(own.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.now`, tone: own.tone, label: 'Theotokion' };
+              autoSlot.lordICall.now = { text: own.text, tone: own.tone, label: own.label };
+            }
+          }
           if (!lic.now && lic.glory?.combinesGloryNow && lic.glory.source === 'octoechos') {
             lic.now = { ...lic.glory, combinesGloryNow: false };
           }

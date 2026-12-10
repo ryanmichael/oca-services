@@ -1,0 +1,167 @@
+{
+  "_note": "Rows deleted 2026-12-10 (Spyridon on Mardarije; Holy Fathers on the 12-22 Forefeast; the 12-20 Sunday row cleared for the movable registry). Restore with INSERT from these objects. Every row is either a second translation of a set that stays in the DB, or a troparion/kontakion the scraper filed as an aposticha sticheron (it stays in `troparia`).",
+  "groups": [
+    {
+      "why": "12-12: St Spyridon's Lord-I-Call set keyed onto Saint Mardarije (2515). Orders 0-3 are the same four hymns 2516 (Spyridon) holds in Lambertsen's translation, here in Mother Raphaela's; orders 4-5 are troparia (the hierarchs' \"The truth of things\" and Spyridon's \"champion of the First Council\"), -1 a stavrotheotokion. Mardarije falls back to the General Menaion (hierarch); the Raphaela layer re-pairs the corpus onto 2516.",
+      "keptOn": 2516,
+      "rows": [
+        {
+          "id": 9513,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 1,
+          "tone": 5,
+          "label": "the holy hierarch",
+          "text": "Rejoice, rule of bishops,\nthe unshaken foundation of the Church!\nThe glory of the Orthodox,\na wellspring of miracles!\nAn unquenchable fountain of love,\na most radiant lamp and instrument of the Spirit!\nA godly mind, meek and guileless,\nadorned with true simplicity!\nA heavenly man and earthly angel,\na worker in the vineyard and true friend of Christ!//\nBeseech Him to grant great mercy to those who honor thee! (twice)",
+          "source_date": null,
+          "source": "raphaela",
+          "group_role": null
+        },
+        {
+          "id": 9514,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 2,
+          "tone": 5,
+          "label": "the holy hierarch",
+          "text": "Spiridon, glory of the fathers,\nthou wast revealed as a meek inheritor of the earth!\nBy cords of wise and simple words\nwith divine grace thou didst strangle the evil and demented teachings of the enemy!\nThou didst make clear divine teachings for all,\nand by the Spirit thou didst praise that which leads to salvation!\nThou openly enlightened all the Orthodox\nteaching the faithful to glorify the one Word\nas truly the Only Begotten of the Uoriginate Father//\nWho grants the world great mercy! (twice)",
+          "source_date": null,
+          "source": "raphaela",
+          "group_role": null
+        },
+        {
+          "id": 9515,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 3,
+          "tone": 5,
+          "label": "the holy hierarch",
+          "text": "Thou didst put to death the carnal passions, Father,\nand raised the dead by the grace of God!\nThou didst transform a serpent into gold\nand by thy prayer restrained the raging of the river!\nThou didst appear to the afflicted emperor by night:\nThou didst heal him by coming close to his heart\nas the Lord glorified thee most gloriously!\nTherefore, we honor thy memory with a mighty voice!\nWe reverence the divine and sacred shrine of thy relics//\nfrom which flows a divine stream of healing and great mercy! (twice)",
+          "source_date": null,
+          "source": "raphaela",
+          "group_role": null
+        },
+        {
+          "id": 9516,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 4,
+          "tone": 1,
+          "label": "the holy hierarch",
+          "text": "The truth of things revealed thee to thy flock as a rule of faith, * icon of meekness, and teacher of temperance; * wherefore, thou hast attained the heights through humility and riches through poverty; * O hierarch Spyridon our father, ** entreat Christ God, that our souls be saved.",
+          "source_date": null,
+          "source": "stSergius",
+          "group_role": null
+        },
+        {
+          "id": 9517,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 5,
+          "tone": 1,
+          "label": "the holy hierarch",
+          "text": "Thou wast shown forth as a champion of the First Council * and a wonderworker, O Spyridon, our God-bearing father. * Wherefore, thou didst speak to one dead in the grave, * and didst change a serpent into gold. * And, whilst chanting thy holy prayers, * thou didst have angels serving with thee, O most sacred one. * Glory to Him that hath given thee strength! * Glory to Him that hath crowned thee! ** Glory to Him that worketh healings for all through thee!",
+          "source_date": null,
+          "source": "stSergius",
+          "group_role": null
+        },
+        {
+          "id": 9518,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": 0,
+          "tone": 1,
+          "label": "the holy hierarch",
+          "text": "Venerable Father Spiridon,\nblessed and wise,\nfor the sake of the love of God\nthou didst question the dead woman as if she were alive.\nThou didst transform a serpent into gold for a man beset by poverty.\nThou didst pity the people and restrained the river's flow.\nThou didst stand before the emperor as a physician through God's providence,\nand as His disciple, thou didst raise the dead!\nThou didst clarify the faith among many fathers!\nAs thou wast enabled to do all things by Christ who strengthened thee,//\nentreat Him now that our souls may be saved!",
+          "source_date": null,
+          "source": "raphaela",
+          "group_role": null
+        },
+        {
+          "id": 9519,
+          "commemoration_id": 2515,
+          "section": "lordICall",
+          "order": -1,
+          "tone": 1,
+          "label": "the holy hierarch",
+          "text": "Upon beholding Thine unjust slaying, O Christ, * the Virgin, cried out to Thee, weeping: * “O my sweetest Child! * How is it that Thou diest unjustly? * How is it that Thee Who hast suspended the whole earth upon the waters * dost hang upon the Tree *? * Leave me not alone * who am Thy Mother and handmaiden, ** I pray, O greatly merciful Benefactor!”",
+          "source_date": null,
+          "source": "stSergius",
+          "group_role": "stavrotheotokion"
+        }
+      ]
+    },
+    {
+      "why": "12-20: Lambertsen's forefeast idiomela (tone 1) on the Forefeast row 2566 — a second copy of the three hymns Lambertsen also holds on 2567 (Ignatius, orders 1-3). Removed so 2566 can take the OCA 2024-12-20 weekday set that sat on the movable Sunday row 2565. St John of Kronstadt's Lambertsen hymns from 2566 moved to his own row 2571.",
+      "keptOn": 2567,
+      "rows": [
+        {
+          "id": 10257,
+          "commemoration_id": 2566,
+          "section": "lordICall",
+          "order": 4,
+          "tone": 1,
+          "label": null,
+          "text": "Let us celebrate the forefeast of the nativity of Christ, O ye people, and raising our thoughts on high let us go in spirit to Bethlehem; and with the eyes of our mind let us look upon the Virgin, as she hasteneth to give birth unto our God, the Lord of all. Joseph, when he beheld the magnitude of this wonder, thought that he saw a mortal wrapped as a babe in swaddling clothes; but from all that came to pass he understood that it was the true God, who granteth the world great mercy.",
+          "source_date": null,
+          "source": "lambertsen",
+          "group_role": "saint"
+        },
+        {
+          "id": 10258,
+          "commemoration_id": 2566,
+          "section": "lordICall",
+          "order": 5,
+          "tone": 1,
+          "label": null,
+          "text": "Let us celebrate the forefeast of the nativity of Christ, O ye people, and raising our thoughts on high let us go in spirit to Bethlehem, and let us look upon a great mystery in the cave. For Eden is opened once again, when from the pure Virgin God cometh forth, as perfect in His divinity as in His humanity. Wherefore, let us cry aloud: Holy God, Thou Father without beginning! Holy Mighty, Thou Son made flesh! Holy Immortal, Thou Spirit, the Comforter! Holy Trinity, glory be to Thee!",
+          "source_date": null,
+          "source": "lambertsen",
+          "group_role": "saint"
+        },
+        {
+          "id": 10259,
+          "commemoration_id": 2566,
+          "section": "lordICall",
+          "order": 6,
+          "tone": 1,
+          "label": null,
+          "text": "Hearken, O heaven, and give ear, O earth! For, lo! the Son and Word of God the Father cometh forth to be born of a Maiden who hath not known man, through the good pleasure of the Father Who begat Him dispassionately, by the activity of the Holy Spirit. Make ready, O Bethlehem! Throw open thy gates, O Eden! For He Who is becometh that which He was not, and He Who formed all creation Himself taketh form, granting the world great mercy.",
+          "source_date": null,
+          "source": "lambertsen",
+          "group_role": "saint"
+        }
+      ]
+    },
+    {
+      "why": "12-22: the Holy Fathers troparion (aposticha 0) and kontakion (aposticha 3) that the 2024-12-22 scrape filed as aposticha stichera on the Forefeast row 2580. Both are in `troparia` on 2565 (Sunday before the Nativity). The real Aposticha Glory, \"Rejoice, O honored Prophets\", is now on 2565.",
+      "keptOn": 2565,
+      "rows": [
+        {
+          "id": 8182,
+          "commemoration_id": 2580,
+          "section": "aposticha",
+          "order": 3,
+          "tone": 1,
+          "label": "(Fathers)",
+          "text": "Rejoice, O Bethlehem! Prepare thyself, O Ephratha! The Lamb is on her way to give birth to the Chief Shepherd she carries in her womb. The God-bearing Forefathers will rejoice, beholding Him,\nand with the shepherds, they will glorify the Virgin nursing Him.",
+          "source_date": "2024-12-22",
+          "source": "oca-menaion",
+          "group_role": null
+        },
+        {
+          "id": 8184,
+          "commemoration_id": 2580,
+          "section": "aposticha",
+          "order": 0,
+          "tone": 2,
+          "label": "(Holy Fathers)",
+          "text": "Great are the accomplishments of faith, for the three Holy Youths rejoice in the fountain of flames as though in the waters of rest; and the Prophet Daniel appeared a shepherd to the lions as though they were sheep.\nSo by their prayers, O Christ God, save our souls!",
+          "source_date": "2024-12-22",
+          "source": "oca-menaion",
+          "group_role": null
+        }
+      ]
+    }
+  ]
+}

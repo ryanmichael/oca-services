@@ -21,6 +21,7 @@ const {
   validateTextCosmetics,
   validateRubricBleed,
   validateDepartedTextMiskey,
+  validateMovableScrapeProjection,
 } = require('../server-lib/overlays/drift');
 
 let totalWarnings = 0;
@@ -41,6 +42,7 @@ const checks = [
   ['text cosmetics (entities + glued punctuation)', validateTextCosmetics],
   ['rubric bleed in sung text', validateRubricBleed],
   ['departed-text mis-key', validateDepartedTextMiskey],
+  ['movable-Sunday scrape projection', validateMovableScrapeProjection],
 ];
 
 for (const [label, fn] of checks) {

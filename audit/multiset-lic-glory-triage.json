@@ -7,7 +7,8 @@
     "in for-date.js sings one combined \"Glory… now and ever…\". Revert one row with:",
     "  UPDATE stichera SET \"order\"=0, group_role=NULL WHERE id=<id>;",
     "Read by audit/rules/D-structure/D26-multiset-lic-glory-triaged.js: a row in this population that is not",
-    "listed here as \"doxastikon\" fails the audit until someone reads it and adds it."
+    "listed here as \"doxastikon\" fails the audit until someone reads it and adds it.",
+    "2026-12-10: #9518 (12-12, under Saint Mardarije) removed — it was St Spyridon’s Glory on the wrong commemoration and the row is deleted; ledger audit/holy-fathers-spyridon-miskey-deleted.json."
   ],
   "rows": [
     {
@@ -708,15 +709,6 @@
       "incipit": ", the composition of the Studite: Having made good the talent entruste",
       "verdict": "doxastikon",
       "evidence": "Daniel the Stylite's doxastikon; text opens with a scraped rubric fragment \", the composition of the Studite:\" (separate defect, follow-up)"
-    },
-    {
-      "id": 9518,
-      "commemorationId": 2515,
-      "date": "12-12",
-      "title": "Saint Mardarije (Uskokovic) of Libertyville",
-      "incipit": "Venerable Father Spiridon, blessed and wise, for the sake of the love ",
-      "verdict": "doxastikon",
-      "evidence": "addresses or praises the commemorated saint(s); no Theotokos vocative"
     },
     {
       "id": 9521,

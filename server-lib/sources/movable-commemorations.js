@@ -35,6 +35,48 @@ const MOVABLE_COMMEMORATIONS = [
     saintTakesGlory: true,
     claimsNowAndEver: true,
   },
+  // The Sunday before the Nativity, the Sunday of the Holy Fathers: "the
+  // Sunday between December 18 and 24" (2025 → 12-21, 2026 → 12-20, 2027 →
+  // 12-19). Its row sits on 12-20. Its stichera came from the 2024-12-22 OCA
+  // text, so they were keyed onto the Forefeast of 12-22: a weekday 12-22 sang
+  // "Daniel, the man of desires" at the Glory and the Fathers' troparion at the
+  // Aposticha. The row on 12-20 meanwhile held the 2024-12-20 WEEKDAY set
+  // (Ignatius + Forefeast): the real Sunday sang St Ignatius under the Fathers'
+  // name, and in 2027 the Fathers had no Sunday at all. Found 2026-12-10, a
+  // side session of the Forefathers fix.
+  //
+  // `displacesSaints`: on its Sunday only this row's stichera are sung. Every
+  // order in reference/orders/ leaves the day's saint out or brackets him —
+  // 2022-1218 (Sebastian), 2024-1222 "[Anastasia] (sung whenever the Superior
+  // wishes)", 2025-1221 "[Juliana]", 2026-1220 (Ignatius not named) — and
+  // prints the Forefeast stichera in Tone 6 even on 12-20 and 12-21, whose own
+  // forefeast stichera are in Tones 1 and 4. The Sunday carries its own Tone 6
+  // set, so the day's Forefeast row is displaced too.
+  //
+  // `forefeastFrom`: rows tagged group_role 'forefeast' are sung only from
+  // that day of the window on. Dec 18-19 fall before the Forefeast opens:
+  // 2022-1218 prints "6 Resurrection + 4 Fathers … Now and ever… Dogmatic
+  // Theotokion" and the Resurrectional Aposticha Theotokion; 2024-1222 and
+  // 2026-1220 print "3 Forefeast + 3 Fathers … Now and ever… Forefeast, Tone 6"
+  // and "Now and ever… Forefeast, Tone 2" at the Aposticha.
+  //
+  // `licNowFromOwnRow`: Saturday Great Vespers sings this row's own Lord-I-Call
+  // "Now and ever…" (when the gate above leaves one) instead of stepping the
+  // Dogmatikon down.
+  //
+  // The window stops at 12-23. On a Sunday 12-24 the Eve of the Nativity
+  // shapes the day (2023-1224: no Resurrection stichera, "6 Fathers + 4
+  // Forefeast of the Eve"), which this registry does not model; that Sunday
+  // keeps its fixed-date rows. Next one: 2028.
+  {
+    title: 'Sunday before the Nativity',
+    fixed: [12, 20],
+    window: { month: 12, from: 18, to: 23 },
+    weekday: 'sunday',
+    displacesSaints: true,
+    forefeastFrom: 20,
+    licNowFromOwnRow: true,
+  },
 ];
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -104,8 +146,40 @@ function relocateCommemorations(rows, mo, dy, weekday, fetchByTitle) {
   return [...added, ...out];
 }
 
+/**
+ * The registered commemoration that falls on (mo, dy, weekday) and displaces
+ * the day's other stichera, or null. Null too when `weekday` is not supplied:
+ * the read-only callers keep the fixed-date rows.
+ */
+function displacingEntryOn(mo, dy, weekday) {
+  const wd = normWeekday(weekday);
+  if (!wd) return null;
+  return MOVABLE_COMMEMORATIONS.find(e => e.displacesSaints && fallsOn(e, mo, dy, wd)) || null;
+}
+
+/**
+ * Should a stichera row of registered commemoration `title` be sung on day
+ * (mo, dy)? Only rows tagged group_role 'forefeast' are gated, by the entry's
+ * `forefeastFrom` day.
+ */
+function rowSungOn(title, row, mo, dy) {
+  const e = entryFor(title);
+  if (!e?.forefeastFrom || row?.groupRole !== 'forefeast') return true;
+  return !(mo === e.window.month && dy < e.forefeastFrom);
+}
+
+/** Registered commemorations that fall on (mo, dy, weekday). */
+function entriesFallingOn(mo, dy, weekday) {
+  const wd = normWeekday(weekday);
+  if (!wd) return [];
+  return MOVABLE_COMMEMORATIONS.filter(e => fallsOn(e, mo, dy, wd));
+}
+
 module.exports = {
   MOVABLE_COMMEMORATIONS,
+  entriesFallingOn,
+  displacingEntryOn,
+  rowSungOn,
   isMovableCommemoration,
   movableEntry,
   relocationFor,

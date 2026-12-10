@@ -38078,6 +38078,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "packet#aposticha#8139",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 12,
+     "day": 13,
+     "title": "Repose of Venerable Herman of Alaska, Wonderworker of All America"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "aposticha",
+     "order": 0
+    },
+    "expect": [
+     "ba45e40b80d146102a19c3ce1303c6efb3844d69ceeb96360850ee48739e5d92"
+    ]
+   },
+   "value": {
+    "tone": 1,
+    "text": "O Holy Father,\nwe remember today the great teachers and ascetics,\nbecause of your deeds and example.\nYour wondrous life confounded the enemy.\nYou conversed with angels!\nTogether with them, pray for the salvation of our souls!"
+   },
+   "_meta": {
+    "method": "curated",
+    "score": null,
+    "baseId": 8139,
+    "baseSource": "oca-menaion"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "December 13#aposticha#0",
    "target": {
     "kind": "menaion",
@@ -38103,36 +38133,6 @@
     "method": "content",
     "score": 1,
     "baseId": 8137,
-    "baseSource": "oca-menaion"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "December 13#aposticha#3",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 12,
-     "day": 13,
-     "title": "Repose of Venerable Herman of Alaska, Wonderworker of All America"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "aposticha",
-     "order": 0
-    },
-    "expect": [
-     "ba45e40b80d146102a19c3ce1303c6efb3844d69ceeb96360850ee48739e5d92"
-    ]
-   },
-   "value": {
-    "tone": 1,
-    "text": "Holy Father,\nwe remember today the great teachers and ascetics,\nbecause of your deeds and example.\nYour wondrous life confounded the enemy.\nYou conversed with angels!\nTogether with them, pray for the salvation of our souls!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.9,
-    "baseId": 8139,
     "baseSource": "oca-menaion"
    }
   },
@@ -38258,7 +38258,7 @@
   },
   {
    "key": "raphaela",
-   "variantId": "December 17#lordICall#0",
+   "variantId": "packet#lordICall#9522",
    "target": {
     "kind": "menaion",
     "commemoration": {
@@ -38277,11 +38277,11 @@
    },
    "value": {
     "tone": 4,
-    "text": "You acquired a pure heart, wondrous Daniel;\nyou were a dwelling of the Spirit!\nEnlightened by Him you clearly foretold the shape of things to come,\nfor you were adorned with the splendor of prophecy:\nyou clearly explained the hidden dreams of mighty and transgressing kings!"
+    "text": "You acquired a pure heart, O wondrous Daniel;\nyou were a dwelling of the Spirit!\nEnlightened by Him you clearly foretold the shape of things to come,\nfor you were adorned with the splendor of prophecy:\nyou clearly explained the hidden dreams of mighty and transgressing kings!"
    },
    "_meta": {
-    "method": "content",
-    "score": 0.48,
+    "method": "curated",
+    "score": null,
     "baseId": 9522,
     "baseSource": "stSergius"
    }

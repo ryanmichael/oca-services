@@ -1435,7 +1435,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       // Mary of Egypt 5) and the Holy Fathers Sunday (John 17:1-13) always sing
       // both Gospels per OCA rubric — force the secondary regardless of the
       // parish-level includeSecondGospel opt-in.
-      secondary: (gospelR2 && (includeSecondGospel || holyFathersSunday || sundayAfterElevation || (lentenKey !== null && ['1','2','3','4','5'].includes(String(lentenKey))))) ? {
+      // The Forefathers Sunday joins them (2026-12-10): the OCA order 2026-1213
+      // appoints "Luke 14:16-24 (from the 26th Sunday) and (24) Luke 6:17-23"
+      // for St Herman, and the Liturgy read only the first. A Forefathers
+      // Sunday with no co-celebrated saint has no gospelR2, so this is inert then.
+      secondary: (gospelR2 && (includeSecondGospel || holyFathersSunday || forefathersSunday || sundayAfterElevation || (lentenKey !== null && ['1','2','3','4','5'].includes(String(lentenKey))))) ? {
         book: gospelR2.book,
         display: gospelR2.display,
         text: extractPassageText(gospelR2),

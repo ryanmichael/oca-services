@@ -88,12 +88,17 @@
   ]
  },
  "12-17": {
-  "_evidence": "docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf (Daily Vespers 12-16, content 12-17), read VISUALLY. p.2: Lord I Call \"Glory... Tone 2 (By Anatolius) Faithful, today the prophet Daniel has gathered us in Spirit\" — the corpus's own December 17 Glory (#6), which content pairing missed against our St Sergius \"Today, the Prophet Daniel hath spiritually assembled us\" (row 9528): two translations, Jaccard < 0.30. p.3: Aposticha \"Glory... Now and ever... Tone 6, Daniel, the Man of Desires\" printed with \"Thee\" where the corpus has \"You\" — carried inline so the parish layer sings Connie's wording, not the corpus's (row 10853). Review findings 10-11, 2026-12-10.",
+  "_evidence": "docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf (Daily Vespers 12-16, content 12-17), read VISUALLY. p.2: Lord I Call \"Glory... Tone 2 (By Anatolius) Faithful, today the prophet Daniel has gathered us in Spirit\" — the corpus's own December 17 Glory (#6), which content pairing missed against our St Sergius \"Today, the Prophet Daniel hath spiritually assembled us\" (row 9528): two translations, Jaccard < 0.30. p.3: Aposticha \"Glory... Now and ever... Tone 6, Daniel, the Man of Desires\" printed with \"Thee\" where the corpus has \"You\" — carried inline so the parish layer sings Connie's wording, not the corpus's (row 10853). Review findings 10-11, 2026-12-10. Also LIC #6 (row 9522): scan p.1 prints \"You acquired a pure heart, O wondrous Daniel;\" where the corpus has no \"O\" — carried inline (Tyler prefers the vocative O, decided 2026-12-10).",
   "lordICall": [
    {
     "baseId": 9528,
     "file": "December 17",
     "index": 6
+   },
+   {
+    "baseId": 9522,
+    "tone": 4,
+    "text": "You acquired a pure heart, O wondrous Daniel;\nyou were a dwelling of the Spirit!\nEnlightened by Him you clearly foretold the shape of things to come,\nfor you were adorned with the splendor of prophecy:\nyou clearly explained the hidden dreams of mighty and transgressing kings!"
    }
   ],
   "aposticha": [
@@ -101,6 +106,16 @@
     "baseId": 10853,
     "tone": 6,
     "text": "Daniel, the Man of Desires,\nwhen he saw Thee, O Lord,\nin truth as a Stone cut without human hands,\nforetold Thee, a Child born without seed:\nWord incarnate of the Virgin!\nthe unchangeable God!\nAnd the Savior of our souls!"
+   }
+  ]
+ },
+ "12-13": {
+  "_evidence": "docs/choir-packets/2026-12-10/pdf/great-vespers-2026-12-12.pdf p.5 (a reused \"December 13 / Vespers\" sheet), read VISUALLY: Aposticha \"Glory... Tone 1 O Holy Father, we remember today the great teachers and ascetics\". The corpus December 13 Glory reads \"Holy Father,\" without the vocative O; Tyler prefers the O (decided 2026-12-10), so the hymn is carried inline. Row 8139 (St Herman, comm 2522, aposticha 0).",
+  "aposticha": [
+   {
+    "baseId": 8139,
+    "tone": 1,
+    "text": "O Holy Father,\nwe remember today the great teachers and ascetics,\nbecause of your deeds and example.\nYour wondrous life confounded the enemy.\nYou conversed with angels!\nTogether with them, pray for the salvation of our souls!"
    }
   ]
  }

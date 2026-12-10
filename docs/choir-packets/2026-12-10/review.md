@@ -53,3 +53,10 @@ Forefathers Sunday (12-12) renders ×1. This is the class described in
 - Contract: `test/contracts/daily-vespers-1216-daniel.test.js` (7 tests). corrections_log 52-54.
 - Packet-diff baseline: the three new sheets are recaptured. DV 12-16 has 5/5 located and in order. GV 12-12 has 6/7; the miss is Herman's Aposticha verse from the reused Dec 13 sheet. DL 12-13 has 1/4; the Forefathers kontakion is rendered (`kont-3`), but the OCR split it across the music lines. All three verbatim scores are 0 because OCR headers are glued onto the hymns.
 - Provenance baseline: 2026-12-13 and 12-14 eves (Thyrsos, Eleutherius) are now General-Menaion. Until 6ee40c6 they sang the Forefathers' stichera under their own names.
+
+## Resolution — follow-ups, 2026-12-10 evening
+- **8** — St Herman's Gospel Luke 6:17-23 now reads after Luke 14:16-24 on the Forefathers Sunday. `forefathersSunday` joins `holyFathersSunday` in the `gospel.secondary` gate. Open policy question: ~90 OCA Sunday orders list two Gospels and our default reads one.
+- **13, 14** — Ryan is tracking these down.
+- **"O"** — Tyler prefers the vocative O (decided 2026-12-10). Applied: "O Holy Father," (GV Aposticha Glory, row 8139) and "O wondrous Daniel" (DV LIC, row 9522), as inline pairs in `reference/raphaela/parish-pairs.json`.
+- **Akathist to St Spyridon** — out of scope; Akathists are ignored.
+- corrections_log 55-57.

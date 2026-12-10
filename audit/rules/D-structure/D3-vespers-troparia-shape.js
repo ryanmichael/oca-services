@@ -46,6 +46,19 @@ module.exports = {
     const hasTroparion = trop.some(b => b.type === 'hymn');
     if (!hasTroparion) return [];
 
+    // Thomas Sunday eve (P+7; vespers context is the shifted entry date): the
+    // OCA text sings "From the sealed tomb" ALONE, "once at Great Vespers"
+    // (2026-0419) — no Glory, no Now, no Theotokion. Assert that shape instead
+    // of the Now closure. See features/pentecostarion-sunday-troparia.md.
+    if (ctx.daysSincePascha === 7) {
+      const hymns = trop.filter(b => b.type === 'hymn');
+      const doxes = trop.filter(b => b.type === 'doxology');
+      if (hymns.length !== 1 || doxes.length !== 0) {
+        return [{ message: `Thomas eve Troparia should be the troparion alone; got ${hymns.length} hymn(s), ${doxes.length} doxolog(ies).` }];
+      }
+      return [];
+    }
+
     // Find the last "Now and ever" doxology; assert that a closing hymn
     // follows it. We don't require the hymn to be labeled "Theotokion" —
     // during festal afterfeasts (Ascension, etc.) the closing hymn is the

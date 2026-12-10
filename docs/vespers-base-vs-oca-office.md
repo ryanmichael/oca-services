@@ -11,17 +11,18 @@ Source: *The Office of Vespers*, OCA, pages dated 2021-11-19 (`office-vespers.pd
 
 Editorial reconstructions of the OCA side (e.g. "(thrice)" written out) are in the Notes column. The commit column is the oldest commit whose diff added today's exact value (`git log -S`).
 
-**Tally:** 0 wrong text, 1 different translation, 0 punctuation only, 101 matches; 54 keys the Office does not print (listed at the end).
+**Tally:** 0 wrong text, 0 different translation, 0 punctuation only, 102 matches; 54 keys the Office does not print (listed at the end).
 
 **Validation.** Run against `183e79f` (`--base <file>`), the same check reports `lordICall.psalmVerses.psalm140.text` and `psalm141.text` as *different translation* (the Septuagint psalter that commit put in the base). `0948621` restored the OCA wording, so today they match and are pinned. No other base key has been swapped away from the Office.
 
-## Divergences (for a decision — no base text was changed)
+## Divergences
 
-Diff notation, ours → OCA: `[-our words-]` `{+OCA words+}`.
+None: every base key the Office prints matches it.
 
-| Key | Status | OCA text | Our text | Word diff | Introduced by | Notes |
-|---|---|---|---|---|---|---|
-| `prokeimenon.announcement` | different translation | Wisdom. The prokimenon in the ___ tone. | Wisdom. The prokeimenon in the ___ tone. | wisdom the [-prokeimenon-] {+prokimenon+} in the tone | 89a2142 2026-03-08 Initial commit — Vespers assembler and data architecture | spelling only: "prokeimenon" vs OCA "prokimenon" |
+Resolved since the first audit (2026-12-09), both moved into the pin set:
+
+- `dismissal.confirm` — "Amen. Preserve, O God, … faith and Orthodox Christians" (f8844b7, the Liturgy wording) → the Office's "Confirm, O God, … faith of Orthodox Christians" in fed5746. Tyler keeps "Establish" through the variant library.
+- `prokeimenon.announcement` — "prokeimenon" (since the initial commit, 89a2142) → the Office's spelling "prokimenon". This key is not rendered: the Vespers announcement is generated in assemblers/vespers-parts/prokeimenon.js ("The prokeimenon in Tone N.").
 
 ## Translation overlays that replace an Office-printed key
 
@@ -123,7 +124,7 @@ Not base text, so not pinned. A request with no `?translation=` renders the base
 | `entrance.wisdom` | Wisdom. Stand upright. | (same) | — | matches | 6 |
 | `gladsome-light` | Gladsome Light of the Holy Glory of the Immortal Father, Heavenly, Holy, Blessed: O Jesus Christ. Now that we have come to the setting of… | (same) | — | matches | 6 |
 | `prokeimenon.intro` | Let us attend. Peace be unto all. | (same) | — | matches | 6 |
-| `prokeimenon.announcement` | Wisdom. The prokimenon in the ___ tone. | Wisdom. The prokeimenon in the ___ tone. | 89a2142 2026-03-08 Initial commit — Vespers assembler and data architecture | different translation | 6 |
+| `prokeimenon.announcement` | Wisdom. The prokimenon in the ___ tone. | (same) | — | matches | 6 |
 | `aposticha.saturdayVerses[0]` | The Lord is King: He is robed in majesty. | (same) | — | matches | 11 |
 | `aposticha.saturdayVerses[1]` | For He hath made the world so sure that it shall not be moved. | (same) | — | matches | 11 |
 | `aposticha.saturdayVerses[2]` | Holiness becometh Thine house, O Lord, unto length of days. | (same) | — | matches | 11 |

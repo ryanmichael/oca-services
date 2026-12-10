@@ -912,10 +912,9 @@
         "prokeimenon",
         "announcement"
       ],
-      "status": "different translation",
+      "status": "matches",
       "page": "6",
-      "oca": "Wisdom. The prokimenon in the ___ tone.",
-      "note": "spelling only: \"prokeimenon\" vs OCA \"prokimenon\""
+      "oca": "Wisdom. The prokimenon in the ___ tone."
     },
     "aposticha.saturdayVerses[0]": {
       "path": [

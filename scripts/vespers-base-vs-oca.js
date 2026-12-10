@@ -212,8 +212,13 @@ function ocaMap(T) {
 // Words-differ rows where the default (overlap ≥ 25% → different translation)
 // is wrong or needs a note. Keyed by base key.
 const JUDGEMENT = {
-  'prokeimenon.announcement': { status: 'different translation', note: 'spelling only: "prokeimenon" vs OCA "prokimenon"' },
 };
+
+// Divergences the first audit found and the base has since been corrected for.
+const RESOLVED = [
+  ['dismissal.confirm', '"Amen. Preserve, O God, … faith and Orthodox Christians" (f8844b7, the Liturgy wording) → the Office\'s "Confirm, O God, … faith of Orthodox Christians" in fed5746. Tyler keeps "Establish" through the variant library.'],
+  ['prokeimenon.announcement', '"prokeimenon" (since the initial commit, 89a2142) → the Office\'s spelling "prokimenon". This key is not rendered: the Vespers announcement is generated in assemblers/vespers-parts/prokeimenon.js ("The prokeimenon in Tone N.").'],
+];
 
 // Keys the Office does not print but that a reader may expect it to.
 const NOT_IN_SOURCE_NOTES = {
@@ -381,13 +386,20 @@ function writeReport(rows, notInSource, tally, overrides) {
     '`lordICall.psalmVerses.psalm140.text` and `psalm141.text` as *different translation* (the Septuagint ' +
     'psalter that commit put in the base). `0948621` restored the OCA wording, so today they match and are pinned. ' +
     'No other base key has been swapped away from the Office.', '');
-  L.push('## Divergences (for a decision — no base text was changed)', '');
-  L.push('Diff notation, ours → OCA: `[-our words-]` `{+OCA words+}`.', '');
-  L.push('| Key | Status | OCA text | Our text | Word diff | Introduced by | Notes |');
-  L.push('|---|---|---|---|---|---|---|');
-  for (const r of sorted.filter(r => r.status !== 'matches')) {
-    L.push(`| \`${r.key}\` | ${r.status} | ${md(r.oca)} | ${md(r.ours)} | ${md(renderDiff(r.diff))} | ${md(r.commit || '—')} | ${md(r.note)} |`);
+  L.push('## Divergences', '');
+  const divergent = sorted.filter(r => r.status !== 'matches');
+  if (!divergent.length) {
+    L.push('None: every base key the Office prints matches it.', '');
+  } else {
+    L.push('Diff notation, ours → OCA: `[-our words-]` `{+OCA words+}`.', '');
+    L.push('| Key | Status | OCA text | Our text | Word diff | Introduced by | Notes |');
+    L.push('|---|---|---|---|---|---|---|');
+    for (const r of divergent) {
+      L.push(`| \`${r.key}\` | ${r.status} | ${md(r.oca)} | ${md(r.ours)} | ${md(renderDiff(r.diff))} | ${md(r.commit || '—')} | ${md(r.note)} |`);
+    }
   }
+  L.push('Resolved since the first audit (2026-12-09), both moved into the pin set:', '');
+  for (const [key, how] of RESOLVED) L.push(`- \`${key}\` — ${how}`);
   L.push('', '## Translation overlays that replace an Office-printed key', '');
   L.push('Not base text, so not pinned. A request with no `?translation=` renders the base alone; the ' +
     '`oca` stack (and stacks that extend it, e.g. Tyler via `dmitri-royster`) also applies the overlays marked "yes".', '');

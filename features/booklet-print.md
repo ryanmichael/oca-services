@@ -274,6 +274,72 @@ Both of these were invisible to every check that looked at the page on screen.
 **Assert print media explicitly** — INV-11 exists because two blank-preview
 bugs shipped without it.
 
+## Text size (2026-12-10)
+
+**Contract test:** `test/contracts/booklet-text-size.test.js`
+
+The print screen has a **Text size** switch, **Standard · Large · Larger**,
+under Format. It enlarges **only the pew's own text**. Readings, petitions and
+the clergy's parts keep their size, so the booklet grows only by what the
+people read.
+
+**What counts as the pew's text.** A block is `.pew` when it is at body size
+(no density tier) and its speaker is not `priest`, `deacon`, `bishop` or
+`hierarch`. Only `prayer`, `response`, `hymn` and `doxology` blocks qualify,
+plus the print-only `.prayer.sung` verses that the pew follows on its own (see
+`beatitudes-print-cues.md`). One function decides this, `isPew()` in
+`public/scripts/renderer.js`, and it marks blocks only when `opts.print` is set.
+The panel's markup is unchanged.
+
+Speaker alone is not the test. The Our Father, the Trisagion prayers,
+"Vouchsafe, O Lord" and the Nunc Dimittis are tagged `reader` but are said by
+everyone. They are also the texts `booklet-density-tiers.md` keeps at body
+size on purpose. A density tier already says "not the pew's to read in full",
+so those blocks never scale:
+
+| Never scales | Why |
+|---|---|
+| `compact` (readings, psalmody, petitions) | spoken *to* the pew |
+| `cue` ("Lord, have mercy.") | a place-marker, small on purpose |
+| `fine` (silent prayer) | read privately |
+| clergy exclamations | not the pew's |
+| verses, rubrics, instructions, stich labels, speaker labels, headings | navigation, not text to read |
+
+**Sizes**, measured on 2026-12-10 with the real paginator (Tyler, `tt`):
+
+| | pew text | Great Vespers 12-12 | Liturgy 12-13 | Daily Vespers 12-09 |
+|---|---|---|---|---|
+| Standard | 15pt | 26 pp · 7 sheets | 48 pp · 12 sheets | 21 pp · 6 sheets |
+| **Large** ×1.2 | 18pt | 31 pp · 8 sheets | 55 pp · 14 sheets | 25 pp · 7 sheets |
+| **Larger** ×1.4 | 21pt | 38 pp · 10 sheets | 63 pp · 16 sheets | 29 pp · 8 sheets |
+
+18pt is the usual definition of large print. 21pt is a clear step above it.
+Larger steps cost more paper than they gain (×1.5 = 22.5pt takes the Liturgy
+to 17 sheets). The sheet count on the Print button shows the cost.
+
+**How it works.** `body.bk-size-large` / `.bk-size-larger` set
+`--bk-pew-scale`, and one rule, `#bk-root .pew { font-size: calc(15pt *
+var(--bk-pew-scale, 1)) }`, applies it. Line-height stays the unitless 1.75, so
+the lines space out with the type. The paginator measures real heights, so it
+needs no change: changing the size calls `build()`, which lays out again (and
+settles any pending test print first, INV-12). The rule has no width media
+query, so pagination still matches across screen widths (INV-16).
+
+**Booklet format only.** Full pages prints `#bk-source` with the panel's
+`.prayer` sizes, which change with viewport width. A scale there would not
+preview what it prints. The switch is `bk-booklet-only`, and the rule is scoped
+to `#bk-root`.
+
+**Remembered on this device** (`localStorage['booklet-textSize']`), like the
+printer setup: a parish that prints large prints large every week. Reader's
+copy is the opposite, and is deliberately not remembered. `?size=large|larger`
+opens straight into a size for one visit, without saving it.
+
+**Not affected:** the Parish Book (`/parish-book`) renders through the same
+`renderBlocks(…, {print: true})`, so it carries the `.pew` markup. But it never
+sets a size class, so `.pew` computes to 15pt × 1, the size `#bk-root .prayer`
+already gave it. The bound book's ≥12pt decisions stay its own.
+
 ## Invariants
 
 - **INV-1** — duplex imposition of 8 pages is `[8|1] [2|7*] [6|3] [4|5*]`; the

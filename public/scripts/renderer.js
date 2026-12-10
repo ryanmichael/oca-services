@@ -121,6 +121,22 @@
 
   // ─── Block rendering ─────────────────────────────────────────────────────
 
+  // The pew's own text, which the booklet's Text size enlarges
+  // (features/booklet-print.md, "Text size"). It is the body-size tier — what
+  // the people sing or say — minus what the clergy say. Speaker alone is not
+  // the test: the Our Father, the Trisagion prayers, "Vouchsafe" and the Nunc
+  // Dimittis are tagged `reader` and are said by everyone. A density tier
+  // (`compact` readings and petitions, `cue` acclamations, `fine` silent
+  // prayer) means the text is not the pew's to read in full, so it never
+  // scales; nor do verses, rubrics or instructions.
+  const CLERGY = new Set(['priest', 'deacon', 'bishop', 'hierarch']);
+  const PEW_TYPES = new Set(['prayer', 'response', 'hymn', 'doxology']);
+  function isPew(block) {
+    if (!block || block.density) return false;
+    if (!PEW_TYPES.has(block.type)) return false;
+    return !CLERGY.has(block.speaker);
+  }
+
   function renderBlock(block, opts) {
     const { type, speaker, text, tone, label, source, density } = block;
     const choirMode = opts && opts.choirMode;
@@ -132,6 +148,9 @@
     const densityCls = density === 'fine' ? ' fine'
       : density === 'cue' ? ' cue'
       : density === 'compact' ? ' compact' : '';
+    // Booklet text size (features/booklet-print.md, "Text size"): print only,
+    // so the panel's markup is unchanged.
+    const pewCls = opts && opts.print && isPew(block) ? ' pew' : '';
 
     // Choir mode: service divider
     if (type === 'choir-divider') {
@@ -163,7 +182,7 @@
         return `<div class="rubric print-cue">${speakerPrefix(speaker)}${esc(hint.cue)}</div>`;
       }
       if (hint.emphasis === 'sung' && (type === 'verse' || type === 'doxology')) {
-        return `<div class="prayer sung">${esc(text)}</div>`;
+        return `<div class="prayer sung pew">${esc(text)}</div>`;
       }
     }
 
@@ -179,10 +198,10 @@
 
       case 'prayer':
       case 'response':
-        return `<div class="prayer${densityCls}">${speakerPrefix(speaker)}${esc(text)}</div>`;
+        return `<div class="prayer${densityCls}${pewCls}">${speakerPrefix(speaker)}${esc(text)}</div>`;
 
       case 'doxology':
-        return `<div class="prayer" style="font-style:italic;color:var(--muted)">${esc(text)}</div>`;
+        return `<div class="prayer${pewCls}" style="font-style:italic;color:var(--muted)">${esc(text)}</div>`;
 
       case 'hymn': {
         let html = '';
@@ -198,7 +217,7 @@
           const labelText = label ? esc(label) : '';
           html += `<div class="stich-label">${choirMode ? toneTag : ''}${labelText}${choirMode ? '' : toneTag}${sourceTag}</div>`;
         }
-        html += `<div class="prayer">${speakerPrefix(speaker)}${esc(text)}</div>`;
+        html += `<div class="prayer${pewCls}">${speakerPrefix(speaker)}${esc(text)}</div>`;
         return html;
       }
 
@@ -206,7 +225,7 @@
         return `<div class="verse">${esc(text)}</div>`;
 
       default:
-        return `<div class="prayer">${speakerPrefix(speaker)}${esc(text)}</div>`;
+        return `<div class="prayer${pewCls}">${speakerPrefix(speaker)}${esc(text)}</div>`;
     }
   }
 

@@ -95,12 +95,23 @@ async function clips(page) {
     document.querySelectorAll('#bk-root .bk-half > div[style*="overflow:hidden"]').length);
 }
 
-test.describe('booklet pagination', () => {
+// Every size on the print screen's Text size switch (features/booklet-print.md,
+// "Text size"). Large and Larger raise the pew's text to 18pt and 21pt, which
+// moves every page break, so each size has to pass the same checks: a new
+// line pitch is exactly what broke the cuts when density tiers landed.
+for (const size of ['standard', 'large', 'larger']) {
+test.describe(`booklet pagination (${size})`, () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(URL_);
+    await page.goto(size === 'standard' ? URL_ : `${URL_}&size=${size}`);
     await page.waitForFunction(
       () => document.querySelectorAll('#bk-root .bk-spread').length > 0,
       null, { timeout: 60_000 });
+    // Prove the size took: an ignored `?size=` would rerun Standard and pass.
+    const pt = await page.evaluate(() => {
+      const el = document.querySelector('#bk-sheets .pew');
+      return el ? parseFloat(getComputedStyle(el).fontSize) * 72 / 96 : 0;
+    });
+    expect(pt).toBeCloseTo({ standard: 15, large: 18, larger: 21 }[size], 1);
   });
 
   test('a Great Vespers actually splits blocks across pages', async ({ page }) => {
@@ -196,3 +207,4 @@ test.describe('booklet pagination', () => {
     expect(over, 'half-pages whose content runs past the bottom').toEqual([]);
   });
 });
+}

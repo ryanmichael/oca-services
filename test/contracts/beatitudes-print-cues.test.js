@@ -148,7 +148,7 @@ describe('Beatitudes print cues', () => {
     const pew = render(blocks, { print: true });
     assert.equal((pew.match(/class="rubric print-cue"/g) || []).length, 10);
     assert.ok(!pew.includes(trop.text), 'the pew copy must not print the troparion');
-    assert.equal((pew.match(/class="prayer sung"/g) || []).length, 12, 'ten verses + Glory + Now as sung text');
+    assert.equal((pew.match(/class="prayer sung[ "]/g) || []).length, 12, 'ten verses + Glory + Now as sung text');
 
     for (const [name, opts] of [['Reader\'s copy', { print: true, readersCopy: true }], ['panel', {}]]) {
       const html = render(blocks, opts);

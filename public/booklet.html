@@ -361,6 +361,18 @@
     <label class="bk-toggle" id="row-readers" hidden><input type="checkbox" id="cb-readers"> Reader&rsquo;s copy</label>
   </div>
 
+  <!-- Text size (features/booklet-print.md, "Text size"): enlarges only the
+       pew's own text, so the booklet grows by what the people read. -->
+  <div class="bk-needs-service bk-booklet-only">
+    <div class="bk-label" id="lbl-size">Text size</div>
+    <div class="bk-seg" role="radiogroup" aria-labelledby="lbl-size">
+      <button type="button" role="radio" data-size="standard" aria-checked="true">Standard</button>
+      <button type="button" role="radio" data-size="large" aria-checked="false">Large</button>
+      <button type="button" role="radio" data-size="larger" aria-checked="false">Larger</button>
+    </div>
+    <p class="bk-hint">Only what the people sing and say</p>
+  </div>
+
   <div class="bk-needs-service bk-booklet-only">
     <div class="bk-label">Printer</div>
     <div class="bk-printer-line"><span id="printer-summary">Prints both sides</span>
@@ -500,6 +512,22 @@
   // 'backs' when Print fronts is tapped, back to 'fronts' on any rebuild.
   var pass = 'fronts';
   var readersCb = $('cb-readers');
+  // Text size: remembered on this device like the printer, since a parish
+  // that prints large prints large every week. `?size=` overrides it for one
+  // visit (and is not saved), so a link can open straight into it.
+  var SIZES = ['standard', 'large', 'larger'];
+  function storedSize() {
+    try { return localStorage.getItem('booklet-textSize'); } catch (e) { return null; }
+  }
+  var textSize = SIZES.indexOf(q.get('size')) >= 0 ? q.get('size')
+    : SIZES.indexOf(storedSize()) >= 0 ? storedSize() : 'standard';
+  function applySize() {
+    SIZES.forEach(function (s) { document.body.classList.toggle('bk-size-' + s, s === textSize && s !== 'standard'); });
+    document.querySelectorAll('[data-size]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(b.getAttribute('data-size') === textSize));
+    });
+  }
+  applySize();
 
   function reflect() {
     var full = format === 'full';
@@ -632,6 +660,18 @@
       B.settle();
       format = b.getAttribute('data-format');
       reflect();
+    });
+  });
+  document.querySelectorAll('[data-size]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = b.getAttribute('data-size');
+      if (next === textSize) return;
+      textSize = next;
+      try { localStorage.setItem('booklet-textSize', textSize); } catch (e) {}
+      applySize();
+      // New type size, new page breaks: lay the booklet out again. build()
+      // settles any pending test print first (INV-12).
+      if (blocks) build();
     });
   });
   readersCb.addEventListener('change', function () {

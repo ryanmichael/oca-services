@@ -1781,6 +1781,17 @@ body.mode-choir .choir-toggles { display: flex; }
 #bk-root .prayer.fine {
   font-size: 10pt; font-style: italic; color: var(--muted); line-height: 1.5;
 }
+/* TEXT SIZE (features/booklet-print.md, "Text size"). The print screen's
+   Standard / Large / Larger switch enlarges only the pew's own text — the
+   renderer marks it `.pew`: body-size blocks not said by the clergy. Readings,
+   petitions, verses, rubrics, labels and headings keep their size, so the
+   booklet grows by what the people actually read, not by every line in it.
+   Only the scale changes; line-height stays the unitless 1.75, so the lines
+   space out with the type and the paginator, which measures real heights,
+   needs no change. No width media query here, ever (INV-16). */
+#bk-root .pew { font-size: calc(15pt * var(--bk-pew-scale, 1)); }
+body.bk-size-large  { --bk-pew-scale: 1.2; }
+body.bk-size-larger { --bk-pew-scale: 1.4; }
 #bk-root .stich-label {
   font-family: 'EB Garamond', Georgia, serif; font-size: 13pt;
   font-style: italic; color: var(--muted); margin-bottom: 4px;

@@ -1,0 +1,1045 @@
+{
+  "_source": "The Office of Vespers, OCA (Horologion rubrics), pages dated 2021-11-19. © 2021 The Orthodox Church in America; duplicated for liturgical use. Extracted with `pdftotext -layout` by scripts/vespers-base-vs-oca.js.",
+  "_howTo": "status \"matches\" is pinned exactly, \"punctuation only\" word-for-word. To change a pinned key's wording for a parish, add a variant to fixed-texts/variant-library/, not the base. Report: docs/vespers-base-vs-oca-office.md",
+  "keys": {
+    "opening.exclamation": {
+      "path": [
+        "opening",
+        "exclamation"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Blessed is our God always, now and ever and unto ages of ages."
+    },
+    "opening.amen": {
+      "path": [
+        "opening",
+        "amen"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Amen."
+    },
+    "hierarch-commemoration.greatLitany": {
+      "path": [
+        "hierarch-commemoration",
+        "greatLitany"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For our Metropolitan N., for our Bishop [or Archbishop] N., for the honorable priesthood, the diaconate in Christ, and for all the clergy and the people, let us pray to the Lord."
+    },
+    "hierarch-commemoration.augmentedLitany": {
+      "path": [
+        "hierarch-commemoration",
+        "augmentedLitany"
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Again we pray for our Metropolitan N., for our Bishop [or Archbishop] N., and for all our brethren in Christ."
+    },
+    "prayers.heavenlyKing": {
+      "path": [
+        "prayers",
+        "heavenlyKing"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "O Heavenly King, the Comforter, the Spirit of truth, Who art everywhere and fillest all things; Treasury of blessings and Giver of life: come and abide in us and cleanse us from every impurity, and save our souls, O Good One."
+    },
+    "prayers.trisagion": {
+      "path": [
+        "prayers",
+        "trisagion"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Holy God, Holy Mighty, Holy Immortal, have mercy on us. Holy God, Holy Mighty, Holy Immortal, have mercy on us. Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
+      "note": "\"(thrice)\" written out"
+    },
+    "prayers.mostHolyTrinity": {
+      "path": [
+        "prayers",
+        "mostHolyTrinity"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "O Most Holy Trinity, have mercy on us. O Lord, cleanse us from our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for Thy Name’s sake."
+    },
+    "prayers.ourFather": {
+      "path": [
+        "prayers",
+        "ourFather"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Our Father, Who art in heaven, hallowed be Thy Name; Thy Kingdom come; Thy will be done on earth, as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil."
+    },
+    "prayers.ourFather.doxology": {
+      "path": [
+        "prayers",
+        "ourFather.doxology"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "For Thine is the Kingdom, and the power, and the glory of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "prayers.vouchsafe": {
+      "path": [
+        "prayers",
+        "vouchsafe"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Vouchsafe, O Lord, to keep us this night without sin. Blessed art Thou, O Lord, God of our fathers, and praised and glorified is Thy Name forever. Amen. Let Thy mercy be upon us, O Lord, as we have set our hope on Thee. Blessed art Thou, O Lord, teach me Thy statutes. Blessed art Thou, O Master, make me to understand Thy commandments. Blessed art Thou, O Holy One, enlighten me with Thy precepts. Thy mercy, O Lord, endureth forever: despise not the works of Thy hands. To Thee belongeth worship, to Thee belongeth praise, to Thee belongeth glory: to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen."
+    },
+    "prayers.nuncDimittis": {
+      "path": [
+        "prayers",
+        "nuncDimittis"
+      ],
+      "status": "matches",
+      "page": "12",
+      "oca": "Lord, now lettest Thou Thy servant depart in peace, according to Thy word. For mine eyes have seen Thy salvation, which Thou hast prepared before the face of all people; a Light to enlighten the Gentiles, and to be the glory of Thy people, Israel."
+    },
+    "prayers.bowHeads": {
+      "path": [
+        "prayers",
+        "bowHeads"
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "O Lord our God, Who didst bow the heavens and come down for the salvation of mankind: Look upon Thy servants and Thine inheritance; for unto Thee, the fearful Judge Who yet lovest mankind, have Thy servants bowed their heads and submissively inclined their necks, awaiting not help from men but entreating Thy mercy and looking confidently for Thy salvation. Guard them at all times, both during this present evening and in the approaching night, from every foe, from all adverse powers of the devil and from vain thoughts and from evil imaginations. Blessed and glorified be the might of Thy Kingdom: of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "doxology.gloryNow": {
+      "path": [
+        "doxology",
+        "gloryNow"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen."
+    },
+    "doxology.gloryOnly": {
+      "path": [
+        "doxology",
+        "gloryOnly"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Glory to the Father, and to the Son, and to the Holy Spirit."
+    },
+    "doxology.nowOnly": {
+      "path": [
+        "doxology",
+        "nowOnly"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Now and ever and unto ages of ages. Amen."
+    },
+    "responses.amen": {
+      "path": [
+        "responses",
+        "amen"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Amen."
+    },
+    "responses.lordHaveMercy": {
+      "path": [
+        "responses",
+        "lordHaveMercy"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Lord, have mercy."
+    },
+    "responses.lordHaveMercyThrice": {
+      "path": [
+        "responses",
+        "lordHaveMercyThrice"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Lord, have mercy. Lord, have mercy. Lord, have mercy.",
+      "note": "\"(thrice)\" written out"
+    },
+    "responses.lordHaveMercyTwelve": {
+      "path": [
+        "responses",
+        "lordHaveMercyTwelve"
+      ],
+      "status": "matches",
+      "page": "1",
+      "oca": "Lord, have mercy. (12x)"
+    },
+    "responses.alleluiaThrice": {
+      "path": [
+        "responses",
+        "alleluiaThrice"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "Alleluia, alleluia, alleluia, glory to Thee, O God. Alleluia, alleluia, alleluia, glory to Thee, O God. Alleluia, alleluia, alleluia, glory to Thee, O God.",
+      "note": "\"(thrice)\" written out"
+    },
+    "responses.toTheeOLord": {
+      "path": [
+        "responses",
+        "toTheeOLord"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "To Thee, O Lord."
+    },
+    "responses.grantThisOLord": {
+      "path": [
+        "responses",
+        "grantThisOLord"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Grant this, O Lord."
+    },
+    "responses.peaceToAll": {
+      "path": [
+        "responses",
+        "peaceToAll"
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "Peace be unto all."
+    },
+    "responses.andToThySpirit": {
+      "path": [
+        "responses",
+        "andToThySpirit"
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "And to thy spirit."
+    },
+    "responses.bowHeads": {
+      "path": [
+        "responses",
+        "bowHeads"
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "To Thee, O Lord."
+    },
+    "psalm103.intro": {
+      "path": [
+        "psalm103",
+        "intro"
+      ],
+      "status": "matches",
+      "page": "2",
+      "oca": "Come, let us worship God our King. Come, let us worship and fall down before Christ, our King and our God. Come, let us worship and fall down before Christ Himself, our King and our God."
+    },
+    "psalm103.body": {
+      "path": [
+        "psalm103",
+        "body"
+      ],
+      "status": "matches",
+      "page": "2–3",
+      "oca": "Bless the Lord, O my soul. O Lord my God, Thou art very great. Thou art clothed with honor and majesty, Who coverest Thyself with light as with a garment, Who hast stretched out the heavens like a tent, Who hast laid the beams of Thy chambers on the waters, Who makest the clouds Thy chariot, Who ridest on the wings of the wind, Who makest the winds Thy messengers, fire and flame Thy ministers. Thou didst set the earth on its foundations, so that it should never be shaken. Thou didst cover it with the deep as with a garment; the waters stood above the mountains. At Thy rebuke they fled; at the sound of Thy thunder they took to flight. The mountains rose, the valleys sank down to the place which Thou didst appoint for them. Thou didst set a bound which they should not pass, so that they might not again cover the earth. Thou makest springs gush forth in the valleys; they flow between the hills, they give drink to every beast of the field; the wild asses quench their thirst. By them the birds of the air have their habitation; they sing among the branches. From Thy lofty abode Thou waterest the mountains; the earth is satisfied with the fruit of Thy work. Thou dost cause the grass to grow for the cattle, and plants for man to cultivate, that he may bring forth food from the earth, and wine to gladden the heart of man, oil to make his face shine, and bread to strengthen man's heart. The trees of the Lord are watered abundantly, the cedars of Lebanon which He planted. In them the birds build their nests; the stork has her home in the fir trees. The high mountains are for the wild goats; the rocks are a refuge for the badgers. Thou hast made the moon to mark the seasons; the sun knows its time for setting. Thou makest darkness, and it is night, when all the beasts of the forest creep forth. The young lions roar for their prey, seeking their food from God. When the sun rises, they get them away and lie down in their dens. Man goes forth to his work and to his labor until the evening. O Lord, how manifold are Thy works. In wisdom hast Thou made them all; the earth is full of Thy creatures. Yonder is the sea, great and wide, which teems with things innumerable, living things both small and great. There go the ships, and Leviathan which Thou didst form to sport in it. These all look to Thee, to give them their food in due season. When Thou givest to them, they gather it up; when Thou openest Thy hand, they are filled with good things. When Thou hidest Thy face, they are dismayed; when Thou takest away their breath, they die and return to their dust. When Thou sendest forth Thy Spirit, they are created; and Thou renewest the face of the ground. May the glory of the Lord endure forever, may the Lord rejoice in His works, Who looks on the earth and it trembles, Who touches the mountains and they smoke. I will sing to the Lord as long as I live; I will sing praise to my God while I have being. May my meditation be pleasing to Him, for I rejoice in the Lord. Let sinners be consumed from the earth, and let the wicked be no more. Bless the Lord, O my soul."
+    },
+    "psalm103.refrain": {
+      "path": [
+        "psalm103",
+        "refrain"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "The sun knows its time for setting. Thou makest darkness, and it is night. O Lord, how manifold are Thy works. In wisdom hast Thou made them all."
+    },
+    "psalm103.close": {
+      "path": [
+        "psalm103",
+        "close"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen."
+    },
+    "litanies.great.opening": {
+      "path": [
+        "litanies",
+        "great",
+        "opening"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "In peace, let us pray to the Lord."
+    },
+    "litanies.great.response": {
+      "path": [
+        "litanies",
+        "great",
+        "response"
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "Lord, have mercy."
+    },
+    "litanies.great.petitions[0]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        0
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For the peace from above and for the salvation of our souls, let us pray to the Lord."
+    },
+    "litanies.great.petitions[1]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        1
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For the peace of the whole world, for the welfare of the holy Churches of God, and for the union of all, let us pray to the Lord."
+    },
+    "litanies.great.petitions[2]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        2
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For this holy house and for those who enter it with faith, reverence, and the fear of God, let us pray to the Lord."
+    },
+    "litanies.great.petitions[4]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        4
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For this country, its President [or the title of the highest civil authority], for all civil authorities, and for the armed forces, let us pray to the Lord."
+    },
+    "litanies.great.petitions[5]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        5
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For this city [or village, or holy monastery], for every city and countryside, and for the faithful dwelling in them, let us pray to the Lord.",
+      "note": "footnote 2 (\"Or village, or holy monastery.\") inlined in brackets"
+    },
+    "litanies.great.petitions[6]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        6
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For seasonable weather, for abundance of the fruits of the earth, and for peaceful times, let us pray to the Lord."
+    },
+    "litanies.great.petitions[7]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        7
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "For travelers by land, by sea, and by air; for the sick and the suffering; for captives and their salvation, let us pray to the Lord."
+    },
+    "litanies.great.petitions[8]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        8
+      ],
+      "status": "matches",
+      "page": "3",
+      "oca": "That we may be delivered from all affliction, wrath, danger, and necessity, let us pray to the Lord."
+    },
+    "litanies.great.petitions[9]": {
+      "path": [
+        "litanies",
+        "great",
+        "petitions",
+        9
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace."
+    },
+    "litanies.great.commemoration": {
+      "path": [
+        "litanies",
+        "great",
+        "commemoration"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Commemorating our most holy, most pure, most blessed and glorious Lady Theotokos and Ever-virgin Mary with all the saints, let us commend ourselves and each other, and all our life unto Christ our God."
+    },
+    "litanies.great.commemorationResponse": {
+      "path": [
+        "litanies",
+        "great",
+        "commemorationResponse"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "To Thee, O Lord."
+    },
+    "litanies.great.exclamation": {
+      "path": [
+        "litanies",
+        "great",
+        "exclamation"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "For unto Thee are due all glory, honor, and worship: to the Father and to the Son and to the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "litanies.little.opening": {
+      "path": [
+        "litanies",
+        "little",
+        "opening"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Again and again in peace, let us pray to the Lord."
+    },
+    "litanies.little.response": {
+      "path": [
+        "litanies",
+        "little",
+        "response"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Lord, have mercy."
+    },
+    "litanies.little.petition": {
+      "path": [
+        "litanies",
+        "little",
+        "petition"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace."
+    },
+    "litanies.little.commemoration": {
+      "path": [
+        "litanies",
+        "little",
+        "commemoration"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "Commemorating our most holy, most pure, most blessed and glorious Lady Theotokos and Ever-virgin Mary with all the saints, let us commend ourselves and each other, and all our life unto Christ our God."
+    },
+    "litanies.little.commemorationResponse": {
+      "path": [
+        "litanies",
+        "little",
+        "commemorationResponse"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "To Thee, O Lord."
+    },
+    "litanies.little.exclamation1": {
+      "path": [
+        "litanies",
+        "little",
+        "exclamation1"
+      ],
+      "status": "matches",
+      "page": "4",
+      "oca": "For Thine is the might, and Thine is the Kingdom and the power and the glory, of the Father and of the Son and of the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "litanies.augmented.opening": {
+      "path": [
+        "litanies",
+        "augmented",
+        "opening"
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Let us say with all our soul and with all our mind, let us say:"
+    },
+    "litanies.augmented.response": {
+      "path": [
+        "litanies",
+        "augmented",
+        "response"
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Lord, have mercy."
+    },
+    "litanies.augmented.petitions[0]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "petitions",
+        0
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "O Lord almighty, the God of our fathers, we pray Thee, hearken and have mercy."
+    },
+    "litanies.augmented.petitions[1]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "petitions",
+        1
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Have mercy on us, O God, according to Thy great goodness, we pray Thee, hearken and have mercy."
+    },
+    "litanies.augmented.triplePetitions[1]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "triplePetitions",
+        1
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Again we pray for this country, its President [or title of the highest civil authority], for all civil authorities, and for the armed forces."
+    },
+    "litanies.augmented.triplePetitions[2]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "triplePetitions",
+        2
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Again we pray for the blessed and ever-memorable holy Orthodox Patriarchs; and for the blessed and ever-memorable founders of this holy church (or holy monastery); [for NN.,] and for all our fathers and brethren, the Orthodox departed this life before us, who here and in all the world lie asleep in the Lord."
+    },
+    "litanies.augmented.triplePetitions[3]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "triplePetitions",
+        3
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Again we pray for mercy, life, peace, health, salvation, and visitation for the servants of God, [NN., and for] the brethren of this holy temple, and for the pardon and remission of their sins."
+    },
+    "litanies.augmented.triplePetitions[4]": {
+      "path": [
+        "litanies",
+        "augmented",
+        "triplePetitions",
+        4
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Again we pray for those who bring offerings and do good works in this holy and all-venerable temple; for those who labor and those who sing; and for all the people here present, who await Thy great and rich mercy."
+    },
+    "litanies.augmented.tripleResponse": {
+      "path": [
+        "litanies",
+        "augmented",
+        "tripleResponse"
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "Lord, have mercy. Lord, have mercy. Lord, have mercy.",
+      "note": "\"(thrice)\" written out"
+    },
+    "litanies.augmented.exclamation": {
+      "path": [
+        "litanies",
+        "augmented",
+        "exclamation"
+      ],
+      "status": "matches",
+      "page": "9",
+      "oca": "For Thou art a merciful God and lovest mankind, and unto Thee do we send up glory: to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "litanies.evening.opening": {
+      "path": [
+        "litanies",
+        "evening",
+        "opening"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Let us complete our evening prayer unto the Lord."
+    },
+    "litanies.evening.response": {
+      "path": [
+        "litanies",
+        "evening",
+        "response"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Lord, have mercy."
+    },
+    "litanies.evening.petition1": {
+      "path": [
+        "litanies",
+        "evening",
+        "petition1"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace."
+    },
+    "litanies.evening.petitions[0]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        0
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "That the whole evening may be perfect, holy, peaceful, and sinless, let us ask of the Lord."
+    },
+    "litanies.evening.petitions[1]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        1
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord."
+    },
+    "litanies.evening.petitions[2]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        2
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Pardon and remission of our sins and transgressions, let us ask of the Lord."
+    },
+    "litanies.evening.petitions[3]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        3
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "All things that are good and profitable for our souls, and peace for the world, let us ask of the Lord."
+    },
+    "litanies.evening.petitions[4]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        4
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "That we may complete the remaining time of our life in peace and repentance, let us ask of the Lord."
+    },
+    "litanies.evening.petitions[5]": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitions",
+        5
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "A Christian ending to our life, painless, blameless, and peaceful, and a good defense before the dread Judgment Seat of Christ, let us ask."
+    },
+    "litanies.evening.petitionResponse": {
+      "path": [
+        "litanies",
+        "evening",
+        "petitionResponse"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Grant this, O Lord."
+    },
+    "litanies.evening.commemoration": {
+      "path": [
+        "litanies",
+        "evening",
+        "commemoration"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "Commemorating our most holy, most pure, most blessed and glorious Lady Theotokos and Ever-virgin Mary with all the saints, let us commend ourselves and each other, and all our life unto Christ our God."
+    },
+    "litanies.evening.commemorationResponse": {
+      "path": [
+        "litanies",
+        "evening",
+        "commemorationResponse"
+      ],
+      "status": "matches",
+      "page": "10",
+      "oca": "To Thee, O Lord."
+    },
+    "litanies.evening.exclamation": {
+      "path": [
+        "litanies",
+        "evening",
+        "exclamation"
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "For Thou art a good God and lovest mankind, and unto Thee do we send up glory: to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages."
+    },
+    "lordICall.refrain": {
+      "path": [
+        "lordICall",
+        "refrain"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "Lord, I call upon Thee, hear me! Hear me, O Lord! Lord, I call upon Thee, hear me! Receive the voice of my prayer, when I call upon Thee! Hear me, O Lord! Let my prayer arise in Thy sight as incense, and let the lifting up of my hands be an evening sacrifice! Hear me, O Lord!"
+    },
+    "lordICall.psalmVerses.psalm140.text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm140",
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "Set a guard over my mouth, O Lord, keep watch over the door of my lips. Incline not my heart to any evil, to busy myself with wicked deeds in company with men who work iniquity; and let me not eat of their dainties. Let a good man strike or rebuke me in kindness, but let the oil of the wicked never anoint my head; for my prayer is continually against their wicked deeds. When they are given over to those who shall condemn them, then they shall learn that the word of the Lord is true. As a rock which one cleaves and shatters on the land, so shall their bones be strewn at the mouth of Sheol. But my eyes are toward Thee, O Lord God; in Thee I seek refuge; leave me not defenseless. Keep me from the trap which they have laid for me, and from the snares of evildoers. Let the wicked together fall into their own nets, while I escape."
+    },
+    "lordICall.psalmVerses.psalm141.text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm141",
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "I cry with my voice to the Lord, with my voice I make supplication to the Lord, I pour out my complaint before Him, I tell my trouble before Him. When my spirit is faint, Thou knowest my way. In the path where I walk they have hidden a trap for me. I look to the right and watch, but there is none who takes notice of me; no refuge remains to me, no man cares for me. I cry to Thee, O Lord; I say, Thou art my refuge, my portion in the land of the living. Give heed to my cry; for I am brought very low. Deliver me from my persecutors; for they are too strong for me."
+    },
+    "lordICall.psalmVerses.psalm141.verses[0].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm141",
+        "verses",
+        0,
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "Bring my soul out of prison, that I may give thanks to Thy Name."
+    },
+    "lordICall.psalmVerses.psalm141.verses[1].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm141",
+        "verses",
+        1,
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "The righteous will surround me, for Thou wilt deal bountifully with me."
+    },
+    "lordICall.psalmVerses.psalm129.verses[0].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        0,
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "Out of the depths I cry to Thee, O Lord. Lord, hear my voice!"
+    },
+    "lordICall.psalmVerses.psalm129.verses[1].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        1,
+        "text"
+      ],
+      "status": "matches",
+      "page": "5",
+      "oca": "Let Thine ears be attentive to the voice of my supplication."
+    },
+    "lordICall.psalmVerses.psalm129.verses[2].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        2,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "If Thou, O Lord, shouldst mark iniquities, Lord, who could stand? But there is forgiveness with Thee."
+    },
+    "lordICall.psalmVerses.psalm129.verses[3].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        3,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "For Thy Name’s sake I wait for Thee, O Lord. My soul has waited for Thy word; my soul has hoped on the Lord."
+    },
+    "lordICall.psalmVerses.psalm129.verses[4].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        4,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "From the morning watch until night, from the morning watch, let Israel hope on the Lord."
+    },
+    "lordICall.psalmVerses.psalm129.verses[5].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm129",
+        "verses",
+        5,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "For with the Lord there is mercy, and with Him is plenteous redemption, and He will deliver Israel from all his iniquities."
+    },
+    "lordICall.psalmVerses.psalm116.verses[0].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm116",
+        "verses",
+        0,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Praise the Lord, all nations! Praise Him, all peoples!"
+    },
+    "lordICall.psalmVerses.psalm116.verses[1].text": {
+      "path": [
+        "lordICall",
+        "psalmVerses",
+        "psalm116",
+        "verses",
+        1,
+        "text"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "For His mercy is confirmed on us, and the truth of the Lord endures forever."
+    },
+    "entrance.wisdom": {
+      "path": [
+        "entrance",
+        "wisdom"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Wisdom. Stand upright."
+    },
+    "gladsome-light": {
+      "path": [
+        "gladsome-light"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Gladsome Light of the Holy Glory of the Immortal Father, Heavenly, Holy, Blessed: O Jesus Christ. Now that we have come to the setting of the sun, and behold the light of evening, we praise God: Father, Son, and Holy Spirit, for meet it is at all times to worship Thee with voices of praise, O Son of God and Giver of life: therefore, all the world doth glorify Thee."
+    },
+    "prokeimenon.intro": {
+      "path": [
+        "prokeimenon",
+        "intro"
+      ],
+      "status": "matches",
+      "page": "6",
+      "oca": "Let us attend. Peace be unto all.",
+      "note": "deacon \"Let us attend.\" + priest \"Peace be unto all.\" joined"
+    },
+    "prokeimenon.announcement": {
+      "path": [
+        "prokeimenon",
+        "announcement"
+      ],
+      "status": "different translation",
+      "page": "6",
+      "oca": "Wisdom. The prokimenon in the ___ tone.",
+      "note": "spelling only: \"prokeimenon\" vs OCA \"prokimenon\""
+    },
+    "aposticha.saturdayVerses[0]": {
+      "path": [
+        "aposticha",
+        "saturdayVerses",
+        0
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "The Lord is King: He is robed in majesty."
+    },
+    "aposticha.saturdayVerses[1]": {
+      "path": [
+        "aposticha",
+        "saturdayVerses",
+        1
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "For He hath made the world so sure that it shall not be moved."
+    },
+    "aposticha.saturdayVerses[2]": {
+      "path": [
+        "aposticha",
+        "saturdayVerses",
+        2
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "Holiness becometh Thine house, O Lord, unto length of days."
+    },
+    "aposticha.defaultVerses[0]": {
+      "path": [
+        "aposticha",
+        "defaultVerses",
+        0
+      ],
+      "status": "matches",
+      "page": "11",
+      "oca": "To Thee I lift up mine eyes, O Thou Who art enthroned in the heavens! Behold, as the eyes of servants look to the hand of their master, as the eyes of a maid to the hand of her mistress, so our eyes look to the Lord our God, till He have mercy upon us."
+    },
+    "aposticha.defaultVerses[1]": {
+      "path": [
+        "aposticha",
+        "defaultVerses",
+        1
+      ],
+      "status": "matches",
+      "page": "12",
+      "oca": "Have mercy upon us, O Lord, have mercy upon us, for we have had more than enough of contempt. Too long our soul has been sated with the scorn of those who are at ease, the contempt of the proud."
+    },
+    "dismissal.wisdom": {
+      "path": [
+        "dismissal",
+        "wisdom"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Wisdom."
+    },
+    "dismissal.fatherBless": {
+      "path": [
+        "dismissal",
+        "fatherBless"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Father, bless."
+    },
+    "dismissal.blessedHeWhoIs": {
+      "path": [
+        "dismissal",
+        "blessedHeWhoIs"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Blessed be He Who Is, Christ our God, always, now and ever and unto ages of ages."
+    },
+    "dismissal.confirm": {
+      "path": [
+        "dismissal",
+        "confirm"
+      ],
+      "status": "different translation",
+      "page": "13",
+      "oca": "Amen. Confirm, O God, the holy Orthodox faith of Orthodox Christians, unto ages of ages.",
+      "note": "f8844b7 copied the Divine Liturgy acclamation (\"Preserve … and Orthodox Christians\") into Vespers. The Office of Vespers, and our own matins-fixed.json dismissal.confirm, say \"Confirm … of Orthodox Christians\". variant-library/dismissal-confirm.json labels the \"Preserve\" wording \"OCA\"."
+    },
+    "dismissal.mostHolyTheotokos": {
+      "path": [
+        "dismissal",
+        "mostHolyTheotokos"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Most holy Theotokos, save us."
+    },
+    "dismissal.magnification": {
+      "path": [
+        "dismissal",
+        "magnification"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "More honorable than the Cherubim, and more glorious beyond compare than the Seraphim, without corruption thou gavest birth to God the Word: true Theotokos, we magnify thee."
+    },
+    "dismissal.gloryChrist": {
+      "path": [
+        "dismissal",
+        "gloryChrist"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Glory to Thee, O Christ our God and our hope, glory to Thee."
+    },
+    "dismissal.finalResponse": {
+      "path": [
+        "dismissal",
+        "finalResponse"
+      ],
+      "status": "matches",
+      "page": "13",
+      "oca": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen. Lord, have mercy. Lord, have mercy. Lord, have mercy. Father, bless.",
+      "note": "\"Lord, have mercy (thrice).\" written out"
+    }
+  }
+}

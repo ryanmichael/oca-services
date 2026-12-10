@@ -164,7 +164,14 @@
       break-after: auto;
     }
     #bk-root .bk-half { background: #fff; }
-    #bk-root .bk-half:first-child { border-right: 1px dashed #ccc; }
+    /* The fold line is drawn by ::after, NOT a border. `.bk-half` is
+       border-box, so a 1px border-right narrowed a left page's text to
+       430.85px while paginate() measures at 4.5in (432px): a line that fit
+       the probe wrapped on screen, and the preview clipped the last line of
+       left pages (2026-10-31 Tyler Great Vespers p.8 and p.12, caught by
+       e2e 10-booklet-pagination once the OCA Psalm 140/141 text moved the
+       cuts, 2026-12-09). Print never had the border, so paper was fine. */
+    #bk-root .bk-half:first-child::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; border-right: 1px dashed #ccc; pointer-events: none; }
 
     /* READING ORDER. The imposed spreads are what print, but nobody can
        proofread a back cover followed by upside-down pages. The same nodes are
@@ -180,10 +187,11 @@
        reached print as well and mirrored every front (INV-24). */
     body:not(.bk-as-printed) #bk-sheets .bk-half {
       order: var(--bk-page, 0);
-      box-shadow: 0 2px 12px rgba(0,0,0,.18); border-right: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,.18);
     }
+    body:not(.bk-as-printed) #bk-sheets .bk-half::after { content: none; }
     body:not(.bk-as-printed) #bk-sheets .bk-half:not([data-page]) { display: none; }
-    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"] { border-right: 1px dashed #ccc; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"]::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; border-right: 1px dashed #ccc; pointer-events: none; }
     body:not(.bk-as-printed) #bk-sheets .bk-half[data-page="1"] { margin: 0 2.75in; }
 
     /* FULL PAGES: the plain service on letter pages. #bk-root stays laid out
@@ -224,7 +232,7 @@
        true size, too small to proofread. */
     body:not(.bk-as-printed) #bk-sheets { width: 5.5in; }
     body:not(.bk-as-printed) #bk-sheets .bk-half[data-page="1"] { margin: 0; }
-    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"] { border-right: 0; }
+    body:not(.bk-as-printed) #bk-sheets .bk-half[data-face="left"]::after { content: none; }
     /* The pinned bar is the thumb zone, not a status board: the sheet count
        is already on the button. Errors show under the title instead. */
     #bk-sub { display: none; }

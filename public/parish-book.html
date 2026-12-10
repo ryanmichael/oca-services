@@ -101,7 +101,9 @@
   @media screen {
     #bk-root .bk-spread { margin: 0 auto 14px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
     #bk-root .bk-half { background: #fff; }
-    #bk-root .bk-spread .bk-half:first-child { border-right: 1px dashed #ccc; }
+    /* ::after, not a border: a border narrows the text box below the 4.5in the
+       paginator measures at (see booklet.html). */
+    #bk-root .bk-spread .bk-half:first-child::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; border-right: 1px dashed #ccc; pointer-events: none; }
     body { padding: 0 0 40px; }
   }
   @media print {

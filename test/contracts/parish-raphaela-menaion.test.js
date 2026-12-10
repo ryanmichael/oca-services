@@ -31,6 +31,7 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
+const { SKIPPED } = require(path.join(ROOT, 'scripts', 'menaion-ingest', 'raphaela-parish-build.js'));
 const PORT = 3146;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 const TYLER = 'translation=st-john-damascus-tyler';
 let serverProcess;
@@ -137,8 +138,10 @@ describe('Guards', () => {
     assert.equal(overridesFrom({ rubrics: {} }, 11, 21), null, 'no rubric, no layer');
   });
 
-  it('INV-5 the generated layer is current', () => {
+  it('INV-5 the generated layer is current', (t) => {
     const r = spawnSync(process.execPath, ['scripts/menaion-ingest/raphaela-parish-build.js', '--check'], { cwd: ROOT, encoding: 'utf8' });
+    // The corpus is gitignored, so a worktree has none: report a skip, not a pass.
+    if (r.status === SKIPPED) { t.skip(r.stdout.trim()); return; }
     assert.equal(r.status, 0, r.stderr || r.stdout);
   });
 });

@@ -29,6 +29,11 @@
 //
 // Usage: node scripts/menaion-ingest/raphaela-parish-build.js [--check]
 //   --check  exit 1 if the committed JSON differs from a fresh build.
+//
+// The corpus (reference/raphaela/corpus/) is gitignored, so a git worktree or
+// fresh clone has none. Without it a build matches nothing: --check exits
+// SKIPPED (3) instead of calling the layer stale, and a rebuild refuses to run
+// rather than overwrite the layer with an empty one.
 
 const fs = require('fs');
 const path = require('path');
@@ -198,7 +203,18 @@ function render({ entries, report }) {
   return { json: JSON.stringify(json, null, 1) + '\n', md: lines.join('\n') };
 }
 
+const SKIPPED = 3;
+
 if (require.main === module) {
+  if (!fs.existsSync(CORPUS)) {
+    const where = path.relative(ROOT, CORPUS);
+    if (process.argv.includes('--check')) {
+      console.log(`SKIPPED: no Raphaela corpus at ${where} (gitignored; absent in worktrees), so freshness cannot be checked here.`);
+      process.exit(SKIPPED);
+    }
+    console.error(`Refusing to build: no Raphaela corpus at ${where}. A build without it would empty raphaela-menaion.json. Run this in the checkout that has the corpus.`);
+    process.exit(1);
+  }
   const { json, md } = render(build());
   if (process.argv.includes('--check')) {
     const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
@@ -213,4 +229,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { build, corpusFor };
+module.exports = { build, corpusFor, SKIPPED };

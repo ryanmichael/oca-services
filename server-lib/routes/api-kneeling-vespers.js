@@ -78,10 +78,18 @@ function handle(req, res, ctx) {
       // Vigil-only artifacts (Kathisma, Litya, Bread Blessing).
       (async () => {
       const entryOverride = null;
+      const translation = resolveTranslation(q);
+      // The PARISH-resolved Vespers fixed texts, as /api/service and the Vigil
+      // use. Handing the assembler the raw base dropped every parish Vespers pick
+      // here (Tyler's "O Gladsome Light", 2026-12-09) while base edits still
+      // reached it. Contract: test/contracts/vespers-overlay-reach.test.js.
+      const vespersFixedResolved = translation
+        ? (getOverlayFixed('vespers', translation) || fixedTexts)
+        : fixedTexts;
 
       let result;
       try {
-        result = assembleForDate(date, pronoun, entryOverride, fixedTexts, sources);
+        result = assembleForDate(date, pronoun, entryOverride, vespersFixedResolved, sources);
       } catch (err) {
         console.error('assembleForDate (kneeling-vespers) error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -110,8 +118,8 @@ function handle(req, res, ctx) {
       {
         const kvLic = PENTECOSTARION_SUNDAY_OVERRIDES[49]?.kneelingVespers?.lordICall;
         if (kvLic?.stichera?.length === 3) {
-          const psalm129 = fixedTexts?.lordICall?.psalmVerses?.psalm129?.verses || [];
-          const psalm116 = fixedTexts?.lordICall?.psalmVerses?.psalm116?.verses || [];
+          const psalm129 = vespersFixedResolved?.lordICall?.psalmVerses?.psalm129?.verses || [];
+          const psalm116 = vespersFixedResolved?.lordICall?.psalmVerses?.psalm116?.verses || [];
           const findVerse = (n) => {
             const v = [...psalm129, ...psalm116].find(x => x.number === n);
             return v ? v.text : '';
@@ -318,7 +326,6 @@ function handle(req, res, ctx) {
       // Resolve translation overlay: prayer texts live in overlay files
       // (e.g. sts-sluzhebnik/kneeling-vespers-fixed.json) because the base
       // file ships only universal rubrics + placeholders.
-      const translation = resolveTranslation(q);
       const kv = getOverlayFixed('kneeling-vespers', translation) || kneelingVespersFixed;
       const r  = kv.rubrics;
       function buildSet(setKey, sectionName, prayerKeys, includeIntroNotice) {

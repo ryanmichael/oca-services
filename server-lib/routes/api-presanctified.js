@@ -111,10 +111,17 @@ function handle(req, res, ctx) {
         const translation = resolveTranslation(q);
         const liturgyFixedResolved = getOverlayFixed('liturgy', translation);
         const presanctifiedFixedResolved = getOverlayFixed('presanctified', translation);
+        // The PARISH-resolved Vespers fixed texts, as /api/service and the Vigil
+        // use. Handing the assembler the raw base dropped every parish Vespers pick
+        // here (Tyler's "O Gladsome Light", 2026-12-09) while base edits still
+        // reached it. Contract: test/contracts/vespers-overlay-reach.test.js.
+        const vespersFixedResolved = translation
+          ? (getOverlayFixed('vespers', translation) || fixedTexts)
+          : fixedTexts;
 
         let blocks;
         try {
-          blocks = assemblePresanctified(calendarEntry, fixedTexts, liturgyFixedResolved, presanctifiedFixedResolved, assemblerSources);
+          blocks = assemblePresanctified(calendarEntry, vespersFixedResolved, liturgyFixedResolved, presanctifiedFixedResolved, assemblerSources);
         } catch (err) {
           console.error('assemblePresanctified error:', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });

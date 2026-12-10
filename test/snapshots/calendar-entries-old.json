@@ -12477,13 +12477,6 @@
             "order": 1,
             "source": "db",
             "tone": 1
-          },
-          {
-            "key": "tone1.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
-            "position": "now",
-            "source": "octoechos",
-            "tone": 1
           }
         ]
       }
@@ -13247,10 +13240,17 @@
             "tone": 2
           },
           {
-            "key": "tone2.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
+            "position": "glory",
+            "source": "db",
+            "tone": 2
+          },
+          {
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 2
           }
         ]
@@ -14800,10 +14800,10 @@
             "tone": 4
           },
           {
-            "key": "tone4.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.5.sunday.vespers.troparia",
+            "label": "Midfeast",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 4
           }
         ]
@@ -44488,13 +44488,6 @@
             "order": 1,
             "source": "db",
             "tone": 1
-          },
-          {
-            "key": "tone1.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
-            "position": "now",
-            "source": "octoechos",
-            "tone": 1
           }
         ]
       }
@@ -45242,10 +45235,17 @@
             "tone": 2
           },
           {
-            "key": "tone2.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
+            "position": "glory",
+            "source": "db",
+            "tone": 2
+          },
+          {
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 2
           }
         ]
@@ -46778,10 +46778,10 @@
             "tone": 4
           },
           {
-            "key": "tone4.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.5.sunday.vespers.troparia",
+            "label": "Midfeast",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 4
           }
         ]
@@ -77013,13 +77013,6 @@
             "order": 1,
             "source": "db",
             "tone": 1
-          },
-          {
-            "key": "tone1.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
-            "position": "now",
-            "source": "octoechos",
-            "tone": 1
           }
         ]
       }
@@ -77767,10 +77760,17 @@
             "tone": 2
           },
           {
-            "key": "tone2.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
+            "position": "glory",
+            "source": "db",
+            "tone": 2
+          },
+          {
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 2
           }
         ]
@@ -79287,10 +79287,10 @@
             "tone": 4
           },
           {
-            "key": "tone4.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.5.sunday.vespers.troparia",
+            "label": "Midfeast",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 4
           }
         ]
@@ -111938,13 +111938,6 @@
             "order": 1,
             "source": "db",
             "tone": 1
-          },
-          {
-            "key": "tone1.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
-            "position": "now",
-            "source": "octoechos",
-            "tone": 1
           }
         ]
       }
@@ -112708,10 +112701,17 @@
             "tone": 2
           },
           {
-            "key": "tone2.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
+            "position": "glory",
+            "source": "db",
+            "tone": 2
+          },
+          {
+            "key": "pentecostarion.week.3.sunday.vespers.troparia",
+            "label": "Pentecostarion",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 2
           }
         ]
@@ -114261,10 +114261,10 @@
             "tone": 4
           },
           {
-            "key": "tone4.saturday.vespers.dismissalTheotokion",
-            "label": "Dismissal Theotokion",
+            "key": "pentecostarion.week.5.sunday.vespers.troparia",
+            "label": "Midfeast",
             "position": "now",
-            "source": "octoechos",
+            "source": "db",
             "tone": 4
           }
         ]

@@ -359,10 +359,40 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
       troparia: {
         slots: (() => {
           // Hard-coded: which feasts have a feast troparion in the DB
-          const DB_ONLY_TROPARION  = new Set(['pentecostarion.week.2.sunday', 'pentecostarion.week.3.sunday', 'pentecostarion.ascension', 'pentecostarion.pentecost']);
+          const DB_ONLY_TROPARION  = new Set(['pentecostarion.ascension', 'pentecostarion.pentecost']);
           const DB_GLORY_TROPARION = new Set(['pentecostarion.week.7.sunday']); // resurrectional + DB at Glory
           const dbKey    = `${litKey}.vespers.troparia`;
           const dismissal = { position: 'now', tone, source: 'octoechos', key: `${tk}.saturday.vespers.dismissalTheotokion`, label: 'Dismissal Theotokion' };
+          // The three below follow the OCA service texts; the DB rows carry the
+          // same structure (test/contracts/pentecostarion-sunday-troparia).
+          // Until 2026-12-10 all three closed with the Octoechos dismissal
+          // Theotokion instead.
+          if (litKey === 'pentecostarion.week.2.sunday') {
+            // Thomas: "From the sealed tomb" alone, "sung once at Great Vespers,
+            // thrice at Vigil" (OCA 2026-0419). No Glory, no Theotokion.
+            return [
+              { order: 1, tone, source: 'db', key: dbKey, label: 'Troparion' },
+            ];
+          }
+          if (litKey === 'pentecostarion.week.3.sunday') {
+            // Myrrhbearers: Resurrection T2; Glory: "The noble Joseph"; Now:
+            // "The Angel came to the myrrhbearing women" (OCA 2026-0426).
+            return [
+              { order: 1,          tone, source: 'db', key: dbKey, label: 'Troparion' },
+              { position: 'glory', tone, source: 'db', key: dbKey, label: 'Pentecostarion' },
+              { position: 'now',   tone, source: 'db', key: dbKey, label: 'Pentecostarion' },
+            ];
+          }
+          if (litKey === 'pentecostarion.week.5.sunday') {
+            // Samaritan Woman, in the Midfeast's afterfeast: Resurrection;
+            // "Glory… now and ever…": Midfeast T8 "In the middle of the feast"
+            // (OCA 2025-0518). The Resurrection troparion stays on the
+            // Octoechos so a parish Octoechos overlay still reaches it.
+            return [
+              { order: 1,        tone, source: 'octoechos', key: `${tk}.saturday.vespers.troparion`, label: 'Resurrectional Troparion' },
+              { position: 'now', tone, source: 'db',        key: dbKey,                              label: 'Midfeast' },
+            ];
+          }
           if (DB_ONLY_TROPARION.has(litKey)) {
             return [
               { order: 1,          tone, source: 'db',       key: dbKey,                                     label: 'Troparion' },

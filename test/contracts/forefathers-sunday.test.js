@@ -192,23 +192,22 @@ describe('The Forefathers move with the Sunday', () => {
   });
 });
 
-describe('Forefathers Sunday Liturgy reads both Gospels', () => {
-  // OCA order 2026-1213: "Gospel: (76) Luke 14:16-24 (from the 26th Sunday)
-  // and (24) Luke 6:17-23". Only the first was read until 2026-12-10.
-  it('INV-G1 2026-12-13 reads the Sunday Gospel, then St Herman\'s', async () => {
+describe('Forefathers Sunday Liturgy reads ONE Gospel', () => {
+  // The OCA order 2026-1213 appoints "Luke 14:16-24 (from the 26th Sunday) and
+  // (24) Luke 6:17-23" (St Herman). The parish reads one Gospel on Sundays
+  // ("We read 1 gospel on sundays", 2026-12-10), so the saint's Gospel stays
+  // behind the includeSecondGospel opt-in, as on every other saint's Sunday.
+  it('INV-G1 2026-12-13 reads the Sunday Gospel only', async () => {
     for (const x of ['', TYLER]) {
       const bs = await liturgy('2026-12-13', x);
-      const first = bs.findIndex(b => b.id === 'gos-ref');
-      const second = bs.findIndex(b => b.id === 'gos-2-ref');
       assert.match(text(bs, 'gos-ref'), /Luke 14\.16-24/);
-      assert.match(text(bs, 'gos-2-ref'), /Luke 6\.17-23/);
-      assert.ok(first >= 0 && second > first, 'Herman\'s Gospel follows the Sunday\'s');
-      assert.ok(text(bs, 'gos-2-text').length > 200, 'the passage itself, not a bare citation');
+      assert.equal(bs.findIndex(b => b.id === 'gos-2-ref'), -1, 'no second Gospel');
     }
   });
 
-  it('INV-G2 a Forefathers Sunday with no co-celebrated Gospel reads one', async () => {
-    const bs = await liturgy('2025-12-14');
-    assert.equal(bs.findIndex(b => b.id === 'gos-2-ref'), -1);
+  it('INV-G2 the opt-in still reaches St Herman\'s Gospel', async () => {
+    const bs = await liturgy('2026-12-13', '&secondGospel=show');
+    assert.match(text(bs, 'gos-ref'), /Luke 14\.16-24/);
+    assert.match(text(bs, 'gos-2-ref'), /Luke 6\.17-23/);
   });
 });

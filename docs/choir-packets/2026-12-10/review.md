@@ -55,8 +55,8 @@ Forefathers Sunday (12-12) renders ×1. This is the class described in
 - Provenance baseline: 2026-12-13 and 12-14 eves (Thyrsos, Eleutherius) are now General-Menaion. Until 6ee40c6 they sang the Forefathers' stichera under their own names.
 
 ## Resolution — follow-ups, 2026-12-10 evening
-- **8** — St Herman's Gospel Luke 6:17-23 now reads after Luke 14:16-24 on the Forefathers Sunday. `forefathersSunday` joins `holyFathersSunday` in the `gospel.secondary` gate. Open policy question: ~90 OCA Sunday orders list two Gospels and our default reads one.
+- **8** — Not a defect for the parish. St John reads one Gospel on Sundays ("We read 1 gospel on sundays (typically)"). The second Gospel was added in bdfce47 and removed again at Ryan's request (corrections_log 58). St Herman's Luke 6:17-23 stays behind the `includeSecondGospel` opt-in.
 - **13, 14** — Ryan is tracking these down.
 - **"O"** — Tyler prefers the vocative O (decided 2026-12-10). Applied: "O Holy Father," (GV Aposticha Glory, row 8139) and "O wondrous Daniel" (DV LIC, row 9522), as inline pairs in `reference/raphaela/parish-pairs.json`.
 - **Akathist to St Spyridon** — out of scope; Akathists are ignored.
-- corrections_log 55-57.
+- corrections_log 55-58 (58 reverts 55).

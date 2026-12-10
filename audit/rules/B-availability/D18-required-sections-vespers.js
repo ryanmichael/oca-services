@@ -70,9 +70,30 @@ module.exports = {
     // 'Dismissal' outright keeps the check at full strength everywhere else.
     // Amended 2026-09-08 alongside /api/vigil.
     const isVigil = ctx.calendarEntry?.vespers?.serviceType === 'all-night-vigil';
-    const required = isVigil ? REQUIRED.filter(s => s !== 'Dismissal') : REQUIRED;
+    // Bright Week (`paschalEnding`, calendar/generators/bright-week.js): the OCA
+    // texts end Vespers on the Aposticha's "Christ is risen (thrice)" and go
+    // straight to the Paschal dismissal — no "Lord, now lettest Thou", no
+    // Trisagion prayers, no Troparia (storage/raw/2026-0413…0418-texts-tt.xml;
+    // features/bright-week-vespers-ending.md). Assert that ending instead of
+    // requiring the Nunc Dimittis. Amended 2026-12-10.
+    const paschalEnding = !!ctx.calendarEntry?.vespers?.paschalEnding;
+    let required = isVigil ? REQUIRED.filter(s => s !== 'Dismissal') : REQUIRED;
+    if (paschalEnding) required = required.filter(s => s !== 'Nunc Dimittis');
 
     const present = new Set(blocks.map(b => b.section).filter(Boolean));
+    if (paschalEnding) {
+      const order = [];
+      for (const b of blocks) if (b.section && order[order.length - 1] !== b.section) order.push(b.section);
+      const ap = order.lastIndexOf('Aposticha');
+      const wrong = ['Nunc Dimittis', 'Troparia'].filter(s => present.has(s));
+      if (wrong.length || ap < 0 || order[ap + 1] !== 'Dismissal' || ap + 2 !== order.length) {
+        return [{
+          message: `Bright Week Vespers must end Aposticha → Dismissal; got ${order.slice(Math.max(ap, 0)).join(' → ')}`
+                 + (wrong.length ? ` (has ${wrong.join(', ')})` : '') + '.',
+          hint:    'The paschalEnding branch of assembleVespers; features/bright-week-vespers-ending.md.',
+        }];
+      }
+    }
     const missing = required.filter(s => !present.has(s));
     if (!missing.length) return [];
     return [{

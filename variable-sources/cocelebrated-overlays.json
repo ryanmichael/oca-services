@@ -124,5 +124,23 @@
         "The Lord has chosen Zion; He has desired it for His habitation."
       ]
     }
+  },
+  "12-13": {
+    "propersOnly": true,
+    "_note": "St Herman of Alaska (repose, Dec 13). His own prokeimenon and alleluia, sung beside the day's (OCA order 2026-1213: \"Prokeimenon: Forefathers, Tone 4 … and St. Herman, Tone 7\", \"Alleluia: Forefathers, Tone 4 and St. Herman, Tone 6\"). Texts verbatim from the OCA DLMT text reference/scrape/2024-12-13.docx. His troparion and kontakion come from the menaion DB (comm 2522) as a co-commemoration of the movable Sunday, not from here. No koinonikon: on the Forefathers Sunday the order sings theirs. `propersOnly`, like 12-6: a saint's own propers, not a principal-feast Sunday, so the patron-of-temple kontakion does not yield (api-liturgy.js principalSundayFeast). Added 2026-12-10.",
+    "prokeimenon": {
+      "tone": 7,
+      "label": "Repose of Venerable Herman of Alaska, Wonderworker of All America",
+      "refrain": "Precious in the sight of the Lord is the death of His saints.",
+      "verse": "What shall I render to the Lord for all His bounty to me?"
+    },
+    "alleluia": {
+      "tone": 6,
+      "label": "Repose of Venerable Herman of Alaska, Wonderworker of All America",
+      "verses": [
+        "Blessed is the man who fears the Lord, who greatly delights in His commandments.",
+        "His seed shall be mighty in the land."
+      ]
+    }
   }
 }

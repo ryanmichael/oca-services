@@ -993,7 +993,6 @@ const KNOWN_STICHERA_MISKEYS = new Set([
   2205, // Great Earthquake at Constantinople ← Demetrios of Thessaloniki (→2204)
   2211, // Mother Olga of Alaska ← Martyr Nestor of Thessalonica (→2212)
   2227, // John the Chozebite ← Stephen the Hymnographer (→2219)
-  2521, // Sunday of the Forefathers ← Herman of Alaska (→2522)
   // Surfaced 2026-07-25 by the new per-section (minority-bleed) pass — genuine
   // Aposticha mis-keys onto a neighbour whose own Lord-I-Call dominated the
   // pooled count. Sibling is empty in the bled section. Queued for per-row

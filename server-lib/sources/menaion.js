@@ -5,6 +5,7 @@ const { deduplicateBySource } = require('../../oca-psalter');
 const {
   applyToStichera, applyToTroparia, overridesFrom,
 } = require('./menaion-overrides');
+const { relocateCommemorations } = require('./movable-commemorations');
 
 /**
  * Returns the primary commemoration for a day — the first one that has a
@@ -102,10 +103,19 @@ function getMenaionRanked(month, day, opts = {}) {
     db = openDb();
     if (!db) return null;
 
-    const comms = db.prepare(`
+    const rawComms = db.prepare(`
       SELECT id, title, rank, tone, saint_type FROM commemorations
       WHERE month = ? AND day = ? ORDER BY id
     `).all(month, day);
+    // A movable commemoration stored on a fixed month-day (the Sunday of the
+    // Forefathers on 12-13) is moved onto the day it actually falls on, when
+    // the caller says which weekday this is. See movable-commemorations.js.
+    const byTitle = db.prepare(`
+      SELECT id, title, rank, tone, saint_type FROM commemorations
+      WHERE title = ? AND month = ? AND day = ?
+    `);
+    const comms = relocateCommemorations(rawComms, month, day, opts.weekday,
+      (title, [m, d]) => byTitle.get(title, m, d) || null);
     if (comms.length === 0) return null;
 
     const ids          = comms.map(c => c.id);

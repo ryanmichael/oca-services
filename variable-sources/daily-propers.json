@@ -389,5 +389,26 @@
       "label": "Sunday After the Exaltation",
       "text": "The light of Thy countenance has been signed upon us, O Lord. (Ps. 4:7) Alleluia, Alleluia, Alleluia!"
     }
+  },
+  "forefathersSundayProper": {
+    "_meta": "Liturgy propers for the movable Sunday of the Holy Forefathers (orthocal feast \"Sunday of the Forefathers\", the Sunday between Dec 11 and 17). The prokeimenon and alleluia REPLACE the Sunday-cycle pair: every Forefathers order in hand prints only \"Prokeimenon: Forefathers, Tone 4\" and \"Alleluia: Forefathers, Tone 4\" (2022-1211, 2023-1217, 2024-1215, 2025-1214, 2026-1213), unlike the Holy Fathers orders, which print \"Resurrection … and Fathers\". The koinonikon is a prescribed SECOND verse after \"Praise the Lord…\" in all five. Texts verbatim from the OCA DLMT text reference/scrape/2025-12-14.docx, except the koinonikon, which takes the base's own thee/thy wording of the same verse (dailyPropers.communionHymns.saturday) — the scrape's \"O you righteous\" is the modern edition's register (L3-translation-consistency). Added 2026-12-10 (choir packet docs/choir-packets/2026-12-10).",
+    "prokeimenon": {
+      "tone": 4,
+      "label": "Forefathers",
+      "refrain": "Blessed art Thou, O Lord God of our fathers, and praised and glorified is Thy Name forever!",
+      "verse": "For Thou art just in all that Thou hast done for us!"
+    },
+    "alleluia": {
+      "tone": 4,
+      "label": "Forefathers",
+      "verses": [
+        "Moses and Aaron were among His priests; Samuel also was among those who called on His Name.",
+        "They called to the Lord and He answered them."
+      ]
+    },
+    "communionHymn": {
+      "label": "Forefathers",
+      "text": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
+    }
   }
 }

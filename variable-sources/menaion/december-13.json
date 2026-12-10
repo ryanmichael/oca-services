@@ -66,7 +66,13 @@
       "text": "Come, ye who love the martyrs, and in hymns let us honor the spiritual athletes of Christ:\nEustratius, the invincible martyr, Auxentius and Eugene, Mardarius and Orestes,\nthe five-membered choir of martyrs who fought the good fight against the invisible foe\nand have been crowned with wreaths of victory.\nFor they pray to Christ for those who celebrate their memory with faith and love.",
       "tone": 6,
       "label": "Glory, Tone VI"
-    }
+    },
+    "otReadings": [
+      { "book": "Wisdom of Solomon", "reference": "Wisdom of Solomon 3:1-9" },
+      { "book": "Wisdom of Solomon", "reference": "Wisdom of Solomon 5:15-6:3" },
+      { "book": "Wisdom of Solomon", "reference": "Wisdom of Solomon 4:7-15" }
+    ],
+    "_otReadingsNote": "The three paremias are St. Herman of Alaska's (repose, Dec 13), per reference/orders/2026-1213-order-services.txt, the OCA text reference/scrape/2024-12-13.docx, and orthocal's own Vespers readings for 2026-12-13. Same three as his Aug 9 Glorification (august-09.json). The stichera in this file are St-Sergius' Eustratius set, not what the OCA base sings. Added 2026-12-10 (choir packet docs/choir-packets/2026-12-10)."
   },
 
   "matins": {

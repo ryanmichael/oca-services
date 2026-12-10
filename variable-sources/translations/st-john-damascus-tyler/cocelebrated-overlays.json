@@ -9,5 +9,12 @@
       "verse": "Hearken, O God, to my voice, when I pray unto thee.",
       "_provenance": "docs/choir-packets/2026-12-04/pdf/liturgy-2026-12-06.pdf p.7, \"Prokeimenon: Forerunner; A Service for a Martyr (and Tuesday)\", Tone 7, Znamenny chant: \"The righteous one shall rejoice in the Lord, and shall set his hope on Him. Vs: Hearken, O God, to my voice, when I pray unto thee.\" Read visually. Tone and alleluia inherit from the base (OCA, Tone 7 / Tone 4); the sheet prints no alleluia."
     }
+  },
+  "12-13": {
+    "prokeimenon": {
+      "refrain": "Precious in the sight of the Lord is the death of His saints.",
+      "verse": "What shall I render unto the Lord for all that He hath rendered unto me?",
+      "_provenance": "docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf p.9, \"Prokeimenon: A common service for Hierarchs; for Ven. Fools in Christ; for Priest-Martyrs\", Tone 7, Znamenny chant: \"Precious in the sight of the Lord is the death of His saints. Vs: What shall I render unto the Lord for all that He hath rendered unto me?\" Read visually 2026-12-10. Tone and alleluia inherit from the base (OCA, Tone 7 / Tone 6); the sheet prints no alleluia."
+    }
   }
 }

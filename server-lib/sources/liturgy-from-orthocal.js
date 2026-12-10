@@ -68,8 +68,10 @@ const {
   SUNDAY_BEFORE_ELEVATION_PROPER,
   SUNDAY_AFTER_ELEVATION_PROPER,
   FOUNDING_CHURCH_PROPER,
+  FOREFATHERS_SUNDAY_PROPER,
   GENERAL_MENAION_PROPERS,
 } = require('./propers');
+const { movableEntry } = require('./movable-commemorations');
 
 const { pickPrincipalByOrthocalOrder, applyPrincipalOverride, applyTemplePrincipal,
         FEAST_CYCLE_TITLE,
@@ -139,6 +141,26 @@ function joinTitles(titles) {
  * Bucket by (saint_type, tone, first sentence) — distinct troparia of the
  * same saint_type don't share opening phrases like "By a flood of tears", so
  * this collapses generic templates without over-merging. */
+// Commemorations (other than the principal) that orthocal lists among the
+// day's FEASTS — the saints the order sings beside a movable Sunday. Matched
+// on two or more shared name words, since orthocal abbreviates ("Repose Ven.
+// Herman of Alaska, Wonderworker of All America" vs our "Repose of Venerable
+// Herman of Alaska, …").
+const NAME_STOPWORDS = new Set(['saint', 'saints', 'holy', 'venerable', 'repose',
+  'sunday', 'martyr', 'martyrs', 'with', 'their', 'those', 'from', 'that']);
+function nameWords(t) {
+  return new Set(String(t || '').toLowerCase().split(/[^a-z]+/)
+    .filter(w => w.length >= 4 && !NAME_STOPWORDS.has(w)));
+}
+function orthocalFeastCommemorations(notable, principal, feasts) {
+  const feastWords = (feasts || []).map(nameWords);
+  return (notable || []).filter(c => {
+    if (!principal || c.id === principal.id) return false;
+    const w = nameWords(c.title);
+    return feastWords.some(fw => [...w].filter(x => fw.has(x)).length >= 2);
+  });
+}
+
 function dedupKey(commType, tone, text) {
   if (!commType) return `exact\t${tone}\t${text}`;
   const firstSentence = (text.split(/[.!?\n]/)[0] || '').trim();
@@ -365,7 +387,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // alleluia / koinonikon keyed off the principal saint's category).
   // opts carries the parish rubrics, incl. menaionOverrides (see
   // server-lib/sources/menaion-overrides.js).
-  const ranked       = getMenaionRanked(mo, dy, opts);
+  // `weekday` moves a movable commemoration stored on a fixed month-day (the
+  // Sunday of the Forefathers, on 12-13) onto the Sunday it falls on.
+  const ranked       = getMenaionRanked(mo, dy, { ...opts, weekday: dow });
   let menaionPrincipal = ranked?.notable
     ? pickPrincipalByOrthocalOrder(ranked.notable, orthocalData, ranked.principal)
     : null;
@@ -420,6 +444,19 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // readings. Narrow regex: "Sunday after Elevation" is a different set.
   const sundayBeforeElevation = isSunday && !feast && !pentOverride
     && (orthocalData.feasts || []).some(t => /sunday before (the )?(elevation|exaltation)/i.test(t || ''));
+
+  // Sunday of the Holy Forefathers (the Sunday between Dec 11 and 17). Its
+  // prokeimenon and alleluia REPLACE the Sunday-cycle pair — every Forefathers
+  // order prints only "Prokeimenon: Forefathers, Tone 4" (2022-1211 …
+  // 2026-1213), where the Holy Fathers orders print "Resurrection … and
+  // Fathers" — and "Rejoice in the Lord…" is a prescribed second koinonikon.
+  // We sang the Tone-of-the-week pair and one koinonikon in every year.
+  // Found 2026-12-10 against the choir packet (docs/choir-packets/2026-12-10).
+  const forefathersSunday = isSunday && !feast && !pentOverride
+    && (orthocalData.feasts || []).some(t => /sunday of the (holy )?forefathers/i.test(t || ''));
+  const forefathersProper = forefathersSunday
+    ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.forefathersSundayProper || FOREFATHERS_SUNDAY_PROPER)
+    : null;
 
   // Sunday AFTER the Exaltation (orthocal feast "Sunday after Elevation") — a
   // different set from the Sunday Before in two ways that matter:
@@ -536,6 +573,18 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   const coCommemorations = (!principalIsFeastWindow || includeLesserSaints)
     ? []
     : feastWindowCoCommemorations(ranked?.all, menaionPrincipal, mo, dy);
+
+  // The movable Sunday of the Forefathers sings beside a saint that orthocal
+  // lists as a FEAST of the day — 2026-12-13: ["Sunday of the Forefathers",
+  // "Repose Ven. Herman of Alaska, …"]. The OCA order: troparia Resurrection /
+  // Forefathers / St. Herman; kontakia "Glory… St. Herman / Now and ever…
+  // Forefathers". The principal-only default dropped Herman from both. A saint
+  // orthocal lists only under `saints` (the bracketed "sung whenever the
+  // Superior wishes" ones) is not added. Matched on shared name words.
+  const movablePrincipal = movableEntry(menaionPrincipal?.title);
+  const movableCoComms = (movablePrincipal && !includeLesserSaints)
+    ? orthocalFeastCommemorations(ranked?.notable, menaionPrincipal, orthocalData.feasts)
+    : [];
 
   // Now resolve primary/secondary readings. When orthocal returns a special-
   // cycle override as the primary, the regular Sunday-cycle reading is
@@ -675,7 +724,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       // Co-commemorations lead: the window is sung last, at "Now and ever…".
       const sourceComms = includeLesserSaints
         ? ranked.notable
-        : [...coCommemorations, ...(menaionPrincipal ? [menaionPrincipal] : [])];
+        : movablePrincipal
+          ? [menaionPrincipal, ...movableCoComms]
+          : [...coCommemorations, ...(menaionPrincipal ? [menaionPrincipal] : [])];
       const groups = new Map();  // key -> { tone, text, titles: [] }
       for (const comm of sourceComms) {
         const trop = comm.troparia.find(t => t.type === 'troparion');
@@ -725,7 +776,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       // rather than a saint slot — it must not become the Glory kontakion.
       const sourceComms = (includeLesserSaints
         ? ranked.notable
-        : [...coCommemorations, ...(menaionPrincipal ? [menaionPrincipal] : [])]
+        : movablePrincipal
+          ? [...movableCoComms, menaionPrincipal]
+          : [...coCommemorations, ...(menaionPrincipal ? [menaionPrincipal] : [])]
       ).filter(c => c.id !== feastCycleComm?.id);
       const groups = new Map();
       for (const comm of sourceComms) {
@@ -742,7 +795,10 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         }
       }
       for (const { tone, text, titles } of groups.values()) {
-        const isWindow = principalWindowClaimsNow
+        // The Forefathers' kontakion holds "Now and ever…" like a Great
+        // Feast's window: "Glory… now and ever… Kontakion of the Forefathers"
+        // alone (orders 2022-2025), "Now and ever…" after St Herman (2026).
+        const isWindow = (principalWindowClaimsNow || !!movablePrincipal?.claimsNowAndEver)
                       && titles.includes(menaionPrincipal.title);
         kontakia.push({
           tone, rubric: `Kontakion of ${joinTitles(titles)}, Tone ${tone}:`, text,
@@ -884,6 +940,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // hierarch/monastic common. Cross Sunday (week 3) and Orthodoxy (week 1)
     // are self-contained — no secondary.
     if (lp.secondary) prokeimenon.secondary = { ...lp.secondary };
+  } else if (forefathersProper?.prokeimenon) {
+    const fp = forefathersProper.prokeimenon;
+    prokeimenon = { tone: fp.tone, label: fp.label, refrain: fp.refrain, verse: fp.verse };
   } else if (sundayBeforeElevation && SUNDAY_BEFORE_ELEVATION_PROPER?.prokeimenon) {
     // Replaces the Octoechos-tone pair: this IS the Sunday's set.
     const bp = SUNDAY_BEFORE_ELEVATION_PROPER.prokeimenon;
@@ -988,6 +1047,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     const la = LENTEN_SUNDAY_ALLELUIA[lentenKey];
     alleluia = { tone: la.tone, verses: la.verses };
     if (la.secondary) alleluia.secondary = { ...la.secondary };
+  } else if (forefathersProper?.alleluia) {
+    const fa = forefathersProper.alleluia;
+    alleluia = { tone: fa.tone, label: fa.label, verses: fa.verses };
   } else if (sundayBeforeElevation && SUNDAY_BEFORE_ELEVATION_PROPER?.alleluia) {
     const ba = SUNDAY_BEFORE_ELEVATION_PROPER.alleluia;
     alleluia = { tone: ba.tone, label: ba.label, verses: ba.verses };
@@ -1132,7 +1194,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // off, so the Fathers' "Rejoice in the Lord, O ye righteous…" vanished from
   // 2026-10-11 while the second Gospel rendered — yet the choir packet for that
   // Sunday carries the music for it.
-  const prescribedSecondKoinonikon = holyFathersSunday || sundayAfterElevation
+  const prescribedSecondKoinonikon = holyFathersSunday || sundayAfterElevation || forefathersSunday
     || !!afterfeastSundayFeast
     || (lentenKey !== null && ['1', '2', '3', '4', '5'].includes(String(lentenKey)));
 
@@ -1145,6 +1207,10 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // righteous…") alongside the standard Sunday one.
   if (holyFathersSunday && (secondKoinonikonAllowed || prescribedSecondKoinonikon) && !communionHymn.secondary && HOLY_FATHERS_PROPER?.communionHymn) {
     communionHymn = { ...communionHymn, secondary: HOLY_FATHERS_PROPER.communionHymn };
+  }
+  // Sunday of the Forefathers: "Rejoice in the Lord, O you righteous…".
+  if (forefathersProper?.communionHymn && !communionHymn.secondary) {
+    communionHymn = { ...communionHymn, secondary: { ...forefathersProper.communionHymn, prescribed: true } };
   }
   // Sunday After the Exaltation: "The light of Thy countenance…" beside
   // "Praise the Lord from the heavens…". Subject to the parish

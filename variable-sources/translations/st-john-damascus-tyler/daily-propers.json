@@ -21,5 +21,12 @@
         "text": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
       }
     }
+  },
+  "forefathersSundayProper": {
+    "prokeimenon": {
+      "refrain": "Blessed art Thou, O Lord God of our Fathers, and praised and glorified is Thy Name for ever.",
+      "verse": "For thou art righteous in all things which thou hast done unto us.",
+      "_provenance": "docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf p.8, \"Prokeimenon: Song of the Fathers\", Tone 4, Znamenny chant: \"Blessed art Thou, O Lord God of our Fathers, and praised and glorified is Thy Name for ever\" (\"for ever\" in the director's pen). \"Vs: For thou art righteous in all things which thou hast done unto us.\" Read visually 2026-12-10. Tone and alleluia inherit from the base."
+    }
   }
 }

@@ -97,11 +97,14 @@ describe('Feature contract: paired koinonika, righteous wording, commune order',
   });
 
   it('INV-2 — a single koinonikon keeps its own refrain', async () => {
-    const bl = await liturgy('2026-12-13');
+    // 11-29, an ordinary Sunday: OCA order 2026-1129 prints the one verse.
+    // (This was 12-13 until 2026-12-10, when the Forefathers' Sunday got its
+    // prescribed second koinonikon — test/contracts/forefathers-sunday.test.js.)
+    const bl = await liturgy('2026-11-29');
     const hymns = hymnsIn(bl, 'Communion Hymn');
-    assert.equal(hymns.length, 1, '12-13: one communion hymn');
+    assert.equal(hymns.length, 1, '11-29: one communion hymn');
     assert.match(hymns[0].text, PRAISE);
-    assert.match(hymns[0].text, ENDS_ALLELUIA, '12-13: "Praise the Lord…" alone still ends in Alleluia');
+    assert.match(hymns[0].text, ENDS_ALLELUIA, '11-29: "Praise the Lord…" alone still ends in Alleluia');
   });
 
   it('INV-3 — "he shall not fear evil tidings", as OCA prints it', async () => {

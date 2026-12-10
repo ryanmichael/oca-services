@@ -21,6 +21,10 @@ module.exports = {
     if (ctx.service !== 'liturgy') return false;
     if (ctx.dow !== 'sunday') return false;
     if (ctx.season !== 'ordinaryTime') return false;
+    // The Sunday of the Forefathers (Dec 11-17) sings its own Tone-4
+    // prokeimenon IN PLACE of the Octoechos one; L47 owns it (2026-12-10).
+    const md = (ctx.date || '').slice(5);
+    if (md >= '12-11' && md <= '12-17') return false;
     return true;
   },
   check: (ctx) => {

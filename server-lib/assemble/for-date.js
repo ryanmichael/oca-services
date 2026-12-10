@@ -19,6 +19,7 @@ const { pickPrincipalByOrthocalOrder,
         FEAST_CYCLE_TITLE,
         windowClaimsNowAndEver,
         feastWindowCoCommemorations }             = require('../sources/menaion-principal');
+const { movableEntry }                       = require('../sources/movable-commemorations');
 const { getGeneralMenaionTexts }                  = require('../sources/general-menaion');
 const { buildDbSource }                           = require('../sources/db-source');
 const { PENTECOSTARION_SUNDAY_OVERRIDES, DAY_PATRONS, GREAT_FEAST_VARIANTS, MENAION_APOSTICHA_VERSES } = require('../sources/propers');
@@ -133,7 +134,9 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     const [mm, dd] = adjustedMD();
     // opts carries the parish rubrics, which may include menaionOverrides —
     // the one seam where a parish's own sticheron replaces a Menaion row.
-    const ranked = getMenaionRanked(mm, dd, opts);
+    // `weekday` lets a movable commemoration stored on a fixed month-day (the
+    // Sunday of the Forefathers) land on the Sunday it actually falls on.
+    const ranked = getMenaionRanked(mm, dd, { ...opts, weekday: calendarEntry.dayOfWeek });
     // Orthocal-aware principal override: when our stichera-rich default
     // disagrees with OCA's canonical principal (e.g. Apostle Mark Apr 25,
     // Spyridon Dec 12), rebind to the orthocal-listed saint. Conservative
@@ -192,6 +195,16 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           else if (s.order >= 1) combined.push({ ...s, order: n++, label: s.label || c.title, commemorationId: c.id });
         }
       }
+      // The Forefathers' doxastikon yields the Glory to a saint whose stichera
+      // are also sung (OCA order 2026-1213: "Glory… St. Herman, Tone 5"). The
+      // calendar-order pick above took the first comm's, which is the Sunday's.
+      if (glory && movableEntry(licSticheraComms.find(c => c.id === glory.commemorationId)?.title)?.saintTakesGlory) {
+        for (const c of licSticheraComms) {
+          if (c.id === glory.commemorationId) continue;
+          const g = (c.stichera || []).find(s => s.section === 'lordICall' && s.order === 0);
+          if (g) { glory = { ...g, label: g.label || c.title, commemorationId: c.id }; break; }
+        }
+      }
       if (glory) combined.unshift({ ...glory, order: 0 });
       // Carry the principal saint's aposticha (Glory doxastikon + its own
       // Theotokion) into the combined set so the aposticha injection below can
@@ -199,7 +212,24 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // aposticha collapses to a bare resurrectional Theotokion — surfaced
       // 2026-07-25 auditing 7-26 (St. Jacob Netsvetov). The LIC selection above
       // filters by section==='lordICall', so these rows never affect the blend.
-      const principalAposticha = (primary.stichera || []).filter(s => s.section === 'aposticha');
+      let principalAposticha = (primary.stichera || []).filter(s => s.section === 'aposticha');
+      // Same yielding at the Aposticha: the saint's doxastikon takes "Glory…",
+      // and the Forefathers' own Glory steps down to "Now and ever…" in place
+      // of their Theotokion — "Now and ever… Forefathers, Tone 3 (from the
+      // 'Glory' of the Aposticha)", OCA order 2026-1213.
+      if (movableEntry(primary.title)?.saintTakesGlory) {
+        const donor = licSticheraComms.find(c => c.id !== primary.id
+          && (c.stichera || []).some(s => s.section === 'aposticha' && s.order === 0));
+        const ownGlory = principalAposticha.find(s => s.order === 0);
+        if (donor) {
+          const saintGlory = donor.stichera.find(s => s.section === 'aposticha' && s.order === 0);
+          principalAposticha = [
+            ...principalAposticha.filter(s => s.order !== 0 && s.order !== -1),
+            { ...saintGlory, commemorationId: donor.id },
+            ...(ownGlory ? [{ ...ownGlory, order: -1, commemorationId: primary.id }] : []),
+          ];
+        }
+      }
       combined.push(...principalAposticha);
       sticheraData = [{ id: primary.id, title: primary.title, rank: primary.rank, stichera: combined }];
     } else if (pickerSwappedAway) {
@@ -315,6 +345,23 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         } else {
           windowCombinesGloryNow = true;
         }
+      } else if (movableEntry(primary.title)?.claimsNowAndEver) {
+        // The Forefathers' troparion holds "Now and ever…" in every order in
+        // reference/orders/: alone it is "Glory… now and ever… Troparion of the
+        // Forefathers" (2022-1211, 2023-1217, 2024-1215, 2025-1214); beside a
+        // saint whose stichera are sung it is "Glory… St. Herman / Now and
+        // ever… Forefathers" (2026-1213). We sang it at the Glory and closed
+        // with the dismissal Theotokion. The saint is one whose own stichera
+        // this service sings — a lesser saint the order brackets is not.
+        const co = licSticheraComms.find(c => c.id !== primary.id
+          && c.troparia?.some(t => t.type === 'troparion'));
+        const coTrop = co?.troparia.find(t => t.type === 'troparion');
+        autoSlot.feastTroparion = { ...autoSlot.troparion };
+        if (coTrop) {
+          autoSlot.troparion = { text: coTrop.text, tone: coTrop.tone, label: co.title };
+        } else {
+          windowCombinesGloryNow = true;
+        }
       }
 
       // Whatever ends up at the Glory drives the label, and the tone the
@@ -346,8 +393,17 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // Saturday Great Vespers: up to 6; Daily Vespers: up to 3
       const isVigilFeast    = calendarEntry.vespers?.serviceType === 'all-night-vigil';
       const isSundayGreatVespers = calendarEntry.dayOfWeek === 'sunday' && isGreatVespers && isSaturdayInjection;
+      // ...unless the order appoints MORE than 6 to the Menaion. 2026-12-13
+      // appoints "3 stichera of the Resurrection, 4 … of the Forefathers, 3 …
+      // of St. Herman": the cap sliced the merged 4+6 to 6 before the
+      // appointed-count trim below could keep 7, so Herman lost his third and
+      // the Resurrection took 4. The trim still decides WHICH seven.
+      const orderMenaionCount = (isSundayGreatVespers
+        && (calendarEntry.vespers?.lordICall?.totalStichera || 0) === 10)
+        ? (n => (n == null ? null : 10 - n))(orderResurrectionCount(date))
+        : null;
       const maxLicStichera  = isVigilFeast       ? 8
-                            : isSundayGreatVespers ? 6
+                            : isSundayGreatVespers ? Math.max(6, orderMenaionCount ?? 0)
                             : isGreatVespers     ? 6
                             : isSaturdayInjection ? 6
                             : 3;
@@ -867,7 +923,13 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           || MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.apostichaGloryClaimsNow === true;
 
         if (apostGlory && !triodionOwnsGlory) {
-          apost.glory = { source: 'menaion', provenance: provOf(apostGlory.dbSource) || menaionProvenance, key: `auto.${date}.aposticha.glory`, tone: apostGlory.tone, label: sticheraLabel, combinesGloryNow: gloryClaimsNow };
+          // A multi-saint Sunday can hand the Glory to a different saint than
+          // the principal (the Forefathers yield it to St Herman): the label
+          // follows the commemoration the row belongs to, as the LIC Glory does.
+          const apostGloryOwner = apostGlory.commemorationId
+            ? (ranked?.all || []).find(c => c.id === apostGlory.commemorationId)?.title
+            : null;
+          apost.glory = { source: 'menaion', provenance: provOf(apostGlory.dbSource) || menaionProvenance, key: `auto.${date}.aposticha.glory`, tone: apostGlory.tone, label: apostGloryOwner || sticheraLabel, combinesGloryNow: gloryClaimsNow };
           // Saturday: set the saint's own Theotokion (menaion order=-1) if present
           //   — that's the "Now and ever" of the feast, distinct from the
           //   Octoechos resurrectional Theotokion of the week. NA Saints

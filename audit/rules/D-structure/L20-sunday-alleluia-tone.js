@@ -22,6 +22,9 @@ module.exports = {
     // overlapping.
     const md = (ctx.date || '').slice(5);
     if (md >= '09-07' && md <= '09-13') return false;
+    // Likewise the Sunday of the Forefathers (Dec 11-17): its own Tone-4 pair
+    // replaces the Octoechos pair; L47 owns it (2026-12-10).
+    if (md >= '12-11' && md <= '12-17') return false;
     return true;
   },
   check: (ctx) => {

@@ -1,0 +1,113 @@
+'use strict';
+
+// Movable commemorations that are stored on a FIXED month-day in
+// `commemorations`, because that is the only key the table has.
+//
+// The Sunday of the Forefathers is "the Sunday between December 11 and 17"
+// (2025 → 12-14, 2026 → 12-13, 2027 → 12-12). Its row sits on 12-13, so every
+// fixed-date reader served it on Dec 13 in any year and on no other date: the
+// real 2027 Forefathers Sunday (12-12) got none of its propers, and Monday
+// 2027-12-13 got all of them. The Liturgy already resolved the Sunday movably
+// through orthocal; Vespers and Matins read the fixed row. Found 2026-12-10
+// reviewing the choir packet for 2026-12-12/13 (docs/choir-packets/2026-12-10).
+//
+// The rule needs only the weekday, not the year: "this day is a Sunday and its
+// month-day lies in the window". A caller that does not pass `weekday` keeps
+// the plain fixed-date behaviour, so the read-only routes and audits that look
+// a month-day up are unchanged.
+//
+// `saintTakesGlory`: when a saint whose own stichera are sung shares the
+// Sunday, the saint takes every "Glory…" and the commemoration's doxastikon
+// steps down to "Now and ever…". The 2026-12-13 OCA order states it outright:
+//   Lord I Call   Glory… St. Herman, Tone 5 / Now… Dogmatic Theotokion
+//   Litya         Glory… St. Herman, Tone 5 / Now… Forefathers, Tone 1 (from the "Glory" of Litya)
+//   Aposticha     Glory… St. Herman, Tone 1 / Now… Forefathers, Tone 3 (from the "Glory" of the Aposticha)
+//   Troparia      Resurrection / Glory… St. Herman / Now… Forefathers
+// and every Forefathers order alone (2022-2025) prints "Glory… now and ever…
+// Troparion of the Forefathers" and "Glory… now and ever… Kontakion of the
+// Forefathers": its troparion and kontakion always hold "Now and ever…".
+const MOVABLE_COMMEMORATIONS = [
+  {
+    title: 'Sunday of the Forefathers',
+    fixed: [12, 13],
+    window: { month: 12, from: 11, to: 17 },
+    weekday: 'sunday',
+    saintTakesGlory: true,
+    claimsNowAndEver: true,
+  },
+];
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+function normWeekday(w) {
+  if (typeof w === 'number') return WEEKDAYS[w] ?? null;
+  return typeof w === 'string' ? w.toLowerCase() : null;
+}
+
+function entryFor(title) {
+  return MOVABLE_COMMEMORATIONS.find(e => e.title === title) || null;
+}
+
+/** True when `title` is a registered movable commemoration. */
+function isMovableCommemoration(title) {
+  return !!entryFor(title);
+}
+
+/** The registry entry for a commemoration title, or null. */
+function movableEntry(title) {
+  return entryFor(title);
+}
+
+/** Does entry `e` fall on month `mo`, day `dy`, weekday `wd`? */
+function fallsOn(e, mo, dy, wd) {
+  return wd === e.weekday && mo === e.window.month && dy >= e.window.from && dy <= e.window.to;
+}
+
+/**
+ * Which registered commemorations to REMOVE from, and ADD to, the fixed-date
+ * rows for (mo, dy). Returns null when `weekday` is not supplied — the caller
+ * then keeps the fixed-date rows as they are.
+ *   drop: titles stored on (mo, dy) that do not fall on this day
+ *   add:  [{ title, fixed:[m,d] }] that fall on this day but are stored elsewhere
+ */
+function relocationFor(mo, dy, weekday) {
+  const wd = normWeekday(weekday);
+  if (!wd) return null;
+  const drop = [];
+  const add  = [];
+  for (const e of MOVABLE_COMMEMORATIONS) {
+    const storedHere = e.fixed[0] === mo && e.fixed[1] === dy;
+    const fallsHere  = fallsOn(e, mo, dy, wd);
+    if (storedHere && !fallsHere) drop.push(e.title);
+    if (!storedHere && fallsHere) add.push({ title: e.title, fixed: e.fixed });
+  }
+  return { drop, add };
+}
+
+/**
+ * Apply the relocation to a list of commemoration rows ({id,title,...}) read
+ * for (mo, dy). `fetchByTitle(title, [m,d])` loads a stored row from its fixed
+ * date. Added rows lead the list: the movable Sunday is the day's principal
+ * commemoration and its stichera precede the saint's (OCA order 2026-1213:
+ * "4 stichera of the Forefathers … 3 stichera of St. Herman").
+ */
+function relocateCommemorations(rows, mo, dy, weekday, fetchByTitle) {
+  const r = relocationFor(mo, dy, weekday);
+  if (!r) return rows;
+  let out = rows.filter(c => !r.drop.includes(c.title));
+  const added = [];
+  for (const a of r.add) {
+    if (out.some(c => c.title === a.title)) continue;
+    const row = fetchByTitle(a.title, a.fixed);
+    if (row) added.push(row);
+  }
+  return [...added, ...out];
+}
+
+module.exports = {
+  MOVABLE_COMMEMORATIONS,
+  isMovableCommemoration,
+  movableEntry,
+  relocationFor,
+  relocateCommemorations,
+};

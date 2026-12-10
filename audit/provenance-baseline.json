@@ -2,14 +2,14 @@
   "vespers": {
     "dates": 365,
     "rendered": 365,
-    "sung": 4611,
+    "sung": 4613,
     "resolved": 4003,
-    "unresolved": 608,
-    "defaulted": 606,
-    "pass": 242,
-    "fail": 122,
+    "unresolved": 610,
+    "defaulted": 608,
+    "pass": 240,
+    "fail": 124,
     "noContent": 1,
-    "datesUnresolved": 89,
+    "datesUnresolved": 90,
     "datesNoProvenance": 0,
     "datesGeneralMenaion": [
       "2026-01-10",
@@ -36,7 +36,9 @@
       "2026-10-12",
       "2026-10-21",
       "2026-11-29",
-      "2026-12-11"
+      "2026-12-11",
+      "2026-12-13",
+      "2026-12-14"
     ]
   },
   "liturgy": {

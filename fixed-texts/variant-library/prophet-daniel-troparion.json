@@ -1,0 +1,58 @@
+{
+  "key": "prophet-daniel-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Prophet Daniel and the Three Holy Youths (12-17), Tone 2",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 17,
+      "title": "Prophet Daniel"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "50c7afb2e8da40de654649f3c563349694658e88e320c08008d5c131de079fab"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2006, Russian Imperial Chapel Chant arr. L'vov/Bakhmetev): \"rejoiced in the fountain of flames as though in the waters of rest … a shepherd to the lions as though they were sheep. So by their prayers\" where the OCA service text (troparia.id=4140 / tt 40759, identical) reads \"in the source of the flame, as if by restful waters … as a shepherd of lions as of sheep. By their prayers\". Same pattern as martyrs-menas-troparion (12-10). Added 2026-12-10 from the 12-10 packet, DV 12-16 (review finding 12). The base rows also lost a stray oca.org footnote marker (\"restful waters,1\") the same day; `expect` is the cleaned text.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, \"source of the flame\" (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-10",
+        "source_citation": "oca.db troparia.id=4140 (oca-menaion) and 40759 (tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Great are the accomplishments of faith,\nfor the Three Holy Youths rejoiced in the source of the flame, as if by restful waters,\nand the Prophet Daniel appeared as a shepherd of lions as of sheep.\nBy their prayers, O Christ God, save our souls."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it (\"fountain of flames\")",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-10",
+        "source_citation": "docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf p.4, \"Menaion: 17 December … Troparion - Tone 2\", Russian Imperial Chapel Chant arr. from L'vov/Bakhmetev, \"© 2006 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Great are the accomplishments of faith,\nfor the Three Holy Youths rejoiced in the fountain of flames as though in the waters of rest;\nand the prophet Daniel appeared, a shepherd to the lions as though they were sheep.\nSo by their prayers, O Christ God, save our souls!"
+      }
+    }
+  ]
+}

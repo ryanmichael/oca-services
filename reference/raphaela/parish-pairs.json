@@ -86,5 +86,22 @@
     "index": 4
    }
   ]
+ },
+ "12-17": {
+  "_evidence": "docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf (Daily Vespers 12-16, content 12-17), read VISUALLY. p.2: Lord I Call \"Glory... Tone 2 (By Anatolius) Faithful, today the prophet Daniel has gathered us in Spirit\" — the corpus's own December 17 Glory (#6), which content pairing missed against our St Sergius \"Today, the Prophet Daniel hath spiritually assembled us\" (row 9528): two translations, Jaccard < 0.30. p.3: Aposticha \"Glory... Now and ever... Tone 6, Daniel, the Man of Desires\" printed with \"Thee\" where the corpus has \"You\" — carried inline so the parish layer sings Connie's wording, not the corpus's (row 10853). Review findings 10-11, 2026-12-10.",
+  "lordICall": [
+   {
+    "baseId": 9528,
+    "file": "December 17",
+    "index": 6
+   }
+  ],
+  "aposticha": [
+   {
+    "baseId": 10853,
+    "tone": 6,
+    "text": "Daniel, the Man of Desires,\nwhen he saw Thee, O Lord,\nin truth as a Stone cut without human hands,\nforetold Thee, a Child born without seed:\nWord incarnate of the Virgin!\nthe unchangeable God!\nAnd the Savior of our souls!"
+   }
+  ]
  }
 }

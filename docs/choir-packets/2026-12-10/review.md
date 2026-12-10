@@ -45,3 +45,11 @@ Forefathers Sunday (12-12) renders ×1. This is the class described in
 - DL Epistles Col 3:4-11 + Gal 5:22-6:2 ✓; Gospel Luke 14:16-24 ✓; Forefathers kontakion T6 ✓.
 - DV LIC: 3 Octoechos + 3 Daniel T4, **Raphaela text = Connie's** ✓ (she adds "O" before "wondrous Daniel"); Now Forefeast "Come, let us faithfully celebrate in advance" ✓; troparion T2 ✓ (bar #12).
 - Rector 12-06 schedule confirms GV Sat 6pm / DL Sun 10am. Sat 9am **Akathist to St Spyridon** has no sheet.
+
+## Resolution — DV 12-16 (findings 10-12), 2026-12-10
+- **10** — The row the review pointed at (stichera 9530, `aposticha:1:T6`) is a *different* hymn, "Great are the accomplishments of faith! In the fountain of flame". It was left alone. "Daniel, the Man of Desires" was in no row at all. It is now stichera **10853** (comm 2545, aposticha order 0, T6, thee/Thee wording as on scan p.3), and `menaion-aposticha-verses.json` 12-17 sets `apostichaGloryClaimsNow`. Both base and Tyler now sing ONE "Glory… now and ever…" over it, with no Octoechos Theotokion.
+- **11** — Curated pair `reference/raphaela/parish-pairs.json` 12-17: lordICall 9528 → corpus December 17 #6. The Aposticha pair is carried inline with Connie's "Thee" wording.
+- **12** — Variant `fixed-texts/variant-library/prophet-daniel-troparion.json` (`oca-music`, the engraved ©2006 sheet p.4) is picked for Tyler. It reaches Liturgy 12-17 too. The base troparion also sang a stray oca.org footnote "1" after "restful waters,". That class was swept across **166 troparia rows** and is now guarded in `drift:check` (footnote markers).
+- Contract: `test/contracts/daily-vespers-1216-daniel.test.js` (7 tests). corrections_log 52-54.
+- Packet-diff baseline: the three new sheets are recaptured. DV 12-16 has 5/5 located and in order. GV 12-12 has 6/7; the miss is Herman's Aposticha verse from the reused Dec 13 sheet. DL 12-13 has 1/4; the Forefathers kontakion is rendered (`kont-3`), but the OCR split it across the music lines. All three verbatim scores are 0 because OCR headers are glued onto the hymns.
+- Provenance baseline: 2026-12-13 and 12-14 eves (Thyrsos, Eleutherius) are now General-Menaion. Until 6ee40c6 they sang the Forefathers' stichera under their own names.

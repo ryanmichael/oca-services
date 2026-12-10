@@ -22,5 +22,9 @@
     "apostichaGloryClaimsNow": true,
     "_source": "Afterfeast of the Entry. reference/orders/2026-1122-order-services.txt Aposticha: \"Resurrectional Stichera, Tone 8 / Glory... now and ever... Feast, Tone 2\" -- one combined doxology, no Theotokion. The Tyler packet (docs/choir-packets/2026-11-19/pdf/great-vespers-2026-11-21.pdf scan p.9) prints \"Glory... Now and ever.. Tone 2\" over \"Today the unblemished Virgin is led to the Temple...\" (stichera.id=10843). Found 2026-11-19 reviewing the packet.",
     "_sourceVerses": "Ps. 44:14b-15, the Entry's own Aposticha verses (same text as great-feast-variants.json entryTheotokos.apostichaVerses, OCA). Read only when the feast stichera are appended after the Octoechos (rubric aposticha.feastAfterOctoechosOn): Tyler 11.21.26 packet scan p.9 sings them before the 2nd and 3rd feast stichera (2026-11-21)."
+  },
+  "12-17": {
+    "apostichaGloryClaimsNow": true,
+    "_source": "Prophet Daniel and the Three Holy Youths (Daily Vespers, sung 12-16 eve). Two oracles print ONE combined doxology over a single Tone 6 hymn, with no Theotokion after it: docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf scan p.3 \"Apostikha (Of the Octoechos) / Glory... Now and ever... Tone 6 / Daniel, the Man of Desires\", and reference/raphaela/corpus/txt/December 17.txt (Apostikha, same). The hymn is stichera row 10853 (comm 2545). Added 2026-12-10 (review finding 10). Note: keyed by date, so a year in which 12-17 is the Sunday of the Forefathers would also apply it to that Sunday's Aposticha Glory; none falls before 2028-12-17 — check then."
   }
 }

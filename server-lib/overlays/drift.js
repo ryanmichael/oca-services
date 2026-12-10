@@ -781,6 +781,11 @@ function validateTropariaTransformIntegrity() {
 // returning. Entity-shaped tokens (&word; / &#123;) are flagged, not bare "&".
 const ENTITY_RE = /&[a-zA-Z][a-zA-Z0-9]*;|&#\d+;/;
 const GLUED_RE  = /[.,;:!?][A-Za-z]/;
+// oca.org footnote markers scraped onto the word before them: "as if by restful
+// waters,1" — sung and printed as a stray "1". 166 troparia rows (Daniel's 12-17
+// troparion among them) until 2026-12-10. A digit right after punctuation that
+// ends a word and precedes whitespace/end is never verse text.
+const FOOTNOTE_RE = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][,;:.!][1-9](?=\s|$)/;
 function validateTextCosmetics() {
   const { openDb } = require('../cache/sqlite');
   const db = openDb();
@@ -809,9 +814,13 @@ function validateTextCosmetics() {
           console.warn(`${tbl} ${r.id} has glued punctuation (missing space after . , ; : ! ?): "${r.text.slice(0, 60)}…". Fix: scripts/rescrape-diff — insertPunctuationSpaces.`);
           warnings += 1;
         }
+        if (FOOTNOTE_RE.test(r.text)) {
+          console.warn(`${tbl} ${r.id} has a scraped footnote marker after punctuation ("${r.text.match(FOOTNOTE_RE)[0]}"): "${r.text.slice(0, 60)}…". Fix: delete the digit.`);
+          warnings += 1;
+        }
       }
     }
-    if (warnings === 0) console.log('Text cosmetics (entities + glued punctuation): clean.');
+    if (warnings === 0) console.log('Text cosmetics (entities + glued punctuation + footnote markers): clean.');
     return { ok: warnings === 0, warnings };
   } finally {
     db.close();

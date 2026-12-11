@@ -3,6 +3,12 @@
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
 ## 2026-12-10
+- **Scans backed up to Google Drive (step 0a).**
+  - Folder: "Gladsome Light — choir scans backup" in Ryan's My Drive, private.
+  - Contents: 86 files, ~460 MB. 54 uploaded whole, 14 split into 29 pieces, and 18 files in old hand-named folders recorded as byte-identical duplicates of packet files.
+  - Verified: every upload's Drive byte count matches the local file, and all 14 rejoined pieces reproduce the original sha256.
+  - **Dead-end:** the Drive connector rejects request bodies over ~10 MB, which is ~7.5 MB of raw file after base64. Its stated "10 MB limit" is the encoded size. That is why the large files are split.
+  - Google Drive for Desktop isn't installed, so there was no sync-folder route.
 - **Project opened, planning only.** Ryan asked whether we save Connie's service images and whether they could later be repackaged into a digital music format to automate choir practice.
 - **Scans are saved, but only on Ryan's Mac.** `docs/choir-packets/*/pdf/` is gitignored, with no off-machine copy, and production has none. Making them durable is step 0, regardless of this feature.
 - **Corpus measured from the OCR sidecars:**

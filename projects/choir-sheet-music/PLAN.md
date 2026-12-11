@@ -36,7 +36,12 @@ Key design choices, to confirm in the spike:
 5. **Practice output is generated, not stored by hand.** Per voice: the full mix with that part louder, and that part alone. Tempo control and looping happen in the browser player, not in rendered files.
 
 ## Steps
-- [ ] **0. Make the scans durable** (prerequisite, also needed today). Back up `docs/choir-packets/*/pdf/` off this Mac. Decide production storage, an object store or a parish-admin upload, per `choir-asset-addressing-design.md` §5. Decision: Ryan.
+- [x] **0a. Back up the scans off this Mac:** done 2026-12-10, to Ryan's Google Drive, folder "Gladsome Light — choir scans backup" (private, not shared).
+  - All 86 files through the 2026-12-10 packet.
+  - 14 files over the connector's ~7.5 MB upload limit are stored as `NAME.partNNofMM` pieces; rejoin with `cat`.
+  - `BACKUP-MANIFEST.txt` in the folder lists every file's sha256 and how to restore it.
+  - **New packets are NOT backed up automatically.** Each intake must add its new files.
+- [ ] **0b. Decide production storage** (object store or parish-admin upload), per `choir-asset-addressing-design.md` §5. Decision: Ryan.
 - [ ] **1. Ask Connie for sources:** original PDFs, any Finale/Sibelius/MuseScore files, and whether a choir member would review scores.
 - [ ] **2. Page inventory + dedupe estimate.** Hash every `[music]` page and group by setting (title line, tone, page-image similarity). Output: unique settings, pages per setting, and how many recur within a month. This sizes the whole project.
 - [ ] **3. OMR spike** on ~12 pages chosen to span the hard cases:

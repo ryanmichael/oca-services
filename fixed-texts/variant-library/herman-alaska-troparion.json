@@ -1,0 +1,58 @@
+{
+  "key": "herman-alaska-troparion",
+  "_version": 1,
+  "_label": "Troparion of St Herman of Alaska (12-13), Tone 4",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 13,
+      "title": "Repose of Venerable Herman of Alaska, Wonderworker of All America"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "0fc134aa029b346e5193cbc5ed34f3e6b9f203e6cbc4d885ea86330e6ed21f15"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2003) in its own register: \"the light of your holy life … the Holy Cross you planted firmly\". Our traditional-register row (40717) is a machine conversion (algorithmic-yy2tt) of the OCA row 4097, which is the sheet's text word for word bar the capitals \"North Star\" and \"His\". Added 2026-12-11 from the 12-10 packet (GV 12-12, DL 12-13); user decision \"Follow the sheet\" (text and register). Reaches Vespers 12-12 and Liturgy 12-13.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, traditional register (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-11",
+        "source_citation": "oca.db troparia.id=40717 (algorithmic-yy2tt of the oca-menaion row)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "O blessed Father Herman of Alaska,\nnorth star of Christ's holy Church,\nthe light of thy holy life and great deeds\nguides those who follow the Orthodox way.\nTogether we lift high the Holy Cross\nthou didst plant firmly in America.\nLet all behold and glorify Jesus Christ,\nsinging his holy Resurrection."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-11",
+        "source_citation": "docs/choir-packets/2026-12-10/pdf/great-vespers-2026-12-12.pdf pp.7-8 and docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf pp.2-3, \"Menaion: 13 December … Troparion - Tone 4*\" (*from the Moleben to St. Herman), Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2003 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator."
+      },
+      "value": {
+        "tone": 4,
+        "text": "O blessed Father Herman of Alaska,\nNorth Star of Christ's holy Church,\nthe light of your holy life and great deeds\nguides those who follow the Orthodox way.\nTogether we lift high the Holy Cross\nyou planted firmly in America.\nLet all behold and glorify Jesus Christ,\nsinging His holy Resurrection."
+      }
+    }
+  ]
+}

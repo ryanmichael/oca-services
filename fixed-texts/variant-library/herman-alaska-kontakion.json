@@ -1,0 +1,58 @@
+{
+  "key": "herman-alaska-kontakion",
+  "_version": 1,
+  "_label": "Kontakion of St Herman of Alaska, Tone 3 (Glorification, 9 August)",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 13,
+      "title": "Repose of Venerable Herman of Alaska, Wonderworker of All America"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "kontakion"
+    },
+    "expect": [
+      "711c2d1cc479b77489457185286525f2a3d6d830271bee21eb49a3d4a59a5ce6"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2019, traditional register): \"guided thee, blessed Father Herman, on thy evangelical journey to America to proclaim the Gospel of peace … its people: Peace for the world\" where our row reads \"O blessed father Herman, on thine … proclaiming\". The sheet has no vocative \"O\" here, so the parish's O preference does not apply (only where a sheet shows it). Added 2026-12-11 from the 12-10 packet (DL 12-13); user decision \"Follow the sheet\".",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, traditional register (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-11",
+        "source_citation": "oca.db troparia.id=40716 (algorithmic-yy2tt of the oca-menaion row)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 3,
+        "text": "The eternal light of Christ our Savior,\nguided thee, O blessed father Herman,\non thine evangelical journey to America,\nproclaiming the Gospel of peace.\nNow thou standest before the throne of Glory;\nintercede for thy land and its people\npeace for the world and salvation for our souls!"
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-11",
+        "source_citation": "docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf pp.4-5, \"Menaion: 9 August … Glorification of Venerable Herman … Kontakion - Tone 3\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2019 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator."
+      },
+      "value": {
+        "tone": 3,
+        "text": "The eternal light of Christ our Savior guided thee,\nblessed Father Herman,\non thy evangelical journey to America\nto proclaim the Gospel of peace.\nNow thou standest before the throne of glory;\nintercede for thy land and its people:\nPeace for the world and salvation for our souls!"
+      }
+    }
+  ]
+}

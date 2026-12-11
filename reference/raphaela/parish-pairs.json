@@ -110,7 +110,39 @@
   ]
  },
  "12-13": {
-  "_evidence": "docs/choir-packets/2026-12-10/pdf/great-vespers-2026-12-12.pdf p.5 (a reused \"December 13 / Vespers\" sheet), read VISUALLY: Aposticha \"Glory... Tone 1 O Holy Father, we remember today the great teachers and ascetics\". The corpus December 13 Glory reads \"Holy Father,\" without the vocative O; Tyler prefers the O (decided 2026-12-10), so the hymn is carried inline. Row 8139 (St Herman, comm 2522, aposticha 0).",
+  "_evidence": "docs/choir-packets/2026-12-10/pdf/great-vespers-2026-12-12.pdf p.5 (a reused \"December 13 / Vespers\" sheet), read VISUALLY: Aposticha \"Glory... Tone 1 O Holy Father, we remember today the great teachers and ascetics\". The corpus December 13 Glory reads \"Holy Father,\" without the vocative O; Tyler prefers the O (decided 2026-12-10), so the hymn is carried inline. Row 8139 (St Herman, comm 2522, aposticha 0). — 2026-12-11, user decision \"Follow the sheet\" (text and register): Lord I Call carried inline from the same packet, read VISUALLY. great-vespers-2026-12-12.pdf pp.1-2 (\"Lord I Have Cried… Tone 8\"): Forefathers stichera 2-4 as typed, in the sheet's modern register (\"Master, You delivered… Isaac your servant… raise with yourself… worship You, Christ\"; \"we beseech you, O Savior, the Lover of mankind… Your heavenly Kingdom\"; \"Your coming… Your divine second coming… Christ our Master\") for rows 10847-10849 (comm 2521, OCA traditional text); sticheron 1 (row 10846) already matches. p.3 (\"DECEMBER 13 … Lord I Call… Tone 2\"): St Herman's three stichera with \"leader of the Aleuts\", \"went to an untamed people\", \"the native peoples\" for rows 8130-8132 (comm 2522, OCA \"teacher\", \"the Native people\"). The sheet's lowercase \"through\" after a full stop is capitalized; nothing else is altered.",
+  "lordICall": [
+   {
+    "baseId": 8130,
+    "tone": 2,
+    "text": "With what wreaths shall we crown the venerable Herman,\nleader of the Aleuts and apostle of Orthodoxy?\nHe left his native land and went to an untamed people\nto proclaim Christ and the Orthodox faith.\nHe was neither afraid nor terrified of the Enemy’s darkness,\nbut aided by divine grace,\nhe enlightened a nation and led it to Christ, Who has great mercy."
+   },
+   {
+    "baseId": 8131,
+    "tone": 2,
+    "text": "With what wreaths shall we crown the venerable Herman,\nleader of the Aleuts and apostle of Orthodoxy?\nHe received the Valaam leavening of the Holy Spirit\nand preached the Gospel to the Aleuts in word and deed,\ndisregarding, along with the flesh, all that is of the flesh.\nWith tears and prayers, with suffering and with prolonged fasting,\nand with a most immortal love for the people,\nhe led them to Christ, Who has great mercy."
+   },
+   {
+    "baseId": 8132,
+    "tone": 2,
+    "text": "With what wreaths shall we crown the venerable Herman,\nleader of the Aleuts and apostle of Orthodoxy?\nAlong with the struggle in the wilderness and the feat of holiness,\nhe accomplished the work of an apostle of Orthodoxy.\nLaboring greatly, he saved the native peoples from the Evil One’s delusion,\nreceiving the grace of working wonders,\nquenching the fires and turning back assaults of the waters.\nHaving reached the end, he passed over to Christ, Who has great mercy."
+   },
+   {
+    "baseId": 10847,
+    "tone": 8,
+    "text": "Master, You delivered the holy Youths from the fire,\nand Daniel from the mouths of lions;\nYou blessed Abraham, Isaac your servant, and Jacob his Son:\nyou consented to become like us by being born of their seed,\nto be crucified and buried,\nin order to save our forefathers who fell of old.\nThus You crushed the bonds of death,\nand raise with yourself all the dead of ages past,\nwho worship You, Christ, King of the ages!"
+   },
+   {
+    "baseId": 10848,
+    "tone": 8,
+    "text": "Walking amidst the flames as in a gentle shower of rain,\nthe Godly Youths exulted in the dew of the Spirit.\nBy this they mystically prefigured the Trinity and Christ’s incarnation.\nWise through faith, they quenched the power of fire.\nSo also the righteous Daniel stopped the mouths of lions.\nThrough their intercessions we beseech you,\nO Savior, the Lover of mankind:\nDeliver us from the unquenchable and eternal fire\nand make us worthy of Your heavenly Kingdom!"
+   },
+   {
+    "baseId": 10849,
+    "tone": 8,
+    "text": "Standing in a furnace of flaming fire as though in dew,\nthe holy Youths mystically prefigured Your coming from a Virgin,\nby which we are illumined but not consumed!\nSo also the righteous Daniel,\nglorious among the prophets,\nclearly revealed Your divine second coming when he cried out:\nI saw thrones set up and the Judge was seated,\nand the river of fire flowed before Him!\nBy their intercessions save us from this fire, Christ our Master!"
+   }
+  ],
   "aposticha": [
    {
     "baseId": 8139,

@@ -785,7 +785,10 @@ const GLUED_RE  = /[.,;:!?][A-Za-z]/;
 // waters,1" — sung and printed as a stray "1". 166 troparia rows (Daniel's 12-17
 // troparion among them) until 2026-12-10. A digit right after punctuation that
 // ends a word and precedes whitespace/end is never verse text.
-const FOOTNOTE_RE = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][,;:.!][1-9](?=\s|$)/;
+// The punctuation may be followed by a closing quote before the digit: a hymn
+// that ends in quoted speech ("…if Thou wilt."1) — 14 more rows, 7 kontakia and
+// troparia incl. the Forefathers kontakion, until 2026-12-11. "?" joins the set.
+const FOOTNOTE_RE = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][,;:.!?]["\u201D\u2019]?[1-9](?=\s|$)/;
 function validateTextCosmetics() {
   const { openDb } = require('../cache/sqlite');
   const db = openDb();

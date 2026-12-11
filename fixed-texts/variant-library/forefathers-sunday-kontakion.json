@@ -1,0 +1,58 @@
+{
+  "key": "forefathers-sunday-kontakion",
+  "_version": 1,
+  "_label": "Kontakion of the Sunday of the Forefathers, Tone 6",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 13,
+      "title": "Sunday of the Forefathers"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "kontakion"
+    },
+    "expect": [
+      "6e1fa10f93394056705ccf4631f4daed0d3c4604c52c18000c7e1b3d144ee16d"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2018), a different translation from the OCA service text (\"but armed with the immaterial Essence of God … From the midst of unbearable flames you called on God\" for \"but shielded by the ineffable Essence … In the midst of the unbearable fire thou didst call\"), addressing the three youths as \"you\" (plural) and God as \"Thou\". The service text also carries a melody cue \"(The Original Melody)\" inside the hymn; the base lost a stray footnote \"1\" after \"wilt.\" the same day, so `expect` is the cleaned text. Added 2026-12-11 from the 12-10 packet (DL 12-13); user decision \"Follow the sheet\".",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, traditional register (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-11",
+        "source_citation": "oca.db troparia.id=40718 (algorithmic-yy2tt of the oca-menaion row)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 6,
+        "text": "(The Original Melody)\nThou didst not worship the graven image,\nO thrice-blessed youths,\nbut shielded by the ineffable\nEssence,\nthou wast glorified in thy trial by fire.\nIn the midst of the unbearable fire thou didst call\nupon God, crying:\n\"Hasten, O compassionate One.\nand in Thy mercy, come to our aid,\nfor Thou canst do so if Thou wilt.\""
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-11",
+        "source_citation": "docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf pp.6-7, \"Menaion: Sundays which fall on 11-19 December … Kontakion - Tone 6\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2018 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator."
+      },
+      "value": {
+        "tone": 6,
+        "text": "You did not worship the graven image, O thrice-blessed ones,\nbut armed with the immaterial Essence of God,\nyou were glorified in a trial by fire.\nFrom the midst of unbearable flames you called on God, crying:\nHasten, O compassionate One!\nSpeedily come to our aid,\nfor Thou art merciful and able to do as Thou dost will."
+      }
+    }
+  ]
+}

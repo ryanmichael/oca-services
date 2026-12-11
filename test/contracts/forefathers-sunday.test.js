@@ -84,9 +84,11 @@ function licHymns(bs) {
 // Text markers, from the OCA texts.
 const FF_LIC     = /celebrate the Forefathers|holy Youths|godly Youths|Holy Youths/i;
 const HERMAN_LIC = /venerable Herman/i;
-const FF_TROP    = /By faith Thou didst justify the Forefathers/;
+// Either wording: Tyler sings the OCA engraved sheets ("Through faith…", "You did not
+// worship…") since 2026-12-11 — forefathers-herman-tyler-1213.test.js pins the words.
+const FF_TROP    = /(By|Through) faith Thou didst justify the Forefathers/;
 const FF_APOST   = /Come all who love the feast/;
-const FF_KONT    = /Thou didst not worship the graven image/;
+const FF_KONT    = /(Thou didst|You did) not worship the graven image/;
 const HERMAN_TROP = /Herman of Alaska|North Star/i;
 const HERMAN_KONT = /eternal light of Christ/;
 

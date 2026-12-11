@@ -60,3 +60,21 @@ Forefathers Sunday (12-12) renders ×1. This is the class described in
 - **"O"** — Tyler prefers the vocative O (decided 2026-12-10). Applied: "O Holy Father," (GV Aposticha Glory, row 8139) and "O wondrous Daniel" (DV LIC, row 9522), as inline pairs in `reference/raphaela/parish-pairs.json`.
 - **Akathist to St Spyridon** — out of scope; Akathists are ignored.
 - corrections_log 55-58 (58 reverts 55).
+
+## Resolution — GV 12-12 + DL 12-13 word diff, 2026-12-11
+
+Read visually from the scans, then Ryan's decision: **"Follow the sheet"**, meaning Tyler takes the sheet's text *and* register. All changes below are Tyler-only unless marked.
+
+- **Troparia/kontakia.** Four new variant-library keys, each `oca-music`, picked for Tyler:
+  - `forefathers-sunday-troparion` (©2018)
+  - `forefathers-sunday-kontakion` (©2018)
+  - `herman-alaska-troparion` (©2003; OCA's own modern row 4097, word for word)
+  - `herman-alaska-kontakion` (©2019)
+- **Lord I Call.** Inline pairs in `parish-pairs.json` 12-13:
+  - Forefathers 2–4 (10847–10849), in the sheet's modern register.
+  - St Herman ×3 (8130–8132): "leader of the Aleuts", "an untamed people", "the native peoples".
+  - Herman's Glory keeps "send"; the sheet's "sent" is a typo.
+- **Second Communion Hymn** "O you righteous": Tyler `daily-propers.json` overlay.
+- **All parishes.** A stray oca.org footnote digit after a closing quote ("…if Thou wilt."1) was removed from 18 troparia rows. `drift:check` FOOTNOTE_RE now catches that shape.
+- **Known gap.** The overrides are keyed to 12-13. In 2027 the Forefathers fall on 12-12, and Tyler will hear the OCA text for the Forefathers hymns (Herman stays on 12-13).
+- **Still open:** 13 (Lord I Call Theotokion, "In the Red Sea" T5 vs our T3 Dogmatikon), 14.

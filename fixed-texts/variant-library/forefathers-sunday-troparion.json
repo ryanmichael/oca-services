@@ -1,0 +1,58 @@
+{
+  "key": "forefathers-sunday-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Sunday of the Forefathers, Tone 2",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 13,
+      "title": "Sunday of the Forefathers"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "bed3370a552453c6b31ee1b43d38a8266ae309eb59e1c0e476c7d820137b93ba"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (© 2018): \"Through faith … betrothing through them the Church of the gentiles. These saints exult in glory, for from their seed came forth a glorious fruit … So by their prayers, O Christ God, have mercy on us!\" where the OCA service text reads \"By faith … when through them Thou didst betroth Thyself beforehand … The saints boast in glory … save our souls.\" Added 2026-12-11 from the 12-10 packet (GV 12-12, DL 12-13); user decision \"Follow the sheet\". Same pattern as prophet-daniel-troparion.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA service texts, traditional register (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-11",
+        "source_citation": "oca.db troparia.id=40719 (algorithmic-yy2tt of the oca-menaion row)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 2,
+        "text": "By faith Thou didst justify the Forefathers,\nwhen through them Thou didst betroth Thyself beforehand to the Church of the Gentiles.\nThe saints boast in glory,\nthat from their seed there is a glorious fruit:\nshe who bore Thee without seed.\nBy their prayers, O Christ God, save our souls."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-11",
+        "source_citation": "docs/choir-packets/2026-12-10/pdf/great-vespers-2026-12-12.pdf p.9 and docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf p.1, \"Menaion: Sunday which falls on 11-17 December … Troparion - Tone 2\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2018 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Through faith Thou didst justify the Forefathers,\nbetrothing through them the Church of the gentiles.\nThese saints exult in glory,\nfor from their seed came forth a glorious fruit:\nShe who bore Thee without seed.\nSo by their prayers, O Christ God, have mercy on us!"
+      }
+    }
+  ]
+}

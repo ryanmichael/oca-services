@@ -29,6 +29,15 @@
 //   node scripts/verification-report.js --as-of 2026-12-11
 //   node scripts/verification-report.js --parish <id> --json /tmp/v.json
 //   node scripts/verification-report.js --record     # also write the ledger
+//   node scripts/verification-report.js --prompt     # + the pre-service prompt
+//
+// PRE-SERVICE PROMPT (--prompt, window --days N, default 7): for each service
+// of the next N days, what no director's source has confirmed — changed since
+// checked, a sheet showing different words, never checked — with an incipit to
+// find it by. Printed, and written beside the report as
+// audit/reports/verification-<parish>-next.md. The choir-week skill runs it.
+// A window past 31 Dec renders the new year's dates for the prompt only; the
+// year's figures stay the year's.
 //
 // Report: audit/reports/verification-<parish>.html (gitignored, like every report)
 // Read-only unless --record. Requires a server (see --http).
@@ -44,7 +53,8 @@ const ROOT = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
   const a = { http: 'http://localhost:3000', parish: 'st-john-damascus-tyler', asOf: null, year: null,
-              out: null, json: null, detail: null, evidence: null, record: false };
+              out: null, json: null, detail: null, evidence: null, record: false,
+              prompt: false, days: 7 };
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--http') a.http = argv[++i];
@@ -56,6 +66,8 @@ function parseArgs(argv) {
     else if (k === '--detail') a.detail = argv[++i];       // reuse a packet-diff --detail-json (debugging only)
     else if (k === '--evidence') a.evidence = argv[++i];   // another evidence file (falsification tests)
     else if (k === '--record') a.record = true;
+    else if (k === '--prompt') a.prompt = true;
+    else if (k === '--days') a.days = +argv[++i];
     else if (k === '--picks-json') a.picksJson = argv[++i];  // override the DB picks (falsification tests)
     else if (k === '--help' || k === '-h') {
       console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n'));
@@ -65,6 +77,7 @@ function parseArgs(argv) {
   a.asOf = a.asOf || new Date().toISOString().slice(0, 10);
   a.year = a.year || +a.asOf.slice(0, 4);
   a.out = a.out || path.join(ROOT, 'audit', 'reports', `verification-${a.parish}.html`);
+  if (!Number.isInteger(a.days) || a.days < 1 || a.days > 14) { console.error('--days must be 1–14'); process.exit(1); }
   return a;
 }
 
@@ -209,6 +222,11 @@ const ACCEPT = {
 
   const dates = classDates(args.year);
   const feastSet = new Set(dates['feast-liturgy']);
+  // The upcoming window may run into next year: render those dates too, for
+  // the upcoming list and the prompt only (outOfYear — never in the figures).
+  const windowEnd = addDays(args.asOf, 13);
+  const nextYear = windowEnd.slice(0, 4) !== String(args.year) ? classDates(args.year + 1) : null;
+  if (nextYear) for (const d of nextYear['feast-liturgy']) feastSet.add(d);
   const classOfSheet = (sh) => {
     const d = sh.renderDate;
     if (sh.service === 'great-vespers') return weekday(d) === 6 ? 'sat-great-vespers' : null;
@@ -251,7 +269,7 @@ const ACCEPT = {
   const blockNote = (fam, b, state) => {
     if (state === 'diff') {
       const l = ledger.get(V.ledgerKey(fam, b));
-      return l?.hunks?.length ? `sheet ${l.sheet}: ${hunkText(l.hunks)}` : `found on ${l?.sheet}, wording not confirmed`;
+      return l?.hunks?.length ? `sheet ${l.sheet}: ${V.hunkText(l.hunks)}` : `found on ${l?.sheet}, wording not confirmed`;
     }
     if (state === 'recheck') {
       const c = changed.find(x => x.now && V.ledgerKey(x.slot.family, x.now) === V.ledgerKey(fam, b));
@@ -265,15 +283,17 @@ const ACCEPT = {
     const fam = V.CLASSES[cls].family;
     year[cls] = [];
     dropped[cls] = 0;
-    for (const d of ds) {
+    const spill = nextYear ? nextYear[cls].filter(d => d <= windowEnd) : [];
+    for (const d of [...ds, ...spill]) {
+      const outOfYear = !d.startsWith(String(args.year));
       const j = await render(fam, d);
-      if (!j) { dropped[cls]++; continue; }
-      if (ACCEPT[cls] && !ACCEPT[cls].has(j.serviceType)) { dropped[cls]++; continue; }
+      if (!j) { if (!outOfYear) dropped[cls]++; continue; }
+      if (ACCEPT[cls] && !ACCEPT[cls].has(j.serviceType)) { if (!outOfYear) dropped[cls]++; continue; }
       const blocks = V.scopedBlocks(j.blocks, { cls, season: j.season }).map(b => {
         const state = V.blockState(ledger, fam, b, recheckKeys);
         return { ...b, state, note: blockNote(fam, b, state) };
       });
-      year[cls].push({ date: d, tone: j.tone, season: j.season, label: j.liturgicalLabel || '', blocks });
+      year[cls].push({ date: d, tone: j.tone, season: j.season, label: j.liturgicalLabel || '', blocks, outOfYear });
     }
     if (!year[cls].length) die(`class ${cls} rendered no dates`);
   }
@@ -312,7 +332,7 @@ const ACCEPT = {
                   sources: { sheets: detail.sheets.length, packets: new Set(detail.sheets.map(s => s.packet)).size,
                              hand: ev.entries.length }, dropped };
   for (const cls of Object.keys(dates)) {
-    const days = year[cls];
+    const days = year[cls].filter(d => !d.outOfYear);
     const fixed = new Map(), tone = new Map(), dated = new Map();
     for (const day of days) {
       for (const b of day.blocks) {
@@ -387,25 +407,36 @@ const ACCEPT = {
     model.classes[cls] = { ...V.CLASSES[cls], id: cls, services: n, packets: [...packetDates.keys()].filter(k => k.startsWith(cls + '|')).length,
       fixedRows, toneRows, datedRows, tiles: { fixed: fixedCount, tones: tonesCount, dated: count([...perDate.values()]) } };
 
-    // Upcoming: the next two weeks
-    for (const day of days) {
-      if (day.date < args.asOf || day.date > addDays(args.asOf, 13)) continue;
+    // Upcoming: the next two weeks (the year's end does not cut it short)
+    for (const day of year[cls]) {
+      if (day.date < args.asOf || day.date > windowEnd) continue;
       const groups = new Map();
+      const fixedStates = new Map();        // fixed section → its texts' states, for the prompt
       for (const b of day.blocks) {
-        if (b.kind === 'fixed') continue;
+        if (b.kind === 'fixed') {
+          if (!fixedStates.has(b.section)) fixedStates.set(b.section, { states: [], incipit: '' });
+          const f = fixedStates.get(b.section);
+          f.states.push(b.state);
+          if (!f.incipit && b.state !== 'ok') f.incipit = V.incipit(b.text, 5);
+          continue;
+        }
         const k = `${b.section}|${b.kind}`;
-        if (!groups.has(k)) groups.set(k, { section: b.section, kind: b.kind, states: [], notes: new Set(), pos: b.pos });
+        if (!groups.has(k)) groups.set(k, { section: b.section, kind: b.kind, states: [], notes: new Set(), pos: b.pos, incipit: '' });
         const g = groups.get(k);
         g.states.push(b.state);
         if (b.note) g.notes.add(b.note);
+        if (!g.incipit && b.state !== 'ok') g.incipit = V.incipit(b.text);
       }
       const parts = [...groups.values()].map(g => ({ ...g, state: V.aggregate(g.states) }))
         .filter(g => g.state !== 'na').sort((a, b) => a.pos - b.pos);
       model.upcoming.push({ cls, date: day.date, label: day.label, packet: packetDates.has(`${cls}|${day.date}`),
-        parts: parts.map(p => ({ section: p.section, kind: p.kind, state: p.state, note: [...p.notes].join(' · ') })) });
+        parts: parts.map(p => ({ section: p.section, kind: p.kind, state: p.state, note: [...p.notes].join(' · '), incipit: p.incipit })),
+        fixedTodo: [...fixedStates.entries()].map(([section, f]) => ({ section, state: V.aggregate(f.states), incipit: f.incipit }))
+          .filter(f => f.state !== 'ok' && f.state !== 'na') });
     }
   }
   model.upcoming.sort((a, b) => a.date.localeCompare(b.date));
+  model.prompt = V.preServicePrompt(model.upcoming, args.asOf, args.days);
 
   // ── changed since checked; word differences the sheets show ──────────────
   const freshState = (fam, b) => ledger.get(V.ledgerKey(fam, b))?.state;
@@ -463,13 +494,16 @@ const ACCEPT = {
   fs.mkdirSync(path.dirname(args.out), { recursive: true });
   fs.writeFileSync(args.out, require('./lib/verification-html').renderHtml(model));
   console.log(`\nReport: ${path.relative(ROOT, args.out)}`);
+  if (args.prompt) {
+    const text = V.promptText(model.prompt, { parish: model.parishName, asOf: args.asOf,
+      report: path.relative(ROOT, args.out) });
+    const mdPath = args.out.replace(/\.html$/, '') + '-next.md';
+    fs.writeFileSync(mdPath, text);
+    console.log(`\n${text}`);
+    console.log(`Prompt: ${path.relative(ROOT, mdPath)}`);
+  }
   if (args.json) { fs.writeFileSync(args.json, JSON.stringify(model, null, 2) + '\n'); console.log(`JSON: ${args.json}`); }
 })().catch(e => { console.error(e.stack || e); process.exit(1); });
-
-function hunkText(hunks) {
-  return hunks.slice(0, 4).map(h => `“${h.sheet.join(' ') || '—'}” where we print “${h.ours.join(' ') || '—'}”`).join('; ') +
-    (hunks.length > 4 ? `; and ${hunks.length - 4} more` : '');
-}
 
 function printSummary(m) {
   // checked + partly (! wording unconfirmed, ~ changed since checked) / total

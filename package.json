@@ -39,6 +39,7 @@
     "audit:packet-diff": "node scripts/choir-packet-diff.js --translation st-john-damascus-tyler",
     "report:verification": "node scripts/verification-report.js",
     "report:verification:record": "node scripts/verification-report.js --record",
+    "report:verification:prompt": "node scripts/verification-report.js --prompt",
     "audit:packet-diff:check": "node scripts/choir-packet-diff.js --translation st-john-damascus-tyler --check audit/packet-baseline.json",
     "audit:plural-address": "node scripts/plural-address-scan.js --check audit/plural-address-baseline.json",
     "audit:glory-theotokion": "node scripts/glory-theotokion-scan.js --check audit/glory-theotokion-baseline.json",

@@ -360,10 +360,112 @@ function validateEvidence(ev) {
   return p;
 }
 
+// ── word differences, as read by a person ─────────────────────────────────
+
+// A hunk side longer than this is a passage the sheet carries and we do not
+// (or the reverse) — name its start, not the whole passage.
+const HUNK_WORDS = 10;
+/** Word hunks (scripts/lib/word-hunks.js) as one line: deduplicated, capped. */
+function hunkText(hunks) {
+  const side = (w) => (w.length ? (w.length > HUNK_WORDS ? `${w.slice(0, HUNK_WORDS).join(' ')}… (${w.length} words)` : w.join(' ')) : '—');
+  const all = [...new Set(hunks.map(h => `“${side(h.sheet)}” where we print “${side(h.ours)}”`))];
+  return all.slice(0, 4).join('; ') + (all.length > 4 ? `; and ${all.length - 4} more` : '');
+}
+
+// ── the pre-service prompt (step 3) ───────────────────────────────────────
+
+/** The first words of a text, to find it by on a sheet. */
+function incipit(text, words = 8) {
+  const w = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+  return w.slice(0, words).join(' ') + (w.length > words ? '…' : '');
+}
+
+const isoAdd = (s, n) => { const d = new Date(`${s}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+// What a person should do about each state, most urgent first. 'diff' is a
+// sheet that differs; 'recheck' is a text WE changed after it was checked.
+const PROMPT_ORDER = ['recheck', 'diff', 'none', 'part'];
+const PROMPT_HEAD = {
+  recheck: 'Changed since it was checked — compare it again',
+  diff: 'A sheet shows different words — read the sheet',
+  none: 'Never checked — compare it with the sheet before the service',
+  part: 'Partly checked',
+};
+
+/**
+ * The next `days` days' services (from the report's `upcoming`, which runs
+ * 14 days) and, for each, every part a director's source has not confirmed,
+ * grouped by what to do about it. Fixed parts never checked are kept apart:
+ * they are the same every week and would drown the week's propers.
+ */
+function preServicePrompt(upcoming, asOf, days) {
+  const to = isoAdd(asOf, days - 1);
+  const counts = { services: 0, recheck: 0, diff: 0, none: 0, part: 0, fixedNever: 0 };
+  const services = upcoming.filter(u => u.date >= asOf && u.date <= to).map(u => {
+    const groups = Object.fromEntries(PROMPT_ORDER.map(k => [k, []]));
+    for (const p of u.parts) if (groups[p.state]) groups[p.state].push(p);
+    // A fixed text in a section that also has changing parts (the patron's
+    // troparion among the day's troparia) is named by its first words.
+    const changing = new Set(u.parts.map(p => p.section));
+    const fixedNever = [];
+    for (const f of u.fixedTodo || []) {
+      if (f.state === 'none') fixedNever.push(changing.has(f.section) && f.incipit ? `${f.section} (“${f.incipit}”)` : f.section);
+      else if (groups[f.state]) groups[f.state].push({ section: f.section, kind: 'fixed', state: f.state, note: '', incipit: f.incipit || '' });
+    }
+    counts.services++;
+    for (const k of PROMPT_ORDER) counts[k] += groups[k].length;
+    counts.fixedNever += fixedNever.length;
+    return { cls: u.cls, date: u.date, label: CLASSES[u.cls].label, day: u.label, packet: u.packet,
+             checked: u.parts.filter(p => p.state === 'ok').length, parts: u.parts.length, groups, fixedNever };
+  });
+  return { from: asOf, to, days, services, counts };
+}
+
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The prompt as Markdown — read in a terminal or pasted into a message. */
+function promptText(pr, { parish = '', asOf = pr.from, report = '' } = {}) {
+  const L = [];
+  L.push(`# Before the services of the next ${pr.days} days`);
+  L.push(`${parish ? `${parish} · ` : ''}${pr.from} to ${pr.to} · as of ${asOf}`);
+  L.push('');
+  if (!pr.services.length) L.push('No Saturday Great Vespers, Wednesday Daily Vespers, Sunday or Great-feast Liturgy in this window.');
+  for (const s of pr.services) {
+    const wd = WEEKDAY[new Date(`${s.date}T12:00:00Z`).getUTCDay()];
+    L.push(`## ${wd} ${s.date} · ${s.label} — ${s.packet ? 'packet in hand' : 'no packet yet'}`);
+    if (s.day) L.push(s.day);
+    L.push(`${s.checked} of ${s.parts} changing parts checked word for word.`);
+    for (const k of PROMPT_ORDER) {
+      const g = s.groups[k];
+      if (!g.length) continue;
+      L.push('');
+      L.push(`**${PROMPT_HEAD[k]}:**`);
+      for (const p of g) {
+        L.push(`- ${p.section} (${p.kind})${p.incipit ? ` — “${p.incipit}”` : ''}`);
+        if (p.note && k !== 'none') L.push(`  ${p.note}`);
+      }
+    }
+    if (s.fixedNever.length) {
+      L.push('');
+      L.push(`Fixed parts no source has confirmed (the same every week): ${s.fixedNever.join(', ')}.`);
+    }
+    if (!PROMPT_ORDER.some(k => s.groups[k].length) && !s.fixedNever.length) L.push('Everything in it has been checked.');
+    L.push('');
+  }
+  const c = pr.counts;
+  L.push('---');
+  L.push(`${c.services} services · ${c.none} parts never checked · ${c.recheck} changed since checked · ` +
+         `${c.diff} where a sheet shows different words · ${c.part} partly checked · ${c.fixedNever} fixed parts never confirmed`);
+  if (report) L.push(`Full report: ${report}`);
+  L.push('A list to read, not a gate: nothing here blocks a push or a service.');
+  return L.join('\n') + '\n';
+}
+
 module.exports = {
   STATES, STATE_LABEL, RANK, CLASSES, KINDS, COUNTS_AS_CHECKED,
   letters, textKey, inScope, scorable, classify, scopedBlocks, verdictOf,
   buildLedger, ledgerKey, blockState, aggregate, best,
   slotId, confirmedSlots, mergeSlots, changedSlots,
   handId, handCoverage, variantReset, validateEvidence,
+  hunkText, incipit, preServicePrompt, promptText,
 };

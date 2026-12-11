@@ -247,3 +247,85 @@ test('hand coverage: only texts IN the cited transcription; recheck on edit; res
   // A pick entry is never "checked".
   assert.equal(V.handCoverage({ ...e, status: 'pick', _src: e._src }, 'sun-liturgy', ok, '2026-10-04', undefined, picks).state, 'none');
 });
+
+test('hunk text: repeated differences once; a long passage is named by its start', () => {
+  const h = { sheet: ['your'], ours: ['thy'] };
+  assert.equal(V.hunkText([h, h]), '“your” where we print “thy”');
+  // Falsified: without the cap, a 141-word sheet-only passage printed whole.
+  const long = Array.from({ length: 30 }, (_, i) => `w${i}`);
+  const t = V.hunkText([{ sheet: long, ours: ['teacher'] }]);
+  assert.match(t, /w9… \(30 words\)/);
+  assert.doesNotMatch(t, /w10/);
+  assert.match(V.hunkText([1, 2, 3, 4, 5, 6].map(i => ({ sheet: [`a${i}`], ours: [] }))), /and 2 more$/);
+});
+
+// The report's `upcoming` shape, as scripts/verification-report.js builds it.
+const up = (date, cls, parts, fixedTodo = [], packet = true) => ({ cls, date, label: '', packet, parts, fixedTodo });
+const part = (section, kind, state, extra = {}) => ({ section, kind, state, note: '', incipit: `${section} first words`, ...extra });
+
+test('pre-service prompt: the window, the groups, and fixed parts kept apart', () => {
+  const upcoming = [
+    up('2026-12-12', 'sat-great-vespers', [
+      part('Lord, I Have Cried', 'tone', 'ok'),
+      part('Lord, I Have Cried', 'saint', 'none'),
+      part('Aposticha', 'saint', 'diff', { note: 'sheet x: “hast” where we print “has”' }),
+      part('Troparia', 'tone', 'recheck'),
+      part('Troparia', 'saint', 'part'),
+    ], [{ section: 'Gladsome Light', state: 'none', incipit: 'O Gladsome Light' },
+        { section: 'Troparia', state: 'none', incipit: 'Thou wast a holy' },
+        { section: 'The Creed', state: 'recheck', incipit: 'I believe' }]),
+    up('2026-12-13', 'sun-liturgy', [part('Kontakia', 'tone', 'ok')], [], false),
+    up('2026-12-17', 'wed-daily-vespers', [part('Aposticha', 'tone', 'ok')]),    // day 7: the last one in
+    up('2026-12-18', 'sat-great-vespers', [part('Aposticha', 'tone', 'none')]),   // day 8: outside (not a real Saturday; the window is all it tests)
+  ];
+  const pr = V.preServicePrompt(upcoming, '2026-12-11', 7);
+  assert.equal(pr.to, '2026-12-17');
+  // Day 7 is in, day 8 is out: a window of `days` (not days-1) takes 12-18.
+  assert.deepEqual(pr.services.map(s => s.date), ['2026-12-12', '2026-12-13', '2026-12-17']);
+  const gv = pr.services[0];
+  assert.deepEqual(gv.groups.none.map(p => p.section), ['Lord, I Have Cried']);
+  assert.deepEqual(gv.groups.diff.map(p => p.section), ['Aposticha']);
+  // A fixed text changed since checked is listed with the week's rechecks, not buried.
+  assert.deepEqual(gv.groups.recheck.map(p => `${p.section}/${p.kind}`), ['Troparia/tone', 'The Creed/fixed']);
+  assert.equal(gv.checked, 1);
+  assert.equal(gv.parts, 5);
+  // Fixed never-checked parts stay out of the groups; one sharing a section
+  // with the day's changing parts is named by its first words.
+  assert.deepEqual(gv.fixedNever, ['Gladsome Light', 'Troparia (“Thou wast a holy”)']);
+  assert.deepEqual(pr.counts, { services: 3, recheck: 2, diff: 1, none: 1, part: 1, fixedNever: 2 });
+
+  const text = V.promptText(pr, { parish: 'St John', report: 'r.html' });
+  assert.match(text, /^# Before the services of the next 7 days/);
+  assert.match(text, /## Sat 2026-12-12 · Saturday Great Vespers — packet in hand/);
+  assert.match(text, /## Sun 2026-12-13 · Sunday Divine Liturgy — no packet yet\n.*\nEverything in it has been checked\./);
+  // Most urgent first: changed since checked, then a differing sheet, then never checked.
+  const at = (re) => text.search(re);
+  assert.ok(at(/Changed since it was checked/) < at(/A sheet shows different words/));
+  assert.ok(at(/A sheet shows different words/) < at(/Never checked/));
+  assert.match(text, /- Aposticha \(saint\) — “Aposticha first words”\n  sheet x: “hast” where we print “has”/);
+  assert.match(text, /A list to read, not a gate/);
+  assert.match(V.promptText(V.preServicePrompt([], '2026-12-14', 2)), /No Saturday Great Vespers/);
+});
+
+test('scorecard: the verification figures it keeps, and the change lines it prints', () => {
+  const { summariseVerification, diffLines } = require('../scripts/scorecard');
+  const model = (fixedOk, changes) => ({
+    parish: 'p', asOf: '2026-12-11', sources: { sheets: 1, packets: 1, hand: 1 },
+    classes: { 'sun-liturgy': { services: 49, toneRows: [{}], tiles: { fixed: { ok: fixedOk, none: 20 - fixedOk }, tones: { none: 8 }, dated: { none: 49 } } },
+               'feast-liturgy': { services: 13, toneRows: [], tiles: { fixed: { ok: 4, none: 9 }, tones: {}, dated: { none: 13 } } } },
+    progress: [['2026-10-01', 40], ['2026-12-10', 58]],
+    changes: Array(changes).fill({}), wording: [{}, {}],
+    prompt: { days: 7, counts: { services: 3, none: 11, recheck: 0, diff: 3, part: 6, fixedNever: 13 } },
+  });
+  const a = summariseVerification(model(6, 0));
+  assert.equal(a.confirmedTexts, 58);
+  assert.equal(a.classes['feast-liturgy'].tones, null);        // no tone rows → not "0 of 0"
+  assert.deepEqual(a.next, { days: 7, services: 3, none: 11, recheck: 0, diff: 3, part: 6, fixedNever: 13 });
+  const row = (v) => ({ words: {}, short: {}, internal: {}, verification: v });
+  const lines = diffLines(row(a), row(summariseVerification(model(7, 2))));
+  assert.ok(lines.some(l => /better Sunday Divine Liturgy fixed parts confirmed: 6 -> 7/.test(l)), lines.join('\n'));
+  assert.ok(lines.some(l => /WORSE  changed since checked: 0 -> 2/.test(l)), lines.join('\n'));
+  // The next-7-days count moves with the calendar, not with the work: never a change line.
+  assert.ok(!lines.some(l => /never checked|next/i.test(l)), lines.join('\n'));
+  assert.deepEqual(diffLines(row(null), row(a)).filter(l => /verification/.test(l)), ['  new   verification completeness: now measured']);
+});

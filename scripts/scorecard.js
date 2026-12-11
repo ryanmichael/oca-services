@@ -18,6 +18,15 @@
 //
 //   M3 located / verbatim, M8 order   scripts/choir-packet-diff.js
 //   M1 book-named, M2 conformance     scripts/provenance-sweep.js
+//   verification completeness         scripts/verification-report.js
+//
+// VERIFICATION (added 2026-12-11). How much of what the choir sings at Sat
+// Great Vespers, Wed Daily Vespers, Sunday and Great-feast Liturgy a source
+// (weekly sheet or choir book) has confirmed word for word, per part of the
+// service: fixed parts, the eight tones, saint/feast dates. Its own report is
+// the per-section view; this row keeps the figures so they can be trended.
+// Skipped (stored as null) only when the parish has no evidence file at
+// audit/verification/<translation>.json; any other failure fails the run.
 //
 // NO TOTAL. There is deliberately no single composite score. The measures move
 // for unrelated reasons and one summed number hides which (proposal §2.1); the
@@ -121,6 +130,44 @@ function runMeasure(label, script, extraArgs) {
   return JSON.parse(fs.readFileSync(tmp, 'utf8'));
 }
 
+function runVerification(args) {
+  const evidence = path.join(ROOT, 'audit', 'verification', `${args.translation}.json`);
+  if (!fs.existsSync(evidence)) return null;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scorecard-'));
+  const json = path.join(dir, 'verification.json');
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'verification-report.js'),
+      '--http', args.http, '--parish', args.translation, '--year', String(args.year),
+      '--json', json, '--out', path.join(dir, 'verification.html')],
+      { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (err) {
+    const out = `${(err.stderr || '').toString()}${(err.stdout || '').toString()}`.trim();
+    console.error(`\n[scorecard] FAILED — verification (verification-report.js) exited ${err.status}.`);
+    if (out) console.error(out.split('\n').filter(l => /FATAL|Error|cannot/.test(l)).slice(-5).join('\n') || out.split('\n').slice(-5).join('\n'));
+    console.error('\nNo history row was written. Is the server running (node server.js)?');
+    process.exit(1);
+  }
+  return summariseVerification(JSON.parse(fs.readFileSync(json, 'utf8')));
+}
+
+/** The figures a history row keeps from the verification report's model. */
+function summariseVerification(m) {
+  const classes = {};
+  for (const [id, c] of Object.entries(m.classes)) {
+    classes[id] = { services: c.services, fixed: c.tiles.fixed,
+                    tones: c.toneRows.length ? c.tiles.tones : null, dated: c.tiles.dated };
+  }
+  return {
+    parish: m.parish, asOf: m.asOf,
+    sources: m.sources,
+    classes,
+    confirmedTexts: m.progress.length ? m.progress[m.progress.length - 1][1] : 0,
+    changedSinceChecked: m.changes.length,
+    wordingDiffers: m.wording.length,
+    next: m.prompt ? { days: m.prompt.days, ...m.prompt.counts } : null,
+  };
+}
+
 function gitSha() {
   try {
     return execFileSync('git', ['rev-parse', '--short', 'HEAD'],
@@ -145,7 +192,7 @@ const WORD_GROUPS = [
   ['Divine Liturgy', 'liturgy'],
 ];
 
-function buildRecord(packet, provenance, args) {
+function buildRecord(packet, provenance, args, verification = null) {
   const words = {};
   for (const [, key] of WORD_GROUPS) {
     const a = packet[key];
@@ -195,8 +242,22 @@ function buildRecord(packet, provenance, args) {
       vespersConformanceFail: v.fail ?? null,
       vespersNoContent: v.noContent ?? null,
     },
+    // Verification completeness, per class and per part — never summed
+    // across parts (see the header). null = this parish has no evidence file.
+    verification,
   };
 }
+
+const VCLASSES = [
+  ['sat-great-vespers', 'Saturday Great Vespers'],
+  ['wed-daily-vespers', 'Wednesday Daily Vespers'],
+  ['sun-liturgy',       'Sunday Divine Liturgy'],
+  ['feast-liturgy',     'Great-feast Liturgy'],
+];
+const VPARTS = [['fixed', 'fixed parts'], ['tones', 'tones'], ['dated', 'saint/feast dates']];
+const okOf = (c) => (c ? c.ok || 0 : null);
+const totalOf = (c) => (c ? Object.values(c).reduce((a, b) => a + b, 0) : null);
+const okFrac = (c) => (c ? `${okOf(c)} / ${totalOf(c)}` : '—');
 
 const pct = (n, d) => (d ? `${Math.round(100 * n / d)}%` : '--');
 
@@ -250,6 +311,29 @@ function printCard(rec, prev) {
   console.log(`${W}Two different columns. The first is a corpus gap we can close — those`);
   console.log(`${W}texts exist. The second is a reporting gap. Never sum them.`);
 
+  const vf = rec.verification;
+  console.log('');
+  console.log('HAS A SOURCE CONFIRMED THE WORDS?');
+  if (!vf) {
+    console.log(`${W}Not measured: no audit/verification/${rec.translation}.json for this parish.`);
+  } else {
+    console.log(`${W}Of what the choir sings, how much a sheet or the choir book has confirmed`);
+    console.log(`${W}word for word — counted per part of the service, never summed.`);
+    console.log('');
+    console.log(`${W}${'service'.padEnd(26)}${'fixed parts'.padStart(12)}${'tones'.padStart(9)}${'saint/feast dates'.padStart(20)}`);
+    for (const [id, label] of VCLASSES) {
+      const c = vf.classes[id];
+      if (!c) continue;
+      console.log(`${W}${label.padEnd(26)}${okFrac(c.fixed).padStart(12)}${okFrac(c.tones).padStart(9)}${okFrac(c.dated).padStart(20)}`);
+    }
+    console.log('');
+    console.log(`${W}${vf.confirmedTexts} distinct texts confirmed word for word by a sheet · ` +
+                `${vf.changedSinceChecked} changed since checked · ${vf.wordingDiffers} where a sheet shows different words`);
+    if (vf.next)
+      console.log(`${W}Next ${vf.next.days} days: ${vf.next.none} parts never checked across ${vf.next.services} services ` +
+                  `— npm run report:verification:prompt`);
+  }
+
   if (prev) {
     console.log('');
     console.log(`WHAT CHANGED since ${prev.at.slice(0, 10)} (${prev.sha || '?'})`);
@@ -301,6 +385,25 @@ function diffLines(prev, rec) {
     out.push(`${arrow(b < a)}${name}: ${a} -> ${b}`);
   }
 
+  const va = prev.verification, vb = rec.verification;
+  if (vb && !va) out.push('  new   verification completeness: now measured');
+  if (va && vb) {
+    for (const [id, label] of VCLASSES) {
+      for (const [part, name] of VPARTS) {
+        const ca = va.classes?.[id]?.[part], cb = vb.classes?.[id]?.[part];
+        if (!ca || !cb) continue;
+        if (totalOf(ca) !== totalOf(cb))
+          out.push(`  note  ${label} ${name}: ${totalOf(ca)} -> ${totalOf(cb)} counted — the count below is over a different set`);
+        if (okOf(ca) !== okOf(cb))
+          out.push(`${arrow(okOf(cb) > okOf(ca))}${label} ${name} confirmed: ${okOf(ca)} -> ${okOf(cb)}`);
+      }
+    }
+    if (va.confirmedTexts !== vb.confirmedTexts)
+      out.push(`${arrow(vb.confirmedTexts > va.confirmedTexts)}texts confirmed by a sheet: ${va.confirmedTexts} -> ${vb.confirmedTexts}`);
+    if (va.changedSinceChecked !== vb.changedSinceChecked)
+      out.push(`${arrow(vb.changedSinceChecked < va.changedSinceChecked)}changed since checked: ${va.changedSinceChecked} -> ${vb.changedSinceChecked}`);
+  }
+
   const a = prev.internal || {}, b = rec.internal;
   if (typeof a.vespersBookNamed === 'number' && a.vespersBookNamed !== b.vespersBookNamed)
     out.push(`${arrow(b.vespersBookNamed > a.vespersBookNamed)}Vespers hymns with a named book: ` +
@@ -326,8 +429,8 @@ function printHistory(history) {
   console.log(`${'date'.padEnd(12)}${'sha'.padEnd(10)}` +
               `${'GV loc'.padStart(8)}${'GV verb'.padStart(9)}` +
               `${'Lit loc'.padStart(9)}${'Lit verb'.padStart(10)}` +
-              `${'order'.padStart(8)}${'GM'.padStart(5)}${'unk'.padStart(6)}`);
-  console.log('─'.repeat(77));
+              `${'order'.padStart(8)}${'GM'.padStart(5)}${'unk'.padStart(6)}${'conf'.padStart(6)}`);
+  console.log('─'.repeat(83));
   for (const r of history) {
     const gv = r.words?.['great-vespers'] || {}, li = r.words?.liturgy || {};
     const o  = r.order || {};
@@ -338,14 +441,21 @@ function printHistory(history) {
       `${pct(o.inOrder, o.matched).padStart(8)}` +
       `${String(r.short?.vespersDatesGeneralMenaion ?? '?').padStart(5)}` +
       `${String(r.short?.vespersDatesUnknownBook ?? '?').padStart(6)}` +
+      `${String(r.verification?.confirmedTexts ?? '—').padStart(6)}` +
       (r.note ? `   ${r.note}` : ''));
   }
   console.log('');
   console.log('GV/Lit loc = we print the hymn · verb = in the parish\'s words');
   console.log('GM = Vespers dates on a general text · unk = Vespers dates with an unnamed book');
+  console.log('conf = distinct texts a sheet confirmed word for word (— = before 2026-12-11)');
   console.log('Rates are over the sheets held AT THAT TIME — check the sheet count before');
   console.log('reading a jump as progress. Full denominators are in the JSONL.');
   console.log('');
+}
+
+if (require.main !== module) {
+  module.exports = { summariseVerification, diffLines, buildRecord };
+  return;
 }
 
 (async () => {
@@ -360,7 +470,9 @@ function printHistory(history) {
                                 ['--http', args.http, '--translation', args.translation,
                                  '--year', String(args.year), '--services', 'vespers,liturgy']);
 
-  const rec = buildRecord(packet, provenance, args);
+  const verification = runVerification(args);
+
+  const rec = buildRecord(packet, provenance, args, verification);
 
   if (args.json) { console.log(JSON.stringify(rec, null, 2)); return; }
 

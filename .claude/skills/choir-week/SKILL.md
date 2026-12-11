@@ -151,7 +151,38 @@ node scripts/choir-packet-remap.js --packet 2026-09-24 \
 ```
 
 `contentDate` is recomputed from the service's shift rule. Re-run the verify
-until the mapping is clean, then stop the server (SQLite lock).
+until the mapping is clean. Keep the server up for Step 4b.
+
+## Step 4b — What no source has confirmed for the coming week
+
+With the mapping clean and the server still up:
+
+```bash
+npm run report:verification:prompt          # next 7 days; --days N for another window
+```
+
+It runs the packet-diff over every packet held (this week's included, so run
+it AFTER Step 3/3b), then lists, per Sat Great Vespers / Wed Daily Vespers /
+Sunday / Great-feast Liturgy in the next 7 days, every part a director's source
+has not confirmed word for word — with its first words, to find it on a sheet:
+
+| Heading | Means | Do |
+|---|---|---|
+| **Changed since it was checked** | we edited a text after a sheet confirmed it | compare again — highest stakes |
+| **A sheet shows different words** | the sheet has it, the words differ (names them) | read the scan: real wording or OCR noise? |
+| **Never checked** | no sheet or hand entry has ever confirmed it | read it against this week's sheet |
+| Partly checked | some of the section's texts confirmed | as above, for the rest |
+
+Saved as `audit/reports/verification-st-john-damascus-tyler-next.md`. Carry
+the first three groups for the **next service** into Step 6's report, and hand
+the whole list to `choir-packet-review` as the pages to read first.
+
+It is a reading list, **never a gate**, and it says nothing is wrong — only
+what no one has looked at. A "different words" row from a music page is
+usually OCR; one from a typed page usually is not ("hast"/"has", an added
+"O" — Tyler follows the sheet, `feedback_tyler_match_connie`).
+
+Then stop the server (SQLite lock).
 
 ## Step 5 — Extract the body's directives
 
@@ -203,7 +234,16 @@ sheet to a service, an `apiDate`, a `contentDate` and an `apiUrl`, so it can ski
 rediscovering the mapping.
 
 Then report to the user, highest-stakes first: anything affecting the **next
-service**, then the verify findings, then what matched.
+service** (including Step 4b's changed-since-checked, different-words and
+never-checked parts for it), then the verify findings, then what matched.
+
+Once the week's corrections have landed, record what the sheets now confirm,
+so a later edit to any of those texts is flagged "changed since checked":
+
+```bash
+npm run report:verification:record   # writes audit/verification/<parish>.ledger.json — commit it
+npm run scorecard:record             # one history row; it now carries the verification figures
+```
 
 ## Hard rules
 
@@ -228,7 +268,7 @@ service**, then the verify findings, then what matched.
 - `docs/choir-email-pipeline-design.md` — the design, the researched source
   behaviour, and the phase status
 - `scripts/choir-mail-parse.js` / `choir-mail-fetch.js` / `choir-week-verify.js`
-  / `choir-packet-remap.js`
+  / `choir-packet-remap.js` / `verification-report.js` (Step 4b)
 - `test/choir-mail-parse.test.js` — the parser's falsification corpus; add a case
   here whenever a new filename shape appears
 - `.claude/skills/choir-packet-review`, `choir-correction`, `audit-driven-fix`

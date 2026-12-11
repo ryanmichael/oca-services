@@ -34,6 +34,11 @@
 //   node scripts/choir-packet-diff.js --sheet great-vespers-2026-10-03   # verbose
 //   node scripts/choir-packet-diff.js --capture-baseline audit/packet-baseline.json
 //   node scripts/choir-packet-diff.js --check audit/packet-baseline.json   # exit 2 on NEW
+//   node scripts/choir-packet-diff.js --detail-json /tmp/detail.json         # every piece → block id
+//
+// --detail-json writes, per sheet, the render date it was aligned to and every
+// piece's verdict with the block id it matched. scripts/verification-report.js
+// reads it, so "checked" there has exactly one implementation: this matcher.
 //
 // THE BASELINE IS PER SHEET AS WELL AS PER SERVICE. An aggregate nets one
 // sheet's collapse against another's gain, and a brand-new sheet could only
@@ -95,7 +100,7 @@ const LINE_FURNITURE = [
 
 function parseArgs(argv) {
   const args = { http: 'http://localhost:3000', translation: 'st-john-damascus-tyler',
-                 service: null, sheet: null, pieces: false, captureBaseline: null, check: null,
+                 service: null, sheet: null, pieces: false, captureBaseline: null, check: null, detailJson: null,
                  shifts: [-1, 0, 1] };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -107,6 +112,7 @@ function parseArgs(argv) {
     else if (a === '--no-shift') args.shifts = [0];
     else if (a === '--capture-baseline') args.captureBaseline = argv[++i];
     else if (a === '--check') args.check = argv[++i];
+    else if (a === '--detail-json') args.detailJson = argv[++i];
     else if (a === '--help' || a === '-h') { usage(); process.exit(0); }
     else { console.error(`unknown argument: ${a}`); usage(); process.exit(1); }
   }
@@ -416,7 +422,18 @@ function scoreAgainst(pieces, hymns, otherHymns = []) {
         if (h) otherPool.push(...h);
       }
       const r = scoreAgainst(pieces, hymns, otherPool);
-      if (r.located > best.located) best = { ...r, shift: n };
+      // TIE-BREAK (2026-12-11). Shifts are tried in [-1, 0, +1] order and this
+      // used to be a bare `>`, so on any tie the FIRST shift won: five Liturgy
+      // sheets that matched nothing at every offset (07-12, 08-02, 09-13, 10-18,
+      // 11-22) were scored against SATURDAY's Liturgy. A tie on located is broken
+      // by verbatim, then by the smaller offset — the sheet's own date wins
+      // unless the evidence says otherwise.
+      if (r.located > best.located ||
+          (r.located === best.located &&
+           (r.verbatim > best.verbatim ||
+            (r.verbatim === best.verbatim && Math.abs(n) < Math.abs(best.shift))))) {
+        best = { ...r, shift: n };
+      }
     }
     rows.push({ ...s, pieces: pieces.length, ...best, pieceTexts: pieces,
                 excluded, printed: allPieces.length });
@@ -574,6 +591,23 @@ function scoreAgainst(pieces, hymns, otherHymns = []) {
   const reportPath = path.join(REPORT_DIR, 'choir-packet-diff.md');
   fs.writeFileSync(reportPath, L.join('\n'));
   console.log(`Report: ${path.relative(ROOT, reportPath)}`);
+
+  if (args.detailJson) {
+    const out = {
+      generatedAt: new Date().toISOString(),
+      translation: args.translation,
+      http: args.http,
+      sheets: rows.map(r => ({
+        name: r.name, service: r.service, date: r.date, packet: r.packet,
+        shift: r.shift, renderDate: shiftDate(r.date, r.shift),
+        pieces: r.pieces, own: r.own, located: r.located, verbatim: r.verbatim,
+        detail: (r.detail || []).map(d => ({ marker: d.marker, verdict: d.verdict, matched: d.matched,
+                                              score: d.score, vscore: d.vscore, sha: d.sha })),
+      })),
+    };
+    fs.writeFileSync(args.detailJson, JSON.stringify(out, null, 2) + '\n');
+    console.log(`Detail written: ${args.detailJson} (${rows.length} sheets)`);
+  }
 
   if (args.captureBaseline) {
     const baseline = buildBaseline(summary, rows);

@@ -14,6 +14,12 @@
 //   2. audit/verification/<parish>.json — hand entries for sources the packets
 //      never carry (the parish choir book), each with a citation.
 //
+// MEMORY: audit/verification/<parish>.ledger.json (written only by --record)
+// holds the text hash of every slot a sheet confirmed and of every text a hand
+// entry covered. A recorded text that has since changed is flagged "changed
+// since checked" — a warning, never a gate. A hand entry tied to a variant
+// pick is reset when the parish's pick changes (read from storage/oca.db).
+//
 // FAILS CLOSED: no server, a failed packet-diff, an empty ledger, a class with
 // no rendered dates, or a hand entry whose section no longer renders → exit 1
 // and no report. A stale :3000 has fooled this repo before
@@ -22,9 +28,10 @@
 //   node scripts/verification-report.js                       # Tyler, this year
 //   node scripts/verification-report.js --as-of 2026-12-11
 //   node scripts/verification-report.js --parish <id> --json /tmp/v.json
+//   node scripts/verification-report.js --record     # also write the ledger
 //
 // Report: audit/reports/verification-<parish>.html (gitignored, like every report)
-// Read-only. Requires a server (see --http).
+// Read-only unless --record. Requires a server (see --http).
 
 const fs   = require('fs');
 const os   = require('os');
@@ -37,7 +44,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
   const a = { http: 'http://localhost:3000', parish: 'st-john-damascus-tyler', asOf: null, year: null,
-              out: null, json: null, detail: null };
+              out: null, json: null, detail: null, evidence: null, record: false };
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--http') a.http = argv[++i];
@@ -46,8 +53,10 @@ function parseArgs(argv) {
     else if (k === '--year') a.year = +argv[++i];
     else if (k === '--out') a.out = argv[++i];
     else if (k === '--json') a.json = argv[++i];
-    else if (k === '--detail') a.detail = argv[++i];
-    else if (k === '--evidence') a.evidence = argv[++i];   // another evidence file (falsification tests)   // reuse a packet-diff --detail-json (debugging only)
+    else if (k === '--detail') a.detail = argv[++i];       // reuse a packet-diff --detail-json (debugging only)
+    else if (k === '--evidence') a.evidence = argv[++i];   // another evidence file (falsification tests)
+    else if (k === '--record') a.record = true;
+    else if (k === '--picks-json') a.picksJson = argv[++i];  // override the DB picks (falsification tests)
     else if (k === '--help' || k === '-h') {
       console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n'));
       process.exit(0);
@@ -93,8 +102,9 @@ const ACCEPT = {
 
 (async () => {
   const args = parseArgs(process.argv);
+  if (args.record && (args.detail || args.picksJson)) die('--record needs a fresh packet-diff run and the real picks');
 
-  // ── evidence file ────────────────────────────────────────────────────────
+  // ── evidence file + its ledger ───────────────────────────────────────────
   const evPath = args.evidence ? path.resolve(args.evidence) : path.join(ROOT, 'audit', 'verification', `${args.parish}.json`);
   if (!fs.existsSync(evPath)) die(`no evidence file ${path.relative(ROOT, evPath)} — create one (it may have no entries)`);
   let ev;
@@ -102,13 +112,64 @@ const ACCEPT = {
   const probs = V.validateEvidence(ev);
   if (probs.length) die(`${path.relative(ROOT, evPath)} is malformed:\n  - ${probs.join('\n  - ')}`);
   const translation = ev.translation || args.parish;
+  const parishId = ev.parish || args.parish;
+
+  // Each entry's source, as transcribed in the repo: its `transcript`
+  // ("<path>.json#<key>") or else its variant's library value. A hand entry
+  // then covers only the rendered texts that appear in that transcription.
+  const strings = (o) => (typeof o === 'string' ? [o] : Array.isArray(o) ? o.flatMap(strings)
+    : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => strings(v)) : []);
+  const readJson = (rel) => {
+    const abs = path.resolve(ROOT, rel);
+    if (!abs.startsWith(ROOT + path.sep) || !fs.existsSync(abs)) die(`transcript file not found: ${rel}`);
+    return JSON.parse(fs.readFileSync(abs, 'utf8'));
+  };
+  for (const e of ev.entries) {
+    let parts = null;
+    if (e.transcript) {
+      parts = (Array.isArray(e.transcript) ? e.transcript : [e.transcript]).flatMap(ref => {
+        const [file, key] = ref.split('#');
+        const v = key.split('.').reduce((o, k) => (o == null ? o : o[k]), readJson(file));
+        if (v == null) die(`transcript ${ref}: no such key`);
+        return strings(v);
+      });
+    } else if (e.variant) {
+      const [k, id] = e.variant.split('/');
+      const lib = readJson(`fixed-texts/variant-library/${k}.json`);
+      const v = (Array.isArray(lib.variants) ? lib.variants : Object.values(lib.variants)).find(x => x.id === id);
+      if (!v) die(`variant ${e.variant} is not in the library`);
+      parts = strings(v.value);
+    }
+    if (parts) Object.defineProperty(e, '_src', { value: V.letters(parts.join(' ')), enumerable: false });
+  }
+
+  const ledgerPath = evPath.replace(/\.json$/, '.ledger.json');
+  let book = { slots: [], hand: {} };
+  if (fs.existsSync(ledgerPath)) {
+    try { book = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch (e) { die(`cannot parse ${ledgerPath}: ${e.message}`); }
+    if (!Array.isArray(book.slots) || typeof book.hand !== 'object') die(`${ledgerPath}: expected { slots: [], hand: {} }`);
+  } else if (!args.record) {
+    console.warn(`note: no ${path.relative(ROOT, ledgerPath)} yet — nothing can show as changed since checked (run with --record)`);
+  }
+
+  // ── the parish's variant picks (a pick change resets its hand entry) ─────
+  let picks = null;
+  if (args.picksJson) picks = JSON.parse(args.picksJson);
+  else if (ev.entries.some(e => e.variant)) {
+    if (!/^[a-z0-9-]+$/.test(parishId)) die(`bad parish id "${parishId}"`);
+    try {
+      const out = execFileSync('sqlite3', ['-readonly', '-json', path.join(ROOT, 'storage', 'oca.db'),
+        `SELECT variant_key, variant_id FROM parish_variant_picks WHERE parish_id = '${parishId}';`], { encoding: 'utf8' });
+      picks = Object.fromEntries((out.trim() ? JSON.parse(out) : []).map(r => [r.variant_key, r.variant_id]));
+    } catch (e) { die(`cannot read parish_variant_picks (${e.message.split('\n')[0]}) — entries name variants, so the run stops`); }
+  }
 
   // ── server ───────────────────────────────────────────────────────────────
   try {
     const h = await fetch(`${args.http}/healthz`);
     if (!h.ok) throw new Error(`HTTP ${h.status}`);
   } catch (e) { die(`cannot reach ${args.http} (${e.message}) — start the server (node server.js) first`); }
-  console.log(`server ${args.http} · parish ${args.parish} · translation ${translation} · year ${args.year} · as of ${args.asOf}`);
+  console.log(`server ${args.http} · parish ${parishId} · translation ${translation} · year ${args.year} · as of ${args.asOf}`);
 
   const cache = new Map();
   async function render(family, date) {
@@ -123,6 +184,10 @@ const ACCEPT = {
     cache.set(k, j);
     return j;
   }
+  const scoped = async (cls, date) => {
+    const j = await render(V.CLASSES[cls].family, date);
+    return j ? V.scopedBlocks(j.blocks, { cls, season: j.season }) : null;
+  };
 
   // ── what the sheets confirmed (choir-packet-diff is the only matcher) ────
   let detail;
@@ -139,6 +204,8 @@ const ACCEPT = {
     fs.unlinkSync(tmp);
   }
   if (detail.translation !== translation) die(`packet detail is for "${detail.translation}", not "${translation}"`);
+  const noHunks = detail.sheets.flatMap(s => s.detail).filter(d => d.verdict === 'verbatim' && !Array.isArray(d.hunks)).length;
+  if (noHunks) console.warn(`WARNING: ${noHunks} verbatim matches carry no word hunks (older packet-diff) — counted as unconfirmed`);
 
   const dates = classDates(args.year);
   const feastSet = new Set(dates['feast-liturgy']);
@@ -157,13 +224,12 @@ const ACCEPT = {
   const sheetRenders = new Map();
   for (const sh of detail.sheets) {
     const cls = ctxClassOf(sh);
-    const fam = V.CLASSES[cls].family;
-    const j = await render(fam, sh.renderDate);
-    if (!j) continue;
-    sheetRenders.set(sh.name, { family: fam, blocks: V.scopedBlocks(j.blocks, { cls, season: j.season }) });
+    const blocks = await scoped(cls, sh.renderDate);
+    if (blocks) sheetRenders.set(sh.name, { cls, family: V.CLASSES[cls].family, date: sh.renderDate, blocks });
   }
-  const ledger = V.buildLedger(detail.sheets, sh => sheetRenders.get(sh.name));
-  if (!ledger.size) die('the sheets confirmed nothing — the matcher or the render changed; no report');
+  const renderOf = (sh) => sheetRenders.get(sh.name);
+  const ledger = V.buildLedger(detail.sheets, renderOf);
+  if (![...ledger.values()].some(v => v.state === 'ok')) die('the sheets confirmed nothing word for word — the matcher or the render changed; no report');
 
   const packetDates = new Map();   // "cls|date" → sheet name
   for (const sh of detail.sheets) {
@@ -171,7 +237,28 @@ const ACCEPT = {
     if (c) packetDates.set(`${c}|${sh.renderDate}`, sh.name);
   }
 
+  // ── recorded slots whose text changed since they were confirmed ──────────
+  const slotRenders = new Map();
+  for (const s of book.slots) {
+    const k = `${s.cls}|${s.date}`;
+    if (!slotRenders.has(k)) slotRenders.set(k, await scoped(s.cls, s.date));
+  }
+  const slotCls = new Map(book.slots.map(s => [`${s.family}|${s.date}`, s.cls]));
+  const changed = V.changedSlots(book.slots, (fam, date) => slotRenders.get(`${slotCls.get(`${fam}|${date}`)}|${date}`));
+  const recheckKeys = new Set(changed.filter(c => c.now).map(c => V.ledgerKey(c.slot.family, c.now)));
+
   // ── every date of the year, per class ────────────────────────────────────
+  const blockNote = (fam, b, state) => {
+    if (state === 'diff') {
+      const l = ledger.get(V.ledgerKey(fam, b));
+      return l?.hunks?.length ? `sheet ${l.sheet}: ${hunkText(l.hunks)}` : `found on ${l?.sheet}, wording not confirmed`;
+    }
+    if (state === 'recheck') {
+      const c = changed.find(x => x.now && V.ledgerKey(x.slot.family, x.now) === V.ledgerKey(fam, b));
+      return c ? `checked against ${c.slot.sheet} (${c.slot.checkedOn}); the text has changed since` : '';
+    }
+    return '';
+  };
   const year = {};
   const dropped = {};
   for (const [cls, ds] of Object.entries(dates)) {
@@ -182,24 +269,46 @@ const ACCEPT = {
       const j = await render(fam, d);
       if (!j) { dropped[cls]++; continue; }
       if (ACCEPT[cls] && !ACCEPT[cls].has(j.serviceType)) { dropped[cls]++; continue; }
-      const blocks = V.scopedBlocks(j.blocks, { cls, season: j.season })
-        .map(b => ({ ...b, state: V.blockState(ledger, fam, b) }));
+      const blocks = V.scopedBlocks(j.blocks, { cls, season: j.season }).map(b => {
+        const state = V.blockState(ledger, fam, b, recheckKeys);
+        return { ...b, state, note: blockNote(fam, b, state) };
+      });
       year[cls].push({ date: d, tone: j.tone, season: j.season, label: j.liturgicalLabel || '', blocks });
     }
     if (!year[cls].length) die(`class ${cls} rendered no dates`);
   }
 
-  // ── stale hand entries fail the run ──────────────────────────────────────
-  const hand = V.handIndex(ev);
-  const stale = [];
-  for (const e of ev.entries) for (const c of e.services) {
-    const found = year[c].some(day => day.blocks.some(b => b.kind === 'fixed' && b.section === e.section));
-    if (!found) stale.push(`${c} / "${e.section}"`);
+  // ── hand entries: coverage, recheck, reset ───────────────────────────────
+  const handSeen = new Map();             // handId → { texts:Set, ids:Map(id → [first,last]) } of covered-ok blocks
+  const handNotes = [];                   // for the "changed since checked" list
+  for (const e of ev.entries) {
+    const id = V.handId(e);
+    const seen = { texts: new Set(), ids: new Map() };
+    let note = null, covers = 0;
+    for (const c of e.services) for (const day of year[c]) for (const b of day.blocks) {
+      const h = V.handCoverage(e, c, b, day.date, book.hand[id], picks);
+      if (!h) continue;
+      covers++;
+      if (h.state === 'ok') {
+        seen.texts.add(b.key);
+        const sk = `${c}|${b.id}`;
+        const sp = seen.ids.get(sk) || [day.date, day.date];
+        seen.ids.set(sk, [sp[0] < day.date ? sp[0] : day.date, sp[1] > day.date ? sp[1] : day.date]);
+      }
+      if (h.state === 'recheck' || h.note.startsWith('reset')) note = note || h.note;
+      if (V.RANK[h.state] < V.RANK[b.state]) { b.state = h.state; b.note = h.note; }
+      else if (h.state !== 'ok' && b.state !== 'ok' && h.note && !b.note) b.note = h.note;
+      (b.hands = b.hands || []).push(e);
+    }
+    handSeen.set(id, { ...seen, covers });
+    if (note) handNotes.push({ section: e.section, services: e.services, note, checkedOn: e.checkedOn, source: e.source });
   }
-  if (stale.length) die(`hand entries match no fixed section in this year's renders (relabelled?):\n  - ${stale.join('\n  - ')}`);
+  const stale = ev.entries.filter(e => !handSeen.get(V.handId(e)).covers)
+    .map(e => `${e.services.join(',')} / "${e.section}"${e.incipit ? ` / "${e.incipit}…"` : ''}`);
+  if (stale.length) die(`hand entries cover no fixed text in this year's renders (relabelled?):\n  - ${stale.join('\n  - ')}`);
 
   // ── rows ─────────────────────────────────────────────────────────────────
-  const model = { parish: args.parish, parishName: ev.parishName || args.parish, asOf: args.asOf, year: args.year, classes: {}, upcoming: [],
+  const model = { parish: parishId, parishName: ev.parishName || parishId, asOf: args.asOf, year: args.year, classes: {}, upcoming: [],
                   sources: { sheets: detail.sheets.length, packets: new Set(detail.sheets.map(s => s.packet)).size,
                              hand: ev.entries.length }, dropped };
   for (const cls of Object.keys(dates)) {
@@ -208,8 +317,11 @@ const ACCEPT = {
     for (const day of days) {
       for (const b of day.blocks) {
         if (b.kind === 'fixed') {
-          const r = fixed.get(b.section) || { texts: new Map(), dates: new Set(), pos: b.pos };
+          const r = fixed.get(b.section) || { texts: new Map(), dates: new Set(), pos: b.pos, hands: new Set(), notes: new Set(), sheet: false };
           r.texts.set(b.key, b.state); r.dates.add(day.date); r.pos = Math.min(r.pos, b.pos);
+          for (const h of b.hands || []) r.hands.add(h);
+          if (b.note && b.state !== 'ok') r.notes.add(b.note);
+          if (ledger.has(V.ledgerKey(V.CLASSES[cls].family, b))) r.sheet = true;
           fixed.set(b.section, r);
         } else if (b.kind === 'tone') {
           const r = tone.get(b.section) || { byTone: new Map(), pos: b.pos };
@@ -229,13 +341,15 @@ const ACCEPT = {
     const n = days.length;
     const fixedRows = [...fixed.entries()]
       .map(([section, r]) => {
-        const h = hand.get(`${cls}|${section}`);
-        const measured = V.aggregate([...r.texts.values()]);
-        const state = h ? V.handState(h) : measured;
+        const hands = [...r.hands];
+        const state = V.aggregate([...r.texts.values()]);
+        const src = [...new Set(hands.map(h => h.source))];
+        if (r.sheet) src.push('Weekly sheets');
         return { section, pos: r.pos, state, occasional: r.dates.size < 0.25 * n, dates: r.dates.size,
-                 source: h ? h.source : (['ok', 'diff', 'part'].includes(measured) ? 'Weekly sheets' : ''),
-                 citation: h ? `${h.citation} (${h.status}, ${h.checkedOn})` : '',
-                 pick: h ? h.status === 'pick' : false };
+                 texts: r.texts.size,
+                 source: src.join(' + '),
+                 citation: [...hands.map(h => `${h.citation} (${h.status}, ${h.checkedOn})`), ...r.notes].join(' · '),
+                 pick: hands.length > 0 && hands.every(h => h.status === 'pick') };
       })
       .sort((a, b) => a.pos - b.pos);
     const toneRows = [...tone.entries()]
@@ -257,7 +371,7 @@ const ACCEPT = {
     const count = (arr) => arr.reduce((m, s) => { m[s] = (m[s] || 0) + 1; return m; }, {});
     const fixedCount = count(fixedRows.filter(r => !r.occasional && r.state !== 'na').map(r => r.state));
     const worst = (states) => {
-      const order = ['none', 'part', 'diff', 'ok'];
+      const order = ['none', 'part', 'recheck', 'diff', 'ok'];
       const m = states.filter(s => s !== 'na');
       return m.length ? m.reduce((a, b) => (order.indexOf(a) < order.indexOf(b) ? a : b)) : 'na';
     };
@@ -280,22 +394,69 @@ const ACCEPT = {
       for (const b of day.blocks) {
         if (b.kind === 'fixed') continue;
         const k = `${b.section}|${b.kind}`;
-        if (!groups.has(k)) groups.set(k, { section: b.section, kind: b.kind, states: [], pos: b.pos });
-        groups.get(k).states.push(b.state);
+        if (!groups.has(k)) groups.set(k, { section: b.section, kind: b.kind, states: [], notes: new Set(), pos: b.pos });
+        const g = groups.get(k);
+        g.states.push(b.state);
+        if (b.note) g.notes.add(b.note);
       }
       const parts = [...groups.values()].map(g => ({ ...g, state: V.aggregate(g.states) }))
         .filter(g => g.state !== 'na').sort((a, b) => a.pos - b.pos);
       model.upcoming.push({ cls, date: day.date, label: day.label, packet: packetDates.has(`${cls}|${day.date}`),
-        parts: parts.map(p => ({ section: p.section, kind: p.kind, state: p.state })) });
+        parts: parts.map(p => ({ section: p.section, kind: p.kind, state: p.state, note: [...p.notes].join(' · ') })) });
     }
   }
   model.upcoming.sort((a, b) => a.date.localeCompare(b.date));
 
-  // Progress: distinct texts confirmed, by the date of the sheet that first confirmed them
+  // ── changed since checked; word differences the sheets show ──────────────
+  const freshState = (fam, b) => ledger.get(V.ledgerKey(fam, b))?.state;
+  model.changes = [
+    ...changed.map(c => ({
+      date: c.slot.date, cls: c.slot.cls, section: c.slot.section, id: c.slot.id,
+      sheet: c.slot.sheet, checkedOn: c.slot.checkedOn,
+      now: !c.now ? 'gone from the render'
+        : freshState(c.slot.family, c.now) === 'ok' ? 'the new text is confirmed on a sheet'
+        : freshState(c.slot.family, c.now) === 'diff' ? 'the sheet shows different words'
+        : 'no sheet confirms the new text',
+      incipit: c.now ? String(c.now.text).slice(0, 70) : '',
+    })),
+    ...handNotes.map(h => ({ date: h.checkedOn, cls: h.services[0], section: h.section, id: '', sheet: h.source,
+                             checkedOn: h.checkedOn, now: h.note, incipit: '' })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  model.wording = [...ledger.values()]
+    .filter(l => l.state === 'diff' && l.hunks?.length && l.vscore >= 0.92)
+    .map(l => ({ sheet: l.sheet, section: l.section, kind: l.kind, hunks: l.hunks, incipit: String(l.text).slice(0, 70) }))
+    .sort((a, b) => a.sheet.localeCompare(b.sheet));
+
+  // Progress: distinct texts confirmed word for word, by the sheet that first did
   const firsts = {};
-  for (const v of ledger.values()) firsts[v.first] = (firsts[v.first] || 0) + 1;
+  for (const v of ledger.values()) if (v.state === 'ok') firsts[v.first] = (firsts[v.first] || 0) + 1;
   let run = 0;
   model.progress = Object.keys(firsts).sort().map(d => [d, (run += firsts[d])]);
+
+  // ── record ───────────────────────────────────────────────────────────────
+  if (args.record) {
+    const fresh = V.confirmedSlots(detail.sheets, renderOf, ledger);
+    const slots = V.mergeSlots(book.slots, fresh);
+    const hand = {};
+    for (const e of ev.entries) {
+      const id = V.handId(e);
+      if (book.hand[id]) { hand[id] = book.hand[id]; continue; }          // never re-attest silently
+      if (!V.COUNTS_AS_CHECKED.has(e.status)) continue;
+      if (V.variantReset(e, picks)) continue;
+      const seen = handSeen.get(id);
+      hand[id] = { recordedOn: args.asOf, texts: [...seen.texts].sort(),
+                   ids: Object.fromEntries([...seen.ids.entries()].sort()) };
+    }
+    const out = {
+      _meta: { description: `Written by scripts/verification-report.js --record. Do not edit. Text hashes (sha256 of the folded letters, 16 hex) of every slot a weekly sheet confirmed word for word, and of every text each hand entry in ${path.basename(evPath)} covered when it was recorded. A slot is (family, render date, block id).` },
+      parish: parishId,
+      slots,
+      hand,
+    };
+    fs.writeFileSync(ledgerPath, JSON.stringify(out, null, 1) + '\n');
+    const added = slots.length - book.slots.length;
+    console.log(`Recorded: ${path.relative(ROOT, ledgerPath)} — ${slots.length} slots (${added >= 0 ? '+' : ''}${added}), ${Object.keys(hand).length} hand entries`);
+  }
 
   // ── outputs ──────────────────────────────────────────────────────────────
   printSummary(model);
@@ -305,18 +466,25 @@ const ACCEPT = {
   if (args.json) { fs.writeFileSync(args.json, JSON.stringify(model, null, 2) + '\n'); console.log(`JSON: ${args.json}`); }
 })().catch(e => { console.error(e.stack || e); process.exit(1); });
 
+function hunkText(hunks) {
+  return hunks.slice(0, 4).map(h => `“${h.sheet.join(' ') || '—'}” where we print “${h.ours.join(' ') || '—'}”`).join('; ') +
+    (hunks.length > 4 ? `; and ${hunks.length - 4} more` : '');
+}
+
 function printSummary(m) {
-  // checked / partly / of total — 'seen, wording unconfirmed' is counted apart
-  const f = (c) => `${c.ok || 0}+${c.part || 0}${c.diff ? `!${c.diff}` : ''}/${Object.values(c).reduce((a, b) => a + b, 0)}`;
+  // checked + partly (! wording unconfirmed, ~ changed since checked) / total
+  const f = (c) => `${c.ok || 0}+${c.part || 0}${c.diff ? `!${c.diff}` : ''}${c.recheck ? `~${c.recheck}` : ''}/${Object.values(c).reduce((a, b) => a + b, 0)}`;
   console.log(`\nsources: ${m.sources.sheets} sheets in ${m.sources.packets} packets · ${m.sources.hand} hand entries`);
-  console.log('figures: checked+partly(!wording unconfirmed)/total');
-  console.log('class                      services packets  fixed      tones      saint/feast dates');
+  console.log('figures: checked+partly(!wording unconfirmed ~changed since checked)/total');
+  console.log('class                      services packets  fixed        tones        saint/feast dates');
   for (const c of Object.values(m.classes)) {
     console.log(`${c.label.padEnd(26)} ${String(c.services).padStart(8)} ${String(c.packets).padStart(7)}  ` +
-      `${f(c.tiles.fixed).padEnd(10)} ${(c.toneRows.length ? f(c.tiles.tones) : '—').padEnd(10)} ${f(c.tiles.dated)}`);
+      `${f(c.tiles.fixed).padEnd(12)} ${(c.toneRows.length ? f(c.tiles.tones) : '—').padEnd(12)} ${f(c.tiles.dated)}`);
   }
   const drop = Object.entries(m.dropped).filter(([, n]) => n);
   if (drop.length) console.log(`dates dropped (rendered as another service type): ${drop.map(([c, n]) => `${c} ${n}`).join(', ')}`);
+  if (m.changes.length) console.log(`\nWARNING (not a gate): ${m.changes.length} checked texts changed since they were checked — see the report`);
+  if (m.wording.length) console.log(`${m.wording.length} texts where a sheet shows different words — listed in the report`);
   console.log('\nnext two weeks:');
   for (const u of m.upcoming) {
     const todo = u.parts.filter(p => p.state !== 'ok');

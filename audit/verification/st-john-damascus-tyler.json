@@ -7,20 +7,22 @@
       "approved": "the choir director signed off the rendered text directly",
       "pick": "a parish variant pick that was NOT compared against a director's source — shown as never checked"
     },
-    "keys": "`services` names the report's service classes (sat-great-vespers, wed-daily-vespers, sun-liturgy, feast-liturgy); `section` is the section label exactly as the API renders it. The report FAILS if a key matches no fixed section in the year's renders, so a relabelled section cannot silently lose its evidence.",
-    "rule": "Every entry cites where it was checked. Never enter a status from memory."
+    "keys": "`services` names the report's service classes (sat-great-vespers, wed-daily-vespers, sun-liturgy, feast-liturgy); `section` is the section label exactly as the API renders it. Optional `incipit` limits an entry to the texts that open with those words (a section can hold texts the source never covered). Optional `variant` (\"<library key>/<variant id>\") ties the entry to a parish pick: when the pick changes the entry is RESET to never checked. The report FAILS if an entry covers no fixed text in the year's renders, so a relabelled section cannot silently lose its evidence. Optional `transcript` (\"<repo path>.json#<key>\", or a list) names the source as transcribed in the repo; with it, or with a `variant`, an entry covers only the rendered texts that appear in that transcription — so one section can be credited to the standing choir book on some Sundays and to a seasonal set on others.",
+    "rule": "Every entry cites where it was checked. Never enter a status from memory.",
+    "ledger": "`npm run report:verification -- --record` writes <parish>.ledger.json beside this file: the text hash of every slot the sheets confirmed word for word, and of every text each entry here covered. Do not edit it by hand. A text that later changes is flagged 'changed since checked' — never a gate. To re-attest an entry after checking the new text against its source, set a new checkedOn and run --record again."
   },
   "parish": "st-john-damascus-tyler",
   "parishName": "St John of Damascus, Tyler",
   "translation": "st-john-damascus-tyler",
   "entries": [
     {
-      "services": ["sun-liturgy", "feast-liturgy"],
+      "services": ["sun-liturgy"],
       "section": "First Antiphon",
       "status": "abridged",
       "source": "Choir book",
-      "citation": "Parish choir book 'Fixed sections Liturgy' (Krasnostovsky, tr. +Dmitri Royster), transcribed into the dmitri-royster layer 2026-08-07. The parish confirmed 2026-08-08 that the abridged form is what they sing (dmitri-royster manifest, _transcription.antiphonSource).",
-      "checkedOn": "2026-08-07"
+      "citation": "Parish choir book 'Fixed sections Liturgy' (Liturgy #1) (Krasnostovsky, tr. +Dmitri Royster), transcribed into the dmitri-royster layer 2026-08-07. The parish confirmed 2026-08-08 that the abridged form is what they sing (dmitri-royster manifest, _transcription.antiphonSource).",
+      "checkedOn": "2026-08-07",
+      "transcript": "fixed-texts/translations/dmitri-royster/liturgy-fixed.json#typical-antiphon-1"
     },
     {
       "services": ["sun-liturgy", "feast-liturgy"],
@@ -28,7 +30,8 @@
       "status": "abridged",
       "source": "Choir book",
       "citation": "Parish choir book 'Fixed sections Liturgy': Second Antiphon (Krasnostovsky) and 'Only-Begotten Son' (D. Soloviev), tr. +Dmitri Royster; transcribed 2026-08-07, abridged form confirmed 2026-08-08.",
-      "checkedOn": "2026-08-07"
+      "checkedOn": "2026-08-07",
+      "transcript": ["fixed-texts/translations/dmitri-royster/liturgy-fixed.json#typical-antiphon-2", "fixed-texts/translations/dmitri-royster/liturgy-fixed.json#only-begotten-son"]
     },
     {
       "services": ["sun-liturgy"],
@@ -36,7 +39,8 @@
       "status": "checked",
       "source": "Choir book",
       "citation": "Parish choir book 'Fixed sections Liturgy': the Beatitudes (Zboinka), tr. +Dmitri Royster; transcribed 2026-08-07. Covers the Beatitude verses only; the troparia between them are reader-led and outside this report.",
-      "checkedOn": "2026-08-07"
+      "checkedOn": "2026-08-07",
+      "transcript": "fixed-texts/translations/dmitri-royster/liturgy-fixed.json#beatitudes"
     },
     {
       "services": ["sun-liturgy", "feast-liturgy"],
@@ -44,7 +48,8 @@
       "status": "checked",
       "source": "Choir book pp.9-10",
       "citation": "Parish choir book 'Fixed sections Liturgy' pp.9-10, 'Cherubim Hymn - 1' (Bortniansky), tr. +Dmitri Royster; variant pick cherubic-hymn/royster-bortniansky, transcribed 2026-08-07.",
-      "checkedOn": "2026-08-07"
+      "checkedOn": "2026-08-07",
+      "variant": "cherubic-hymn/royster-bortniansky"
     },
     {
       "services": ["sun-liturgy", "feast-liturgy"],
@@ -52,7 +57,8 @@
       "status": "checked",
       "source": "Choir book",
       "citation": "Parish choir book 'Fixed sections Liturgy', the Creed (Akathist melody), tr. +Dmitri Royster; transcribed 2026-08-07.",
-      "checkedOn": "2026-08-07"
+      "checkedOn": "2026-08-07",
+      "transcript": "fixed-texts/translations/dmitri-royster/liturgy-fixed.json#creed"
     },
     {
       "services": ["sun-liturgy", "feast-liturgy"],
@@ -60,7 +66,8 @@
       "status": "checked",
       "source": "Choir book p.15",
       "citation": "Parish choir book 'Fixed sections Liturgy' p.15 (typed page); variant pick pre-communion-prayer/royster, transcribed 2026-08-07. This is the 'I believe, O Lord' prayer, which renders in the Communion Prayer section.",
-      "checkedOn": "2026-08-07"
+      "checkedOn": "2026-08-07",
+      "variant": "pre-communion-prayer/royster"
     },
     {
       "services": ["sun-liturgy"],
@@ -68,7 +75,9 @@
       "status": "checked",
       "source": "Packet 09.27.26",
       "citation": "Divine Liturgy packet 09.27.26, 'Steadfast Protectress — Kontakion Tone 6' (Russian Imperial Court Chant); variant pick kontakion-theotokion/steadfast-protectress-as-sung, chosen by the parish 2026-09-24. Covers the Sunday 'Now and ever' kontakion only.",
-      "checkedOn": "2026-09-24"
+      "checkedOn": "2026-09-24",
+      "incipit": "Steadfast Protectress",
+      "variant": "kontakion-theotokion/steadfast-protectress-as-sung"
     },
     {
       "services": ["sun-liturgy", "feast-liturgy"],
@@ -76,7 +85,8 @@
       "status": "pick",
       "source": "Parish pick",
       "citation": "Variant pick trisagion/english-slavonic-greek, recorded by admin 2026-06-19 as 'St. John of Damascus (Tyler) trilingual practice'. Not compared with a choir sheet.",
-      "checkedOn": "2026-06-19"
+      "checkedOn": "2026-06-19",
+      "variant": "trisagion/english-slavonic-greek"
     },
     {
       "services": ["sat-great-vespers"],
@@ -84,7 +94,80 @@
       "status": "pick",
       "source": "Parish pick",
       "citation": "Variant pick blessed-is-the-man/htm-boston, seeded 2026-06-19 from the HTM Boston Psalter. Not compared with a choir sheet.",
-      "checkedOn": "2026-06-19"
+      "checkedOn": "2026-06-19",
+      "variant": "blessed-is-the-man/htm-boston"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "First Antiphon",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Psalm 102 as the setting runs it, no refrain.",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Second Antiphon",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Psalm 145 without \"Blessed is he who hath the God of Jacob\" (bars 28-70 skipped).",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Third Antiphon",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Beatitudes, tr. +Dmitri (Royster).",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Entrance Hymn",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Eisodikon, Serbian, Tone 4.",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Trisagion",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Holy God, Beljaeff.",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Cherubic Hymn",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Cherubic Hymn as sung, tr. +Dmitri (Royster).",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Anaphora",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). Anaphora responses, tr. +Dmitri (Royster).",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
+    },
+    {
+      "services": ["sun-liturgy", "feast-liturgy"],
+      "section": "Hymn to the Theotokos",
+      "status": "checked",
+      "source": "Liturgy #2 set",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). It Is Truly Meet, Zakkak (\"Thee version\").",
+      "checkedOn": "2026-11-26",
+      "transcript": "fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json#liturgy"
     }
   ]
 }

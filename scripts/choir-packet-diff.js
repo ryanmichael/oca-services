@@ -140,6 +140,8 @@ const FOLD = [
 const fold = (s) => letters(FOLD.reduce((a, [re, to]) => a.replace(re, to),
   String(s || '').toLowerCase().replace(/[^a-z' ]+/g, ' ')));
 
+const { wordHunks } = require('./lib/word-hunks');   // reported per match; see that file
+
 function trigrams(s) {
   const t = new Set();
   for (let i = 0; i + 3 <= s.length; i++) t.add(s.slice(i, i + 3));
@@ -325,9 +327,10 @@ function scoreAgainst(pieces, hymns, otherHymns = []) {
       positions.push(own.idx);
       const v = dice(letters(p.text), letters(own.block.text));
       if (v >= VERBATIM_MIN) verbatim++;
+      const wd = wordHunks(p.text, own.block.text);
       detail.push({ marker: p.marker, verdict: v >= VERBATIM_MIN ? 'verbatim' : 'located',
                     score: +own.score.toFixed(2), vscore: +v.toFixed(2), sha: EXCLUSIONS.shaOf(p.text),
-                    matched: own.block.id, head: p.text.slice(0, 60) });
+                    matched: own.block.id, head: p.text.slice(0, 60), hunks: wd.hunks, words: wd.words });
       continue;
     }
     const other = bestMatch(p, otherHymns);
@@ -602,7 +605,8 @@ function scoreAgainst(pieces, hymns, otherHymns = []) {
         shift: r.shift, renderDate: shiftDate(r.date, r.shift),
         pieces: r.pieces, own: r.own, located: r.located, verbatim: r.verbatim,
         detail: (r.detail || []).map(d => ({ marker: d.marker, verdict: d.verdict, matched: d.matched,
-                                              score: d.score, vscore: d.vscore, sha: d.sha })),
+                                              score: d.score, vscore: d.vscore, sha: d.sha,
+                                              hunks: d.hunks, words: d.words })),
       })),
     };
     fs.writeFileSync(args.detailJson, JSON.stringify(out, null, 2) + '\n');

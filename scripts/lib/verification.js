@@ -9,34 +9,44 @@
  * the RENDER's side, so a part no sheet ever carries shows up as unchecked
  * instead of being invisible.
  *
- * WHAT COUNTS AS CHECKED. Exactly two kinds of evidence, nothing inferred:
- *   1. a block that choir-packet-diff matched on a weekly sheet (its own
- *      calibrated matcher: located ≥ 0.55, verbatim ≥ 0.92) — there is no
- *      second matcher here to drift from that one;
+ * WHAT COUNTS AS CHECKED. Two kinds of evidence, nothing inferred:
+ *   1. a block choir-packet-diff matched on a weekly sheet at its verbatim
+ *      threshold (letter dice ≥ 0.92) AND with no word differing
+ *      (scripts/lib/word-hunks.js). Dice alone let "hast"/"has" through: of 111
+ *      verbatim matches on 2026-12-11 only 80 were word-for-word;
  *   2. a hand entry in audit/verification/<parish>.json citing a source the
  *      packets never carry (the parish choir book).
  *
  * HOW A CHECK CARRIES TO OTHER DATES. Evidence is keyed by the block's TEXT
  * (sha of folded letters) within (service family, section, kind). The same
  * resurrection sticheron on every Tone 4 Saturday is one check; the same text
- * in a DIFFERENT section is not. An edited text gets a new key and is
- * unchecked again until a sheet confirms it.
+ * in a DIFFERENT section is not.
+ *
+ * WHAT IS REMEMBERED (step 2). audit/verification/<parish>.ledger.json, written
+ * only by `--record`, holds the hash each confirmed SLOT had when it was
+ * confirmed — a slot is (family, render date, block id), i.e. a structure
+ * position, not a label. When the text at a recorded slot later changes and no
+ * sheet confirms the new text, it is "changed since checked": flagged, never
+ * silently dropped to "never checked", and never a gate. Hand entries get the
+ * same treatment against the hashes recorded for them, and a hand entry tied
+ * to a variant pick is RESET when the parish's pick changes.
  *
  * Pure: no fs, no network. Tested by test/verification.test.js.
  */
 
 const crypto = require('crypto');
 
-const STATES = ['ok', 'diff', 'part', 'none', 'na'];
+const STATES = ['ok', 'diff', 'recheck', 'part', 'none', 'na'];
 const STATE_LABEL = {
-  // 'diff' is choir-packet-diff's "located, not verbatim": the text was found on
-  // the sheet but its letters agree only 0.55–0.92. That is OCR noise on music
-  // pages as often as a real wording change (the hand-confirmed Steadfast
-  // Protectress scores 0.63–0.73 weekly), so it is NOT called a defect — it is
-  // the one state that asks for a person to read the sheet.
-  ok: 'Checked', diff: 'Seen, wording unconfirmed', part: 'Partly checked',
-  none: 'Never checked', na: 'Not measured',
+  // 'diff': choir-packet-diff found the text on the sheet but could not confirm
+  // it word for word — real wording ("hast"/"has") as often as OCR noise on
+  // music pages (the hand-confirmed Steadfast Protectress scores 0.63–0.73
+  // weekly). Not called a defect; it asks a person to read the sheet.
+  ok: 'Checked', diff: 'Seen, wording unconfirmed', recheck: 'Changed since checked',
+  part: 'Partly checked', none: 'Never checked', na: 'Not measured',
 };
+// Best evidence first. A fresh sheet match outranks a stale record.
+const RANK = { ok: 0, diff: 1, recheck: 2, none: 3, na: 4 };
 const COUNTS_AS_CHECKED = new Set(['checked', 'abridged', 'approved']);
 const HAND_STATUSES = new Set([...COUNTS_AS_CHECKED, 'pick']);
 
@@ -52,7 +62,8 @@ const KINDS = ['fixed', 'tone', 'saint', 'season', 'feast'];
 // never appear on a choir sheet. Both are stated on the report, not hidden.
 const LITANY = /Litan/;
 const SEASONAL = new Set(['preLenten', 'greatLent', 'holyWeek', 'brightWeek', 'pentecostarion']);
-const LIT_PROPER_SECTIONS = new Set(['Troparia', 'Kontakia', 'Prokeimenon', 'Alleluia', 'Communion Hymn', 'Third Antiphon']);
+const LIT_PROPER_SECTIONS = new Set(['Troparia', 'Kontakia', 'Prokeimenon', 'Alleluia', 'Communion Hymn',
+                                     'Third Antiphon', 'Dismissal Troparia']);
 const KONTAKION_THEOTOKION = /^(Steadfast Protectress|O Protection of Christians|O Protectress of Christians)/i;
 
 const letters = (s) => String(s || '').toLowerCase().replace(/[^a-z]+/g, '');
@@ -88,11 +99,19 @@ function classify(b, ctx) {
     }
   }
   const s = b.section, id = b.id || '', rub = ctx.rubric || '';
+  // A Great Feast sings its own antiphons (Nativity: "I will give thanks unto
+  // Thee"), its own entrance hymn and its megalynarion in place of "It Is
+  // Truly Meet"; only "Only-begotten Son" stays from the ordinary.
+  if (ctx.cls === 'feast-liturgy' && id !== 'only-begotten-son' &&
+      /^((First|Second|Third) Antiphon|Entrance Hymn|Hymn to the Theotokos)$/.test(s)) return 'feast';
   if (!LIT_PROPER_SECTIONS.has(s)) return 'fixed';
   if (s === 'Third Antiphon' && /^beat-(open|v\d)/.test(id)) return 'fixed';
   if (s === 'Kontakia' && KONTAKION_THEOTOKION.test(String(b.text || '').trim())) return 'fixed';
   if ((s === 'Troparia' || s === 'Kontakia') && /Patron of the Temple/i.test(rub)) return 'fixed';
   if (ctx.cls === 'feast-liturgy') return 'feast';
+  // The Paschal-season troparia/kontakia sung at the dismissal (Thomas Sunday's
+  // "From the sealed tomb") are the season's, not part of the ordinary.
+  if (s === 'Dismissal Troparia') return seasonal ? 'season' : 'saint';
   if (s === 'Troparia' || s === 'Kontakia') {
     if (/of the Resurrection/i.test(rub)) return 'tone';
     return seasonal || /Pascha/i.test(rub) ? 'season' : 'saint';
@@ -123,61 +142,199 @@ function scopedBlocks(blocks, ctx) {
   return out;
 }
 
-/** ok > diff — the best evidence a text has ever had. */
-const better = (a, b) => (!a ? b : !b ? a : (a === 'ok' || b === 'ok') ? 'ok' : 'diff');
+const ledgerKey = (family, b) => `${family}|${b.section}|${b.kind}|${b.key}`;
+const minDate = (a, b) => (!a ? b : a < b ? a : b);
+const best = (...states) => states.filter(Boolean).sort((a, b) => RANK[a] - RANK[b])[0];
+
+/**
+ * What one detail row of choir-packet-diff proves about the block it matched.
+ * Verbatim with no word hunks → ok. Anything else located → diff. A verbatim
+ * row WITHOUT a hunks array (an older packet-diff) proves nothing word-level,
+ * so it is diff, not ok — fail toward unchecked.
+ */
+function verdictOf(d) {
+  if (d.verdict === 'verbatim') return Array.isArray(d.hunks) && d.hunks.length === 0 ? 'ok' : 'diff';
+  if (d.verdict === 'located') return 'diff';
+  return null;
+}
 
 /**
  * The ledger: what the sheets confirmed, keyed by (family, section, kind, text).
  * `sheets` is choir-packet-diff's --detail-json `sheets`; `renderOf(sheet)`
- * returns the in-scope blocks of the render that sheet was aligned to.
+ * returns { family, blocks } — the in-scope blocks of the render that sheet
+ * was aligned to. Each entry keeps the evidence behind its state: the sheet,
+ * and for a word-level difference the differing words.
  */
 function buildLedger(sheets, renderOf) {
   const ledger = new Map();
   for (const sh of sheets) {
-    const verdict = new Map();
+    const byId = new Map();
     for (const d of sh.detail || []) {
-      if (!d.matched) continue;
-      if (d.verdict === 'verbatim') verdict.set(d.matched, 'ok');
-      else if (d.verdict === 'located' && verdict.get(d.matched) !== 'ok') verdict.set(d.matched, 'diff');
+      const v = d.matched && verdictOf(d);
+      if (!v) continue;
+      const prev = byId.get(d.matched);
+      if (!prev || RANK[v] < RANK[prev.state] || (v === prev.state && (d.vscore || 0) > (prev.vscore || 0)))
+        byId.set(d.matched, { state: v, vscore: d.vscore || 0, hunks: d.hunks || [] });
     }
     const r = renderOf(sh);
     if (!r) continue;
     for (const b of r.blocks) {
-      const v = verdict.get(b.id);
-      if (!v) continue;
+      const ev = byId.get(b.id);
+      if (!ev) continue;
       const k = ledgerKey(r.family, b);
-      ledger.set(k, { state: better(ledger.get(k)?.state, v), first: minDate(ledger.get(k)?.first, sh.date) });
+      const cur = ledger.get(k);
+      const first = minDate(cur?.first, sh.date);
+      if (!cur || RANK[ev.state] < RANK[cur.state] || (ev.state === cur.state && ev.vscore > cur.vscore)) {
+        ledger.set(k, { state: ev.state, first, sheet: sh.name, vscore: ev.vscore, hunks: ev.state === 'ok' ? [] : ev.hunks,
+                        section: b.section, kind: b.kind, text: b.text });
+      } else {
+        cur.first = first;
+      }
     }
   }
   return ledger;
 }
-const ledgerKey = (family, b) => `${family}|${b.section}|${b.kind}|${b.key}`;
-const minDate = (a, b) => (!a ? b : a < b ? a : b);
 
-/** One block's state from the ledger. Unscorable blocks are 'na', never 'none'. */
-function blockState(ledger, family, b) {
+/** One block's state: fresh sheet evidence, else a stale record, else none / na. */
+function blockState(ledger, family, b, recheckKeys) {
   const hit = ledger.get(ledgerKey(family, b));
   if (hit) return hit.state;
+  if (recheckKeys && recheckKeys.has(ledgerKey(family, b))) return 'recheck';
   return b.scorable ? 'none' : 'na';
 }
 
 /**
- * Many states → one. All checked → ok; all seen but some in other words →
- * diff; any seen → part; nothing measurable → na.
+ * Many states → one. All checked → ok. Any text changed since checked →
+ * recheck, whatever else is there: it is the one warning the report exists
+ * to surface, and averaging it into "partly" hid it (falsified 2026-12-11).
+ * All seen but some unconfirmed → diff; any seen → part; else none.
  */
 function aggregate(states) {
   const m = states.filter(s => s !== 'na');
   if (!m.length) return 'na';
   if (m.every(s => s === 'ok')) return 'ok';
+  if (m.includes('recheck')) return 'recheck';
   if (m.every(s => s === 'ok' || s === 'diff')) return 'diff';
-  if (m.some(s => s === 'ok' || s === 'diff' || s === 'part')) return 'part';
+  if (m.some(s => s !== 'none')) return 'part';
   return 'none';
+}
+
+// ── the recorded slots (step 2) ───────────────────────────────────────────
+
+const slotId = (s) => `${s.family}|${s.date}|${s.id}`;
+
+/**
+ * Slots this run confirmed word for word, from the sheets.
+ * renderOf(sheet) → { family, cls, date, blocks }.
+ */
+function confirmedSlots(sheets, renderOf, ledger) {
+  const out = [];
+  for (const sh of sheets) {
+    const r = renderOf(sh);
+    if (!r) continue;
+    const ids = new Set((sh.detail || []).filter(d => d.matched && verdictOf(d) === 'ok').map(d => d.matched));
+    for (const b of r.blocks) {
+      if (!ids.has(b.id) || ledger.get(ledgerKey(r.family, b))?.state !== 'ok') continue;
+      out.push({ family: r.family, cls: r.cls, date: r.date, id: b.id, section: b.section, kind: b.kind,
+                 hash: b.key, sheet: sh.name, checkedOn: sh.date });
+    }
+  }
+  return out;
+}
+
+/**
+ * Merge this run's confirmations into the recorded slots. Append-only in
+ * spirit: a slot NOT confirmed this run keeps its old record (a sheet that
+ * stops matching is exactly what the record is for). A slot confirmed with a
+ * new text takes the new hash.
+ */
+function mergeSlots(recorded, fresh) {
+  const m = new Map((recorded || []).map(s => [slotId(s), s]));
+  for (const s of fresh) {
+    const old = m.get(slotId(s));
+    if (!old || old.hash !== s.hash) m.set(slotId(s), s);
+  }
+  return [...m.values()].sort((a, b) => slotId(a).localeCompare(slotId(b)));
+}
+
+/**
+ * Recorded slots whose text has changed in the current render.
+ * blocksAt(family, date) → in-scope blocks of that render (or null).
+ * Returns [{ slot, now: block | null }] — now null when the slot is gone.
+ */
+function changedSlots(recorded, blocksAt) {
+  const out = [];
+  for (const s of recorded || []) {
+    const blocks = blocksAt(s.family, s.date);
+    if (!blocks) continue;                             // render failed: say nothing, not "changed"
+    const now = blocks.find(b => b.id === s.id) || null;
+    if (!now || now.key !== s.hash) out.push({ slot: s, now });
+  }
+  return out;
+}
+
+// ── hand entries ──────────────────────────────────────────────────────────
+
+/** Stable identity of a hand entry; re-attesting (a new checkedOn) makes a new one. */
+const handId = (e) => `${e.section}|${e.incipit || ''}|${e.checkedOn}`;
+
+/**
+ * Did the parish change the variant pick a hand entry was checked as?
+ * picks: { variantKey: variantId } — the parish's current picks.
+ */
+function variantReset(e, picks) {
+  if (!e.variant) return null;
+  const [k, id] = e.variant.split('/');
+  const now = picks ? picks[k] : undefined;
+  return now === id ? null : `reset: checked as ${e.variant}; the parish pick is now ${k}/${now || '(base text)'}`;
+}
+
+/**
+ * What hand entry `e` says about block `b` of class `cls`, or null if the
+ * entry does not speak for it.
+ *
+ * `e._src` (set by the report from the entry's `transcript` or `variant`) is
+ * the letters of the source as transcribed in the repo. With it, the entry
+ * covers a block only if the block's text appears IN that transcription — so a
+ * section whose texts change with the season (Tyler's "Liturgy #2" from 11-29)
+ * is credited only for the texts the cited source holds. Found 2026-12-11:
+ * without it, recording the First Antiphon entry attested 38 texts, festal and
+ * Liturgy #2 antiphons included, that the choir book never had. Texts under 16
+ * letters ("Amen.") never count as contained: any long source "holds" them.
+ *
+ * `recorded` ({ texts: [hash], ids: { "cls|blockId": [firstDate, lastDate] },
+ * recordedOn }) is what --record saw this entry cover. It turns an edit into
+ * "changed since checked" instead of silently "never checked":
+ *   - contained, but a hash not recorded → the transcription itself was edited;
+ *   - NOT contained, at a block id the entry covered on dates spanning this
+ *     one → something else in the cascade overrode a checked text.
+ * A changed variant pick resets the entry for every text in its section.
+ */
+const MIN_CONTAINED = 16;
+function handCoverage(e, cls, b, date, recorded, picks) {
+  if (b.kind !== 'fixed' || e.section !== b.section || !e.services.includes(cls)) return null;
+  const t = letters(b.text);
+  if (e.incipit && !t.startsWith(letters(e.incipit))) return null;
+  const reset = variantReset(e, picks);
+  if (reset) return { state: 'none', note: reset };
+  const contained = e._src === undefined || (t.length >= MIN_CONTAINED && e._src.includes(t));
+  if (contained) {
+    if (!COUNTS_AS_CHECKED.has(e.status)) return { state: 'none', note: 'parish pick, not compared with a source' };
+    if (recorded && !recorded.texts.includes(b.key))
+      return { state: 'recheck', note: `the text differs from what was recorded ${recorded.recordedOn} (checked ${e.checkedOn})` };
+    return { state: 'ok', note: '' };
+  }
+  const span = recorded?.ids?.[`${cls}|${b.id}`];
+  if (span && COUNTS_AS_CHECKED.has(e.status) && date >= span[0] && date <= span[1])
+    return { state: 'recheck', note: `no longer the text of ${e.source} (checked ${e.checkedOn}, recorded ${recorded.recordedOn})` };
+  return null;
 }
 
 /** Validate the hand-evidence file; returns a list of problems (empty = ok). */
 function validateEvidence(ev) {
   const p = [];
   if (!ev || !Array.isArray(ev.entries)) return ['`entries` must be an array'];
+  const ids = new Set();
   ev.entries.forEach((e, i) => {
     const at = `entries[${i}] (${e.section || '?'})`;
     if (!Array.isArray(e.services) || !e.services.length) p.push(`${at}: services must be a non-empty array`);
@@ -186,20 +343,27 @@ function validateEvidence(ev) {
     if (!HAND_STATUSES.has(e.status)) p.push(`${at}: status "${e.status}" is not one of ${[...HAND_STATUSES].join(', ')}`);
     if (!e.citation || String(e.citation).length < 20) p.push(`${at}: a citation is required`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.checkedOn || '')) p.push(`${at}: checkedOn must be YYYY-MM-DD`);
+    if (e.incipit !== undefined && (typeof e.incipit !== 'string' || letters(e.incipit).length < 8))
+      p.push(`${at}: incipit must be the text's opening words (8+ letters)`);
+    if (e.variant !== undefined && !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(e.variant))
+      p.push(`${at}: variant must be "<library key>/<variant id>"`);
+    if (e.status === 'pick' && !e.variant) p.push(`${at}: a "pick" entry must name its variant`);
+    if (e.transcript !== undefined) {
+      const refs = Array.isArray(e.transcript) ? e.transcript : [e.transcript];
+      if (!refs.length || !refs.every(r => typeof r === 'string' && /^[\w./-]+\.json#[\w.-]+$/.test(r) && !r.includes('..')))
+        p.push(`${at}: transcript must be "<repo path>.json#<key>" (or a list of them)`);
+    }
+    const id = handId(e);
+    if (ids.has(id)) p.push(`${at}: duplicate entry (same section, incipit and checkedOn)`);
+    ids.add(id);
   });
   return p;
 }
 
-/** Hand entries as a map "cls|section" → entry. */
-function handIndex(ev) {
-  const m = new Map();
-  for (const e of ev.entries || []) for (const c of e.services) m.set(`${c}|${e.section}`, e);
-  return m;
-}
-const handState = (e) => (COUNTS_AS_CHECKED.has(e.status) ? 'ok' : 'none');
-
 module.exports = {
-  STATES, STATE_LABEL, CLASSES, KINDS, COUNTS_AS_CHECKED,
-  letters, textKey, inScope, scorable, classify, scopedBlocks,
-  buildLedger, ledgerKey, blockState, aggregate, validateEvidence, handIndex, handState,
+  STATES, STATE_LABEL, RANK, CLASSES, KINDS, COUNTS_AS_CHECKED,
+  letters, textKey, inScope, scorable, classify, scopedBlocks, verdictOf,
+  buildLedger, ledgerKey, blockState, aggregate, best,
+  slotId, confirmedSlots, mergeSlots, changedSlots,
+  handId, handCoverage, variantReset, validateEvidence,
 };

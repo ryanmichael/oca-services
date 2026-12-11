@@ -6,8 +6,9 @@
  *
  * Marks encode state by how FULL they are, so nothing depends on colour:
  *   ■ checked · ▨ partly checked · □ never checked · — not measured
- * and the one cinnabar mark, ■ seen on the sheet but wording unconfirmed —
- * the state that needs a person to read the sheet before the service.
+ * and two cinnabar marks, the states that need a person before the service:
+ *   ■ seen on the sheet but wording unconfirmed
+ *   ▨ changed since checked (a recorded text is no longer the one checked)
  *
  * Every string that came from a render or an evidence file is escaped.
  */
@@ -23,9 +24,9 @@ const mark = (s, tip) =>
   `<span class="m m-${s}" tabindex="0" data-tip="${esc(tip || STATE_LABEL[s])}" aria-label="${esc(tip || STATE_LABEL[s])}"></span>`;
 
 function segbar(counts, total, wide) {
-  const segs = ['ok', 'diff', 'part'].filter(k => counts[k])
+  const segs = ['ok', 'diff', 'recheck', 'part'].filter(k => counts[k])
     .map(k => `<i class="s s-${k}" style="flex:${counts[k]}" tabindex="0" data-tip="${counts[k]} ${STATE_LABEL[k].toLowerCase()}"></i>`).join('');
-  const rest = total - ['ok', 'diff', 'part'].reduce((a, k) => a + (counts[k] || 0), 0);
+  const rest = total - ['ok', 'diff', 'recheck', 'part'].reduce((a, k) => a + (counts[k] || 0), 0);
   const track = rest > 0 ? `<i class="s s-none" style="flex:${rest}"></i>` : '';
   return `<span class="bar${wide ? ' wide' : ''}" role="img" aria-label="${counts.ok || 0} of ${total} checked">${segs}${track}</span>`;
 }
@@ -70,7 +71,8 @@ function fixedTable(title, classes) {
       const r = cell.get(`${sec}|${c.id}`);
       if (!r) return `<td class="c">${mark('na', `${sec}: not in this service`)}</td>`;
       src = src || r.source; cit = cit || r.citation;
-      const label = r.pick ? 'Parish pick, not compared with a sheet' : STATE_LABEL[r.state];
+      const label = r.pick ? 'Parish pick, not compared with a sheet' : STATE_LABEL[r.state] +
+        (r.state === 'recheck' || /reset/.test(r.citation) ? ` — ${r.citation.split(' · ').filter(x => !/\(checked|\(abridged|\(pick/.test(x)).join('; ')}` : '');
       return `<td class="c">${mark(r.state, `${sec}: ${label}`)}</td>`;
     }).join('');
     const chip = src ? `<span class="chip" tabindex="0" data-tip="${esc(cit || src)}">${esc(src)}</span>` : '';
@@ -119,10 +121,10 @@ function renderHtml(m) {
 <style>${CSS}</style></head><body><main>`);
   P.push(`<p class="eyebrow">Verification completeness</p><h1>${esc(m.parishName || m.parish)}</h1>`);
   P.push(`<p class="sub">As of ${esc(asOf)} · ${m.sources.sheets} dated sheets from ${m.sources.packets} choir emails · ${m.sources.hand} hand-entered sources</p>`);
-  P.push('<div class="legend">' + ['ok', 'diff', 'part', 'none', 'na'].map(s => `<span>${mark(s)} ${STATE_LABEL[s]}</span>`).join('') + '</div>');
+  P.push('<div class="legend">' + ['ok', 'diff', 'recheck', 'part', 'none', 'na'].map(s => `<span>${mark(s)} ${STATE_LABEL[s]}</span>`).join('') + '</div>');
 
   // 1. the next two weeks
-  P.push('<h2>The next two weeks</h2><p class="lede">Changing parts no sheet has confirmed word for word. Cinnabar marks a text found on the sheet whose wording the matcher could not confirm; read those against the sheet first.</p>');
+  P.push('<h2>The next two weeks</h2><p class="lede">Changing parts no sheet has confirmed word for word. Cinnabar marks a text whose wording differs from the sheet or that changed after it was checked; read those against the sheet first. Hover a mark for the words.</p>');
   if (!m.upcoming.length) P.push('<p class="clear">No services in the window.</p>');
   else {
     P.push('<table class="up"><thead><tr><th>Date</th><th>Service</th><th>Changing parts checked</th><th>Read before the service</th></tr></thead><tbody>');
@@ -131,13 +133,26 @@ function renderHtml(m) {
       const c = {}; u.parts.forEach(p => { c[p.state] = (c[p.state] || 0) + 1; });
       const todo = u.parts.filter(p => p.state !== 'ok');
       const list = todo.length
-        ? `<ul class="todo">${todo.map(p => `<li>${mark(p.state, `${p.section} (${KIND_LABEL[p.kind] || p.kind}): ${STATE_LABEL[p.state]}`)} ${esc(p.section)} <span class="k">${KIND_TAG[p.kind]}</span></li>`).join('')}</ul>`
+        ? `<ul class="todo">${todo.map(p => `<li>${mark(p.state, `${p.section} (${KIND_LABEL[p.kind] || p.kind}): ${STATE_LABEL[p.state]}${p.note ? ` — ${p.note}` : ''}`)} ${esc(p.section)} <span class="k">${KIND_TAG[p.kind]}</span></li>`).join('')}</ul>`
         : '<span class="clear">Nothing outstanding</span>';
       const name = CLASSES[u.cls].short + (u.cls === 'feast-liturgy' && u.label ? ` · ${u.label}` : '');
       P.push(`<tr${u.date <= weekEnd ? ' class="next"' : ''}><td><span class="day">${fmtDate(u.date, { weekday: 'short' })}</span>` +
         `<span class="date">${fmtDate(u.date, { month: 'short', day: 'numeric' })}</span></td>` +
         `<td><span class="svc">${esc(name)}</span><span class="pk${u.packet ? ' yes' : ''}">${u.packet ? 'packet received' : 'no packet yet'}</span></td>` +
         `<td>${meter(c, u.parts.length, '')}</td><td>${list}</td></tr>`);
+    }
+    P.push('</tbody></table>');
+  }
+
+  // 1b. changed since checked — a warning, never a gate
+  P.push('<h2>Changed since checked</h2><p class="lede">Texts recorded as checked whose words have since changed in our render. Not an error by itself — read the new text against its source.</p>');
+  if (!(m.changes || []).length) P.push('<p class="clear">Nothing has changed since it was checked.</p>');
+  else {
+    P.push('<table><thead><tr><th>Checked</th><th>Service</th><th>Section</th><th>Against</th><th>Now</th></tr></thead><tbody>');
+    for (const c of m.changes) {
+      P.push(`<tr><td>${mark('recheck')} ${esc(fmtDate(c.date, { month: 'short', day: 'numeric' }))}</td><td>${esc(CLASSES[c.cls]?.short || '')}</td>` +
+        `<td>${esc(c.section)}</td><td><span class="unit">${esc(c.sheet)}</span></td><td>${esc(c.now)}` +
+        `${c.incipit ? `<span class="inc">“${esc(c.incipit)}…”</span>` : ''}</td></tr>`);
     }
     P.push('</tbody></table>');
   }
@@ -167,6 +182,22 @@ function renderHtml(m) {
     });
   }
   P.push('</tbody></table>');
+
+  // 6. word differences the sheets show
+  P.push('<h2>Where a sheet shows different words</h2><p class="lede">Texts the sheet carries almost letter for letter, but with these words different. Some are the scanner misreading the page; the rest are wording to bring in line with the director’s sheet.</p>');
+  if (!(m.wording || []).length) P.push('<p class="clear">No word differences on the sheets read so far.</p>');
+  else {
+    P.push('<table class="wd"><thead><tr><th>Sheet</th><th>Section</th><th>The sheet has</th><th>We print</th></tr></thead><tbody>');
+    for (const w of m.wording) {
+      const hs = w.hunks.slice(0, 4);
+      P.push(`<tr><td><span class="unit">${esc(w.sheet)}</span></td><td>${esc(w.section)} <span class="k">${esc(KIND_TAG[w.kind])}</span>` +
+        `<span class="inc">“${esc(w.incipit)}…”</span></td>` +
+        `<td>${hs.map(h => `<span class="w">${esc(h.sheet.join(' ') || '—')}</span>`).join('')}</td>` +
+        `<td>${hs.map(h => `<span class="w rub">${esc(h.ours.join(' ') || '—')}</span>`).join('')}` +
+        `${w.hunks.length > 4 ? `<span class="unit"> and ${w.hunks.length - 4} more</span>` : ''}</td></tr>`);
+    }
+    P.push('</tbody></table>');
+  }
 
   const dropped = Object.entries(m.dropped).filter(([, n]) => n).map(([c, n]) => `${n} ${CLASSES[c].label} dates that rendered as another service`).join('; ');
   P.push(`<p class="foot">Out of scope: litany responses (too short to measure) and reader parts (never on a choir sheet).` +
@@ -198,12 +229,14 @@ tr.grp td{border-top:1px solid var(--rule)}
 .m-diff{background:var(--rubric)}
 .m-part{background:repeating-linear-gradient(135deg,var(--text) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--text)}
 .m-none{box-shadow:inset 0 0 0 1.5px var(--ink-2);background:var(--surface)}
+.m-recheck{background:repeating-linear-gradient(135deg,var(--rubric) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--rubric)}
 .m-na{width:12px;height:2px;background:var(--rule);vertical-align:4px}
 .bar{display:flex;gap:2px;width:160px;height:8px;background:var(--track);border-radius:4px;overflow:hidden;flex:none}
 .bar.wide{width:100%}
 .s{display:block;height:100%}
 .s-ok{background:var(--text)}.s-diff{background:var(--rubric)}
 .s-part{background:repeating-linear-gradient(135deg,var(--text) 0 2px,var(--track) 2px 5px)}
+.s-recheck{background:repeating-linear-gradient(135deg,var(--rubric) 0 2px,var(--track) 2px 5px)}
 .s-none{background:transparent}
 .meter{display:flex;align-items:center;gap:12px}
 .fig{white-space:nowrap;font-variant-numeric:tabular-nums}.fig b{font-weight:600}
@@ -218,6 +251,9 @@ tr.grp td{border-top:1px solid var(--rule)}
 .todo li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .todo .k{color:var(--ink-2);font-style:italic;font-size:14px}
 .clear{color:var(--ink-2);font-style:italic}
+.inc{display:block;font-size:14px;color:var(--ink-2);font-style:italic}
+.k{color:var(--ink-2);font-style:italic;font-size:14px}
+.wd .w{display:block}.wd .rub{color:var(--rubric)}
 tr.next{background:#F8EFEC}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .tile{padding:16px 18px 18px;border-left:1px solid var(--border)}

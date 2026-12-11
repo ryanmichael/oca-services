@@ -1,0 +1,1394 @@
+{
+ "_meta": {
+  "description": "Written by scripts/verification-report.js --record. Do not edit. Text hashes (sha256 of the folded letters, 16 hex) of every slot a weekly sheet confirmed word for word, and of every text each hand entry in st-john-damascus-tyler.json covered when it was recorded. A slot is (family, render date, block id)."
+ },
+ "parish": "st-john-damascus-tyler",
+ "slots": [
+  {
+   "family": "liturgy",
+   "cls": "sun-liturgy",
+   "date": "2026-11-29",
+   "id": "ch-season-7",
+   "section": "While the Clergy Commune",
+   "kind": "fixed",
+   "hash": "a43a98a3e0f869ef",
+   "sheet": "liturgy-2026-11-29",
+   "checkedOn": "2026-11-29"
+  },
+  {
+   "family": "liturgy",
+   "cls": "sun-liturgy",
+   "date": "2026-12-04",
+   "id": "ch-season-4",
+   "section": "While the Clergy Commune",
+   "kind": "fixed",
+   "hash": "1ec70dde6dd2f5fe",
+   "sheet": "liturgy-2026-12-04",
+   "checkedOn": "2026-12-04"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-01",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "55a7b2d620f4170d",
+   "sheet": "great-vespers-2026-08-01",
+   "checkedOn": "2026-08-01"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-01",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f12471562b78b65e",
+   "sheet": "great-vespers-2026-08-01",
+   "checkedOn": "2026-08-01"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-01",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f334dbee05fe54c1",
+   "sheet": "great-vespers-2026-08-01",
+   "checkedOn": "2026-08-01"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-29",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "d1d43e328c3af2fc",
+   "sheet": "great-vespers-2026-08-29",
+   "checkedOn": "2026-08-29"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-29",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "fe5ffb7bc1baab85",
+   "sheet": "great-vespers-2026-08-29",
+   "checkedOn": "2026-08-29"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-29",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "10ae6a7149826994",
+   "sheet": "great-vespers-2026-08-29",
+   "checkedOn": "2026-08-29"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-29",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "2fe80121e645bed4",
+   "sheet": "great-vespers-2026-08-29",
+   "checkedOn": "2026-08-29"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-08-29",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "a1dbc39500954d3a",
+   "sheet": "great-vespers-2026-08-29",
+   "checkedOn": "2026-08-29"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-09-02",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "4f66040d572f5520",
+   "sheet": "daily-vespers-2026-09-02",
+   "checkedOn": "2026-09-02"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-09-02",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "b79d0b76f1456bb5",
+   "sheet": "daily-vespers-2026-09-02",
+   "checkedOn": "2026-09-02"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-05",
+   "id": "lic-hymn-v4",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "d191fbe68da843cb",
+   "sheet": "great-vespers-2026-09-05",
+   "checkedOn": "2026-09-05"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-05",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "7bed40a026656545",
+   "sheet": "great-vespers-2026-09-05",
+   "checkedOn": "2026-09-05"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-05",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f9621973924395c0",
+   "sheet": "great-vespers-2026-09-05",
+   "checkedOn": "2026-09-05"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-12",
+   "id": "apost-hymn-3",
+   "section": "Aposticha",
+   "kind": "tone",
+   "hash": "35dd7518db45202c",
+   "sheet": "great-vespers-2026-09-12",
+   "checkedOn": "2026-09-12"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-12",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "9637baf8fbcb641a",
+   "sheet": "great-vespers-2026-09-12",
+   "checkedOn": "2026-09-12"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-12",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "d1695e270a17407f",
+   "sheet": "great-vespers-2026-09-12",
+   "checkedOn": "2026-09-12"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-12",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "6f04aaef21238966",
+   "sheet": "great-vespers-2026-09-12",
+   "checkedOn": "2026-09-12"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-19",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "010d5f404be3b3e1",
+   "sheet": "great-vespers-2026-09-19",
+   "checkedOn": "2026-09-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-19",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "a90dc494a48645a3",
+   "sheet": "great-vespers-2026-09-19",
+   "checkedOn": "2026-09-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-26",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "d04fa2686e648cfa",
+   "sheet": "great-vespers-2026-09-26",
+   "checkedOn": "2026-09-26"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-26",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "5498c19cefeedb5d",
+   "sheet": "great-vespers-2026-09-26",
+   "checkedOn": "2026-09-26"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-26",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f12471562b78b65e",
+   "sheet": "great-vespers-2026-09-26",
+   "checkedOn": "2026-09-26"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-09-26",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f334dbee05fe54c1",
+   "sheet": "great-vespers-2026-09-26",
+   "checkedOn": "2026-09-26"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-09-30",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "3d3be25530efcc6a",
+   "sheet": "daily-vespers-2026-10-01",
+   "checkedOn": "2026-10-01"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-03",
+   "id": "lic-hymn-v4",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "0efec989a6055bde",
+   "sheet": "great-vespers-2026-10-03",
+   "checkedOn": "2026-10-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-03",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "b3aaaa82940d7865",
+   "sheet": "great-vespers-2026-10-03",
+   "checkedOn": "2026-10-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-03",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "b8151c4ba974edd1",
+   "sheet": "great-vespers-2026-10-03",
+   "checkedOn": "2026-10-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-03",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "8341a53354cc708a",
+   "sheet": "great-vespers-2026-10-03",
+   "checkedOn": "2026-10-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-03",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "4f3ab555ff36829c",
+   "sheet": "great-vespers-2026-10-03",
+   "checkedOn": "2026-10-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-10-07",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "93b7c3d7e20c04dc",
+   "sheet": "daily-vespers-2026-10-08",
+   "checkedOn": "2026-10-08"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-10-07",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "6301aff2a2dcf32e",
+   "sheet": "daily-vespers-2026-10-08",
+   "checkedOn": "2026-10-08"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-10-14",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "8558e8657a4a004e",
+   "sheet": "daily-vespers-2026-10-14",
+   "checkedOn": "2026-10-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-10-14",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "4f66040d572f5520",
+   "sheet": "daily-vespers-2026-10-14",
+   "checkedOn": "2026-10-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-17",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "5192f77db5f20384",
+   "sheet": "great-vespers-2026-10-17",
+   "checkedOn": "2026-10-17"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-17",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "c99a8c9c45ebd445",
+   "sheet": "great-vespers-2026-10-17",
+   "checkedOn": "2026-10-17"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-17",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f95b0e2671f540c0",
+   "sheet": "great-vespers-2026-10-17",
+   "checkedOn": "2026-10-17"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-17",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f0b0f8722c2a528c",
+   "sheet": "great-vespers-2026-10-17",
+   "checkedOn": "2026-10-17"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "f536e0023e393df7",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "fe5ffb7bc1baab85",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v4",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "206fa186d470121c",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "608b8a0f82ba6ee6",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "9a6c5b94f9cf71da",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "10ae6a7149826994",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "2fe80121e645bed4",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-24",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "a1dbc39500954d3a",
+   "sheet": "great-vespers-2026-10-24",
+   "checkedOn": "2026-10-24"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-31",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "7bed40a026656545",
+   "sheet": "great-vespers-2026-10-31",
+   "checkedOn": "2026-10-31"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-10-31",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f9621973924395c0",
+   "sheet": "great-vespers-2026-10-31",
+   "checkedOn": "2026-10-31"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "apost-hymn-3",
+   "section": "Aposticha",
+   "kind": "tone",
+   "hash": "35dd7518db45202c",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v1",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "e8412e87fda881b0",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "9637baf8fbcb641a",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v2",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "3c0d904e5ecba459",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "5bb4dfae900dffff",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "d1695e270a17407f",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-07",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "6f04aaef21238966",
+   "sheet": "great-vespers-2026-11-07",
+   "checkedOn": "2026-11-07"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-11-11",
+   "id": "lic-hymn-v4",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "42f4af2e56a7b9bf",
+   "sheet": "daily-vespers-2026-11-12",
+   "checkedOn": "2026-11-12"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-14",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "010d5f404be3b3e1",
+   "sheet": "great-vespers-2026-11-14",
+   "checkedOn": "2026-11-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-14",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "6eddfef8f325abe0",
+   "sheet": "great-vespers-2026-11-14",
+   "checkedOn": "2026-11-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-14",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "4f59eea23172f2e2",
+   "sheet": "great-vespers-2026-11-14",
+   "checkedOn": "2026-11-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-14",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "5bc97884fdc16d70",
+   "sheet": "great-vespers-2026-11-14",
+   "checkedOn": "2026-11-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-14",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "a90dc494a48645a3",
+   "sheet": "great-vespers-2026-11-14",
+   "checkedOn": "2026-11-14"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-11-18",
+   "id": "lic-hymn-v1",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "e4b4832b0267b152",
+   "sheet": "daily-vespers-2026-11-19",
+   "checkedOn": "2026-11-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-11-18",
+   "id": "lic-hymn-v2",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "4e133a82546549e2",
+   "sheet": "daily-vespers-2026-11-19",
+   "checkedOn": "2026-11-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-20",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "317f9907036d3a75",
+   "sheet": "great-vespers-2026-11-20",
+   "checkedOn": "2026-11-20"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-20",
+   "id": "litya-hymn-0",
+   "section": "The Litya",
+   "kind": "saint",
+   "hash": "d2a1559f85f03178",
+   "sheet": "great-vespers-2026-11-20",
+   "checkedOn": "2026-11-20"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-21",
+   "id": "apost-glory-hymn",
+   "section": "Aposticha",
+   "kind": "saint",
+   "hash": "8cbcf2cc2c4c10a1",
+   "sheet": "great-vespers-2026-11-21",
+   "checkedOn": "2026-11-21"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-21",
+   "id": "lic-hymn-v2",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "6bf17eeef77c813f",
+   "sheet": "great-vespers-2026-11-21",
+   "checkedOn": "2026-11-21"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-21",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "6b4dc85d2d7f5c71",
+   "sheet": "great-vespers-2026-11-21",
+   "checkedOn": "2026-11-21"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-21",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "f334dbee05fe54c1",
+   "sheet": "great-vespers-2026-11-21",
+   "checkedOn": "2026-11-21"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-28",
+   "id": "lic-hymn-v4",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "0efec989a6055bde",
+   "sheet": "great-vespers-2026-11-28",
+   "checkedOn": "2026-11-28"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-28",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "b3aaaa82940d7865",
+   "sheet": "great-vespers-2026-11-28",
+   "checkedOn": "2026-11-28"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-28",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "b8151c4ba974edd1",
+   "sheet": "great-vespers-2026-11-28",
+   "checkedOn": "2026-11-28"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-28",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "8341a53354cc708a",
+   "sheet": "great-vespers-2026-11-28",
+   "checkedOn": "2026-11-28"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-11-28",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "4f3ab555ff36829c",
+   "sheet": "great-vespers-2026-11-28",
+   "checkedOn": "2026-11-28"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-12-02",
+   "id": "lic-hymn-v5",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "93b7c3d7e20c04dc",
+   "sheet": "daily-vespers-2026-12-02",
+   "checkedOn": "2026-12-02"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-12-02",
+   "id": "lic-hymn-v6",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "6301aff2a2dcf32e",
+   "sheet": "daily-vespers-2026-12-02",
+   "checkedOn": "2026-12-02"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-03",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "fe5866c5ee9cffdd",
+   "sheet": "great-vespers-2026-12-03",
+   "checkedOn": "2026-12-03"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-05",
+   "id": "lic-glory-hymn",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "a56b707ad5e09468",
+   "sheet": "great-vespers-2026-12-05",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "family": "vespers",
+   "cls": "wed-daily-vespers",
+   "date": "2026-12-09",
+   "id": "lic-hymn-v2",
+   "section": "Lord, I Have Cried",
+   "kind": "saint",
+   "hash": "39439b754488e733",
+   "sheet": "daily-vespers-2026-12-09",
+   "checkedOn": "2026-12-09"
+  }
+ ],
+ "hand": {
+  "First Antiphon||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "082d838e957a74e4",
+    "6495d3c8191b1703",
+    "cf32ed020388c4fe",
+    "edb91d2e3f33c0c5"
+   ],
+   "ids": {
+    "sun-liturgy|a1-v0": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v2": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v3": [
+     "2026-01-04",
+     "2026-11-22"
+    ]
+   }
+  },
+  "Second Antiphon||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "0a26e90d90a886d4",
+    "23cf6368affbfc01",
+    "742a710592f8d96b",
+    "adfc22d735779398",
+    "cf7dfc340ec33749",
+    "f8694eccc301e7d1"
+   ],
+   "ids": {
+    "feast-liturgy|only-begotten-son": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "sun-liturgy|a2-v0": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v2": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v3": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v4": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|only-begotten-son": [
+     "2026-01-04",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Third Antiphon||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "1d062e9527b70b63",
+    "7d2e350a5bd69988",
+    "8c1cdf4eb15df692",
+    "8dc0650364256bc5",
+    "925ea68ff5d6e6a4",
+    "9b7e46a3985b111e",
+    "ada738d350edd82b",
+    "afe05be69f355aa7",
+    "c3b609b451befdd2",
+    "f33702555293c274",
+    "f5793a9f4ae1e7de"
+   ],
+   "ids": {
+    "sun-liturgy|beat-open": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v10": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v2": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v3": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v4": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v5": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v6": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v7": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v8": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|beat-v9": [
+     "2026-01-04",
+     "2026-11-22"
+    ]
+   }
+  },
+  "Cherubic Hymn||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "453b77be123d361d",
+    "53a170046ebbd277",
+    "a344c83b77b83dcf",
+    "a79189e38604fa02"
+   ],
+   "ids": {
+    "feast-liturgy|cherubic-alleluia": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|cherubic-part1": [
+     "2026-01-06",
+     "2026-11-21"
+    ],
+    "feast-liturgy|cherubic-part2": [
+     "2026-01-06",
+     "2026-11-21"
+    ],
+    "sun-liturgy|cherubic-alleluia": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|cherubic-part1": [
+     "2026-01-04",
+     "2026-11-22"
+    ],
+    "sun-liturgy|cherubic-part2": [
+     "2026-01-04",
+     "2026-11-22"
+    ]
+   }
+  },
+  "The Creed||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "1ec2b25821567d5f"
+   ],
+   "ids": {
+    "feast-liturgy|creed": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "sun-liturgy|creed": [
+     "2026-01-04",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Communion Prayer||2026-08-07": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "101512cf308e3ede",
+    "27343fbef11e524f",
+    "a7cd484cf0ccd629"
+   ],
+   "ids": {
+    "feast-liturgy|pc-prayer-1": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|pc-prayer-2": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|pc-prayer-3": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "sun-liturgy|pc-prayer-1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|pc-prayer-2": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|pc-prayer-3": [
+     "2026-01-04",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Kontakia|Steadfast Protectress|2026-09-24": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "66fd92ed8ad2d356"
+   ],
+   "ids": {
+    "sun-liturgy|kont-2": [
+     "2026-06-14",
+     "2026-06-14"
+    ],
+    "sun-liturgy|kont-3": [
+     "2026-01-18",
+     "2026-12-27"
+    ],
+    "sun-liturgy|kont-4": [
+     "2026-08-30",
+     "2026-08-30"
+    ]
+   }
+  },
+  "First Antiphon||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "082d838e957a74e4",
+    "6495d3c8191b1703",
+    "8f8577b5715204eb",
+    "cf32ed020388c4fe",
+    "edb91d2e3f33c0c5"
+   ],
+   "ids": {
+    "sun-liturgy|a1-v0": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v2": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a1-v3": [
+     "2026-01-04",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Second Antiphon||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "0a26e90d90a886d4",
+    "23cf6368affbfc01",
+    "87d1851ae04c09c6",
+    "adfc22d735779398",
+    "cf7dfc340ec33749"
+   ],
+   "ids": {
+    "sun-liturgy|a2-glory": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v0": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v2": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v3": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|a2-v4": [
+     "2026-01-04",
+     "2026-11-22"
+    ]
+   }
+  },
+  "Third Antiphon||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "1d062e9527b70b63",
+    "4e082dd72d6fea8b",
+    "6f20b395cb0fa53a",
+    "7d2e350a5bd69988",
+    "917b3c7a95190ae2",
+    "ada738d350edd82b",
+    "c3b609b451befdd2",
+    "e2471b5eb4512d01",
+    "e90bf8ce78ebbe40",
+    "f8b90e16da787e01",
+    "f9037b5590eee889"
+   ],
+   "ids": {
+    "sun-liturgy|beat-open": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v10": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v2": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v3": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v4": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v5": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v6": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v7": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v8": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|beat-v9": [
+     "2026-11-29",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Entrance Hymn||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "de44ecd6504ad017"
+   ],
+   "ids": {
+    "sun-liturgy|entrance-hymn": [
+     "2026-11-29",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Trisagion||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "710d4ca8e065af25",
+    "e9d3c19b06c9d2bf"
+   ],
+   "ids": {
+    "feast-liturgy|tris-final": [
+     "2026-02-02",
+     "2026-11-21"
+    ],
+    "feast-liturgy|tris-text-1": [
+     "2026-02-02",
+     "2026-11-21"
+    ],
+    "sun-liturgy|tris-final": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|tris-text-1": [
+     "2026-01-04",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Cherubic Hymn||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "6c20284d219692f0",
+    "a344c83b77b83dcf",
+    "bad5cdef6843346c"
+   ],
+   "ids": {
+    "feast-liturgy|cherubic-alleluia": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "feast-liturgy|cherubic-part1": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "feast-liturgy|cherubic-part2": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "sun-liturgy|cherubic-alleluia": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|cherubic-part1": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|cherubic-part2": [
+     "2026-11-29",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Anaphora||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "102d188548b17e71",
+    "224e2c14a38f8ea1",
+    "8822de509bb8b3f4",
+    "df401c604a0d1584",
+    "f3547d81f880365d"
+   ],
+   "ids": {
+    "feast-liturgy|anamnesis-r": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "feast-liturgy|anaphora-blessing-r": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|sanctus": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "feast-liturgy|sc-1": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|sc-3": [
+     "2026-01-06",
+     "2026-12-25"
+    ],
+    "feast-liturgy|sc-5": [
+     "2026-12-25",
+     "2026-12-25"
+    ],
+    "sun-liturgy|anamnesis-r": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|anaphora-blessing-r": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|sanctus": [
+     "2026-11-29",
+     "2026-12-27"
+    ],
+    "sun-liturgy|sc-1": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|sc-3": [
+     "2026-01-04",
+     "2026-12-27"
+    ],
+    "sun-liturgy|sc-5": [
+     "2026-11-29",
+     "2026-12-27"
+    ]
+   }
+  },
+  "Hymn to the Theotokos||2026-11-26": {
+   "recordedOn": "2026-12-11",
+   "texts": [
+    "feb5bb3d7a918d1f"
+   ],
+   "ids": {
+    "sun-liturgy|megalynarion": [
+     "2026-11-29",
+     "2026-12-27"
+    ]
+   }
+  }
+ }
+}

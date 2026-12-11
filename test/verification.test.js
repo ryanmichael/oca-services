@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const V = require('../scripts/lib/verification');
 const { renderHtml, esc } = require('../scripts/lib/verification-html');
+const { wordHunks } = require('../scripts/lib/word-hunks');
 
 const hymn = (id, section, text, extra = {}) => ({ id, section, type: 'hymn', speaker: 'choir', text, ...extra });
 const rubric = (section, text) => ({ id: 'r', section, type: 'rubric', speaker: null, text });
@@ -56,9 +57,12 @@ test('classify: Liturgy troparia by the rubric that precedes them, not the block
   assert.equal(f[0].kind, 'feast');
 });
 
-test('aggregate: all → ok, some → part, none → none, unmeasurable → na', () => {
+test('aggregate: all → ok, some → part, none → none, unmeasurable → na; any recheck surfaces', () => {
   assert.equal(V.aggregate(['ok', 'ok', 'na']), 'ok');
   assert.equal(V.aggregate(['ok', 'diff']), 'diff');
+  // A changed text must not be averaged away into "partly" (falsified 2026-12-11).
+  assert.equal(V.aggregate(['recheck', 'none', 'none']), 'recheck');
+  assert.equal(V.aggregate(['ok', 'recheck']), 'recheck');
   assert.equal(V.aggregate(['ok', 'none']), 'part');
   assert.equal(V.aggregate(['diff', 'none']), 'part');
   assert.equal(V.aggregate(['none', 'none']), 'none');
@@ -73,8 +77,8 @@ test('ledger: a check carries by text, and an edited or moved text is unchecked 
   const ctx = { cls: 'sat-great-vespers', season: 'ordinaryTime' };
   const seen = V.scopedBlocks([hymn('lic-hymn-v6', 'Lord, I Have Cried', LONG, { source: 'octoechos' }),
                                hymn('lic-hymn-v5', 'Lord, I Have Cried', LONG + ' twice', { source: 'octoechos' })], ctx);
-  const sheet = { name: 's', date: '2026-10-03', detail: [{ verdict: 'verbatim', matched: 'lic-hymn-v6' },
-                                                          { verdict: 'located', matched: 'lic-hymn-v5' }] };
+  const sheet = { name: 's', date: '2026-10-03', detail: [{ verdict: 'verbatim', matched: 'lic-hymn-v6', hunks: [] },
+                                                          { verdict: 'located', matched: 'lic-hymn-v5', hunks: [] }] };
   const ledger = V.buildLedger([sheet], () => ({ family: 'vespers', blocks: seen }));
 
   const later = (id, section, text) => V.scopedBlocks([hymn(id, section, text, { source: 'octoechos' })], ctx)[0];
@@ -94,7 +98,7 @@ test('ledger: a check carries by text, and an edited or moved text is unchecked 
 test('ledger: verbatim on one sheet beats located on another', () => {
   const ctx = { cls: 'sat-great-vespers', season: 'ordinaryTime' };
   const b = V.scopedBlocks([hymn('troparion-1', 'Troparia', LONG, { source: 'octoechos' })], ctx);
-  const mk = (date, verdict) => ({ name: date, date, detail: [{ verdict, matched: 'troparion-1' }] });
+  const mk = (date, verdict) => ({ name: date, date, detail: [{ verdict, matched: 'troparion-1', hunks: [] }] });
   for (const order of [[mk('2026-01-01', 'located'), mk('2026-02-01', 'verbatim')],
                        [mk('2026-01-01', 'verbatim'), mk('2026-02-01', 'located')]]) {
     const l = V.buildLedger(order, () => ({ family: 'vespers', blocks: b }));
@@ -114,19 +118,30 @@ test('evidence: malformed entries are rejected; "pick" is not "checked"', () => 
   assert.equal(V.validateEvidence({ entries: [{ ...ok, citation: '' }] }).length, 1);
   assert.equal(V.validateEvidence({ entries: [{ ...ok, services: ['sunday'] }] }).length, 1);
   assert.equal(V.validateEvidence({ entries: [{ ...ok, checkedOn: 'Aug 7' }] }).length, 1);
-  assert.equal(V.handState(ok), 'ok');
-  assert.equal(V.handState({ ...ok, status: 'abridged' }), 'ok');
-  assert.equal(V.handState({ ...ok, status: 'pick' }), 'none');
+  assert.equal(V.validateEvidence({ entries: [{ ...ok, status: 'pick' }] }).length, 1, 'a pick must name its variant');
+  assert.equal(V.validateEvidence({ entries: [{ ...ok, transcript: '../etc/passwd.json#x' }] }).length, 1);
+  assert.equal(V.validateEvidence({ entries: [{ ...ok, transcript: 'fixed-texts/a.json#creed' }] }).length, 0);
+  assert.equal(V.validateEvidence({ entries: [ok, { ...ok }] }).length, 1, 'duplicate entry');
 });
 
 test('evidence files in audit/verification/ are well formed', () => {
   const dir = path.join(__dirname, '..', 'audit', 'verification');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && !f.endsWith('.ledger.json'));
   assert.ok(files.length >= 1);
   for (const f of files) {
     const ev = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     assert.deepEqual(V.validateEvidence(ev), [], f);
     assert.equal(ev.parish, f.replace(/\.json$/, ''), `${f}: parish must match the file name`);
+    // Its ledger, if recorded, must speak only of entries that still exist.
+    const lp = path.join(dir, f.replace(/\.json$/, '.ledger.json'));
+    if (!fs.existsSync(lp)) continue;
+    const led = JSON.parse(fs.readFileSync(lp, 'utf8'));
+    const ids = new Set(ev.entries.map(V.handId));
+    for (const k of Object.keys(led.hand)) assert.ok(ids.has(k), `${path.basename(lp)}: hand record "${k}" has no entry`);
+    for (const sl of led.slots) {
+      assert.match(sl.hash, /^[0-9a-f]{16}$/);
+      assert.ok(V.CLASSES[sl.cls] && /^\d{4}-\d{2}-\d{2}$/.test(sl.date) && sl.id && sl.sheet, JSON.stringify(sl));
+    }
   }
 });
 
@@ -137,8 +152,98 @@ test('html: text from renders and evidence is escaped', () => {
     tiles: { fixed: { ok: 1 }, tones: {}, dated: {} } });
   const html = renderHtml({ parish: 'p', parishName: 'P', asOf: '2026-12-11', year: 2026,
     classes: Object.fromEntries(Object.keys(V.CLASSES).map(k => [k, cls(k)])),
-    upcoming: [], progress: [], sources: { sheets: 0, packets: 0, hand: 0 }, dropped: {} });
+    upcoming: [], progress: [], sources: { sheets: 0, packets: 0, hand: 0 }, dropped: {},
+    changes: [{ date: '2026-12-01', cls: 'sun-liturgy', section: '<i>s</i>', id: 'x', sheet: 'p', checkedOn: '2026-12-01', now: '<b>n</b>', incipit: '<u>' }],
+    wording: [{ sheet: 's', section: 'S', kind: 'tone', incipit: 'i', hunks: [{ sheet: ['<script>'], ours: ['ok'] }] }] });
   assert.ok(!html.includes('<script>x</script>'));
   assert.ok(html.includes('&lt;script&gt;x&lt;/script&gt;'));
   assert.ok(!/data-tip="<b>/.test(html));
+  assert.ok(!html.includes('<script>') || html.indexOf('<script>') === html.lastIndexOf('<script>'), 'only the page script is raw');
+  assert.ok(!html.includes('<i>s</i>') && !html.includes('<b>n</b>') && !html.includes('<u>'));
+});
+
+// ── step 2 ────────────────────────────────────────────────────────────────
+
+test('word hunks: headings and split syllables are not differences; changed words are', () => {
+  assert.deepEqual(wordHunks('Tone 6 Glory now and ever O Lord who hast saved us', 'O Lord who hast saved us').hunks, []);
+  assert.deepEqual(wordHunks('the life creating sa vior for ever', 'the life-creating Savior forever').hunks, []);
+  assert.deepEqual(wordHunks('O Lord who hast saved us', 'O Lord who has saved us').hunks, [{ sheet: ['hast'], ours: ['has'] }]);
+  // An extra word OF OURS at the start is a difference (Tyler's vocative "O"
+  // only where the sheet prints it) — only SHEET-side edges are headings.
+  assert.deepEqual(wordHunks('Lord who hast saved us', 'O Lord who hast saved us').hunks, [{ sheet: [], ours: ['o'] }]);
+});
+
+test('verdict: verbatim counts as checked only with no differing word', () => {
+  assert.equal(V.verdictOf({ verdict: 'verbatim', hunks: [] }), 'ok');
+  assert.equal(V.verdictOf({ verdict: 'verbatim', hunks: [{ sheet: ['hast'], ours: ['has'] }] }), 'diff');
+  assert.equal(V.verdictOf({ verdict: 'verbatim' }), 'diff', 'no word check → not checked');
+  assert.equal(V.verdictOf({ verdict: 'located', hunks: [] }), 'diff');
+  assert.equal(V.verdictOf({ verdict: 'MISS' }), null);
+});
+
+test('classify: a Great Feast sings its own antiphons, entrance hymn and megalynarion', () => {
+  const f = (id, section) => V.classify(hymn(id, section, LONG), { cls: 'feast-liturgy', season: 'ordinaryTime', rubric: '' });
+  assert.equal(f('a1-v0', 'First Antiphon'), 'feast');
+  assert.equal(f('ent-1', 'Entrance Hymn'), 'feast');
+  assert.equal(f('megalynarion', 'Hymn to the Theotokos'), 'feast');
+  assert.equal(f('only-begotten-son', 'Second Antiphon'), 'fixed');
+  assert.equal(f('creed', 'The Creed'), 'fixed');
+  const sun = (id, section, season) => V.classify(hymn(id, section, LONG), { cls: 'sun-liturgy', season, rubric: '' });
+  assert.equal(sun('a1-v0', 'First Antiphon', 'ordinaryTime'), 'fixed');
+  assert.equal(sun('dt-trop-0', 'Dismissal Troparia', 'pentecostarion'), 'season');
+});
+
+test('recorded slots: merge keeps old records, takes new hashes; a changed slot is found', () => {
+  const s1 = { family: 'vespers', cls: 'sat-great-vespers', date: '2026-10-03', id: 'lic-hymn-v6', hash: 'aaaaaaaaaaaaaaaa', sheet: 'a' };
+  const s2 = { ...s1, id: 'lic-hymn-v5', hash: 'bbbbbbbbbbbbbbbb' };
+  const merged = V.mergeSlots([s1, s2], [{ ...s1, hash: 'cccccccccccccccc', sheet: 'b' }]);
+  assert.equal(merged.length, 2, 'a slot not re-confirmed this run is kept');
+  assert.equal(merged.find(x => x.id === 'lic-hymn-v6').hash, 'cccccccccccccccc');
+  const blocks = [{ id: 'lic-hymn-v6', key: 'cccccccccccccccc' }, { id: 'lic-hymn-v5', key: 'dddddddddddddddd' }];
+  const ch = V.changedSlots(merged, () => blocks);
+  assert.deepEqual(ch.map(c => c.slot.id), ['lic-hymn-v5']);
+  assert.equal(V.changedSlots(merged, () => null).length, 0, 'a failed render is not "changed"');
+  assert.equal(V.changedSlots([s1], () => [])[0].now, null, 'a vanished slot is reported, as gone');
+});
+
+test('ledger + recheck: a changed text no sheet confirms is "changed since checked", not "never checked"', () => {
+  const ctx = { cls: 'sat-great-vespers', season: 'ordinaryTime' };
+  const b = V.scopedBlocks([hymn('lic-hymn-v6', 'Lord, I Have Cried', LONG + ' edited', { source: 'octoechos' })], ctx)[0];
+  const ledger = new Map();
+  assert.equal(V.blockState(ledger, 'vespers', b), 'none');
+  assert.equal(V.blockState(ledger, 'vespers', b, new Set([V.ledgerKey('vespers', b)])), 'recheck');
+  // Fresh sheet evidence outranks the stale record.
+  ledger.set(V.ledgerKey('vespers', b), { state: 'diff' });
+  assert.equal(V.blockState(ledger, 'vespers', b, new Set([V.ledgerKey('vespers', b)])), 'diff');
+});
+
+test('hand coverage: only texts IN the cited transcription; recheck on edit; reset on a new pick', () => {
+  const CREED = 'I believe in one God, the Father Almighty, Maker of heaven and earth';
+  const e = { services: ['sun-liturgy'], section: 'The Creed', status: 'checked', checkedOn: '2026-08-07', source: 'Choir book',
+              variant: 'creed/royster' };
+  Object.defineProperty(e, '_src', { value: V.letters(`${CREED} and of all things visible and invisible`) });
+  const blk = (text, id = 'creed') => V.scopedBlocks([hymn(id, 'The Creed', text, { speaker: 'all' })], { cls: 'sun-liturgy', season: 'ordinaryTime' })[0];
+  const picks = { creed: 'royster' };
+  const ok = blk(CREED);
+  assert.equal(V.handCoverage(e, 'sun-liturgy', ok, '2026-10-04', undefined, picks).state, 'ok');
+  // Not in the source, never recorded → the entry does not speak for it.
+  assert.equal(V.handCoverage(e, 'sun-liturgy', blk('I believe in one God, Father of all, Creator'), '2026-10-04', undefined, picks), null);
+  // Wrong class, or another section → null.
+  assert.equal(V.handCoverage(e, 'feast-liturgy', ok, '2026-10-04', undefined, picks), null);
+  // A short text is never "contained".
+  assert.equal(V.handCoverage(e, 'sun-liturgy', blk('I believe'), '2026-10-04', undefined, picks), null);
+  // Recorded: same text → ok; contained but not the recorded hash → recheck.
+  const rec = { recordedOn: '2026-12-11', texts: [ok.key], ids: { 'sun-liturgy|creed': ['2026-01-04', '2026-12-27'] } };
+  assert.equal(V.handCoverage(e, 'sun-liturgy', ok, '2026-10-04', rec, picks).state, 'ok');
+  assert.equal(V.handCoverage(e, 'sun-liturgy', blk('Maker of heaven and earth and of all things visible'), '2026-10-04', rec, picks).state, 'recheck');
+  // Overridden at a recorded slot, inside its span → recheck; outside the span → null.
+  const other = blk('We believe in one God, the Father, the Almighty');
+  assert.equal(V.handCoverage(e, 'sun-liturgy', other, '2026-10-04', rec, picks).state, 'recheck');
+  assert.equal(V.handCoverage(e, 'sun-liturgy', other, '2027-01-03', rec, picks), null);
+  // The pick changed → reset, for any text of the section.
+  const r = V.handCoverage(e, 'sun-liturgy', other, '2026-10-04', rec, { creed: 'oca' });
+  assert.equal(r.state, 'none');
+  assert.match(r.note, /^reset: checked as creed\/royster; the parish pick is now creed\/oca/);
+  // A pick entry is never "checked".
+  assert.equal(V.handCoverage({ ...e, status: 'pick', _src: e._src }, 'sun-liturgy', ok, '2026-10-04', undefined, picks).state, 'none');
 });

@@ -31,6 +31,14 @@ jobs:
       - name: Smoke tests
         run: npm test
 
+      - name: Install Playwright Chromium
+        # Four contract files (booklet-print, booklet-text-size, parish-switcher,
+        # week-bar-icons) drive Chromium. Without this step they cancel 61 tests
+        # at launch ("Executable doesn't exist"), the job fails, and audit-sweep
+        # (needs: test) is SKIPPED. That is how CI stayed red from 2026-10-08 to
+        # 2026-12-12 with 0 real test failures, and the strict audit never ran.
+        run: npx playwright install --with-deps chromium
+
       - name: Contract regression tests
         run: npm run test:contracts
 

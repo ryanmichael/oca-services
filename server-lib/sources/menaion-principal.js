@@ -204,7 +204,10 @@ const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
   // Only the missing hymns are restored; the kontakia SHAPE (which takes
   // Glory / Now) is left to the standard restructure — see memory
   // feedback_kontakia_shape_needs_measured_evidence.
-  ['9-13', { match: 'Founding of the Church', vespersTroparion: true }],
+  // At the Liturgy the Founding's troparion LEADS, ahead of the Forefeast's
+  // (reference/scrape/2024-09-13.docx: Founding / Forefeast / St Cornelius) —
+  // the one entry here that does; see `liturgyBeforeWindow` below.
+  ['9-13', { match: 'Founding of the Church', vespersTroparion: true, liturgyBeforeWindow: true }],
   // Afterfeast of the Elevation + Greatmartyr Eustathius Placidas.
   // reference/orders/2026-0920-order-services.txt, "Or, if Great Vespers alone
   // is served": Resurrectional Troparion, Tone 7 / Glory… Troparion of St.
@@ -227,6 +230,21 @@ const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
   // sheets with "Glory" pencilled over the Apostles. Without this entry the
   // Apostles were absent from both services. Added 2026-11-20; the 9-20 shape.
   ['11-22', { match: 'Philemon and Archippus', vespersTroparion: true }],
+  // Forefeast of the Nativity, weekdays. The OCA texts for 2024-12-20, -21 and
+  // -23 (reference/scrape/) print at Vespers "Troparion of the saint, Tone 4 /
+  // Glory… now and ever… Troparion of the Forefeast, Tone 4", and at the
+  // Liturgy the Forefeast troparion, then the saint's; kontakia saint, then
+  // Forefeast. Without these entries the saint was absent from Vespers and the
+  // Forefeast troparion was followed by a Dismissal Theotokion. 12-22 has no
+  // weekday OCA text in reference/; Raphaela's December 22 prints St
+  // Anastasia's troparion and kontakion after the Forefeast's Vespers, the same
+  // shape. On a Sunday (the Holy Fathers on 12-20) the principal is the movable
+  // Sunday, not the Forefeast, so FEAST_CYCLE_TITLE keeps these off it.
+  // Added 2026-12-12.
+  ['12-20', { match: 'Ignatius the God-Bearer', vespersTroparion: true }],
+  ['12-21', { match: 'Juliana of Nicomedia', vespersTroparion: true }],
+  ['12-22', { match: 'Great Martyr Anastasia', vespersTroparion: true }],
+  ['12-23', { match: '10 Holy Martyrs of Crete', vespersTroparion: true }],
 ]);
 
 /**
@@ -240,7 +258,8 @@ function feastWindowCoCommemorations(rankedAll, principal, mo, dy) {
   if (!entry) return [];
   return (rankedAll || [])
     .filter(c => c.id !== principal.id && (c.title || '').includes(entry.match))
-    .map(c => ({ ...c, vespersTroparion: !!entry.vespersTroparion }));
+    .map(c => ({ ...c, vespersTroparion: !!entry.vespersTroparion,
+                     liturgyBeforeWindow: !!entry.liturgyBeforeWindow }));
 }
 
 // Co-celebration hints from orthocal use "/" or ";" as separators between

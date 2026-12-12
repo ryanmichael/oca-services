@@ -745,12 +745,21 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // "Troparion of Methodius of Peshnosha, Elisha of Suma, and Niphon of Athos, Tone 8:"
     // — matching OCA OOS practice when multiple saints share a hymn.
     if (ranked?.notable) {
-      // Co-commemorations lead: the window is sung last, at "Now and ever…".
+      // The window's troparion leads and the co-commemoration follows: every
+      // weekday OCA text in reference/scrape/ prints it so — 2024-08-09 "Feast
+      // / St. Herman", 2024-08-13 "Feast / St. Tikhon", 2024-01-03, 2024-01-10,
+      // 2024-12-20/21/23 "Forefeast / saint". (The KONTAKIA run the other way,
+      // the window last at "Now and ever…" — below.) This used to put the
+      // co-commemoration first, which every one of those days sang. The
+      // exception is flagged on the entry: 9-13's Founding leads the Forefeast.
+      // Found 2026-12-12.
       const sourceComms = includeLesserSaints
         ? ranked.notable
         : movablePrincipal
           ? [menaionPrincipal, ...movableCoComms]
-          : [...coCommemorations, ...(menaionPrincipal ? [menaionPrincipal] : [])];
+          : [...coCommemorations.filter(c => c.liturgyBeforeWindow),
+             ...(menaionPrincipal ? [menaionPrincipal] : []),
+             ...coCommemorations.filter(c => !c.liturgyBeforeWindow)];
       const groups = new Map();  // key -> { tone, text, titles: [] }
       for (const comm of sourceComms) {
         const trop = comm.troparia.find(t => t.type === 'troparion');

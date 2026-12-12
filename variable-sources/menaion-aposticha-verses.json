@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "note": "Proper Vespers Aposticha verses for Menaion (non-Great) feasts, keyed M-D. Same shape as great-feast-variants.json apostichaVerses: indexed from the SECOND sticheron — the first carries no verse. Without an entry the assembler falls back to the ordinary Ps. 122 table. An entry may also set `apostichaGloryClaimsNow: true` when the Menaion doxastikon takes the \"Now and ever\" as well, so no separate Theotokion follows it.",
+    "note": "Proper Vespers Aposticha verses for Menaion (non-Great) feasts, keyed M-D. Same shape as great-feast-variants.json apostichaVerses: indexed from the SECOND sticheron — the first carries no verse. Without an entry the assembler falls back to the ordinary Ps. 122 table. An entry may also set `apostichaGloryClaimsNow: true` when the Menaion doxastikon takes the \"Now and ever\" as well, so no separate Theotokion follows it. `ownWeekdayService: true` (weekday Daily Vespers only) sings 6 Menaion stichera at Lord I Call and the Menaion Aposticha in place of the Octoechos; see 12-20.",
     "added": "2026-09-24"
   },
   "10-1": {
@@ -26,5 +26,30 @@
   "12-17": {
     "apostichaGloryClaimsNow": true,
     "_source": "Prophet Daniel and the Three Holy Youths (Daily Vespers, sung 12-16 eve). Two oracles print ONE combined doxology over a single Tone 6 hymn, with no Theotokion after it: docs/choir-packets/2026-12-10/pdf/daily-vespers-2026-12-16.pdf scan p.3 \"Apostikha (Of the Octoechos) / Glory... Now and ever... Tone 6 / Daniel, the Man of Desires\", and reference/raphaela/corpus/txt/December 17.txt (Apostikha, same). The hymn is stichera row 10853 (comm 2545). Added 2026-12-10 (review finding 10). Note: keyed by date, so a year in which 12-17 is the Sunday of the Forefathers would also apply it to that Sunday's Aposticha Glory; none falls before 2028-12-17 — check then."
+  },
+  "12-20": {
+    "ownWeekdayService": true,
+    "apostichaVerses": [
+      "God shall come from Teman and the Holy One from the dark and shady mountain.",
+      "O Lord, I have heard what Thou hast done, and am filled with awe."
+    ],
+    "_source": "reference/scrape/2024-12-20.docx (OCA text for the weekday Forefeast): Lord I Call 3 Forefeast (Tone 1, Anatolius) + 3 St Ignatius / Glory Ignatius Tone 8 / Now Forefeast Tone 8; Aposticha 3 Forefeast (Tone 2) with Habakkuk 3:3, 3:2 / Glory Ignatius Tone 1 / Now Forefeast Tone 1. `ownWeekdayService`: on a WEEKDAY Daily Vespers inside the Forefeast of the Nativity the service is the Menaion's own, not the Octoechos': Lord I Call is 3 Forefeast + 3 saint stichera with no Octoechos, and the Aposticha are the Forefeast's with the Habakkuk 3:3, 3:2 verses. We sang 3 Octoechos + 3 Menaion at Lord I Call and the Octoechos Aposticha on every one of these evenings. Declared per date because the window rows elsewhere in the year still hold mis-filed troparia in their Aposticha (see audit/forefeast-nativity-aposticha-miskey-deleted.json); a date is added once its rows are read against its own text. Added 2026-12-12."
+  },
+  "12-21": {
+    "ownWeekdayService": true,
+    "apostichaVerses": [
+      "God shall come from Teman and the Holy One from the dark and shady mountain.",
+      "O Lord, I have heard what Thou hast done, and am filled with awe."
+    ],
+    "apostichaGloryClaimsNow": true,
+    "_source": "reference/scrape/2024-12-21.docx (OCA text for the weekday Forefeast): Lord I Call 3 Forefeast + 3 St Juliana / \"Glory… now and ever…\" Forefeast Tone 6 (one doxology, no Theotokion); Aposticha 3 Forefeast (Tone 2, \"O House of Ephratha\") with the Habakkuk verses / \"Glory… now and ever…\" Forefeast Tone 6. See 12-20."
+  },
+  "12-23": {
+    "ownWeekdayService": true,
+    "apostichaVerses": [
+      "God shall come from Teman and the Holy One from the dark and shady mountain.",
+      "O Lord, I have heard what Thou hast done, and am filled with awe."
+    ],
+    "_source": "reference/scrape/2024-12-23.docx (OCA text for the weekday Forefeast): Lord I Call 3 Forefeast + 3 Ten Martyrs / Glory Ten Martyrs Tone 3 / Now Forefeast Tone 3; Aposticha 3 Forefeast (Tone 6, \"On the third day\") with the Habakkuk verses / Glory Ten Martyrs Tone 2 / Now Forefeast Tone 2. 12-22 is not declared: no weekday OCA text for it is in reference/ (2024-12-22 was the Sunday). See 12-20."
   }
 }

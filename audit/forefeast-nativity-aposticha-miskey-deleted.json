@@ -1,0 +1,189 @@
+{
+  "_meta": {
+    "date": "2026-12-12",
+    "why": "The 2024-12-20..23 OCA scrapes filed each day's Vespers/Liturgy troparia and kontakia (saint + Forefeast) as the last Aposticha stichera of the Forefeast row. Every row below is a troparion or kontakion of reference/scrape/2024-12-<day>.docx, printed under \"(at Vespers)\" / \"(at the Divine Liturgy)\", never in its Aposticha section. Restorable from this ledger.",
+    "backup": "storage/oca.db.bak.2026-12-12-forefeast"
+  },
+  "rows": [
+    {
+      "id": 8153,
+      "commemoration_id": 2566,
+      "section": "aposticha",
+      "order": 3,
+      "tone": 4,
+      "label": "(St. Ignatius)",
+      "text": "By sharing in the ways of the Apostles, thou didst become a successor to their throne. Through the practice of virtue, thou didst find the way to divine contemplation, O inspired one of God; by teaching the word of truth without error, thou didst defend the Faith, even to the shedding of thy blood.\nO Hieromartyr Ignatius, entreat Christ God to save our souls!",
+      "source_date": "2024-12-20",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8154,
+      "commemoration_id": 2566,
+      "section": "aposticha",
+      "order": 4,
+      "tone": 4,
+      "label": "(Forefeast)",
+      "text": "Prepare, O Bethlehem, for Eden has been opened to all! Adorn thyself, O Ephratha, for the Tree of Life blossoms forth from the Virgin in the cave! Her womb is a spiritual paradise planted with the Divine Fruit; if we eat of it, we shall live forever and not die like Adam.\nChrist is born to raise up again what fell in former times, His image.",
+      "source_date": "2024-12-20",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8155,
+      "commemoration_id": 2566,
+      "section": "aposticha",
+      "order": 5,
+      "tone": 3,
+      "label": "(St. Ignatius)",
+      "text": "The light-bearing day of thy radiant struggles is an announcement of the One Who is to be born of the Virgin. In thy thirsting from love to delight in Him, thou didst hasten to be devoured by the wild beasts.\nTherefore, O glorious Ignatius, thou wast called the God-bearer.",
+      "source_date": "2024-12-20",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8156,
+      "commemoration_id": 2566,
+      "section": "aposticha",
+      "order": 6,
+      "tone": 3,
+      "label": "(Forefeast)",
+      "text": "Today the Virgin comes to the cave to give birth to the Eternal Word. Hear the glad tidings and rejoice, O universe! Glorify with the angels and the shepherds the Eternal God, Who is willing to appear as a little child!",
+      "source_date": "2024-12-20",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8167,
+      "commemoration_id": 2574,
+      "section": "aposticha",
+      "order": 3,
+      "tone": 4,
+      "label": "(St. Juliana)",
+      "text": "Thy lamb Juliana calls out to Thee, O Jesus, in a loud voice: “I love Thee, my Bridegroom, and in seeking Thee, I endure suffering. In baptism I was crucified so that I might reign in Thee, and I died so that I might live with Thee. Accept me as a pure sacrifice, for I have offered myself in love.”\nThrough her prayers save our souls, since Thou art merciful!",
+      "source_date": "2024-12-21",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8168,
+      "commemoration_id": 2574,
+      "section": "aposticha",
+      "order": 4,
+      "tone": 4,
+      "label": "(Forefeast)",
+      "text": "Prepare, O Bethlehem, for Eden has been opened to all! Adorn thyself, O Ephratha, for the Tree of Life blossoms forth from the Virgin in the cave! Her womb is a spiritual paradise planted with the Divine Fruit; if we eat of it, we shall live forever and not die like Adam.\nChrist is born to raise up again what fell in former times, His image.",
+      "source_date": "2024-12-21",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8169,
+      "commemoration_id": 2574,
+      "section": "aposticha",
+      "order": 5,
+      "tone": 1,
+      "label": "(St. Juliana)",
+      "text": "Thou wast a beautiful virgin, wise Juliana, and as thy soul was wounded with ^divine love, thy body was also pierced with the wounds of martyrdom adorning thee as a bride of Christ and His martyr. Now as thou dwellest in the heavenly bridal chamber,\nthou dost pray for us all.",
+      "source_date": "2024-12-21",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8170,
+      "commemoration_id": 2574,
+      "section": "aposticha",
+      "order": 6,
+      "tone": 2,
+      "label": "(Forefeast)",
+      "text": "He Who holds the earth in the hollow of His hand now is beheld in Bethlehem wrapped in swaddling bands. We offer prefestal hymns to his Mother, who maternally rejoices\nhaving held to her bosom the Son of God. Tone 8\tProkeimenon",
+      "source_date": "2024-12-21",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8181,
+      "commemoration_id": 2580,
+      "section": "aposticha",
+      "order": 2,
+      "tone": 4,
+      "label": "(Forefeast)",
+      "text": "Prepare, O Bethlehem, for Eden has been opened to all! Adorn thyself, O Ephratha, for the Tree of Life blossoms forth from the Virgin in the cave! Her womb is a spiritual paradise planted with the Divine Fruit; if we eat of it, we shall live forever and not die like Adam.\nChrist is born to raise up again what fell in former times, His image.",
+      "source_date": "2024-12-22",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8183,
+      "commemoration_id": 2580,
+      "section": "aposticha",
+      "order": 4,
+      "tone": 3,
+      "label": "(Forefeast)",
+      "text": "Today the Virgin comes to the cave to give birth to the Eternal Word. Hear the glad tidings and rejoice, O universe! Glorify with the angels and the shepherds\nthe Eternal God, Who is willing to appear as a little child!",
+      "source_date": "2024-12-22",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8195,
+      "commemoration_id": 2582,
+      "section": "aposticha",
+      "order": 3,
+      "tone": 4,
+      "label": "(Ten Martyrs)",
+      "text": "Thy holy martyrs, O Lord, through their sufferings have received incorruptible crowns from Thee, our God. For having Thy strength, they laid low their adversaries, and shattered the powerless boldness of demons.\nThrough their intercessions, save our souls!",
+      "source_date": "2024-12-23",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8196,
+      "commemoration_id": 2582,
+      "section": "aposticha",
+      "order": 4,
+      "tone": 4,
+      "label": "(Forefeast)",
+      "text": "Prepare, O Bethlehem, for Eden has been opened to all! Adorn thyself, O Ephratha, for the Tree of Life blossoms forth from the Virgin in the cave! Her womb is a spiritual paradise planted with the Divine Fruit; if we eat of it, we shall live forever and not die like Adam.\nChrist is born to raise up again what fell in former times, His image. *Alternate Troparion:",
+      "source_date": "2024-12-23",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8197,
+      "commemoration_id": 2582,
+      "section": "aposticha",
+      "order": 5,
+      "tone": 3,
+      "label": "(Ten Martyrs of Crete)",
+      "text": "Let us honor Crete, which brought forth these flowers, boughs of martyrs, pearls of Christ. They shamed the thousand-fold power of demons although they only ^number ten.\nTherefore, they have been crowned as Christ’s valiant martyrs.",
+      "source_date": "2024-12-23",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8198,
+      "commemoration_id": 2582,
+      "section": "aposticha",
+      "order": 6,
+      "tone": 3,
+      "label": "(Ten Martyrs)",
+      "text": "The noble struggle of the martyrs shines forth as the Morning Star, shedding brilliant light for us on the One Who was born in the cave\nto Whom the Virgin gave birth without seed.",
+      "source_date": "2024-12-23",
+      "source": "oca-menaion",
+      "group_role": null
+    },
+    {
+      "id": 8199,
+      "commemoration_id": 2582,
+      "section": "aposticha",
+      "order": 7,
+      "tone": 3,
+      "label": "(Forefeast)",
+      "text": "Today the Virgin comes to the cave to give birth to the Eternal Word. Hear the glad tidings and rejoice, O universe! Glorify with the angels and the shepherds\nthe Eternal God, Who is willing to appear as a little child!",
+      "source_date": "2024-12-23",
+      "source": "oca-menaion",
+      "group_role": null
+    }
+  ]
+}

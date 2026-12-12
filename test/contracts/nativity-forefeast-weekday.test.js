@@ -1,0 +1,205 @@
+/**
+ * Feature contract: weekday Vespers and Liturgy inside the Forefeast of the
+ * Nativity (12-20..12-23), and the troparion order at a feast window's
+ * weekday Liturgy.
+ *
+ * Found 2026-12-12 (roadmap item 2). Every weekday evening of the Forefeast
+ * sang the ordinary weekday service with the Menaion grafted on:
+ *  - Lord I Call: 3 Octoechos + 3 Menaion, where the OCA texts print 3
+ *    Forefeast + 3 of the saint, no Octoechos;
+ *  - Aposticha: the Octoechos, where the texts print the Forefeast's own with
+ *    the Habakkuk verses ("God shall come from Teman…");
+ *  - Troparia: the Forefeast, then a Dismissal Theotokion — the saint absent;
+ *  - the scraper had filed each day's troparia and kontakia as the last
+ *    Aposticha stichera (ledger audit/forefeast-nativity-aposticha-miskey-deleted.json).
+ * And at the Liturgy of every feast-window weekday with a co-commemorated
+ * saint (8-13, 9-20, 9-21, 11-22, 12-20..23) the saint's troparion came BEFORE
+ * the window's; every OCA text prints the window first (9-13's Founding is
+ * the one exception, and leads).
+ * `audit:date` passed 0/0/0 throughout.
+ *
+ * Oracles: reference/scrape/2024-12-20, -21, -23 (weekday OCA texts);
+ * 2024-08-13, 2024-09-13, 2026-09-20 for the Liturgy order. 12-22 has no
+ * weekday OCA text in reference/: only its troparia are asserted
+ * (Raphaela, December 22).
+ *
+ * Assertions read TEXT and POSITION, never the label (memory
+ * feedback_assert_structure_not_labels). Markers accept the OCA and the
+ * Raphaela wording where Tyler renders the latter.
+ *
+ * Run: npm run test:contracts
+ */
+
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const PORT = 3178;
+let serverProcess;
+
+function get(urlPath) {
+  return new Promise((resolve, reject) => {
+    http.get(`http://localhost:${PORT}${urlPath}`, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; });
+      res.on('end', () => {
+        let json = null;
+        try { json = JSON.parse(data); } catch (_) {}
+        resolve({ status: res.statusCode, body: data, json });
+      });
+    }).on('error', reject);
+  });
+}
+
+async function waitForServer(maxMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    try { await get('/'); return; } catch (_) {
+      await new Promise(r => setTimeout(r, 300));
+    }
+  }
+  throw new Error(`Server did not start within ${maxMs}ms`);
+}
+
+before(async () => {
+  serverProcess = spawn('node', ['server.js'], {
+    cwd: path.join(__dirname, '..', '..'),
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: 'pipe',
+  });
+  await waitForServer();
+});
+
+after(() => { if (serverProcess) serverProcess.kill(); });
+
+const TYLER = '&translation=st-john-damascus-tyler';
+async function blocks(kind, date, extra = '') {
+  const r = await get(`/api/${kind}?date=${date}${extra}`);
+  assert.equal(r.status, 200, `${kind} ${date} status`);
+  return r.json.blocks;
+}
+const vespers = (d, x) => blocks('service', d, x);
+const liturgy = (d, x) => blocks('liturgy', d, x);
+const norm = t => String(t || '').replace(/\s+/g, ' ');
+const text = (bs, id) => norm(bs.find(b => b.id === id)?.text);
+const has  = (bs, id) => bs.some(b => b.id === id);
+// Lord I Call hymns in SUNG order (the renderer counts verses down: v6 first).
+function licHymns(bs) {
+  return bs.filter(b => /^lic-hymn-v\d+$/.test(b.id))
+    .sort((a, b) => Number(b.id.slice(10)) - Number(a.id.slice(10)))
+    .map(b => norm(b.text));
+}
+const apostVerses = bs => bs.filter(b => /^apost-verse-\d+$/.test(b.id)).map(b => norm(b.text));
+// Liturgy troparia / kontakia texts in order.
+const seq = (bs, re) => bs.filter(b => re.test(b.id)).map(b => norm(b.text));
+
+const FOREFEAST_TROP = /Prepare, O Bethlehem, for Eden has been opened/;
+const FOREFEAST_KONT_3 = /Today the Virgin comes to the cave/;
+const FOREFEAST_KONT_2 = /holds the earth in the hollow of (His|his) hand/;
+const TEMAN   = /God shall come from Teman/;
+const AWE     = /I have heard what Thou hast done/;
+
+// 12-21 (sung 2026-12-20, Sunday evening)
+const LIC21_FF = [/prophet cried in the Spirit/, /womb, (O )?all-blameless Theotokos/, /heifer bearing a (F|f)atted (C|c)alf/];
+const JULIANA_LIC = [/robe of salvation/, /wounded and cast into the fire/, /Like the sun, thou wast/];
+const JULIANA_TROP = /Juliana|All-blameless bride/;
+// 12-23 (sung 2026-12-22, Tuesday evening)
+const LIC23_FF = [/uprightness of mind/, /sound the cymbals/, /Prepare thyself, O Bethlehem/];
+const CRETE_LIC = [/sacred laudations/, /Theod[uú]lus/, /ten passion-bearers/];
+const CRETE_TROP = /Crete/;
+// 12-20 (sung 2027-12-19, Sunday evening)
+const LIC20_FF = [/celebrate,?( people,)? the (Forefeast|Prefeast)/i, /celebrate,?( people,)? the (Forefeast|Prefeast)/i, /Listen, (O )?heaven/];
+const IGNATIUS_LIC = [/fittingly called the bearer of God/, /wounded with perfect love/, /crucified with Christ/];
+
+for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
+  describe(`Weekday Forefeast of the Nativity — ${name}`, () => {
+    it('INV-1 12-21 Lord I Call: 3 Forefeast + 3 St Juliana, no Octoechos; one "Glory… now and ever…" Forefeast Tone 6', async () => {
+      const bs = await vespers('2026-12-20', extra);
+      const h = licHymns(bs);
+      assert.equal(h.length, 6, 'six stichera');
+      LIC21_FF.forEach((re, i) => assert.match(h[i], re, `hymn ${i + 1} is the Forefeast`));
+      JULIANA_LIC.forEach((re, i) => assert.match(h[3 + i], re, `hymn ${i + 4} is St Juliana`));
+      assert.match(text(bs, 'lic-glory-hymn'), /Triumph,? (O )?Zion/);
+      assert.ok(!has(bs, 'lic-now-hymn'), 'the Forefeast doxastikon takes the Now as well — no Theotokion');
+    });
+
+    it('INV-2 12-21 Aposticha: the Forefeast\'s own, Habakkuk verses; "Glory… now and ever…" O unwedded Virgin', async () => {
+      const bs = await vespers('2026-12-20', extra);
+      assert.match(text(bs, 'apost-idiomelon'), /prophecy of all the prophets/);
+      assert.match(text(bs, 'apost-hymn-1'), /honorable Bethlehem/);
+      assert.match(text(bs, 'apost-hymn-2'), /Word of the Father, by whom all things/);
+      const v = apostVerses(bs);
+      assert.match(v[0], TEMAN); assert.match(v[1], AWE);
+      assert.match(text(bs, 'apost-glory-hymn'), /(O u|U)nwedded Virgin/);
+      assert.ok(!has(bs, 'apost-now-hymn'), 'one combined doxology');
+    });
+
+    it('INV-3 12-21 Troparia: St Juliana, then "Glory… now and ever…" the Forefeast — no Dismissal Theotokion', async () => {
+      const bs = await vespers('2026-12-20', extra);
+      assert.match(text(bs, 'troparion-1'), JULIANA_TROP);
+      assert.match(text(bs, 'troparion-now'), FOREFEAST_TROP);
+    });
+
+    it('INV-4 12-23: Lord I Call 3 Forefeast + 3 Ten Martyrs; Aposticha Forefeast with Habakkuk; Glory/Now; troparia', async () => {
+      const bs = await vespers('2026-12-22', extra);
+      const h = licHymns(bs);
+      assert.equal(h.length, 6, 'six stichera');
+      LIC23_FF.forEach((re, i) => assert.match(h[i], re, `hymn ${i + 1} is the Forefeast`));
+      CRETE_LIC.forEach((re, i) => assert.match(h[3 + i], re, `hymn ${i + 4} is the Ten Martyrs`));
+      assert.match(text(bs, 'lic-glory-hymn'), /pre-festal day the feast of the martyrs/);
+      assert.match(text(bs, 'lic-now-hymn'), /Make ready, O Bethlehem, for Eden is opened/);
+      assert.match(text(bs, 'apost-idiomelon'), /infinite (W|w)isdom of God/);
+      const v = apostVerses(bs);
+      assert.match(v[0], TEMAN); assert.match(v[1], AWE);
+      assert.match(text(bs, 'apost-glory-hymn'), /Today Crete celebrates/);
+      assert.match(text(bs, 'apost-now-hymn'), /time of our salvation draws near/);
+      assert.match(text(bs, 'troparion-1'), CRETE_TROP);
+      assert.match(text(bs, 'troparion-now'), FOREFEAST_TROP);
+    });
+
+    it('INV-5 12-20 on a weekday (2027): 3 Forefeast + 3 St Ignatius; both Glorys Ignatius; both Nows the Forefeast', async () => {
+      const bs = await vespers('2027-12-19', extra);
+      const h = licHymns(bs);
+      assert.equal(h.length, 6, 'six stichera');
+      LIC20_FF.forEach((re, i) => assert.match(h[i], re, `hymn ${i + 1} is the Forefeast`));
+      IGNATIUS_LIC.forEach((re, i) => assert.match(h[3 + i], re, `hymn ${i + 4} is St Ignatius`));
+      assert.match(text(bs, 'lic-glory-hymn'), /(E|By e)mbracing Christ as (thy|your) love/);
+      assert.match(text(bs, 'lic-now-hymn'), /Bethlehem, receive the indwelling of God/);
+      assert.match(text(bs, 'apost-idiomelon'), /time of our salvation is at hand/);
+      assert.match(text(bs, 'apost-glory-hymn'), /blessed Ignatius, thy soul was strong/);
+      assert.match(text(bs, 'apost-now-hymn'), /celebrate,?( people,)? the (Forefeast|Prefeast)/i);
+      assert.match(text(bs, 'troparion-1'), /ways of the Apostles/);
+      assert.match(text(bs, 'troparion-now'), FOREFEAST_TROP);
+    });
+
+    it('INV-6 12-22 Troparia: St Anastasia, then the Forefeast', async () => {
+      const bs = await vespers('2026-12-21', extra);
+      assert.match(text(bs, 'troparion-1'), /Martyr|Anastasia/);
+      assert.match(text(bs, 'troparion-now'), FOREFEAST_TROP);
+    });
+
+    it('INV-7 Liturgy 12-21 and 12-23: troparia Forefeast then saint; kontakia saint then Forefeast', async () => {
+      for (const [d, saintTrop, ffKont] of [['2026-12-21', JULIANA_TROP, FOREFEAST_KONT_2], ['2026-12-23', CRETE_TROP, FOREFEAST_KONT_3]]) {
+        const bs = await liturgy(d, extra);
+        const t = seq(bs, /^trop-\d+$/), k = seq(bs, /^kont-\d+$/);
+        // Tyler sings its patron after these (Patron of the Temple): position, not count.
+        assert.ok(t.length >= 2, `${d} at least two troparia`);
+        assert.match(t[0], FOREFEAST_TROP, `${d} the Forefeast leads`);
+        assert.match(t[1], saintTrop, `${d} the saint follows`);
+        assert.match(k[k.length - 1], ffKont, `${d} the Forefeast kontakion at "Now and ever…"`);
+        assert.ok(k.slice(0, -1).some(x => !ffKont.test(x)), `${d} the saint's kontakion precedes it`);
+      }
+    });
+
+    it('INV-8 Liturgy, other windows: 8-13 Feast before St Tikhon; 9-13 the Founding before the Forefeast', async () => {
+      const t13 = seq(await liturgy('2027-08-13', extra), /^trop-\d+$/);
+      assert.match(t13[0], /Thou wast transfigured on the Mount/i);
+      assert.match(t13[1], /From thy youth thou didst love Christ/);
+      const t913 = seq(await liturgy('2027-09-13', extra), /^trop-\d+$/);
+      assert.match(t913[0], /beauty of the holy dwelling place/);
+      assert.match(t913[1], /life-creating Cross/);
+    });
+  });
+}

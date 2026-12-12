@@ -402,10 +402,20 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         && (calendarEntry.vespers?.lordICall?.totalStichera || 0) === 10)
         ? (n => (n == null ? null : 10 - n))(orderResurrectionCount(date))
         : null;
+      // A weekday inside a Great Feast's window whose own Menaion service is
+      // declared (menaion-aposticha-verses.json `ownWeekdayService`) sings it
+      // whole: 6 Menaion stichera at Lord I Call and the Menaion Aposticha, no
+      // Octoechos. OCA texts 2024-12-20, -21, -23: "3 Forefeast + 3 saint",
+      // and the Forefeast's Aposticha with the Habakkuk verses. Daily Vespers
+      // only — a Saturday evening keeps the Resurrection, a vigil its own shape.
+      const windowOwnService = isWeekdayInjection && !isGreatVespers && !isVigilFeast
+        && calendarEntry.vespers?.serviceType === 'dailyVespers'
+        && MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.ownWeekdayService === true;
       const maxLicStichera  = isVigilFeast       ? 8
                             : isSundayGreatVespers ? Math.max(6, orderMenaionCount ?? 0)
                             : isGreatVespers     ? 6
                             : isSaturdayInjection ? 6
+                            : windowOwnService   ? 6
                             : 3;
       // `alternative-set` rows are a SECOND set the Menaion offers in place of the
       // first ("And 3 Stichera, the composition of Anatolius, in Tone II"), not
@@ -593,7 +603,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             }
           }
           autoSlot.lordICall = { hymns };
-        } else if (isWeekdayInjection && !isGreatVespers && lic.slots?.length > 0 && lic.slots[0].source === 'octoechos') {
+        } else if (isWeekdayInjection && !isGreatVespers && !windowOwnService && lic.slots?.length > 0 && lic.slots[0].source === 'octoechos') {
           // Weekday Daily Vespers: split 6 stichera between Octoechos and Menaion
           const menaionCount    = Math.min(licStichera.length, 3);
           const octoechosCount  = 6 - menaionCount;
@@ -609,7 +619,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             label:  sticheraLabel,
           });
         } else {
-          // Great Vespers or Vigil with ≥8 unique stichera — all Menaion
+          // Great Vespers or Vigil with ≥8 unique stichera — all Menaion. Also a
+          // window weekday's own service (`windowOwnService` above).
           const allVerses = isVigilFeast
             ? [8, 7, 6, 5, 4, 3, 2, 1].slice(0, licStichera.length)
             : [6, 5, 4, 3, 2, 1].slice(0, licStichera.length);
@@ -861,7 +872,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         const isGreatFeast = !!calendarEntry.liturgicalContext?.greatFeast;
         const hasOctoechosAposticha = apost.slots?.some(s => s.source === 'octoechos');
 
-        if (hasOctoechosAposticha && !isGreatFeast) {
+        if (hasOctoechosAposticha && !isGreatFeast && !windowOwnService) {
           // Weekday/Saturday: keep Octoechos aposticha, only overlay Menaion glory
           // (Octoechos provides the 3 base hymns; Menaion provides the Glory sticheron)
           //
@@ -889,7 +900,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             });
           }
         } else {
-          // Great feast or no Octoechos base: replace slots with Menaion stichera.
+          // Great feast, a window weekday's own service, or no Octoechos base:
+          // replace slots with Menaion stichera.
           // A Great Feast's aposticha takes PROPER verses; the assembler otherwise
           // falls back to the ordinary Ps. 122 table (Transfiguration printed
           // "To Thee I lift up mine eyes" instead of "Tabor and Hermon shall

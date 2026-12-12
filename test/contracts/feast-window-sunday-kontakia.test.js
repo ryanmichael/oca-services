@@ -176,12 +176,16 @@ describe('Feature contract: a ranked saint co-commemorated with a feast window',
   // feast's proper stichera for General-Menaion generics. Their troparia and
   // kontakia were in the DB the whole time and rendered nowhere.
 
-  it('INV-8: 8-13 sings St Tikhon before the Leavetaking', async () => {
+  // Troparia: the window FIRST, then the saint — reference/scrape/2024-08-13
+  // prints "Troparion (Feast) / Troparion (St. Tikhon)" at the Liturgy, as
+  // every weekday window text in reference/scrape/ does. Only the KONTAKIA put
+  // the window last, at "Now and ever…". This test asserted the saint first
+  // until 2026-12-12 (contract nativity-forefeast-weekday, INV-8).
+  it('INV-8: 8-13 sings the Leavetaking, then St Tikhon; kontakia Tikhon, then the Leavetaking', async () => {
     const { json } = await get('/api/liturgy?date=2026-08-13&format=json');
     const trop = linesOf(json.blocks, 'Troparia').filter(l => /^Troparion/.test(l));
-    assert.match(trop[0], /Tikhon/, 'the saint is sung first');
-    assert.match(trop[1], /Leavetaking of the Transfiguration/,
-      'the feast window is sung last — it holds "Now and ever…"');
+    assert.match(trop[0], /Leavetaking of the Transfiguration/, 'the feast window leads the troparia');
+    assert.match(trop[1], /Tikhon/, 'the saint follows');
     const kont = linesOf(json.blocks, 'Kontakia').filter(l => /^Kontakion/.test(l));
     assert.match(kont[0], /Tikhon/);
     assert.match(kont[1], /Leavetaking of the Transfiguration/);
@@ -190,8 +194,8 @@ describe('Feature contract: a ranked saint co-commemorated with a feast window',
   it('INV-9: 9-21 sings Apostle Quadratus, and invents no kontakion he lacks', async () => {
     const { json } = await get('/api/liturgy?date=2026-09-21&format=json');
     const trop = linesOf(json.blocks, 'Troparia').filter(l => /^Troparion/.test(l));
-    assert.match(trop[0], /Quadratus/);
-    assert.match(trop[1], /Leavetaking of the Elevation/);
+    assert.match(trop[0], /Leavetaking of the Elevation/, 'the window leads (see INV-8)');
+    assert.match(trop[1], /Quadratus/);
     // Quadratus has a troparion in the DB but no kontakion. Rendering only what
     // exists is the contract; a fabricated kontakion would be worse than none.
     const kont = linesOf(json.blocks, 'Kontakia').filter(l => /^Kontakion/.test(l));

@@ -1705,10 +1705,9 @@ const KNOWN_MOVABLE_SCRAPE_ROWS = new Map([
   [8171, '12-22 Forefeast (Raphaela December 22)'],
   [8172, '12-22 Forefeast (Raphaela December 22)'],
   [8173, '12-22 Forefeast (Raphaela December 22)'],
-  // The Forefeast's troparion and kontakion, filed by the scraper as Aposticha
-  // stichera — the same shape every Forefeast row 12-20..12-23 carries.
-  [8181, '12-22 Forefeast troparion filed as aposticha'],
-  [8183, '12-22 Forefeast kontakion filed as aposticha'],
+  // (8181, 8183 — the Forefeast's troparion and kontakion filed as Aposticha —
+  // were deleted 2026-12-12 with the rest of that shape on 12-20..12-23:
+  // audit/forefeast-nativity-aposticha-miskey-deleted.json.)
 ]);
 
 function validateMovableScrapeProjection() {

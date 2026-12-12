@@ -14,6 +14,7 @@ When a feature ships, the `session-handoff` skill distills the folder into a dur
 
 <!-- new-project appends here: - [Title](slug/) — goal · started YYYY-MM-DD · status: active -->
 - [Choir sheet music](choir-sheet-music/) — turn the choir's scanned music pages into MusicXML + per-voice practice tracks · started 2026-12-10 · status: planning
+- [Parallel lanes](parallel-lanes/) — let 3–4 Claude sessions work the repo at once without colliding on oca.db, ports, or the push gate · started 2026-12-12 · status: active
 
 ## Done
 

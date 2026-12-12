@@ -2,6 +2,28 @@
 
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
+## 2026-12-12 (later) — Phase 3: fast pre-push, full CI, promote.sh
+- **Pre-push** default = FAST tier: `npm test` (validate + 259 smoke), the 3 drift guards, `audit:offline`, the contract-check reminder. **3 s** run directly; **6 s** for the real push of `10cd6b6` (was ~10 min). Boots no server, binds no test ports.
+  - `PREPUSH=full` = the old whole gate. Any ref going to `refs/heads/main` forces FULL. A bad `PREPUSH` value exits 1.
+- **CI** is now the full gate on its own:
+  - `test`: + 3 drift guards.
+  - `audit-sweep`: + `audit:endpoints`, `audit:packet-diff:check`, `audit:provenance:check` (each `!cancelled()`, so one red run reports all three); timeout 30.
+  - New `e2e` job.
+  - Run 48993195220: test ✓ (2:52), audit-sweep ✓ (0:34), e2e ✗ (see below).
+- The ratchets work from a clean clone. packet-diff reads the committed OCR text (PDFs are gitignored, not needed) and in CI it falsified itself (17/18 own date vs 3/18 unrelated) and measured 51 sheets. Answers the Phase 3a open question: **no need to commit packet PDFs; the ratchet runs in CI.**
+- **Provenance ratchet never measured Liturgy.** Not a CI artifact: the committed baseline itself has liturgy sung 0 / no-content 330 / datesNoProvenance 330, and CI matches it. Vespers matches exactly (4001/4611, M2 241/123/1). The ratchet is a Vespers-only measure that calls itself vespers+liturgy. Open.
+- **e2e found a Linux-only booklet defect** the first time it ran in CI. `10-booklet-pagination`:
+  - `no page cut lands mid-line` fails at all 3 sizes: Psalm 103 on page 1 is split and the next page doesn't open with its rest (`tailOpensNext=false`).
+  - `no heading stranded` fails at Larger.
+  - Deterministic (failed on retry). macOS Chromium passes 12/12.
+  - Marked `test.fail()` on Linux only (`LINUX_KNOWN_FAILS` in the spec), so CI stays meaningful and a fix trips "expected to fail". Diagnosis is separate work: it may be what a Windows/Linux Chrome user prints.
+- **`scripts/promote.sh`** refusals verified:
+  - Unpushed commit → "not on origin/staging".
+  - CI in progress → "has not finished … gh run watch".
+  - Faked failed run → "CI … is failure".
+  - Faked no run → "no CI run".
+  - Also refuses: non-fast-forward of main; HEAD ≠ SHA or tracked changes (the full pre-push on a main push tests the working tree).
+
 ## 2026-12-12 — Phase 3a: CI was red for two months with no real failures
 - The last 200 CI runs all failed; the last green was 2026-10-08 (`049811d`).
 - Cause 1: CI never installed Playwright Chromium. The 4 browser contract files (booklet-print, booklet-text-size, parish-switcher, week-bar-icons) cancelled 61 tests at launch. The test job failed, so `audit-sweep` (needs: test) was SKIPPED and the strict audit never ran in CI.

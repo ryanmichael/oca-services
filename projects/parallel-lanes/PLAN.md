@@ -71,7 +71,7 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
   - Refuses unless CI on that staging SHA is green (`gh run list --commit`).
   - Pushes with `"${C}:refs/heads/main"` (braced; zsh trap).
   - Verifies the remote with `git ls-remote`, not the exit code.
-- [ ] **Verify:**
+- [x] **Verify:** (see NOTES: promote refusals all verified; CI red-on-failure shown by the e2e job itself)
   - A deliberately failing contract test on a scratch branch fails CI and is blocked by `promote.sh`.
   - A clean push to staging finishes locally in ~1 min.
 

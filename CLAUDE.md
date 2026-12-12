@@ -87,6 +87,29 @@ node render.js                    # render static HTML files
 
 ---
 
+## Parallel Work (lanes)
+
+Several Claude sessions often work this repo at once. Sessions sharing one
+folder share `storage/oca.db`, :3000 and the test ports; git cannot merge the
+binary DB. So work runs in lanes (plan: `projects/parallel-lanes/PLAN.md`):
+
+- **Services lane — one session, main checkout, `staging`.** The ONLY session
+  that writes or commits `storage/oca.db`. Owns the coming weekend's services
+  (choir-week → packet review → corrections) and integrating other lanes.
+- **Code lanes — at most 2–3, each in its own worktree.** Code only: no DB
+  writes. A code fix that needs a DB change hands that change to the services
+  lane (until DB changes travel as migration files — Phase 5 of the plan).
+- **Read-only lanes** (research, attribution, packet reading) may share the
+  main checkout. They take NO measurements (scorecard, provenance, packet-diff,
+  sweeps) while another lane is running tests or a server.
+- **Before a push or a measurement:** no other session in this checkout is
+  working, and `pgrep -fl "node .*server.js|--test"` is empty.
+- **Closing a lane:** commit on its branch → the services lane merges into
+  `staging`, runs the full gate once, pushes → remove the worktree, archive
+  the session. A merged branch with its worktree still on disk is not closed.
+
+---
+
 ## Reference Documents
 
 - `office-vespers.pdf` — OCA rubrics, primary source for service structure logic

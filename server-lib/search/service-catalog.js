@@ -178,7 +178,7 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'baptism', name: 'Holy Baptism and Chrismation', kind: 'form',
-    description: 'Reception of catechumens, Baptism and Chrismation — enter the names; child or adult.',
+    description: 'Reception of catechumens, Baptism and Chrismation, for children or adults — a generic text for any number.',
     keywords: ['baptism', 'baptize', 'baptise', 'baptismal', 'chrismation', 'chrism', 'christening', 'illumination',
                'newly illumined', 'catechumen', 'catechumens', 'godparent', 'godparents', 'sponsor', 'sponsors',
                'exorcism', 'renunciation', 'as many as have been baptized', 'robe of light', 'tonsure', 'churching',

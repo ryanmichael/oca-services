@@ -110,6 +110,7 @@ module.exports = {
   assembleLamentations:     withLitanyDensity(require('./lamentations')),
   assembleTypika:           withLitanyDensity(require('./typika')),
   assemblePanikhida:        withLitanyDensity(require('./panikhida')),
+  assembleBaptism:          withLitanyDensity(require('./baptism')),
   assembleAkathistThanksgiving: withLitanyDensity(require('./akathist-thanksgiving')),
   resolveSource,
 };

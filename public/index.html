@@ -453,6 +453,54 @@
 
 </div><!-- end .view-panikhida -->
 
+<!-- ═══════════════════════════════════════ VIEW: HOLY BAPTISM ═════════════════ -->
+<div class="view view-settings view-panikhida" id="view-baptism">
+
+  <div class="settings-hdr">
+    <button class="settings-back" id="bp-back">
+      <svg width="8" height="13" viewBox="0 0 8 13" fill="none">
+        <path d="M7 1L1 6.5 7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      BACK
+    </button>
+  </div>
+
+  <div class="settings-body">
+    <form class="settings-inner" id="bp-form" autocomplete="off">
+      <div class="settings-title">HOLY BAPTISM</div>
+      <div class="settings-desc">Reception of the catechumens, Baptism and Chrismation, the Epistle and Gospel, and the dismissal with Many Years. The prayers are read for all being received, with N. where the priest says each name.</div>
+
+      <div class="settings-group">
+        <div class="settings-label">AGE</div>
+        <div class="settings-desc">Who answers the priest and says the Creed: the Sponsors for children, the catechumens themselves for adults.</div>
+        <div class="settings-segmented" id="bp-age">
+          <button type="button" class="seg-btn" data-age="child">Children</button>
+          <button type="button" class="seg-btn active" data-age="adult">Adults</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">ABLUTION &amp; TONSURE</div>
+        <div class="settings-segmented" id="bp-tonsure">
+          <button type="button" class="seg-btn active" data-tonsure="1">Include</button>
+          <button type="button" class="seg-btn" data-tonsure="0">Omit</button>
+        </div>
+      </div>
+
+      <div class="settings-group" id="bp-churching-group">
+        <div class="settings-label">CHURCHING</div>
+        <div class="settings-segmented" id="bp-churching">
+          <button type="button" class="seg-btn active" data-churching="0">Omit</button>
+          <button type="button" class="seg-btn" data-churching="1">Include</button>
+        </div>
+      </div>
+
+      <button type="submit" class="settings-done" id="bp-submit">View Service</button>
+    </form>
+  </div>
+
+</div><!-- end #view-baptism -->
+
 <!-- ═══════════════════════════════════════ VIEW: SETTINGS ═════════════════════ -->
 <div class="view view-settings" id="view-settings">
 

@@ -603,6 +603,7 @@ async function loadPanelContent(date, svcType) {
   // The Panikhida has no date; re-render it from its own remembered options
   // (pronoun / translation changes land here like every other service).
   if (svcType === 'panikhida') return showPanikhidaPanel(pkLast, false, /*skipHistory=*/true);
+  if (svcType === 'baptism')   return showBaptismPanel(bpLast, false, /*skipHistory=*/true);
   try {
     // Choir mode: fetch all services for the date
     if (activeMode === 'choir') {
@@ -1301,6 +1302,7 @@ function renderResults(data, query) {
 /** Services that open a form instead of a date (from the service catalog). */
 function openFormService(form) {
   if (form === 'panikhida') { setTimeout(openPanikhidaView, 320); return; }
+  if (form === 'baptism')   { setTimeout(openBaptismView, 320); return; }
   console.warn('Unknown form service:', form);
 }
 
@@ -1425,6 +1427,7 @@ async function init() {
 
   // Panikhida (memorial service — not date-bound)
   initPanikhidaView();
+  initBaptismView();
 
   // Keyboard
   document.addEventListener('keydown', e => {
@@ -1433,11 +1436,12 @@ async function init() {
     if (!document.getElementById('parish-sheet').hidden) { closeParishSheet(); return; }
     // Close the reader only when no full-screen view sits over it; otherwise
     // Escape closes that view first, as before.
-    const layered = ['view-panikhida', 'view-settings', 'view-search', 'view-cal',
+    const layered = ['view-panikhida', 'view-baptism', 'view-settings', 'view-search', 'view-cal',
       'view-liturgy-variant', 'view-service-text']
       .some(id => document.getElementById(id)?.classList.contains('visible'));
     if (!layered && document.getElementById('panel').classList.contains('open')) { closePanel(); return; }
     if (document.getElementById('view-panikhida').classList.contains('visible')) closePanikhidaView();
+    if (document.getElementById('view-baptism').classList.contains('visible')) closeBaptismView();
     if (document.getElementById('view-settings').classList.contains('visible')) closeSettings();
     if (document.getElementById('view-search').classList.contains('visible'))  closeSearch();
     if (document.getElementById('view-cal').classList.contains('visible'))     closeCal();
@@ -1479,6 +1483,11 @@ async function init() {
       jumpToDate(urlDate || todayStr(), { smooth: false });
       setPanikhidaForm(urlParams);
       await showPanikhidaPanel(urlParams, /*replace=*/true);
+    } else if (urlSvc === 'baptism') {
+      jumpToDate(urlDate || todayStr(), { smooth: false });
+      const bp = baptismOptsFromUrl();
+      setBaptismForm(bp);
+      await showBaptismPanel(bp, /*replace=*/true);
     } else if (urlDate) {
       jumpToDate(urlDate, { smooth: false });
       if (urlSvc) {
@@ -1511,6 +1520,10 @@ async function init() {
     syncUrlParish();
     if (state.svcType === 'panikhida') {
       await showPanikhidaPanel(state.panikhida || {}, /*replace=*/true, /*skipHistory=*/true);
+      return;
+    }
+    if (state.svcType === 'baptism') {
+      await showBaptismPanel(state.baptism || {}, /*replace=*/true, /*skipHistory=*/true);
       return;
     }
     if (state.date && state.svcType) {
@@ -1646,6 +1659,124 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
     resetPanelScroll();
   } catch (err) {
     console.error('Panikhida load error:', err);
+    document.getElementById('p-body').innerHTML =
+      `<div class="panel-loading">Error loading service: ${err.message}</div>`;
+  }
+}
+
+// ─── Holy Baptism and Chrismation ────────────────────────────────────────────
+//
+// Same shape as the Panikhida: reached from SEARCH ("baptism", "chrismation",
+// "godparent", …), a form collects the options, and the service renders into
+// the ordinary right panel so PRINT and the booklet work. Generic by design:
+// no names (a parish may receive thirty at once). URL: ?svc=baptism&age=…
+
+const bpState = { age: 'adult', tonsure: true, churching: false };
+let bpLast = { ...bpState };
+
+function baptismOptsFromUrl() {
+  const p = new URLSearchParams(location.search);
+  return {
+    age: p.get('age') === 'child' ? 'child' : 'adult',
+    tonsure: p.get('tonsure') !== '0',
+    churching: p.get('churching') === '1',
+  };
+}
+
+function initBaptismView() {
+  document.getElementById('bp-back').addEventListener('click', closeBaptismView);
+
+  const syncChurching = () =>
+    document.getElementById('bp-churching-group').classList.toggle('disabled', bpState.age !== 'child');
+  const seg = (id, key, attr, bool) => {
+    document.querySelectorAll(`#${id} .seg-btn`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        bpState[key] = bool ? btn.dataset[attr] === '1' : btn.dataset[attr];
+        syncChurching();
+      });
+    });
+  };
+  seg('bp-age',       'age',       'age');
+  seg('bp-tonsure',   'tonsure',   'tonsure', true);
+  seg('bp-churching', 'churching', 'churching', true);
+  syncChurching();
+
+  document.getElementById('bp-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const opts = { ...bpState };
+    closeBaptismView();
+    await showBaptismPanel(opts);
+  });
+}
+
+function setBaptismForm({ age, tonsure, churching }) {
+  bpState.age       = age === 'child' ? 'child' : 'adult';
+  bpState.tonsure   = tonsure !== false;
+  bpState.churching = churching === true;
+  const setSeg = (id, attr, val) => document.querySelectorAll(`#${id} .seg-btn`)
+    .forEach(b => b.classList.toggle('active', b.dataset[attr] === val));
+  setSeg('bp-age',       'age',       bpState.age);
+  setSeg('bp-tonsure',   'tonsure',   bpState.tonsure ? '1' : '0');
+  setSeg('bp-churching', 'churching', bpState.churching ? '1' : '0');
+  document.getElementById('bp-churching-group').classList.toggle('disabled', bpState.age !== 'child');
+}
+
+function openBaptismView() {
+  closeSearch(/*silent=*/true);
+  closeCal();
+  document.getElementById('view-main').classList.add('hidden');
+  document.getElementById('view-baptism').classList.add('visible');
+}
+
+function closeBaptismView() {
+  document.getElementById('view-baptism').classList.remove('visible');
+  document.getElementById('view-main').classList.remove('hidden');
+}
+
+function baptismQuery(opts) {
+  const q = new URLSearchParams();
+  q.set('age', opts.age === 'child' ? 'child' : 'adult');
+  if (opts.tonsure === false) q.set('tonsure', '0');
+  if (opts.churching === true && opts.age !== 'adult') q.set('churching', '1');
+  return q;
+}
+
+async function showBaptismPanel(opts, replace = false, skipHistory = false) {
+  bpLast = { ...opts };
+  const q = baptismQuery(opts);
+  if (!skipHistory) {
+    const url = `?svc=baptism${q.toString() ? '&' + q.toString() : ''}${parishSuffix()}`;
+    const state = { date: null, svcType: 'baptism', baptism: { ...opts } };
+    if (replace) history.replaceState(state, '', url); else history.pushState(state, '', url);
+  }
+
+  if (activeRow) { activeRow.classList.remove('active'); activeRow = null; }
+  activeDate    = null;
+  activeSvcType = 'baptism';
+  setPanelTitle('HOLY BAPTISM AND CHRISMATION');
+  document.getElementById('p-detail-body').classList.remove('open');
+  document.getElementById('p-detail-toggle').classList.remove('open');
+  document.getElementById('p-body').innerHTML = '<div class="panel-loading">Loading…</div>';
+  document.getElementById('panel').classList.add('open');
+  document.body.classList.add('panel-open');
+
+  try {
+    const res = await fetch(`/api/baptism?${q.toString()}&pronoun=${activePronoun}${translationParam()}`);
+    if (!res.ok) throw new Error(`/api/baptism failed: ${res.status}`);
+    const data = await res.json();
+    const label = data.liturgicalLabel || '';
+    document.getElementById('p-date').textContent = label;
+    document.getElementById('print-header-date').textContent = label;
+    updateMetaRow(data.translation, 'baptism', null);
+    const saintsEl = document.getElementById('p-saints');
+    saintsEl.innerHTML = ''; saintsEl.style.display = 'none';
+    updateDetailLabel();
+    document.getElementById('p-body').innerHTML = window.renderBlocks(data.blocks, {});
+    resetPanelScroll();
+  } catch (err) {
+    console.error('Baptism load error:', err);
     document.getElementById('p-body').innerHTML =
       `<div class="panel-loading">Error loading service: ${err.message}</div>`;
   }
@@ -2266,10 +2397,16 @@ function printBooklet() {
     : null;
   const saintName = principal ? principal.textContent.trim() : '';
 
-  if (!activeDate || !activeSvcType) { alert('No service loaded.'); return; }
+  // Form services (Panikhida, Baptism) have no date: their source is the
+  // form's own query, remembered from the last render.
+  const tail = `pronoun=${activePronoun}${translationParam()}`;
+  const formSrc = activeSvcType === 'panikhida' ? `/api/panikhida?${panikhidaQuery(pkLast)}&${tail}`
+                : activeSvcType === 'baptism'   ? `/api/baptism?${baptismQuery(bpLast)}&${tail}`
+                : null;
+  if (!formSrc && (!activeDate || !activeSvcType)) { alert('No service loaded.'); return; }
 
   const params = new URLSearchParams({
-    src: serviceUrl(activeDate, activeSvcType, activePronoun),
+    src: formSrc || serviceUrl(activeDate, activeSvcType, activePronoun),
     title: svc,
     sub: date + (saintName ? ' | ' + saintName : ''),
   });

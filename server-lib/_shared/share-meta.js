@@ -44,6 +44,7 @@ const SERVICE_NAMES = {
   typikaCrg:            'Typika',
   presanctified:        'Presanctified Liturgy',
   panikhida:            'Panikhida',
+  baptism:              'Holy Baptism and Chrismation',
   passionGospels:       'Twelve Passion Gospels',
   royalHours:           'Royal Hours',
   lamentations:         'The Lamentations',

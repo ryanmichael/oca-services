@@ -1,0 +1,299 @@
+{
+  "_meta": {
+    "description": "Fixed liturgical texts for Holy Baptism and Chrismation (with Reception into the Catechumenate, Ablution, Tonsure and Churching)",
+    "tradition": "OCA (Orthodox Church in America)",
+    "version": "0.2.0",
+    "_source": "OCA Department of Liturgical Music, 'Baptism — Text and Music' (2012), oca.org/PDF/Music/Baptism/baptism-service.pdf. Wording transcribed as printed, including its RSV Psalm 31, Romans 6:3-11 and Matthew 28:16-20. Rubrics are the book's, lightly re-worded so they read for a child (Sponsors answer) or an adult (the candidate answers).",
+    "_inflection": "Generic: no names are entered. The prayers are said in the plural (`forms.plural`: \"Thy servants, N.\"); a formula said over EACH person (anointing, immersion, robe, tonsure, churching) is printed once in the OCA book's own form (`forms.each`: \"he (she)\"). A value may be an object keyed `child`/`adult`, picked by the `age` option before tokens resolve.",
+    "note": "Reception by Chrismation alone (of one already baptized) is a different order and is NOT modeled here."
+  },
+  "forms": {
+    "plural": {
+      "servant": "servants",
+      "Servant": "Servants",
+      "N": "N.",
+      "he": "they",
+      "He": "They",
+      "him": "them",
+      "his": "their",
+      "His": "Their",
+      "himself": "themselves",
+      "s": "",
+      "is": "are",
+      "has": "have",
+      "this": "these",
+      "creature": "creatures",
+      "child": "children",
+      "aChild": "children",
+      "heads": "heads",
+      "warrior": "warriors",
+      "heir": "heirs",
+      "handmaid": "servants",
+      "Sponsor": "Sponsors"
+    },
+    "each": {
+      "servant": "servant",
+      "Servant": "Servant",
+      "N": "N.",
+      "he": "he (she)",
+      "He": "He (she)",
+      "him": "him (her)",
+      "his": "his (her)",
+      "His": "His (her)",
+      "himself": "himself (herself)",
+      "s": "s",
+      "is": "is",
+      "has": "has",
+      "this": "this",
+      "creature": "creature",
+      "child": "child",
+      "aChild": "a child",
+      "heads": "head",
+      "warrior": "warrior",
+      "heir": "heir",
+      "handmaid": "servant (handmaid)",
+      "Sponsor": "Sponsor"
+    }
+  },
+  "common": {
+    "letUsPray": "Let us pray to the Lord.",
+    "lordHaveMercy": "Lord, have mercy.",
+    "lordHaveMercy3": "Lord, have mercy. (Thrice)",
+    "amen": "Amen.",
+    "peace": "Peace be with you all.",
+    "andWithYourSpirit": "And with your spirit.",
+    "bowYourHeads": "Bow your heads unto the Lord.",
+    "toTheeOLord": "To Thee, O Lord."
+  },
+  "catechumenate": {
+    "rubricOpening": {
+      "child": "The priest comes out of the Sanctuary to the vestibule of the church, where the Sponsors with the children await him. He breathes gently in the face of each child, makes the Sign of the Cross over each, and lays his right hand upon each head.",
+      "adult": "The priest comes out of the Sanctuary to the vestibule of the church, where the catechumens await him with their Sponsors. He breathes gently in the face of each, makes the Sign of the Cross over each, and lays his right hand upon each head."
+    },
+    "prayerLayingOnOfHands": "In Thy Name, O Lord of truth, and in the Name of Thine Only-begotten Son, and of Thy Holy Spirit, I lay my hand upon Thy {servant}, {N}, who {has} been found worthy to flee unto Thy holy Name, and to take refuge under the shelter of Thy wings. Remove far from {him} {his} former delusion, and fill {him} with the faith, hope and love which are in Thee; that {he} may know that Thou art the only true God, with Thine Only-begotten Son, our Lord Jesus Christ, and Thy Holy Spirit. Enable {him} to walk in all Thy commandments, and to fulfill those things which are well-pleasing unto Thee; for if a man do those things, he shall find life in them. Inscribe {him} in Thy Book of Life, and unite {him} to the flock of Thine inheritance. May Thy holy Name be glorified in {him}, together with that of Thy beloved Son, our Lord Jesus Christ, and of Thy life-creating Spirit. Let Thine eyes ever regard {him} with mercy, and let Thine ears attend to the voice of {his} supplication. Let {him} rejoice in the works of {his} hands, and in all {his} generation; that {he} may render praises unto Thee, may sing, worship and glorify Thy great and exalted Name always, all the days of {his} life.",
+    "prayerLayingOnOfHandsExcl": "For all the Powers of Heaven sing praises unto Thee, and Thine is the glory, of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
+    "exorcism1": "The Lord puts you under ban, O Devil: He Who came into the world, and made His abode among men, that He might overthrow your tyranny and deliver men. Who also upon the Tree did triumph over the adverse powers, when the sun was darkened, and the earth did quake, and the graves were opened, and the bodies of the Saints arose; Who also by death annihilated Death, and overthrew him who exercised the dominion of Death, that is you, the Devil. I charge you by God, Who revealed the Tree of Life, and arrayed in ranks the Cherubim and the flaming sword which turns all ways to guard it: be under ban. For I charge you by Him who walked upon the surface of the sea as if it were dry land, and laid under His ban the tempests of the winds; Whose glance dries up the deep, and Whose command makes the mountains melt away. The same now, through us, puts you under ban. Fear, begone and depart from {this} {creature}, and return not again, neither hide yourself in {him}, neither seek to meet {him}, nor to influence {him}, either by night or by day, either in the morning or at noonday; but depart hence to your own infernal abyss until the great Day of Judgment which is ordained. Fear God Who sits upon the Cherubim and looks upon the deeps; before Whom tremble Angels and Archangels, Thrones, Dominions, Principalities, Authorities, Powers, the many-eyed Cherubim and the six-winged Seraphim; before Whom, likewise, heaven and earth do quake, the seas and all that they contain. Begone, and depart from {this} sealed, newly-enlisted {warrior} of Christ our God. For I charge you by Him Who rides upon the wings of the wind, and makes His Angels spirits, and His ministers a flaming fire: Begone, and depart from {this} {creature}, with all your powers and your Angels.",
+    "exorcism1Excl": "For glorified is the Name of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
+    "exorcism2": "God, holy, awesome and glorious, Who is unsearchable and inscrutable in all His works and might, has foreordained for you the penalty of eternal punishment, O Devil. The same God, through us, His unworthy servant, commands you, with all your hosts, to depart from {him} who {has} been newly sealed in the Name of our Lord Jesus Christ, our true God. Wherefore I charge you, most crafty, impure, vile, loathsome and alien spirit, by the might of Jesus Christ, Who has all power, both in heaven and on earth, Who said to the deaf and dumb demon, “Come out of the man, and in nowise enter a second time into him”: Depart! Acknowledge the vainness of your might, which has not power even over swine. Call to mind Him Who, at your request, commanded you to enter into the herd of swine. Fear God, by Whose decree the earth is established upon the waters; Who has made the heavens, and has set the mountains with a line and the valleys with a measure; and has fixed bounds to the sands of the sea, and a firm path upon the stormy waters; Who touches the mountains and they smoke; Who clothes Himself with light as with a garment; Who spreads out the heavens like a curtain; Who covers His exceedingly high places with the waters; Who has made the earth so sure upon its foundations, that it shall never be moved; Who gathers the water of the sea and pours it out upon the face of the whole earth: Begone, and depart from {him} who {has} made {himself} ready for Holy Illumination. I charge you by the redeeming Passion of our Lord Jesus Christ, and by His precious Body and Blood, and by His awesome Coming-again; for He shall come, and shall not tarry, to judge the whole earth; and He shall chastise you and all your host with burning Gehenna, committing you to outer darkness, where the worm does not cease and the fire is not quenched.",
+    "exorcism2Excl": "For of Christ our God is the dominion, with the Father and the Holy Spirit, now and ever and unto ages of ages.",
+    "exorcism3": "O Lord of Sabaoth, the God of Israel, Who healest every malady and every infirmity: Look upon Thy {servant}; prove {him} and search {him} and root out of {him} every operation of the devil. Rebuke the unclean spirits and expel them, and purify the works of Thy hands; and exerting Thy trenchant might, speedily crush down Satan under {his} feet; and give {him} victory over the same, and over his unclean spirits; that, having obtained mercy from Thee, {he} may be made worthy to partake of Thy heavenly Mysteries; and may ascribe unto Thee glory, to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages.",
+    "prayer4": "O Lord and Master, Who created man in Thine own likeness, and bestowed upon him the power of life eternal; Who also despisest not those who have fallen away through sin, but providest salvation for the world through the incarnation of Thy Christ; Do Thou, the same Lord, delivering also {this} Thy {creature} from the bondage of the enemy, receive {him} into Thy heavenly Kingdom. Open the eyes of {his} understanding, that the illumination of Thy Gospel may shine brightly in {him}. Assign to {his} life an Angel of light who shall deliver {him} from every snare of the adversary, from encounter with evil, from the demon of the noonday, and from evil thoughts.",
+    "rubricBreathes": "The priest breathes gently in the form of a cross over the mouth, brow and breast, saying three times:",
+    "expel": "Expel from {him} every evil and unclean spirit which hides and makes its lair in {his} heart. (Thrice)",
+    "prayer4b": "The spirit of deceit, the spirit of evil, the spirit of idolatry and of every covetousness; the spirit of falsehood and of every uncleanness, which operates through the prompting of the devil. And make {him} reason-endowed sheep in the holy flock of Thy Christ, honorable members of Thy Church, consecrated vessels, children of the light and heirs of Thy Kingdom, that having lived in accordance with Thy commandments, and preserved inviolate the seal, and kept {his} garments undefiled, {he} may receive the blessedness of the Saints in Thy Kingdom.",
+    "rubricFaceWest": {
+      "child": "The Sponsors with the children turn about and face the West, with their backs to the priest. The priest asks three times, and each time the Sponsor answers:",
+      "adult": "The catechumens turn about and face the West, with their backs to the priest. The priest asks three times, and each time they answer:"
+    },
+    "renounce": "Do you renounce Satan, and all his works, and all his angels, and all his service, and all his pride?",
+    "renounceAnswer": "I do renounce him!",
+    "haveRenounced": "Have you renounced Satan?",
+    "haveRenouncedAnswer": "I have renounced him!",
+    "breatheAndSpit": "Breathe and spit upon him!",
+    "rubricFaceEast": {
+      "child": "The Sponsors with the children turn back to the East and stand facing the priest. He asks three times, and each time the Sponsor answers:",
+      "adult": "The catechumens turn back to the East and stand facing the priest. The priest asks three times, and each time they answer:"
+    },
+    "unite": "Do you unite yourself to Christ?",
+    "uniteAnswer": "I do unite myself to Christ.",
+    "haveUnited": "Have you united yourself to Christ?",
+    "haveUnitedAnswer": "I have united myself to Christ.",
+    "believe": "Do you believe in Him?",
+    "believeAnswer": "I believe in Him as King and God.",
+    "creed": "I believe in one God, the Father almighty, Maker of heaven and earth, and of all things visible and invisible. And in one Lord Jesus Christ, the Son of God, the only-begotten, begotten of the Father before all ages. Light of light; true God of true God; begotten, not made; of one essence with the Father, by Whom all things were made; Who for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, and suffered, and was buried. And the third day He rose again, according to the Scriptures, and ascended into heaven, and sits at the right hand of the Father; and He shall come again with glory to judge the living and the dead; Whose Kingdom shall have no end. And in the Holy Spirit, the Lord, the Giver of Life, Who proceeds from the Father; Who with the Father and the Son together is worshipped and glorified; Who spoke by the Prophets. And in one holy, catholic, and apostolic Church. I acknowledge one baptism for the remission of sins. I look for the resurrection of the dead, and the life of the world to come. Amen.",
+    "rubricAfterCreed": "After the Creed the priest asks three times:",
+    "bowDown": "Bow down before Him.",
+    "bowDownAnswer": "(bowing) I bow down before the Father, and the Son, and the Holy Spirit, the Trinity, one in essence and undivided.",
+    "blessedIsGod": "Blessed is God, Who desirest that all men be saved and come to the knowledge of the truth, now and ever and unto ages of ages.",
+    "prayerCall": "O Master, Lord our God, call Thy {servant}, {N}, to Thy holy Illumination, and grant to {him} that great grace of Thy holy Baptism. Put off from {him} the old man, and renew {him} unto life everlasting; and fill {him} with the power of Thy Holy Spirit, in the unity of Thy Christ; that {he} may be no more {aChild} of the body, but {aChild} of Thy Kingdom. Through the good will and grace of Thine Only-begotten Son, with Whom Thou art blessed, together with Thy most holy, good, and life-creating Spirit, now and ever and unto ages of ages."
+  },
+  "baptism": {
+    "rubricEnter": {
+      "child": "The priest leads the Sponsors with the children into the Baptistry, or to the place where Baptism is customarily administered. Lighted candles are given to the Sponsors. The font is censed round about.",
+      "adult": "The priest leads those to be baptized and their Sponsors to the font. Lighted candles are given to them. The font is censed round about."
+    },
+    "blessedIsTheKingdom": "Blessed is the Kingdom of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
+    "greatLitany": {
+      "opening": "In peace let us pray to the Lord.",
+      "petitions": [
+        "For the peace from above and for the salvation of our souls, let us pray to the Lord.",
+        "For the peace of the whole world, for the welfare of the holy churches of God, and for the union of all, let us pray to the Lord.",
+        "For this holy house and for those who enter with faith, reverence, and the fear of God, let us pray to the Lord.",
+        "For His Beatitude, our Metropolitan [N.]; for His Grace, our Bishop [N.]; for the honorable priesthood, the diaconate in Christ, for all the clergy and the people, let us pray to the Lord.",
+        "For the President of our country, for all civil authorities, and for the armed forces, let us pray to the Lord.",
+        "That this water may be sanctified with the power, effectual operation, and descent of the Holy Spirit, let us pray to the Lord.",
+        "That there may be sent down into it the grace of redemption, the blessing of Jordan, let us pray to the Lord.",
+        "That there may come upon this water the purifying operation of the super-substantial Trinity, let us pray to the Lord.",
+        "That we may be illumined by the light of understanding and of piety, and by the descent of the Holy Spirit, let us pray to the Lord.",
+        "That this water may prove effectual unto the averting of every snare of enemies, both visible and invisible, let us pray to the Lord.",
+        "That {he} who {is} baptized therein may be made worthy of the Kingdom incorruptible, let us pray to the Lord.",
+        "For {him} who {is} now come unto holy Baptism, and for {his} salvation, let us pray to the Lord.",
+        "That {he} may prove {himself} children of the light, and heirs of eternal good things, let us pray to the Lord.",
+        "That {he} may be members and partakers of the death and resurrection of Christ our God, let us pray to the Lord.",
+        "That {he} may preserve {his} baptismal garment and the earnest of the Spirit pure and undefiled unto the dread Day of Christ our God, let us pray to the Lord.",
+        "That this water may be to {him} a laver of regeneration, unto the remission of sins, and a garment of incorruption, let us pray to the Lord.",
+        "That the Lord our God will hearken unto the voice of our petition, let us pray to the Lord.",
+        "That He will deliver {him} and us from all tribulation, wrath, danger, and necessity, let us pray to the Lord."
+      ],
+      "help": "Help us, save us, have mercy on us, and keep us, O God, by Thy grace.",
+      "commemorating": "Commemorating our most holy, most pure, most blessed and glorious Lady, Theotokos and ever-virgin Mary, with all the Saints, let us commend ourselves, and each other, and all our life unto Christ our God."
+    },
+    "priestPrayer": "O compassionate and merciful God, Who triest the heart and the reins, and Who alone knowest the secret thoughts of men (for no deeds are hidden before Thee, but all things are naked and manifest before Thine eyes); Thou Who knowest all things concerning me, regard me not with loathing, neither turn Thy face from me; consider not my iniquities at this present hour, O Thou Who dost disregard man’s sins unto his repentance. And wash away the vileness of my body, and the pollution of my soul. And sanctify me wholly by Thine all-perfect, invisible might, and by Thy spiritual right hand, lest, while I proclaim liberty unto others, and administer this rite with perfect faith in Thine unutterable love toward mankind, I myself may become the base slave of sin. Yes, O Master, Who alone art good and full of love toward mankind, let not Thy humble servant be led astray; but send down upon me power from on high, and strengthen me in the administration of Thine impending Mystery, which is both great and most heavenly: and create the image of Thy Christ in {him}, who now desire to be born again through my unworthy ministry. And build {him} up upon the foundation of Thine Apostles and Prophets, that {he} may not be overthrown; but implant {him} firmly as plants of truth, in Thy Holy Catholic and Apostolic Church, that {he} may not be plucked out. That, as {he} increase in godliness, through {him} may be glorified Thine all-holy Name, of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
+    "water": {
+      "greatArtThou": "Great art Thou, O Lord, and marvelous are Thy works, and there is no word which suffices to hymn Thy wonders. (Thrice)",
+      "part1": "For Thou, of Thine own good will, hast brought into being all things which before were not, and by Thy might Thou dost uphold creation, and by Thy providence Thou dost order the world. When Thou hadst joined together the universe out of four elements, Thou didst crown the circle of the year with four seasons. Before Thee tremble all the Powers endowed with intelligence. The sun sings unto Thee. The moon glorifies Thee. The stars meet together before Thy presence. The light obeys Thee. The deeps tremble before Thee. The water-springs are subject unto Thee. Thou hast spread out the heavens like a curtain. Thou hast established the earth upon the waters. Thou hast set round about the sea barriers of sand. Thou hast shed abroad the air for breathing. The Angelic Powers serve Thee. The Choirs of the Archangels fall down in adoration before Thee. The many-eyed Cherubim and the six-winged Seraphim as they stand round about and fly, veil their faces in awe before Thine ineffable glory. For Thou, Who art God inexpressible, existing uncreated before the ages, and ineffable, didst descend upon the earth, and didst take on the semblance of a servant, and wast made in the likeness of man: for, because of the tender compassion of Thy mercy, O Master, Thou couldst not endure to behold mankind oppressed by the Devil; but Thou didst come and didst save us. We confess Thy grace. We proclaim Thy mercy. We conceal not Thy gracious acts. Thou hast delivered the generation of our mortal nature. By Thy birth Thou didst sanctify a Virgin’s womb. All creation magnifies Thee, Who hast revealed Thyself. For Thou, O our God, hast revealed Thyself upon the earth, and hast dwelt among men. Thou didst hallow the streams of Jordan, sending down upon them from heaven Thy Holy Spirit, and didst crush the heads of the demons who lurked there.",
+      "rubricBreathes": "He breathes on the water and says:",
+      "comeThou": "Wherefore, O King Who lovest mankind, come Thou now and sanctify this water, by the indwelling of the Holy Spirit. (Thrice)",
+      "part2": "And grant to it the grace of redemption, the blessing of Jordan. Make it the fountain of incorruption, the gift of sanctification, the remission of sins, the remedy of infirmities; the final destruction of demons, unassailable by hostile powers, filled with angelic might. Let those who would ensnare Thy creature flee far from it. For we have called upon Thy Name, O Lord, and it is wonderful, and glorious, and awesome even unto adversaries.",
+      "rubricCross": "The priest blesses the water, dipping the fingers of his right hand into it and tracing the Sign of the Cross three times:",
+      "crushed": "Let all adverse powers be crushed beneath the sign of the image of Thy Cross. (Thrice)",
+      "part3": "We pray Thee, O God, that every aerial and obscure phantom may withdraw itself from us; and that no demon of darkness may conceal himself in this water; and that no evil spirit which instills darkening of intentions and rebelliousness of thought may descend into it with {him} who {is} about to be baptized.",
+      "part4": "But do Thou, O Master of all, show this water to be the water of redemption, the water of sanctification, the purification of flesh and spirit, the loosing of bonds, the remission of sins, the illumination of the soul, the laver of regeneration, the renewal of the Spirit, the gift of adoption to sonship, the garment of incorruption, the fountain of life. For Thou hast said, O Lord: Wash and be clean; put away evil things from your souls. Thou hast bestowed upon us from on high a new birth through water and the Spirit. Wherefore, O Lord, manifest Thyself in this water, and grant that {he} who {is} baptized therein may be transformed; that {he} may put away from {himself} the old man, which is corrupt through the lusts of the flesh, and that {he} may be clothed upon with the new man, and renewed after the image of Him Who created {him}: that being buried, after the pattern of Thy death, in baptism, {he} may, in like manner, be partakers of Thy Resurrection; and having preserved the gift of Thy Holy Spirit, and increased the measure of grace committed unto {him}, {he} may receive the prize of {his} high calling, and be numbered with the firstborn whose names are written in heaven, in Thee, our God and Lord, Jesus Christ.",
+      "excl": "For unto Thee are due glory, dominion, honor, and worship, together with Thy Father, Who is from everlasting, and Thine all-holy, and good, and life-creating Spirit, now and ever and unto ages of ages."
+    },
+    "oil": {
+      "rubric": "The priest breathes three times upon the vessel of oil and makes the Sign of the Cross over it three times.",
+      "prayer": "O Lord and Master, the God of our fathers, Who didst send unto them that were in the ark of Noah Thy dove, bearing in its beak a twig of olive, the token of reconciliation and of salvation from the flood, the foreshadowing of the mystery of grace, and didst provide the fruit of the olive for the fulfilling of Thy Holy Mysteries, Who thereby dost fill them that were under the Law with Thy Holy Spirit, and dost perfect them that are under grace. Bless also this holy oil with the power, and operation and indwelling of Thy Holy Spirit, that it may be an anointing unto incorruption, an armor of righteousness, to the renewing of soul and body, to the averting of every assault of the devil, to deliverance from all evil of those who shall be anointed with it in faith, or who are partakers thereof; unto Thy glory and the glory of Thine Only-begotten Son, and of Thine all-holy, good, and life-creating Spirit, now and ever and unto ages of ages.",
+      "letUsAttend": "Let us attend!",
+      "rubricAlleluia": "The priest makes the Sign of the Cross three times in the water with the oil, each time chanting:",
+      "alleluiaPriest": "Alleluia! Alleluia! Alleluia!",
+      "alleluiaPeople": "Alleluia! Alleluia! Alleluia! (Thrice)",
+      "blessedIsGod": "Blessed is God, Who illumineth and sanctifieth every man that comes into the world, now and ever and unto ages of ages."
+    },
+    "anointing": {
+      "rubric": "The priest dips his fingers (or a brush) into the blessed oil and traces the Sign of the Cross:",
+      "forehead": "The servant of God, {N}, is anointed with the oil of gladness; in the Name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+      "steps": [
+        {
+          "where": "On the breast and shoulders:",
+          "text": "Unto the healing of soul and body."
+        },
+        {
+          "where": "On the ears:",
+          "text": "Unto the hearing of the faith."
+        },
+        {
+          "where": "On the hands:",
+          "text": "Thy hands have made and fashioned me."
+        },
+        {
+          "where": "On the feet:",
+          "text": "That {he} may walk in the way of Thy commandments."
+        }
+      ]
+    },
+    "immersion": {
+      "rubric": {
+        "child": "Over each in turn: holding the child upright and facing East, the priest immerses the child in the water three times, saying:",
+        "adult": "Over each in turn: facing East, the one being baptized is immersed in the water three times, the priest saying:"
+      },
+      "formula": "The servant of God, {N}, is baptized, in the Name of the Father, Amen. (Immersion) And of the Son, Amen. (Immersion) And of the Holy Spirit. Amen. (Immersion)"
+    },
+    "psalm31": {
+      "ref": "Psalm 31 (32)",
+      "text": "Blessed is he whose transgression is forgiven, whose sin is covered. Blessed is the man to whom the Lord imputes no iniquity, and in whose spirit there is no deceit. When I declared not my sin, my body wasted away through my groaning all day long. For day and night Thy hand was heavy upon me; my strength was dried up as by the heat of summer. I acknowledged my sin to Thee, and I did not hide my iniquity; I said, “I will confess my transgressions to the Lord”; then Thou didst forgive the guilt of my sin. Therefore let every one who is godly offer prayer to Thee; at a time of distress, in the rush of great waters, they shall not reach him. Thou art a hiding place for me, Thou preservest me from trouble; Thou dost encompass me with deliverance. I will instruct you and teach you the way you should go; I will counsel you with my eye upon you. Be not like a horse or a mule, without understanding, which must be curbed with bit and bridle, else it will not keep with you. Many are the pangs of the wicked; but steadfast love surrounds him who trusts in the Lord. Be glad in the Lord, and rejoice, O righteous, and shout for joy, all you upright in heart!"
+    },
+    "garment": {
+      "rubric": "The priest places the white baptismal garment upon the newly baptized, saying:",
+      "formula": "The servant of God, {N}, is clothed in the robe of righteousness, in the Name of the Father, and of the Son, and of the Holy Spirit.",
+      "troparionRubric": "As the newly baptized is clothed, all sing the troparion in Tone 8:",
+      "troparion": {
+        "tone": 8,
+        "text": "Grant unto me the robe of light, O Most Merciful Christ our God, Who dost clothe Thyself with light as with a garment!"
+      }
+    }
+  },
+  "chrismation": {
+    "prayer": "Blessed art Thou, O Lord God Almighty, Source of all good things, Sun of Righteousness, Who dost shed forth upon them that were in darkness the light of salvation, through the revelation of Thine Only-begotten Son and our God; and Who hast given unto us, unworthy though we be, blessed purification through hallowed water, and divine sanctification through life-creating Chrismation; Who now, also, hast been graciously pleased to regenerate Thy {servant} that {has} newly received Illumination, by water and the Spirit, and dost grant unto {him} remission of sins, whether voluntary or involuntary. Do Thou, the same Master, compassionate King of kings, grant also unto {him} the seal of the gift of Thy holy, and almighty, and adorable Spirit, and participation in the holy Body and precious Blood of Thy Christ. Keep {him} in Thy sanctification; confirm {him} in the Orthodox faith; deliver {him} from the evil one, and from all his workings. And preserve {his} soul in purity and righteousness, through the saving fear of Thee; that {he} may please Thee in every word and deed, and may be {aChild} and {heir} of Thy heavenly Kingdom.",
+    "excl": "For Thou art our God, the God Who dost show mercy and save us; and unto Thee we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages.",
+    "rubric": "The priest anoints the newly baptized with Holy Chrism, tracing the Sign of the Cross on the forehead, the eyes, the nostrils, the lips, both ears, the breast, the hands and the feet, saying each time:",
+    "seal": "The seal of the gift of the Holy Spirit.",
+    "sealAnswer": "Amen.",
+    "processionRubric": "The priest leads the newly illumined and the Sponsors in procession three times around the font, as all sing:",
+    "asManyAs": "As many as have been baptized into Christ have put on Christ. Alleluia! (Thrice)"
+  },
+  "readings": {
+    "letUsAttend": "Let us attend!",
+    "wisdom": "Wisdom!",
+    "prokeimenon": {
+      "tone": 3,
+      "announce": "The Prokeimenon in the third tone:",
+      "refrain": "The Lord is my Light and my Savior; whom shall I fear?",
+      "verse": "The Lord is the defender of my life! Of whom shall I be afraid?",
+      "firstHalf": "The Lord is my Light and my Savior…",
+      "secondHalf": "…whom shall I fear?"
+    },
+    "epistle": {
+      "announce": "The reading from the Epistle of the Holy Apostle Paul to the Romans.",
+      "ref": "Romans 6:3-11",
+      "text": "Brethren: Do you not know that all of us who have been baptized into Christ Jesus were baptized into His death? We were buried therefore with Him by baptism into death, so that as Christ was raised from the dead by the glory of the Father, we too might walk in newness of life. For if we have been united with Him in a death like His, we shall certainly be united with Him in a resurrection like His. We know that our old self was crucified with Him so that the sinful body might be destroyed, and we might no longer be enslaved to sin. For he who has died is freed from sin. But if we have died with Christ, we believe that we shall also live with Him. For we know that Christ being raised from the dead will never die again; death no longer has dominion over Him. The death He died He died to sin, once for all, but the life He lives He lives to God. So you also must consider yourselves dead to sin and alive to God in Christ Jesus.",
+      "peaceReader": "Peace be unto you, reader.",
+      "readerAlleluia": "And with your spirit. Alleluia, Alleluia, Alleluia.",
+      "alleluia": "Alleluia! (Thrice)"
+    },
+    "gospel": {
+      "call": "Wisdom! Attend! Let us listen to the Holy Gospel.",
+      "peace": "Peace be unto all.",
+      "andToYourSpirit": "And to your spirit.",
+      "announce": "The reading from the Holy Gospel according to Saint Matthew.",
+      "glory": "Glory to Thee, O Lord, glory to Thee!",
+      "ref": "Matthew 28:16-20",
+      "text": "Now the eleven disciples went to Galilee, to the mountain to which Jesus had directed them. And when they saw Him they worshiped Him; but some doubted. And Jesus came and said to them, “All authority in heaven and on earth has been given to Me. Go, therefore, and make disciples of all nations, baptizing them in the Name of the Father and of the Son and of the Holy Spirit, teaching them to observe all that I have commanded you; and lo, I am with you always, to the end of the age.”"
+    }
+  },
+  "ablution": {
+    "prayer1": "O Thou Who, through holy Baptism, hast given unto Thy {servant} remission of sins, and hast bestowed upon {him} a life of regeneration: Do Thou, the same Lord and Master, ever graciously illumine {his} heart with the light of Thy countenance. Maintain the shield of {his} faith unassailed by the enemy. Preserve pure and unpolluted the garment of incorruption with which Thou hast clothed {him}, upholding inviolate in {him}, by Thy grace, the seal of the Spirit, and showing mercy unto {him} and to us, through the multitude of Thy mercies.",
+    "prayer1Excl": "For blessed and glorified is Thine all-honorable and majestic Name, of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
+    "prayer2": "O Master, Lord our God, Who through the Font dost bestow heavenly illumination upon them that are baptized; Who hast regenerated Thy newly-baptized {servant} by water and the Spirit, and hast granted unto {him} remission of {his} sins, whether voluntary or involuntary. Lay Thine almighty hand upon {him} and preserve {him} by the power of Thy goodness. Maintain, unassailed, the earnest of the Spirit, and make {him} worthy of life everlasting, and of Thy favor.",
+    "prayer2Excl": "For Thou art our sanctification, and unto Thee do we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages.",
+    "headsPrayer": "{He} who {has} clothed {himself} in Thee, O Christ our God, bow also {his} heads with us, unto Thee. Keep {him} ever warriors, invincible in every attack of those who assail {him} and us; and make us all victors, even unto the end, through Thine incorruptible crown.",
+    "headsPrayerExcl": "For Thine it is to show mercy and to save us; and unto Thee do we ascribe glory, together with Thy Father Who is from everlasting, and Thine all-holy, and good, and life-creating Spirit, now and ever, and unto ages of ages.",
+    "rubricSprinkle": "The priest dips the sponge in water and sprinkles the newly baptized, saying:",
+    "justified": "You are justified. You are illumined. You are sanctified. You are washed: in the Name of our Lord Jesus Christ, and by the Spirit of our God.",
+    "rubricWash": "With the sponge he washes the oil and Chrism from the face, the head, the breast and the other places anointed, saying:",
+    "washed": "You are baptized. You are illumined. You have been Chrismated. You are sanctified. You are washed: in the Name of the Father, and of the Son, and of the Holy Spirit."
+  },
+  "tonsure": {
+    "prayer1": "O Master, Lord our God, Who hast honored man with Thine own image, Thou hast fashioned him from a reason-endowed soul and a comely body (for the body serves the reason-endowed soul). For Thou didst set the head on high, and didst endow it with the chiefest portion of the senses, which, nevertheless, impede not one another; and Thou hast covered the head with hair, that it be not injured with the changes of the weather, and hast fitly joined together all his members, that with them all he may give thanks to Thee, the Great Artificer. Thou, the same Master, through Thy chosen vessel, the Apostle Paul, hast given us a commandment that we should do all things to Thy glory. Bless, now, Thy {servant}, {N}, who {is} come to make a first offering shorn from the hair of {his} {heads}, and likewise {his} {Sponsor}; and grant that they may all exercise themselves in Thy law, and do those things which are well-pleasing in Thy sight.",
+    "prayer1Excl": "For Thou art a merciful God, Who lovest mankind, and unto Thee we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages.",
+    "prayer2": "O Lord our God, through the fulfilling of the baptismal font, Who, by Thy goodness, dost sanctify them that believe on Thee. Bless {this} {child} here present, and let Thy blessing descend upon {his} {heads}. And as Thou didst bless David the King by the hand of Thy Prophet Samuel, bless also the {heads} of Thy {servant}, {N}, by the hand of me, a sinner, inspiring {him} with Thy Holy Spirit; that as {he} increase{s} in stature, and even unto a ripe full age, {he} may ascribe glory unto Thee, and behold the good things of Jerusalem all the days of {his} life.",
+    "prayer2Excl": "For unto Thee belong all glory, honor, and worship, to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages.",
+    "rubric": "Taking the scissors, the priest cuts the hair in the form of a cross, saying:",
+    "formula": "The servant of God, {N}, is tonsured: in the Name of the Father, and of the Son, and of the Holy Spirit."
+  },
+  "augmentedLitany": {
+    "opening": "Have mercy on us, O God, according to Thy great goodness, we pray Thee, hearken, and have mercy.",
+    "petitions": [
+      "Again we pray for His Beatitude, our Metropolitan [N.], for His Grace, our Bishop [N.], for priests, deacons, and all other clergy, and for all our brethren in Christ.",
+      "Again we pray for the President of our country, for all civil authorities and for the armed forces.",
+      "Again we pray for mercy, life, peace, health, salvation, and remission of sins for the servants of God N., the {Sponsor}, and for the newly-illumined {servant} of God, {N}",
+      "That {he} may be kept in the faith by a pure confession, in all godliness, and the fulfilling of the commandments of Christ, all the days of {his} life."
+    ],
+    "excl": "For Thou art a merciful God, Who lovest mankind, and unto Thee do we ascribe glory: to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages."
+  },
+  "churching": {
+    "rubricVestibule": "The mother and child return to the vestibule. The priest takes the {child} in his arms and, making the Sign of the Cross with the {child}, says:",
+    "formula": "The servant of God, {N}, is churched: in the Name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+    "rubricEnter": "As he walks into the church with the {child}, the priest says:",
+    "enters": "{He} enter{s} into Thy house, to worship towards Thy holy Temple.",
+    "rubricMidst": "In the middle of the church the priest again says:",
+    "midst": "In the midst of the church shall {he} sing praises to Thee.",
+    "rubricDoor": "The priest carries the {child} to the door of the Sanctuary and says:",
+    "rubricSanctuary": "A boy is carried through the Sanctuary, in at the South door and out at the North door; a girl is brought to the Royal Doors. Meanwhile the Prayer of St Symeon is sung.",
+    "symeon": {
+      "tone": 6,
+      "text": "Lord, now lettest Thou Thy servant depart in peace, according to Thy word; for mine eyes have seen Thy salvation, which Thou hast prepared before the face of all people: a light to enlighten the Gentiles, and to be the glory of Thy people Israel."
+    },
+    "rubricReturn": "The priest returns the {child} to the mother, who waits at the foot of the ambo."
+  },
+  "dismissal": {
+    "gloryToThee": "Glory to Thee, O Christ, our God and our hope, glory to Thee!",
+    "gloryNowBless": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen. Lord, have mercy. Lord, have mercy. Lord, have mercy. Father, bless!",
+    "text": "May Christ, our true God, through the prayers of His all-pure Mother; of the holy, glorious and all-laudable Apostles; of Saint [N.], the patron of this holy temple; of Saint [N.], whose memory we celebrate today; of the holy and righteous Ancestors of God, Joachim and Anna; and of all the Saints, have mercy on us and save us, forasmuch as He is good and loveth mankind.",
+    "manyYearsCall": {
+      "child": "Grant, O Lord, a prosperous and peaceful life, health, safety, and furtherance in all things, unto the newly-baptized {handmaid} of God, {N}, and to {his} {Sponsor} and Parents, and to all those here gathered, and preserve them for many years.",
+      "adult": "Grant, O Lord, a prosperous and peaceful life, health, safety, and furtherance in all things, unto the newly-baptized {handmaid} of God, {N}, and to {his} {Sponsor}, and to all those here gathered, and preserve them for many years."
+    },
+    "manyYears": "God grant you many years! (Thrice)"
+  }
+}

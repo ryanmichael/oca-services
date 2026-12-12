@@ -204,6 +204,13 @@ function boot() {
     return t;
   });
 
+  const baptismFixed = loadOrExit('Baptism fixed texts', () => {
+    const t = loadJSON('fixed-texts/baptism-fixed.json');
+    registerBaseFixed('baptism', t);
+    console.log('Baptism fixed texts loaded.');
+    return t;
+  });
+
   const akathistThanksgivingFixed = loadOrExit('Akathist of Thanksgiving fixed texts', () => {
     const t = loadJSON('fixed-texts/akathist-thanksgiving-fixed.json');
     registerBaseFixed('akathist-thanksgiving', t);
@@ -239,7 +246,7 @@ function boot() {
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
     royalHoursNativityFixed, vesperalLiturgyNativityFixed,
-    matinsFixed, typikaFixed, panikhidaFixed, akathistThanksgivingFixed,
+    matinsFixed, typikaFixed, panikhidaFixed, baptismFixed, akathistThanksgivingFixed,
     // Shared helpers
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     renderService, renderVespers,

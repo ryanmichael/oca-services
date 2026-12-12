@@ -26,7 +26,7 @@
     },
     "speaker": {
       "oneOf": [
-        { "type": "string", "enum": ["priest", "deacon", "reader", "choir", "all"] },
+        { "type": "string", "enum": ["priest", "deacon", "reader", "choir", "all", "sponsor", "catechumens"] },
         { "type": "null" }
       ],
       "description": "Who says or sings this block. `null` is permitted for blocks that have no speaker attribution (e.g. ambient rubrics)."

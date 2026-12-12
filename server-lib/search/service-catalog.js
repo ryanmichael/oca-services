@@ -176,6 +176,15 @@ const SERVICE_CATALOG = [
                'forty days', '40 days', 'trisagion for the departed', 'mnemosyno', 'soul'],
     form: 'panikhida',
   },
+  {
+    key: 'baptism', name: 'Holy Baptism and Chrismation', kind: 'form',
+    description: 'Reception of catechumens, Baptism and Chrismation — enter the names; child or adult.',
+    keywords: ['baptism', 'baptize', 'baptise', 'baptismal', 'chrismation', 'chrism', 'christening', 'illumination',
+               'newly illumined', 'catechumen', 'catechumens', 'godparent', 'godparents', 'sponsor', 'sponsors',
+               'exorcism', 'renunciation', 'as many as have been baptized', 'robe of light', 'tonsure', 'churching',
+               'convert', 'newly baptized'],
+    form: 'baptism',
+  },
 ];
 
 /** Shape the per-date context every `isServed` predicate reads. */

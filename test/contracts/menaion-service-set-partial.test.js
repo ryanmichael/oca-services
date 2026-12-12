@@ -22,7 +22,8 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const PORT = 3104;
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3104);
 let serverProcess;
 
 function get(urlPath) {

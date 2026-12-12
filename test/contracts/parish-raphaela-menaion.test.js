@@ -32,7 +32,8 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const { SKIPPED } = require(path.join(ROOT, 'scripts', 'menaion-ingest', 'raphaela-parish-build.js'));
-const PORT = 3146;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3146);  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 const TYLER = 'translation=st-john-damascus-tyler';
 let serverProcess;
 

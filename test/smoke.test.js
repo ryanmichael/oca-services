@@ -35,7 +35,8 @@ function get(urlPath, headers) {
 
 // ── Server lifecycle ────────────────────────────────────────────────────────
 
-const PORT = 3099; // avoid conflict with dev server on 3000
+const { offsetPort } = require('./_shared/port-offset.js');
+const PORT = offsetPort(3099); // avoid conflict with dev server on 3000
 let serverProcess;
 
 async function waitForServer(maxMs = 15000) {

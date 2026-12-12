@@ -29,6 +29,7 @@
 const http = require('http');
 const https = require('https');
 const { URL } = require('url');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 function parseArgs(argv) {
   const args = {};
@@ -180,7 +181,7 @@ async function runOne(base, endpoint, dates) {
 
 (async () => {
   const args = parseArgs(process.argv.slice(2));
-  const base = args.base || 'http://localhost:3000';
+  const base = args.base || devBaseUrl();
   const year = parseInt(args.year || new Date().getUTCFullYear(), 10);
 
   const from = args.from || `${year}-01-01`;

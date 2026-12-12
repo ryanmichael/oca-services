@@ -27,7 +27,8 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const PORT = 3144;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3144);  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 const TYLER = 'translation=st-john-damascus-tyler&parish=st-john-damascus-tyler';
 let serverProcess;
 

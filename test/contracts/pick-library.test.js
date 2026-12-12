@@ -30,7 +30,8 @@ const { loadPracticeLibrary, resolveParishPractice, resolvePreset } =
   require(path.join(ROOT, 'server-lib', 'practice', 'library'));
 const { fingerprint, explode } = require(path.join(ROOT, 'server-lib', 'practice'));
 
-const PORT = 3086; // distinct: pick-library 3086, practice 3087, royster 3089, …
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3086); // distinct: pick-library 3086, practice 3087, royster 3089, …
 let serverProcess;
 
 function get(urlPath) {

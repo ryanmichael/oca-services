@@ -24,8 +24,9 @@
 const fs     = require('node:fs');
 const crypto = require('node:crypto');
 const path   = require('node:path');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
-const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || 'http://localhost:3000';
+const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || devBaseUrl();
 const OUT_DIR   = path.join(__dirname, 'snapshots');
 const BASELINE  = path.join(OUT_DIR, 'baseline.json');
 

@@ -78,4 +78,8 @@ function install() {
 }
 
 install();
+// Every suite that loads the tap also says which port offset it runs on, once
+// per run (children inherit the "announced" flag): a cross-checkout port
+// clash is diagnosable from the output. See ./port-offset.js.
+require('./port-offset.js').announce();
 module.exports = { install, INTERESTING, _realSpawn: realSpawn };

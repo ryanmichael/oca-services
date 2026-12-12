@@ -24,11 +24,12 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const REPO        = path.resolve(__dirname, '..');
 const PACKET_ROOT = path.join(REPO, 'docs', 'choir-packets');
 const DEFAULT_PARISH = 'st-john-damascus-tyler';
-const DEFAULT_BASE   = 'http://localhost:3000';
+const DEFAULT_BASE   = devBaseUrl();
 
 /** Packet service key → the /api/days flag that should be true for it. */
 const DAYS_FLAG = {

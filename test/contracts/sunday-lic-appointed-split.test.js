@@ -34,7 +34,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const { orderResurrectionCount } = require(path.join(ROOT, 'server-lib', 'sources', 'order-of-services'));
 const { getLiturgicalSeason } = require(path.join(ROOT, 'calendar-rules'));
 
-const PORT = 3139;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3139);  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 let serverProcess;
 
 function get(urlPath) {

@@ -18,6 +18,7 @@
 const fs   = require('fs');
 const path = require('path');
 const http = require('http');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const cal = require('../calendar-rules.js');
 
@@ -25,7 +26,7 @@ const YEAR  = Number(process.argv.find(a => a.startsWith('--year='))?.slice(7) |
 const FROM  = process.argv.find(a => a.startsWith('--from='))?.slice(7) || `${YEAR}-01-01`;
 const TO    = process.argv.find(a => a.startsWith('--to='))?.slice(5)   || `${YEAR}-12-31`;
 const STYLE = process.argv.find(a => a.startsWith('--style='))?.slice(8) || 'new';
-const BASE  = process.env.OCA_BASE || 'http://localhost:3000';
+const BASE  = process.env.OCA_BASE || devBaseUrl();
 
 if (STYLE !== 'new' && STYLE !== 'old') {
   console.error(`--style must be 'new' or 'old' (got '${STYLE}')`);

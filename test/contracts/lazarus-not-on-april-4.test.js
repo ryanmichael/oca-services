@@ -28,7 +28,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3158; // distinct: see sibling contract tests for the port ledger
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3158); // distinct: see sibling contract tests for the port ledger
 const TYLER = '&translation=st-john-damascus-tyler';
 let serverProcess;
 

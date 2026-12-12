@@ -26,7 +26,8 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const PORT = 3093; // distinct from polyeleos (3095), vespers (3094), dev (3000)
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3093); // distinct from polyeleos (3095), vespers (3094), dev (3000)
 let serverProcess;
 
 function get(urlPath) {

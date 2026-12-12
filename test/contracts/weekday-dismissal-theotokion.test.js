@@ -27,7 +27,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const OCTOECHOS = require(path.join(ROOT, 'variable-sources', 'octoechos.json'));
 
 
-const PORT = 3137;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3137);  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 let serverProcess;
 
 function get(urlPath) {

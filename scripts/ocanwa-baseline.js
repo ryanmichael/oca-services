@@ -27,6 +27,7 @@
 const fs   = require('fs');
 const path = require('path');
 const http = require('http');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const ROOT = path.resolve(__dirname, '..');
 const DIR  = path.join(ROOT, 'audit', 'ocanwa-baseline');
@@ -37,7 +38,7 @@ const getArg = (flag, def) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
 const onlyMonth = getArg('--month', null);
-const HOST      = getArg('--host', 'http://localhost:3000');
+const HOST      = getArg('--host', devBaseUrl());
 const YEAR      = parseInt(getArg('--year', '2026'), 10);
 const captureBaseline = getArg('--capture-baseline', null);
 const checkBaseline   = getArg('--check', null);

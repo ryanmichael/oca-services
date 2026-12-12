@@ -6,6 +6,7 @@
 // admin out-of-band (email, in person, etc.). The token is shown ONCE.
 
 const { issueToken } = require('../server-lib/parishes/auth');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const parishId = process.argv[2];
 const label    = process.argv[3] || null;
@@ -17,7 +18,7 @@ if (!parishId) {
 
 try {
   const raw = issueToken({ parishId, label });
-  const base = process.env.OCA_PUBLIC_URL || 'http://localhost:3000';
+  const base = process.env.OCA_PUBLIC_URL || devBaseUrl();
   console.log('\nToken issued.\n');
   console.log(`  Parish: ${parishId}`);
   if (label) console.log(`  Label:  ${label}`);

@@ -18,6 +18,7 @@
 const { execFileSync } = require('child_process');
 const path = require('path');
 const { EXIT } = require(path.join(__dirname, '..', 'audit', 'llm-judge.js'));
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 function parseArgs(argv) {
   const out = {};
@@ -52,7 +53,7 @@ function runJudge(date, service) {
   try {
     execFileSync('node', [
       'audit/llm-judge.js', '--date', date, '--service', service,
-      '--http', 'http://localhost:3000',
+      '--http', devBaseUrl(),
     ], { stdio: 'inherit' });
     return { date, service, ok: true, exitCode: 0 };
   } catch (err) {

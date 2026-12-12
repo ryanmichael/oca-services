@@ -18,6 +18,20 @@ else
   CONTRACT_CHECK_BASE=""  # contract-check will fall back to origin/main
 fi
 
+# Ports: this checkout's dev/audit server is :3000 in the main checkout and
+# :3000 + a per-worktree offset in a linked worktree (test/_shared/port-offset.js),
+# so a worktree's push never boots onto, or reuses, the main checkout's server.
+# OCA_BASE_URL overrides the URL the audits talk to; then this hook neither
+# boots nor kills a server.
+DEV_PORT=$(node test/_shared/port-offset.js)
+if [ -n "$OCA_BASE_URL" ]; then
+  AUDIT_BASE_URL="$OCA_BASE_URL"
+else
+  AUDIT_BASE_URL="http://localhost:${DEV_PORT}"
+fi
+export OCA_BASE_URL="$AUDIT_BASE_URL"
+echo "pre-push: dev/audit server ${AUDIT_BASE_URL} (port offset $(node test/_shared/port-offset.js --offset))"
+
 echo "Running smoke tests before push..."
 npm test
 
@@ -25,8 +39,8 @@ echo "Running contract regression tests..."
 npm run test:contracts
 
 echo "Running browser end-to-end tests..."
-# Playwright manages its own server on :3098 (see playwright.config.js), so this
-# does not collide with the :3000 server the audit section boots below.
+# Playwright manages its own server on :3080 + offset (see playwright.config.js),
+# so this does not collide with the dev server the audit section boots below.
 #
 # Added 2026-08-08. e2e was NOT gated, and 05-translation-switch had been failing
 # on a selector that never existed (`#p-meta-overlay` — the element is
@@ -81,22 +95,30 @@ npm run audit:offline
 
 echo "Running endpoint audit (audit:endpoints)..."
 # Endpoint audit needs a running server. Start one in the background unless
-# a server is already LISTENING on :3000, then run the audit, then clean up.
+# a server is already LISTENING on this checkout's dev port, then run the
+# audit, then clean up. (The 2026-11-25 incident below was on :3000.)
 #
 # -sTCP:LISTEN matters: a bare `lsof -ti :3000` also matches CLIENT sockets,
 # including CLOSED ones an app keeps after viewing localhost:3000 (the Claude
 # app's browser pane does). On 2026-11-25 that made the hook "reuse" a server
 # that did not exist, and every audit failed "cannot reach http://localhost:3000".
-if lsof -ti tcp:3000 -sTCP:LISTEN > /dev/null 2>&1; then
-  echo "  (existing server on :3000 detected — reusing)"
+case "$AUDIT_BASE_URL" in
+  "http://localhost:${DEV_PORT}") AUDIT_LOCAL=1 ;;
+  *) AUDIT_LOCAL=0 ;;
+esac
+if [ "$AUDIT_LOCAL" = "0" ]; then
+  echo "  (OCA_BASE_URL=${AUDIT_BASE_URL} — using it, not booting a server)"
+  STARTED_SERVER=0
+elif lsof -ti tcp:${DEV_PORT} -sTCP:LISTEN > /dev/null 2>&1; then
+  echo "  (existing server on :${DEV_PORT} detected — reusing)"
   STARTED_SERVER=0
 else
-  node server.js > /tmp/oca-prepush-server.log 2>&1 &
+  PORT=${DEV_PORT} node server.js > /tmp/oca-prepush-server-${DEV_PORT}.log 2>&1 &
   SERVER_PID=$!
   STARTED_SERVER=1
   # Wait for server to be ready (up to 10s)
   for i in 1 2 3 4 5 6 7 8 9 10; do
-    if curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/liturgy?date=2026-03-22 | grep -q "200\|404"; then
+    if curl -s -o /dev/null -w "%{http_code}" "${AUDIT_BASE_URL}/api/liturgy?date=2026-03-22" | grep -q "200\|404"; then
       break
     fi
     sleep 1

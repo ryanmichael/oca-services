@@ -37,7 +37,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3118; // distinct: 3117 was the last taken
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3118); // distinct: 3117 was the last taken
 const TYLER = '&translation=st-john-damascus-tyler';
 let serverProcess;
 

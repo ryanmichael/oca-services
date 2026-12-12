@@ -34,7 +34,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3127; // distinct from every other contract test and dev 3000
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3127); // distinct from every other contract test and dev 3000
 const TYLER = '&translation=st-john-damascus-tyler';
 
 const { assembleBlessedIsTheMan } =

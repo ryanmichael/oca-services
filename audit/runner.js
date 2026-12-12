@@ -72,7 +72,7 @@ async function sweep({ dates, services, ruleFilter, allowlistOn, httpBase, offli
     throw new Error(
       `audit: ${needsHttp.length} of ${allRules.length} rules need assembled output and no ` +
       `--http was given, so they would all be skipped silently. Start the server and pass ` +
-      `--http http://localhost:3000, or pass --offline to run the ` +
+      `--http (defaults to $OCA_BASE_URL, else this checkout's dev port), or pass --offline to run the ` +
       `${allRules.length - needsHttp.length} server-free rules and have the report say so.`);
   }
 

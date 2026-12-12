@@ -23,7 +23,8 @@ const { spawn } = require('node:child_process');
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
 
-const PORT = 3163; // distinct: see sibling contract tests for the port ledger
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3163); // distinct: see sibling contract tests for the port ledger
 const BASE = `http://localhost:${PORT}`;
 const SRC = '/api/service?date=2026-12-12&translation=st-john-damascus-tyler&pronoun=tt';
 const LIT = '/api/liturgy?date=2026-12-13&translation=st-john-damascus-tyler&pronoun=tt';

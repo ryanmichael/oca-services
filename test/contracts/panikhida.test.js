@@ -20,7 +20,8 @@ const assemblePanikhida = require('../../assemblers/panikhida');
 const fixed = require('../../fixed-texts/panikhida-fixed.json');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 3096; // distinct from confess-first (3097), patron (3098), smoke (3099)
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3096); // distinct from confess-first (3097), patron (3098), smoke (3099)
 
 const idx = (blocks, id) => {
   const i = blocks.findIndex(b => b.id === id);

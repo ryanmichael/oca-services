@@ -37,19 +37,19 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [x] Feedback memory + MEMORY.md line for the lane rules.
 
 ### Phase 2 — Per-worktree ports
-- [ ] `test/_shared/port-offset.js`:
+- [x] `test/_shared/port-offset.js`:
   - `offsetPort(base)` returns `base + OFFSET`.
   - OFFSET is 0 in the main checkout. In a worktree it is a stable hash of the worktree path → one of ~8 slots, spaced 200 apart and kept clear of the 3000–3199 base range.
   - `OCA_PORT_OFFSET` overrides it.
   - The offset is printed once per run.
-- [ ] Codemod the 90 contract files: `const PORT = 3177;` → `const PORT = offsetPort(3177);` plus the require. Use a python/node script, **not** a zsh one-liner with template literals (see the concurrent-server memory: zsh ate `${}` and broke 58 files once).
-- [ ] Update `port-ledger.test.js` to parse `offsetPort\((\d+)\)`. Keep INV-3 (the detector fails on an empty set). Add 3000 and the new e2e port to its reserved list.
-- [ ] `test/smoke.test.js` 3099 → `offsetPort(3099)`.
-- [ ] `playwright.config.js`:
+- [x] Codemod the 90 contract files: `const PORT = 3177;` → `const PORT = offsetPort(3177);` plus the require. Use a python/node script, **not** a zsh one-liner with template literals (see the concurrent-server memory: zsh ate `${}` and broke 58 files once).
+- [x] Update `port-ledger.test.js` to parse `offsetPort\((\d+)\)`. Keep INV-3 (the detector fails on an empty set). Add 3000 and the new e2e port to its reserved list.
+- [x] `test/smoke.test.js` 3099 → `offsetPort(3099)`.
+- [x] `playwright.config.js`:
   - Move the default off 3098, which is patron-of-temple's contract port (e.g. 3090), and wrap it in the offset.
   - `reuseExistingServer: false`, so e2e never borrows another session's server.
-- [ ] Dev/audit server: `.githooks/pre-push`, `scripts/choir-packet-diff.js`, `scripts/provenance-sweep.js` and `audit/endpoint-audit.js` read `OCA_BASE_URL`, falling back to `http://localhost:${3000+OFFSET}`. There are 14 hard-coded `:3000` refs in `scripts/` + `package.json`; grep all callers.
-- [ ] **Verify:**
+- [x] Dev/audit server: `.githooks/pre-push`, `scripts/choir-packet-diff.js`, `scripts/provenance-sweep.js` and `audit/endpoint-audit.js` read `OCA_BASE_URL`, falling back to `http://localhost:${3000+OFFSET}`. There are 14 hard-coded `:3000` refs in `scripts/` + `package.json`; grep all callers.
+- [x] **Verify:**
   - Run `test:contracts` + `test:e2e` in the main checkout and in a worktree **at the same time**: both green.
   - Falsify: force both to `OCA_PORT_OFFSET=0`; one must fail.
   - Record both results in NOTES.md.
@@ -58,16 +58,16 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [x] **3a. Is CI trustworthy?** No: red since 10-08 on setup alone; fixed `d0a020c`/`2d457fb`, see NOTES.
   - `gh run list --branch staging --limit 20`: is it green, and has anyone been reading it?
   - Do the ratchets work from a clean clone? `audit:packet-diff:check` may need packet files under the untracked `docs/` folders. If it can't run in CI, it stays in pre-push.
-- [ ] Add to `ci.yml`:
+- [x] Add to `ci.yml`:
   - `test` job: `audit:plural-address`, `audit:glory-theotokion`, `audit:movable-projection` (check whether these need a server).
   - `audit-sweep` job (has a server): `audit:endpoints`, `audit:packet-diff:check`, `audit:provenance:check`.
   - New `e2e` job: Playwright with browsers installed.
   - Raise `timeout-minutes` where needed.
-- [ ] `.githooks/pre-push`:
+- [x] `.githooks/pre-push`:
   - Default **fast** tier: validate + `npm test` + `audit:offline` + the three drift guards. Target ~1 min.
   - `PREPUSH=full` runs today's whole hook.
   - Pushes to `main` always run full until CI has a track record.
-- [ ] `scripts/promote.sh <sha>`:
+- [x] `scripts/promote.sh <sha>`:
   - Refuses unless CI on that staging SHA is green (`gh run list --commit`).
   - Pushes with `"${C}:refs/heads/main"` (braced; zsh trap).
   - Verifies the remote with `git ls-remote`, not the exit code.

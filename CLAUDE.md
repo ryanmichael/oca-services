@@ -105,8 +105,15 @@ binary DB. So work runs in lanes (plan: `projects/parallel-lanes/PLAN.md`):
 - **Before a push or a measurement:** no other session in this checkout is
   working, and `pgrep -fl "node .*server.js|--test"` is empty.
 - **Closing a lane:** commit on its branch → the services lane merges into
-  `staging`, runs the full gate once, pushes → remove the worktree, archive
-  the session. A merged branch with its worktree still on disk is not closed.
+  `staging`, runs the full gate once (`PREPUSH=full git push`) → remove the
+  worktree, archive the session. A merged branch with its worktree still on
+  disk is not closed.
+- **The gate:** a plain `git push` runs the FAST pre-push (~5 s: smoke, drift
+  guards, offline audit). CI runs everything else on the staging push
+  (contracts, e2e, server audits, ratchets): read it with
+  `gh run list --branch staging --limit 1`. Use `PREPUSH=full` for UI or
+  risky pushes. **Production only via `scripts/promote.sh`**, which refuses a
+  commit whose CI is not green (a push to main always runs the full gate too).
 
 ---
 

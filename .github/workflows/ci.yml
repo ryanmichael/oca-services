@@ -51,6 +51,21 @@ jobs:
         # reported 0/0/0 while skipping those 122 without saying so.
         run: npm run audit:offline
 
+      # The three DB drift guards. They read storage/oca.db directly (no
+      # server) and fail only on entries their baseline does not list. They
+      # also run in the fast local pre-push; here so CI alone is a full gate.
+      - name: Drift guard — plural address
+        if: ${{ !cancelled() }}
+        run: npm run audit:plural-address
+
+      - name: Drift guard — Glory-slot Theotokion
+        if: ${{ !cancelled() }}
+        run: npm run audit:glory-theotokion
+
+      - name: Drift guard — movable-service projection
+        if: ${{ !cancelled() }}
+        run: npm run audit:movable-projection
+
       - name: Contract-check (strict — flag any code surface change missing spec/test updates)
         run: node scripts/contract-check.js --strict --base origin/${{ github.base_ref || github.ref_name }}
         continue-on-error: true
@@ -61,7 +76,7 @@ jobs:
     # need assembled output can fetch it. Fails on any new high-severity
     # finding not allow-listed in audit/known-issues.json (--strict).
     runs-on: ubuntu-24.04  # see the test job
-    timeout-minutes: 15
+    timeout-minutes: 30
     needs: test
 
     steps:
@@ -105,6 +120,25 @@ jobs:
         # source-aware refinement instead.
         run: npm run audit -- --strict
         continue-on-error: true
+
+      # Moved here from the local pre-push (parallel lanes Phase 3): the fast
+      # local tier no longer boots a server, so these run only here and under
+      # PREPUSH=full. Each runs even if an earlier one failed, so one red run
+      # reports all three.
+      - name: Endpoint audit
+        if: ${{ !cancelled() }}
+        run: npm run audit:endpoints
+
+      - name: Packet-fidelity ratchet (what the choir actually sings)
+        # Reads the committed OCR text under docs/choir-packets/*/ocr/ (the
+        # PDFs are gitignored and not needed). Exit 1 = could not measure,
+        # 2 = a rate got worse; an improvement only prints a refresh hint.
+        if: ${{ !cancelled() }}
+        run: npm run audit:packet-diff:check
+
+      - name: Provenance ratchet (every sung hymn's book is identifiable)
+        if: ${{ !cancelled() }}
+        run: npm run audit:provenance:check
 
       - name: Stop server
         if: always()
@@ -177,3 +211,38 @@ jobs:
         run: |
           echo "Audit reported high-severity findings; failing the job."
           exit 1
+
+  e2e:
+    # Playwright browser tests (test/e2e/). Moved out of the default local
+    # pre-push in parallel lanes Phase 3; runs in parallel with `test`.
+    # Playwright boots its own server on :3080 (playwright.config.js).
+    runs-on: ubuntu-24.04  # see the test job
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright e2e
+        # --retries=1: a cold first run can time out on server boot. A real
+        # break fails both attempts.
+        run: npm run test:e2e -- --retries=1
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 14

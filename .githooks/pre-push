@@ -1,7 +1,21 @@
 #!/bin/sh
-# Run smoke tests + structural audit + endpoint audit + accuracy ratchets
-# before pushing to remote.
-# Bypass with: git push --no-verify
+# Pre-push gate, in two tiers (parallel lanes Phase 3, 2026-12-12).
+#
+#   FAST (default, ~1 min): schema validation + smoke tests, the three DB
+#     drift guards, and the server-free audit. Boots no server and binds no
+#     test ports, so it never collides with another lane's run.
+#   FULL (PREPUSH=full, and EVERY push to main): the fast tier plus contract
+#     tests, Playwright e2e, the endpoint audit, the strict sampled audit and
+#     the two accuracy ratchets (~10 min).
+#
+# CI (.github/workflows/ci.yml) runs the FULL set on every push to staging:
+# contracts + drift guards in `test`, e2e in `e2e`, the server audits and
+# ratchets in `audit-sweep`. So a fast push to staging is still fully checked,
+# just after the push instead of before it. Nothing reaches main except through
+# scripts/promote.sh, which refuses a commit whose CI is not green.
+#
+# Run the full tier before a risky staging push:  PREPUSH=full git push
+# Bypass entirely (emergencies only):             git push --no-verify
 set -e
 
 # Git passes "<local_ref> <local_sha> <remote_ref> <remote_sha>" lines on stdin
@@ -17,6 +31,20 @@ if [ -n "$PUSH_REMOTE_NAME" ] && [ -n "$PUSH_REMOTE_BRANCH" ]; then
 else
   CONTRACT_CHECK_BASE=""  # contract-check will fall back to origin/main
 fi
+
+# Tier. Any ref going to main forces FULL: until CI has a track record, a
+# production push also gets the whole local gate. (stdin has one line per ref:
+# "<local_ref> <local_sha> <remote_ref> <remote_sha>"; $3 is the remote ref.)
+PREPUSH_TIER="${PREPUSH:-fast}"
+if echo "$PUSH_REFS_INPUT" | awk '{print $3}' | grep -qx 'refs/heads/main'; then
+  PREPUSH_TIER=full
+  echo "pre-push: push to main -> FULL tier"
+fi
+case "$PREPUSH_TIER" in
+  fast|full) ;;
+  *) echo "pre-push: PREPUSH must be 'fast' or 'full' (got '$PREPUSH_TIER')"; exit 1 ;;
+esac
+echo "pre-push: ${PREPUSH_TIER} tier (PREPUSH=full for the whole local gate)"
 
 # Ports: this checkout's dev/audit server is :3000 in the main checkout and
 # :3000 + a per-worktree offset in a linked worktree (test/_shared/port-offset.js),
@@ -34,32 +62,6 @@ echo "pre-push: dev/audit server ${AUDIT_BASE_URL} (port offset $(node test/_sha
 
 echo "Running smoke tests before push..."
 npm test
-
-echo "Running contract regression tests..."
-npm run test:contracts
-
-echo "Running browser end-to-end tests..."
-# Playwright manages its own server on :3080 + offset (see playwright.config.js),
-# so this does not collide with the dev server the audit section boots below.
-#
-# Added 2026-08-08. e2e was NOT gated, and 05-translation-switch had been failing
-# on a selector that never existed (`#p-meta-overlay` — the element is
-# `#p-meta-overlay-btn`). A one-word drift sat red indefinitely because nothing
-# ran it.
-#
-# --retries=1 because a cold first run occasionally times out waiting on server
-# boot. A genuine break still fails both attempts; a cold-start flake does not
-# block a push.
-npm run test:e2e -- --retries=1
-
-echo "Running contract-check (code surfaces vs. feature specs)..."
-# Reminder only — does not block. Pass --strict in the script to gate.
-if [ -n "$CONTRACT_CHECK_BASE" ]; then
-  echo "  (diffing against ${CONTRACT_CHECK_BASE})"
-  node scripts/contract-check.js --base "$CONTRACT_CHECK_BASE" || true
-else
-  node scripts/contract-check.js || true
-fi
 
 echo "Running plural-address drift guard..."
 # Hymns that address a plural subject ("O disciples", "O saints") with singular
@@ -92,6 +94,39 @@ echo "Running server-free structural audit (audit:offline)..."
 # server. This step stays because it is fast and catches calendar-geometry
 # regressions before the slower one runs.
 npm run audit:offline
+
+echo "Running contract-check (code surfaces vs. feature specs)..."
+# Reminder only — does not block. Pass --strict in the script to gate.
+if [ -n "$CONTRACT_CHECK_BASE" ]; then
+  echo "  (diffing against ${CONTRACT_CHECK_BASE})"
+  node scripts/contract-check.js --base "$CONTRACT_CHECK_BASE" || true
+else
+  node scripts/contract-check.js || true
+fi
+
+if [ "$PREPUSH_TIER" = "fast" ]; then
+  echo "pre-push: fast tier passed. Contracts, e2e, the server audits and the"
+  echo "  ratchets run in CI on this push: gh run list --branch ${PUSH_REMOTE_BRANCH:-staging} --limit 1"
+  exit 0
+fi
+
+echo "pre-push: FULL tier: contracts, e2e, server audits, ratchets..."
+echo "Running contract regression tests..."
+npm run test:contracts
+
+echo "Running browser end-to-end tests..."
+# Playwright manages its own server on :3080 + offset (see playwright.config.js),
+# so this does not collide with the dev server the audit section boots below.
+#
+# Added 2026-08-08. e2e was NOT gated, and 05-translation-switch had been failing
+# on a selector that never existed (`#p-meta-overlay` — the element is
+# `#p-meta-overlay-btn`). A one-word drift sat red indefinitely because nothing
+# ran it.
+#
+# --retries=1 because a cold first run occasionally times out waiting on server
+# boot. A genuine break still fails both attempts; a cold-start flake does not
+# block a push.
+npm run test:e2e -- --retries=1
 
 echo "Running endpoint audit (audit:endpoints)..."
 # Endpoint audit needs a running server. Start one in the background unless

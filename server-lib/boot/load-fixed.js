@@ -218,13 +218,18 @@ function boot() {
   // server-lib/storage/migrations.js).
   try {
     const { runMigrations } = require('../storage/migrations');
-    const { applied, bootstrapped } = runMigrations({ verbose: false });
+    const { applied, bootstrapped, pending, failed } = runMigrations({ verbose: false });
     if (bootstrapped > 0) console.log(`Schema migrations bootstrapped: ${bootstrapped} historical file(s) marked applied.`);
     if (applied.length > 0) console.log(`Schema migrations applied: ${applied.join(', ')}`);
+    if (failed) {
+      console.error(`Schema migration FAILED: ${failed.file}: ${failed.error}`);
+      console.error(`  ${pending.length} migration(s) NOT applied: ${pending.join(', ')}`);
+    }
   } catch (err) {
     console.error('Schema migrations failed at boot:', err.message);
-    // Non-fatal: server still boots so /healthz can report the problem.
   }
+  // Non-fatal either way: the server still boots, and /healthz reports the
+  // migration state (getMigrationStatus) so the failure is visible.
 
   return {
     // Boot-time state

@@ -97,11 +97,17 @@ function dispatch(req, res, ctx) {
   const url      = req.url || '/';
   const pathname = url.split('?')[0];
 
-  // Liveness probe — answer fast, no boot-state dependency. Railway uptime
-  // and external monitors hit this.
+  // Liveness probe — answer fast. Railway uptime and external monitors hit
+  // this, so it stays 200 while the process is up; `ok` means "alive".
+  // `migrations` reports the boot-time migration result (cached, no DB work):
+  // until 2026-12-12 a failed migration left this saying only ok:true.
   if (pathname === '/healthz' || pathname === '/health') {
+    const { getMigrationStatus } = require('../storage/migrations');
+    const m = getMigrationStatus();
+    const body = { ok: true };
+    if (m) body.migrations = { ok: m.ok, failed: m.failed, pending: m.pending };
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end('{"ok":true}');
+    res.end(JSON.stringify(body));
     return;
   }
 

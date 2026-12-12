@@ -32,5 +32,16 @@
       "text": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!",
       "_provenance": "docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf p.10, \"Koinonikon - Saturday / First Sunday of Lent, Sixth Sunday after Pascha … Psalm 32:1 [33:1]\" (S. Frøyshov), director's pen \"D (5)\": \"Rejoice in the Lord, O you righteous; praise befits the just. Alleluia\". Read visually 2026-12-11; user decision \"Follow the sheet\". The same wording Tyler sings at the patronal Liturgy (datePropers 12-04). Label inherits from the base."
     }
+  },
+  "sundayBeforeNativityProper": {
+    "prokeimenon": {
+      "refrain": "Blessed art Thou, O Lord God of our Fathers, and praised and glorified is Thy Name for ever.",
+      "verse": "For thou art righteous in all things which thou hast done unto us.",
+      "_provenance": "Same verses (Song of the Three Children 3-4) as forefathersSundayProper; Tyler sings them as on Connie's 12-13 sheet, docs/choir-packets/2026-12-10/pdf/liturgy-2026-12-13.pdf p.8. Re-check against her 12-19/20 packet when it arrives. Tone, label and alleluia inherit from the base."
+    },
+    "communionHymn": {
+      "text": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!",
+      "_provenance": "Same verse (Ps. 32:1) as forefathersSundayProper; Connie's 12-13 sheet p.10. Re-check against her 12-19/20 packet when it arrives. Label inherits from the base."
+    }
   }
 }

@@ -69,6 +69,7 @@ const {
   SUNDAY_AFTER_ELEVATION_PROPER,
   FOUNDING_CHURCH_PROPER,
   FOREFATHERS_SUNDAY_PROPER,
+  SUNDAY_BEFORE_NATIVITY_PROPER,
   GENERAL_MENAION_PROPERS,
 } = require('./propers');
 const { movableEntry } = require('./movable-commemorations');
@@ -454,9 +455,21 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Found 2026-12-10 against the choir packet (docs/choir-packets/2026-12-10).
   const forefathersSunday = isSunday && !feast && !pentOverride
     && (orthocalData.feasts || []).some(t => /sunday of the (holy )?forefathers/i.test(t || ''));
+  // The Sunday before the Nativity (the Sunday of the Holy Fathers, Dec 18-23)
+  // has the same shape: its prokeimenon and alleluia REPLACE the Sunday pair
+  // and "Rejoice in the Lord…" is prescribed beside "Praise the Lord…"
+  // (2022-1218, 2024-1222, 2025-1221, 2026-1220). Same prokeimenon as the
+  // Forefathers, a different alleluia (Ps. 43). Orthocal's "Sunday before
+  // Nativity – Eve of Nativity" (a Sunday 12-24, next 2028) is a different
+  // service and is excluded, as in the movable-commemorations registry.
+  // Found 2026-12-11: 2026-12-20 sang "O how magnified are Thy works".
+  const sundayBeforeNativity = isSunday && !feast && !pentOverride
+    && (orthocalData.feasts || []).some(t => /^sunday before (the )?nativity\s*$/i.test(t || ''));
   const forefathersProper = forefathersSunday
     ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.forefathersSundayProper || FOREFATHERS_SUNDAY_PROPER)
-    : null;
+    : sundayBeforeNativity
+      ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.sundayBeforeNativityProper || SUNDAY_BEFORE_NATIVITY_PROPER)
+      : null;
 
   // Sunday AFTER the Exaltation (orthocal feast "Sunday after Elevation") — a
   // different set from the Sunday Before in two ways that matter:
@@ -704,8 +717,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // Feast-window troparion (see feastCycleComm above) — sits between the
     // Resurrection troparion and the day's saint. Skipped when the feast window
     // IS the principal, since the loop below already emits it.
+    // EXCEPT under a movable Sunday that displaces the day's saints: there the
+    // Sunday's own troparion precedes the window's. Every Sunday-before-the-
+    // Nativity order inside the Forefeast prints "Resurrection / Fathers /
+    // Forefeast" (2024-1222, 2025-1221, 2026-1220); we sang the Forefeast
+    // second. Held back here and pushed after the Menaion loop below.
+    const windowAfterPrincipal = !!movablePrincipal?.displacesSaints;
+    let heldWindowTrop = null;
     if (feastCycleTrop && !includeLesserSaints) {
-      troparia.push({
+      (windowAfterPrincipal ? (t => { heldWindowTrop = t; }) : (t => troparia.push(t)))({
         tone:   feastCycleTrop.tone,
         rubric: `Troparion of ${feastCycleComm.title}, Tone ${feastCycleTrop.tone}:`,
         text:   feastCycleTrop.text,
@@ -749,6 +769,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         troparia.push({ tone, rubric: `Troparion of ${joinTitles(titles)}, Tone ${tone}:`, text });
       }
     }
+    if (heldWindowTrop) troparia.push(heldWindowTrop);
   }
 
   if (feast?.kontakia) {
@@ -1198,7 +1219,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // off, so the Fathers' "Rejoice in the Lord, O ye righteous…" vanished from
   // 2026-10-11 while the second Gospel rendered — yet the choir packet for that
   // Sunday carries the music for it.
-  const prescribedSecondKoinonikon = holyFathersSunday || sundayAfterElevation || forefathersSunday
+  const prescribedSecondKoinonikon = holyFathersSunday || sundayAfterElevation || forefathersSunday || sundayBeforeNativity
     || !!afterfeastSundayFeast
     || (lentenKey !== null && ['1', '2', '3', '4', '5'].includes(String(lentenKey)));
 
@@ -1212,7 +1233,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   if (holyFathersSunday && (secondKoinonikonAllowed || prescribedSecondKoinonikon) && !communionHymn.secondary && HOLY_FATHERS_PROPER?.communionHymn) {
     communionHymn = { ...communionHymn, secondary: HOLY_FATHERS_PROPER.communionHymn };
   }
-  // Sunday of the Forefathers: "Rejoice in the Lord, O you righteous…".
+  // Sunday of the Forefathers, and the Sunday before the Nativity: "Rejoice
+  // in the Lord, O you righteous…".
   if (forefathersProper?.communionHymn && !communionHymn.secondary) {
     communionHymn = { ...communionHymn, secondary: { ...forefathersProper.communionHymn, prescribed: true } };
   }

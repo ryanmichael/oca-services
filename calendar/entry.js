@@ -21,6 +21,7 @@ const {
 const { getTone } = require('./cycle');
 const { getGreatFeastKey, getFeastRank, fixedFeastDate } = require('./fixed-feasts');
 const { calculatePascha } = require('./computus');
+const { entriesFallingOn } = require('../server-lib/sources/movable-commemorations');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,6 +50,19 @@ const MONTH_NAMES = [
 // readings the OCA order appoints were missing from the Vespers render entirely.
 function attachPolyeleosParemias(entry, date, style) {
   if (!entry?.vespers || entry.vespers.otReadings) return entry;
+  // A movable Sunday stored on a fixed month-day carries its own lessons in
+  // the registry, and they take the day: the Sunday before the Nativity
+  // displaces whichever saint holds that date (2025-12-21 would otherwise
+  // reach St Peter of Kiev's file). Weekday from the civil date, month-day
+  // from the menaion date, as getMenaionRanked takes them.
+  {
+    const adj = fixedFeastDate(date, style);
+    const movable = entriesFallingOn(adj.getUTCMonth() + 1, adj.getUTCDate(), date.getUTCDay())
+      .find(e => Array.isArray(e.otReadings) && e.otReadings.length);
+    if (movable) {
+      return { ...entry, vespers: { ...entry.vespers, otReadings: movable.otReadings.map(r => ({ ...r })) } };
+    }
+  }
   // 'greatFeast' was missing from this gate until 2026-09-07, so the Twelve
   // Great Feasts — the dates most certain to have paremias — were the one rank
   // that could never render them. The 8-09 Herman fix below covered polyeleos

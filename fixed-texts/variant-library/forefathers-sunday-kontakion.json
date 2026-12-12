@@ -15,7 +15,8 @@
       "type": "kontakion"
     },
     "expect": [
-      "6e1fa10f93394056705ccf4631f4daed0d3c4604c52c18000c7e1b3d144ee16d"
+      "6e1fa10f93394056705ccf4631f4daed0d3c4604c52c18000c7e1b3d144ee16d",
+      "d6dc650bec7aea2fe02307733b030c765e72baff4bc4b47636611290ffea135d"
     ]
   },
   "_contract": "see fixed-texts/variant-library/CONTRACT.md",

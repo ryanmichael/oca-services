@@ -410,5 +410,26 @@
       "label": "Forefathers",
       "text": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
     }
+  },
+  "sundayBeforeNativityProper": {
+    "_meta": "Liturgy propers for the movable Sunday before the Nativity, the Sunday of the Holy Fathers (orthocal feast \"Sunday before Nativity\", the Sunday between Dec 18 and 23). Like the Forefathers, the prokeimenon and alleluia REPLACE the Sunday-cycle pair: every order in hand prints only \"Prokeimenon: Fathers, Tone 4: Blessed art Thou, O Lord God of our Fathers…\" and \"Alleluia: Fathers, Tone 4\" (2022-1218, 2024-1222, 2025-1221, 2026-1220), and \"Praise the Lord from the heavens…\" AND \"Rejoice in the Lord, O you righteous…\" at Communion. The prokeimenon is the Forefathers' one; the ALLELUIA IS NOT (Ps. 43, not Ps. 98). Texts verbatim from the OCA DLMT text reference/scrape/2024-12-22.docx, except the koinonikon, which takes the base's thee/thy wording of the same verse, as forefathersSundayProper does. Added 2026-12-11: we sang the Tone-of-the-week pair and one koinonikon.",
+    "prokeimenon": {
+      "tone": 4,
+      "label": "Holy Fathers",
+      "refrain": "Blessed art Thou, O Lord God of our fathers, and praised and glorified is Thy Name forever!",
+      "verse": "For Thou art just in all that Thou hast done for us!"
+    },
+    "alleluia": {
+      "tone": 4,
+      "label": "Holy Fathers",
+      "verses": [
+        "We have heard with our ears, O God, for our fathers have told us.",
+        "For Thou hast saved us from them that oppose us, and hast put to shame them that hate us."
+      ]
+    },
+    "communionHymn": {
+      "label": "Holy Fathers",
+      "text": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
+    }
   }
 }

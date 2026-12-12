@@ -23,6 +23,9 @@
  * which first added St John of Kronstadt to the 12-20 Liturgy (orthocal lists
  * him as a feast; the movable-principal co-commemoration rule picked him up).
  *
+ * 2026-12-11: INV-9..INV-13, the Old Testament lessons, the Liturgy troparia
+ * order, the kontakion's leading note and the Fathers' Liturgy propers.
+ *
  * Run: npm run test:contracts
  */
 
@@ -188,3 +191,71 @@ describe('The Holy Fathers move with the Sunday', () => {
     } finally { console.warn = origWarn; console.log = origLog; }
   });
 });
+
+// ── 2026-12-11: the rest of the order ────────────────────────────────────────
+// The stichera were right after 2026-12-10; the 2026-1220 order still read
+// against our render as: no Old Testament lessons, the Forefeast troparion
+// ahead of the Fathers', the Fathers' kontakion opening with oca.org's
+// appointment note "(For when the Sunday before the Nativity falls on
+// December 20-24)", the Tone-of-the-week prokeimenon and alleluia, and one
+// koinonikon. Falsified against fa7defe: INV-9..INV-12 fail in both
+// translations, INV-13 fails for the base.
+const GEN_14   = /when Abram heard that his brother was taken captive/;
+const DEUT_1   = /I have set the land before you/;
+const DEUT_10  = /heaven of heavens is the LORD/;
+const PROK     = /Blessed art Thou, O Lord God of our fathers/i;
+const ALLELUIA = /We have heard with our ears, O God/;
+const KOIN_2   = /Rejoice in the Lord, O (ye|you) righteous/;
+
+function otTexts(bs) {
+  const i = bs.findIndex(b => b.section === 'Old Testament Readings');
+  const j = bs.findIndex(b => b.section === 'Evening Prokeimenon');
+  assert.ok(i > j && j >= 0, 'the lessons follow the evening prokeimenon');
+  return bs.filter(b => b.section === 'Old Testament Readings' && /^ot-\d+-text$/.test(b.id)).map(b => b.text);
+}
+
+for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
+  describe(`Holy Fathers — the order beyond the stichera — ${name}`, () => {
+    it('INV-9 Great Vespers: Gen 14:14-20, Deut 1:8-11,15-17, Deut 10:14-21, in that order (2026 and 2027)', async () => {
+      for (const d of ['2026-12-19', '2027-12-18']) {
+        const t = otTexts(await vespers(d, extra));
+        assert.equal(t.length, 3, `${d}: three lessons`);
+        assert.match(t[0], GEN_14, d); assert.match(t[1], DEUT_1, d); assert.match(t[2], DEUT_10, d);
+      }
+    });
+
+    it('INV-10 Liturgy 12-20 troparia: Resurrection, then the Fathers, then the Forefeast', async () => {
+      const tr = (await liturgy('2026-12-20', extra)).filter(b => /^trop-\d+$/.test(b.id)).map(b => b.text);
+      const f = tr.findIndex(t => FATHERS_TROP.test(t));
+      const ff = tr.findIndex(t => FOREFEAST_TROP.test(t));
+      assert.ok(f > 0 && ff > f, `Fathers at ${f}, Forefeast at ${ff}`);
+      assert.equal(ff, tr.length - 1, 'the Forefeast is last');
+    });
+
+    it('INV-11 the Fathers\' kontakion is sung from its first word: "Be glad, O Bethlehem"', async () => {
+      const ks = (await liturgy('2026-12-20', extra)).filter(b => /^kont-\d+$/.test(b.id)).map(b => b.text);
+      assert.ok(ks.some(t => /^Be glad, O Bethlehem/.test(t)), ks.map(t => t.slice(0, 50)).join(' | '));
+      assert.ok(!ks.some(t => /^\s*\(/.test(t)), 'no hymn opens with a parenthetical note');
+    });
+
+    it('INV-12 prokeimenon, alleluia and both koinonika are the Fathers\' (2026 and 2027)', async () => {
+      for (const d of ['2026-12-20', '2027-12-19']) {
+        const bs = await liturgy(d, extra);
+        const sec = re => bs.filter(b => re.test(b.section || '')).map(b => b.text || '').join('\n');
+        assert.match(sec(/^Prokeimenon$/), PROK, d);
+        assert.doesNotMatch(sec(/^Prokeimenon$/), /how magnified|Let Thy mercy/, `${d}: not the Sunday prokeimenon`);
+        assert.match(sec(/^Alleluia$/), ALLELUIA, d);
+        const ch = sec(/^Communion Hymn$/);
+        assert.match(ch, /Praise the Lord from the heavens/, d);
+        assert.match(ch, KOIN_2, `${d}: the prescribed second koinonikon`);
+      }
+    });
+
+    it('INV-13 Forefathers 12-13: no troparion or kontakion opens with "(The Original Melody)"', async () => {
+      const bs = await liturgy('2026-12-13', extra);
+      const tk = bs.filter(b => /^(trop|kont)-\d+$/.test(b.id)).map(b => b.text);
+      assert.ok(tk.length >= 4);
+      assert.ok(!tk.some(t => /^\s*\((The )?Original Melody\)/i.test(t)), tk.map(t => t.slice(0, 30)).join(' | '));
+    });
+  });
+}

@@ -76,6 +76,16 @@ const MOVABLE_COMMEMORATIONS = [
     displacesSaints: true,
     forefeastFrom: 20,
     licNowFromOwnRow: true,
+    // Great Vespers' three Old Testament lessons, the same in every order in
+    // hand (2022-1218 … 2026-1220) and in orthocal for 2025-2027. Before
+    // 2026-12-11 the Sunday sang none: the lessons are attached by FIXED
+    // date (calendar/entry.js attachPolyeleosParemias) and december-20.json is
+    // St Ignatius, a doxology-rank saint with no lessons.
+    otReadings: [
+      { order: 1, book: 'Genesis',     pericope: '14:14-20' },
+      { order: 2, book: 'Deuteronomy', pericope: '1:8-11, 15-17' },
+      { order: 3, book: 'Deuteronomy', pericope: '10:14-21' },
+    ],
   },
 ];
 

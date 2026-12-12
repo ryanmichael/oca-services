@@ -19,11 +19,26 @@ const { relocateCommemorations, displacingEntryOn, rowSungOn } = require('./mova
 // of the hymn (9-27 Liturgy, Callistratus kontakion; Tyler packet 09.27.26
 // sings "Like stars…"). Split it off here, the one place troparia are read, and
 // carry it as `podoben` so a renderer can show it as a heading. Found 2026-09-24.
-const PODOBEN_LEAD = /^\s*\(Podoben:\s*"?(.*?)"?\s*\)\s*/s;
+const PODOBEN_LEAD = /^\s*\((?:Podoben|Special Melody|Prosomoion):?\s*"?(.*?)"?\s*\)\s*/s;
+// The same oca.org pages mark an idiomelon "(Original Melody)" / "(The
+// Original Melody)", and print an appointment condition ahead of a hymn that
+// has an alternative: "(For when the Sunday before the Nativity falls on
+// December 20-24) Be glad, O Bethlehem…". Neither is sung, and PODOBEN_LEAD
+// let both through: the Forefathers' kontakion opened "(The Original
+// Melody)" and the Holy Fathers' "(For when …)" at every Liturgy that sang
+// them (~45 renders a year, base and Tyler). Found 2026-12-11.
+const ORIGINAL_MELODY_LEAD = /^\s*\((?:The\s+)?Original\s+Melody\)\s*/i;
+const CONDITION_LEAD       = /^\s*\((For when [^)]*)\)\s*/i;
 function splitPodoben(row) {
-  const m = typeof row.text === 'string' && row.text.match(PODOBEN_LEAD);
-  if (!m) return row;
-  return { ...row, text: row.text.slice(m[0].length), podoben: m[1].trim() };
+  if (typeof row.text !== 'string') return row;
+  let out = row;
+  const c = out.text.match(CONDITION_LEAD);
+  if (c) out = { ...out, text: out.text.slice(c[0].length), condition: c[1].trim() };
+  const o = out.text.match(ORIGINAL_MELODY_LEAD);
+  if (o) out = { ...out, text: out.text.slice(o[0].length), originalMelody: true };
+  const m = out.text.match(PODOBEN_LEAD);
+  if (m) out = { ...out, text: out.text.slice(m[0].length), podoben: m[1].trim() };
+  return out;
 }
 
 function getMenaionPrimary(month, day) {

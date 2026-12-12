@@ -12,7 +12,7 @@ Ryan can run a "this week's services" session plus 2–3 other sessions at once.
 ## Before starting (when the Holy Fathers session is idle)
 - [ ] `list_sessions`: no session is working in this checkout; `pgrep -fl "node .*server.js|--test"` is empty.
 - [ ] `git status` clean apart from the known untracked `docs/` folders; staging == origin/staging.
-- [ ] Commit this `projects/parallel-lanes/` folder (it is untracked right now).
+- [x] Commit this `projects/parallel-lanes/` folder (it is untracked right now).
 - [ ] Ask Ryan: remove the 8 merged worktrees (`.claude/worktrees/*`) and archive their sessions?
 
 ## Phases
@@ -29,12 +29,12 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 | 6 | Session open/close glue | S | main checkout | 1 |
 
 ### Phase 1 — Lane rules (docs only)
-- [ ] Add a short "Parallel work" section to the root `CLAUDE.md`:
+- [x] Add a short "Parallel work" section to the root `CLAUDE.md`:
   - **Services lane:** one session in the main checkout on `staging`. It is the only one that writes or commits `oca.db`. It owns the coming weekend's work: choir-week → packet review → corrections.
   - **Code lanes (max 2–3):** each in its own worktree. Code only; no DB writes until Phase 5 lands, then DB changes only as migration files.
   - **Read-only lanes:** may share the main checkout on a cheaper model. No measurement (scorecard, provenance, packet-diff, sweeps) while another lane is running tests.
   - **Closing:** commit on the branch → the services lane merges into staging → one full gate → push → remove the worktree, archive the session.
-- [ ] Feedback memory + MEMORY.md line for the lane rules.
+- [x] Feedback memory + MEMORY.md line for the lane rules.
 
 ### Phase 2 — Per-worktree ports
 - [ ] `test/_shared/port-offset.js`:
@@ -76,14 +76,14 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
   - A clean push to staging finishes locally in ~1 min.
 
 ### Phase 4 — Migration runner (DB owner lane; not during a packet crunch)
-- [ ] Verify each of the 11 unrecorded migrations against the data. Two are already verified (2640 commemoration exists; 09-13 rows). Record a migration only when its effect is confirmed present. Anything not present is a finding: tell Ryan, don't apply it blind.
-- [ ] `runMigrations`:
+- [x] Verify each of the 11 unrecorded migrations against the data. Two are already verified (2640 commemoration exists; 09-13 rows). Record a migration only when its effect is confirmed present. Anything not present is a finding: tell Ryan, don't apply it blind.
+- [x] `runMigrations`:
   - Wrap each file so a failure names the file.
   - Stop loudly instead of silently skipping the rest.
   - Return `{applied, failed}`.
-- [ ] `/healthz` (or `/healthz?detail=1`) reports migration state; `load-fixed.js` stops claiming it does when it doesn't.
-- [ ] Contract test: a deliberately broken migration in a temp dir surfaces in the result and the health output (prove it can fail).
-- [ ] Checkpoint the WAL before committing the DB.
+- [x] `/healthz` (or `/healthz?detail=1`) reports migration state; `load-fixed.js` stops claiming it does when it doesn't.
+- [x] Contract test: a deliberately broken migration in a temp dir surfaces in the result and the health output (prove it can fail).
+- [x] Checkpoint the WAL before committing the DB.
 
 ### Phase 5 — DB changes travel as `.sql`
 - [ ] Rule: every DB change is a new `storage/migrations/YYYY-MM-DD-<slug>.sql`, applied with `npm run migrate`. No more direct `sqlite3` writes for committed fixes.

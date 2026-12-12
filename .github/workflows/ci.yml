@@ -8,7 +8,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest became 26.04, where Playwright 1.60 cannot install
+    # Chromium ("Playwright does not support chromium on ubuntu26.04-x64").
+    # Move to ubuntu-latest again after a Playwright upgrade that supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -57,7 +60,7 @@ jobs:
     # Presanctified + Holy Week services. Boots the server so rules that
     # need assembled output can fetch it. Fails on any new high-severity
     # finding not allow-listed in audit/known-issues.json (--strict).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # see the test job
     timeout-minutes: 15
     needs: test
 

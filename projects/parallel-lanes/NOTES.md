@@ -2,6 +2,41 @@
 
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
+## 2026-12-12 (later) — Phase 2 done (per-worktree ports)
+- `test/_shared/port-offset.js`: `offsetPort(base)` = base + OFFSET.
+  - Main checkout and CI clones (`.git` is a directory): 0.
+  - Linked worktree (`.git` is a file): 200 × slot, slot 1..8 = sha1(realpath) mod 8 + 1. Ports land in 3200–4799: clear of the 3000–3199 base range, and below macOS AirPlay on :5000 (ControlCenter listens there).
+  - Detected by the `.git` kind rather than a hard-coded main path, so CI and any other clone stay at 0.
+  - `OCA_PORT_OFFSET` overrides it. Printed once per run (`[port-offset] OFFSET=…`) via the stderr tap; children inherit an "announced" env flag.
+  - `node test/_shared/port-offset.js` prints the dev port (`--url`, `--offset`).
+- This worktree (`zen-khayyam-197e99`) = slot 8 → OFFSET 1600: contract tests 4684–4778, smoke 4699, e2e 4680, dev 4600.
+- Codemod (node script, not zsh): 90 contract files + `test/smoke.test.js` → `const PORT = offsetPort(NNNN);`.
+  - Port ledger parses `offsetPort\((\d+)\)` and still guards against too few matches (INV-3).
+  - INV-2 reserves 3000 + the e2e base.
+  - New INV-4 fails on any bare `const PORT = NNNN`.
+- e2e base moved to **3080**, not the plan's 3090, which `faithful-litany-form` already holds. Wrapped in the offset; `reuseExistingServer: false`.
+- `OCA_BASE_URL`, else `http://localhost:${3000+OFFSET}` (`devBaseUrl()`), now used by:
+  - 16 scripts/audit callers (scorecard, packet-diff, provenance, endpoint-audit, audit/index, llm-judge, snapshot, …). Existing env overrides (`SNAPSHOT_HTTP_BASE`, `OCA_HOST`, `OCA_BASE`, `OCA_PUBLIC_URL`) still win.
+  - `npm run audit`/`audit:full`, which now pass a bare `--http`.
+  - `.githooks/pre-push`, which boots its audit server with `PORT=$DEV_PORT`, or uses `OCA_BASE_URL` and boots nothing.
+- `server.js` is untouched: `npm start` is still :3000 everywhere. In a worktree, start dev with `PORT=$(node test/_shared/port-offset.js) node server.js`, so the audit scripts find it.
+- `test/contracts/port-offset.test.js` covers: main = 0; worktree in its own block; stable; override; wiring guard (no literal `localhost:3000` in scripts/audit code or package.json).
+- Verification (worktree merged with staging `d0a020c`):
+  - Solo:
+    - `npm test` 259/259.
+    - `test:e2e` 47/47 (21.5s).
+    - `test:contracts` 839 pass / 2 fail: browser timeouts in `booklet-print` INV-8e and `parish-switcher` INV-16. Both files passed 2/2 re-run alone. Ryan's dev server was up in the same worktree (same oca.db). Load flake, not ports.
+  - **Run 1, concurrent** (main checkout at offset 0 + this worktree at 1600, `test:contracts` started together):
+    - Worktree: 841 pass / 0 fail / 14 skipped, 2:25.
+    - Main: 848/848, 141s.
+    - No real EADDRINUSE and no "database is locked" on either side. The only EADDRINUSE line is stderr-tap INV-4's deliberate fake on 3126.
+  - **Run 2, falsified** (worktree forced to `OCA_PORT_OFFSET=0`, started together with main):
+    - Worktree: 834 pass / **7 fail**, exit 1. Real EADDRINUSE on :3089, :3090 ×3 and :3097, plus ECONNREFUSED on :3160. Failing files: communion-hymn-placement, confess-first, faithful-litany-form.
+    - Main: 842 pass / **6 fail** of 848, exit 1, 168s. 9 EADDRINUSE lines, 0 "database is locked". Failing: booklet-print INV-24/25/26, parish-switcher INV-16/17/18.
+    - Both sides fail when they share ports, and neither fails when they don't: the offset is what separates them.
+  - e2e was not run concurrently with main. It uses the same offset and `reuseExistingServer: false`, so a busy port fails loudly instead of borrowing another checkout's server.
+- Known limit: 8 slots for 9 worktrees today, so two can share a slot. That only matters if both run suites at the same moment. Fix it with `OCA_PORT_OFFSET=<n×200>` in one of them; the `[port-offset]` line shows the slot.
+
 ## 2026-12-12 (later) — Phase 1 + Phase 4 done
 - Phase 1: lane rules added to the root `CLAUDE.md` ("Parallel Work (lanes)") + memory `feedback_parallel_lanes`.
 - Phase 4, verification of the 11 unrecorded migrations. Each was applied to a scratch copy and every table diffed:

@@ -48,11 +48,12 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const V = require('./lib/verification');
 const { calculatePascha } = require('../calendar/computus');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const ROOT = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const a = { http: 'http://localhost:3000', parish: 'st-john-damascus-tyler', asOf: null, year: null,
+  const a = { http: devBaseUrl(), parish: 'st-john-damascus-tyler', asOf: null, year: null,
               out: null, json: null, detail: null, evidence: null, record: false,
               prompt: false, days: 7 };
   for (let i = 2; i < argv.length; i++) {

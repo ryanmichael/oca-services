@@ -32,6 +32,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const ROOT       = path.resolve(__dirname, '..');
 const REPORT_DIR = path.join(ROOT, 'audit', 'reports');
@@ -55,7 +56,7 @@ const PARISH_BOOKS = new Set(['OCA', 'Daily Octoechos', 'Myrrh-bearers (Raphaela
 
 function parseArgs(argv) {
   const args = { year: 2026, translation: null, services: ['vespers'], date: null,
-                 http: 'http://localhost:3000', captureBaseline: null, check: null };
+                 http: devBaseUrl(), captureBaseline: null, check: null };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--year') args.year = parseInt(argv[++i], 10);

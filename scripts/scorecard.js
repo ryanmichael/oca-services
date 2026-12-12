@@ -66,11 +66,12 @@ const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const ROOT         = path.resolve(__dirname, '..');
 const HISTORY_PATH = path.join(ROOT, 'audit', 'scorecard-history.jsonl');
 
-const DEFAULT_HTTP        = 'http://localhost:3000';
+const DEFAULT_HTTP        = devBaseUrl();
 const DEFAULT_TRANSLATION = 'st-john-damascus-tyler';
 
 // Passed explicitly and stored in every row. provenance-sweep.js defaults to a

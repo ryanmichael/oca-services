@@ -23,8 +23,9 @@ const http = require('http');
 const fs   = require('fs');
 const path = require('path');
 const { openDb } = require('../server-lib/cache/sqlite');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
-const HOST   = process.env.OCA_HOST || 'http://localhost:3000';
+const HOST   = process.env.OCA_HOST || devBaseUrl();
 const DATE   = process.argv[2] || '2026-06-21';
 const SERVICES = ['liturgy', 'vespers'];
 

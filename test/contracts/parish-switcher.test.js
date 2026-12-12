@@ -23,7 +23,8 @@ const { resolveParishLink, SHORT_LINKS, parishLinkPath, parishUrl } = require('.
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
 
-const PORT = 3151; // distinct: 3150 was the last taken
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3151); // distinct: 3150 was the last taken
 const BASE = `http://localhost:${PORT}`;
 const PARISH = 'st-john-damascus-tyler';
 let serverProcess, browser;

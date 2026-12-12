@@ -1,8 +1,13 @@
 'use strict';
 
 const { defineConfig, devices } = require('@playwright/test');
+const { offsetPort, E2E_BASE_PORT } = require('./test/_shared/port-offset.js');
 
-const PORT = Number(process.env.E2E_PORT || 3098);
+// E2E_PORT pins the exact port. Otherwise the base (3080; it was 3098 until
+// 2026-12-12, which was also patron-of-temple's contract port) plus this
+// checkout's offset, so a worktree's e2e run never lands on the main
+// checkout's server.
+const PORT = Number(process.env.E2E_PORT || offsetPort(E2E_BASE_PORT));
 
 module.exports = defineConfig({
   testDir: './test/e2e',
@@ -19,7 +24,9 @@ module.exports = defineConfig({
     command: `node server.js`,
     url: `http://localhost:${PORT}`,
     timeout: 30_000,
-    reuseExistingServer: !process.env.CI,
+    // Never borrow a server already on the port: it may be another checkout's
+    // (other code, other oca.db). If the port is busy, fail and say so.
+    reuseExistingServer: false,
     env: { PORT: String(PORT) },
   },
 });

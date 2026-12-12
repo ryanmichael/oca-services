@@ -25,7 +25,8 @@ const { spawn } = require('node:child_process');
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (_) { chromium = null; }
 
-const PORT = 3115; // distinct: 3114 was the last taken
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3115); // distinct: 3114 was the last taken
 const BASE = `http://localhost:${PORT}`;
 let serverProcess, browser;
 

@@ -28,7 +28,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const { applyPractice, applySelect, fingerprint } = require(
   path.join(ROOT, 'server-lib', 'practice'));
 
-const PORT = 3087; // distinct: practice 3087, royster 3089, faithful-litany 3090,
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3087); // distinct: practice 3087, royster 3089, faithful-litany 3090,
                    // hours-precede 3091, lic 3092, afterfeast 3093, vespers 3094,
                    // polyeleos 3095, sunday-kontakia 3096, confess 3097,
                    // patron 3098, smoke 3099, dev 3000

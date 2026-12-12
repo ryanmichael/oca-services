@@ -28,7 +28,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3141;  // unique across the suite — enforced by test/contracts/port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3141);  // unique across the suite — enforced by test/contracts/port-ledger.test.js
 let serverProcess;
 
 function get(urlPath) {

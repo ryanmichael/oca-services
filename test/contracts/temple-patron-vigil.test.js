@@ -38,7 +38,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3143; // unique across the suite — enforced by port-ledger.test.js
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3143); // unique across the suite — enforced by port-ledger.test.js
 const TYLER = '&translation=st-john-damascus-tyler';
 const PATRON_EVE = '/api/service?date=2026-12-03&service=vespers';   // eve of 12-04
 const PLAIN_EVE  = '/api/service?date=2026-12-01&service=vespers';   // ordinary weekday

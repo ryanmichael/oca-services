@@ -38,7 +38,8 @@ const { spawn } = require('node:child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const cal  = require(path.join(ROOT, 'calendar-rules.js'));
 
-const PORT = 3085; // distinct: sunday-matins 3085, pick-library 3086, practice 3087,
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3085); // distinct: sunday-matins 3085, pick-library 3086, practice 3087,
                    // royster 3089, faithful-litany 3090, … dev 3000
 let serverProcess;
 

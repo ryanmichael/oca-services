@@ -28,7 +28,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3128; // distinct from every other contract test and dev 3000
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3128); // distinct from every other contract test and dev 3000
 const DATE = '2026-11-07';          // Sat eve: Great Vespers of the Bodiless Powers
 const TYLER = 'st-john-damascus-tyler';
 

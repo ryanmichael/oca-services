@@ -31,7 +31,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3084; // distinct: antiphon-glory 3084, sunday-matins 3085, pick-library 3086, …
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3084); // distinct: antiphon-glory 3084, sunday-matins 3085, pick-library 3086, …
 let serverProcess;
 
 function get(urlPath) {

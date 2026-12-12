@@ -8,14 +8,15 @@ In scope: test port assignment, `playwright.config.js`, `.githooks/pre-push`, `.
 Out of scope: liturgical content, the assembler, rendering, any calendar or Menaion data. If a phase seems to need a content change, stop and say so.
 
 ## Key files
-- `test/contracts/*.test.js` — 90 files, each `const PORT = NNNN;` (literal; the ledger parses it)
-- `test/contracts/port-ledger.test.js` — asserts port uniqueness; regex `^const PORT = (\d+)` must keep matching
-- `test/smoke.test.js` — port 3099
+- `test/_shared/port-offset.js` — `offsetPort(base)`, `devBaseUrl()`; 0 in the main checkout/CI, 200×slot (1..8) in a worktree; `OCA_PORT_OFFSET` overrides
+- `test/contracts/*.test.js` — 90 files, each `const PORT = offsetPort(NNNN);` (the ledger parses the base)
+- `test/contracts/port-ledger.test.js` — asserts base-port uniqueness; regex `^const PORT = offsetPort\((\d+)\);`; INV-4 rejects bare literals
+- `test/smoke.test.js` — `offsetPort(3099)`
 - `test/_shared/server-stderr-tap.js` — wraps `child_process.spawn` for every test server
-- `playwright.config.js` — e2e on `E2E_PORT || 3098`, `reuseExistingServer: !CI` (3098 is also patron-of-temple's contract port)
+- `playwright.config.js` — e2e on `E2E_PORT || offsetPort(3080)`, `reuseExistingServer: false` (was 3098, which collided with patron-of-temple)
 - `.githooks/pre-push` — the ~10-minute local gate (active hook; `.git/hooks/pre-push` is a dead copy)
 - `.github/workflows/ci.yml` — `test` job + `audit-sweep` job
-- `scripts/choir-packet-diff.js`, `scripts/provenance-sweep.js`, `audit/endpoint-audit.js` — hard-code `http://localhost:3000`
+- `scripts/*`, `audit/*`, `.githooks/pre-push` — dev/audit server = `OCA_BASE_URL`, else `devBaseUrl()` (:3000 + offset)
 - `server-lib/storage/migrations.js` — `runMigrations` loop, no try/catch
 - `server-lib/boot/load-fixed.js:226` — swallows the migration failure
 - `storage/migrations/` — 22 files, 11 recorded in `_schema_migrations`

@@ -23,7 +23,8 @@ const { spawn } = require('node:child_process');
 const { windowClaimsNowAndEver } = require('../../server-lib/sources/menaion-principal');
 const { openDb } = require('../../server-lib/cache/sqlite');
 
-const PORT = 3103; // distinct: confess-first 3097, vigil-rank 3100, beatitudes-feast-blend 3101, hymn-label 3102
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3103); // distinct: confess-first 3097, vigil-rank 3100, beatitudes-feast-blend 3101, hymn-label 3102
 let serverProcess;
 
 const TYLER = 'st-john-damascus-tyler';

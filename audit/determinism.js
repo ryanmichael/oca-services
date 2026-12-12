@@ -33,8 +33,9 @@
 const fs     = require('node:fs');
 const crypto = require('node:crypto');
 const path   = require('node:path');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
-const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || 'http://localhost:3000';
+const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || devBaseUrl();
 
 // Reuse the same canonical date × endpoint surface as audit/snapshot.js.
 // Inlined rather than imported because audit/snapshot.js doesn't currently

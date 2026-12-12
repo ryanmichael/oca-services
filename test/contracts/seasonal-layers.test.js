@@ -22,7 +22,8 @@ const path = require('path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 3150;
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3150);
 const TYLER = 'st-john-damascus-tyler';
 let serverProcess;
 

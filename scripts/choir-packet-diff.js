@@ -55,6 +55,7 @@ const path = require('path');
 const { buildBaseline, compare } = require('./lib/packet-baseline');
 const { positionMarker } = require('./lib/packet-pieces');
 const EXCLUSIONS = require('./lib/packet-exclusions');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 const ROOT        = path.resolve(__dirname, '..');
 const PACKET_DIR  = path.join(ROOT, 'docs', 'choir-packets');
@@ -99,7 +100,7 @@ const LINE_FURNITURE = [
 // identical. A rejoin step was written, measured as a no-op, and removed.
 
 function parseArgs(argv) {
-  const args = { http: 'http://localhost:3000', translation: 'st-john-damascus-tyler',
+  const args = { http: devBaseUrl(), translation: 'st-john-damascus-tyler',
                  service: null, sheet: null, pieces: false, captureBaseline: null, check: null, detailJson: null,
                  shifts: [-1, 0, 1] };
   for (let i = 2; i < argv.length; i++) {

@@ -22,7 +22,8 @@ const {
 } = require('../../server-lib/sources/menaion-overrides');
 const { loadVariantLibrary, resolveVariant } = require('../../server-lib/variants');
 
-const PORT = 3114; // distinct: 3113 was the last taken
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3114); // distinct: 3113 was the last taken
 let serverProcess;
 
 function get(urlPath) {

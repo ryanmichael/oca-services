@@ -34,8 +34,9 @@
 
 const fs   = require('node:fs');
 const path = require('node:path');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
-const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || 'http://localhost:3000';
+const HTTP_BASE = process.env.SNAPSHOT_HTTP_BASE || devBaseUrl();
 const OVERLAYS_DIR = path.join(__dirname, '..', 'fixed-texts', 'translations');
 
 // Canonical dates picked to cover the main service shapes overlays touch:

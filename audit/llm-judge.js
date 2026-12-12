@@ -14,6 +14,7 @@ const fs   = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const Anthropic = require('@anthropic-ai/sdk');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 // Load .env at repo root if present (no dependency on dotenv).
 (() => {
@@ -424,7 +425,7 @@ function generateSweepDates(year, opts = {}) {
 }
 
 async function runSweep(args) {
-  const httpBase = args.http || 'http://localhost:3000';
+  const httpBase = args.http || devBaseUrl();
   const year     = args.year ? parseInt(args.year, 10) : new Date().getUTCFullYear();
   const services = (args.services ? String(args.services) : 'vespers,liturgy').split(',');
   const limit    = args.limit ? parseInt(args.limit, 10) : null;
@@ -629,13 +630,13 @@ async function main() {
 
   if (!args.date) {
     console.error('Usage:');
-    console.error('  node audit/llm-judge.js --date YYYY-MM-DD [--service liturgy] [--http http://localhost:3000]');
+    console.error('  node audit/llm-judge.js --date YYYY-MM-DD [--service liturgy] [--http URL]  (default: $OCA_BASE_URL, else this checkout\'s dev port)');
     console.error('  node audit/llm-judge.js --sweep [--year 2026] [--services vespers,liturgy] [--limit 10] [--dates a,b,c]');
     process.exit(EXIT.DID_NOT_RUN);
   }
   const date     = args.date;
   const service  = args.service || 'liturgy';
-  const httpBase = args.http    || 'http://localhost:3000';
+  const httpBase = args.http    || devBaseUrl();
 
   const client = new Anthropic();
   const r = await judgeOne(client, httpBase, date, service);

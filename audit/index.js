@@ -6,6 +6,7 @@ const path = require('path');
 const { sweep } = require('./runner.js');
 const { fetchAssembled } = require('./fetch-assembled.js');
 const { buildContext } = require('./context.js');
+const { devBaseUrl } = require('../test/_shared/port-offset.js'); // OCA_BASE_URL, else :3000 + this checkout's port offset
 
 function parseArgs(argv) {
   const args = {};
@@ -237,7 +238,7 @@ async function main() {
   const httpBase     =
        (typeof args['http-base'] === 'string' && args['http-base'])
     || (typeof args.http === 'string' && args.http)
-    || ((args.http === true || args.print) && 'http://localhost:3000')
+    || ((args.http === true || args.print) && devBaseUrl())
     || null;
 
   const offline = !!args.offline;

@@ -43,7 +43,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PORT = 3119; // distinct: 3118 was the last taken
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3119); // distinct: 3118 was the last taken
 let serverProcess;
 
 function get(urlPath) {

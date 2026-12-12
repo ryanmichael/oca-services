@@ -55,7 +55,7 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
   - Record both results in NOTES.md.
 
 ### Phase 3 — Fast pre-push, full CI
-- [ ] **3a. Is CI trustworthy?**
+- [x] **3a. Is CI trustworthy?** No: red since 10-08 on setup alone; fixed `d0a020c`/`2d457fb`, see NOTES.
   - `gh run list --branch staging --limit 20`: is it green, and has anyone been reading it?
   - Do the ratchets work from a clean clone? `audit:packet-diff:check` may need packet files under the untracked `docs/` folders. If it can't run in CI, it stays in pre-push.
 - [ ] Add to `ci.yml`:

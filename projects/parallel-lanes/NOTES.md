@@ -2,6 +2,14 @@
 
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
+## 2026-12-12 — Phase 3a: CI was red for two months with no real failures
+- The last 200 CI runs all failed; the last green was 2026-10-08 (`049811d`).
+- Cause 1: CI never installed Playwright Chromium. The 4 browser contract files (booklet-print, booklet-text-size, parish-switcher, week-bar-icons) cancelled 61 tests at launch. The test job failed, so `audit-sweep` (needs: test) was SKIPPED and the strict audit never ran in CI.
+- Cause 2: `ubuntu-latest` became 26.04, and Playwright 1.60 "does not support chromium on ubuntu26.04-x64".
+- Fix: `d0a020c` (install step) + `2d457fb` (both jobs pinned to `ubuntu-24.04`). Run 48982577907 is the first green: test 259 + 834 pass, audit-sweep success. **Unpin after a Playwright upgrade.**
+- Still red, separately: the nightly parish-baseline and rescrape jobs exit 2 (findings), then fail to open an issue with "Resource not accessible by integration", i.e. workflow token permissions.
+- Phase 3 can now start: CI runs everything pre-push did except e2e, the ratchets and the drift guards.
+
 ## 2026-12-12 (later) — Phase 2 done (per-worktree ports)
 - `test/_shared/port-offset.js`: `offsetPort(base)` = base + OFFSET.
   - Main checkout and CI clones (`.git` is a directory): 0.

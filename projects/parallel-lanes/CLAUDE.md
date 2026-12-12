@@ -15,11 +15,11 @@ Out of scope: liturgical content, the assembler, rendering, any calendar or Mena
 - `test/_shared/server-stderr-tap.js` — wraps `child_process.spawn` for every test server
 - `playwright.config.js` — e2e on `E2E_PORT || offsetPort(3080)`, `reuseExistingServer: false` (was 3098, which collided with patron-of-temple)
 - `.githooks/pre-push` — the ~10-minute local gate (active hook; `.git/hooks/pre-push` is a dead copy)
-- `.github/workflows/ci.yml` — `test` job + `audit-sweep` job
+- `.github/workflows/ci.yml` — `test` job + `audit-sweep` job; pinned to ubuntu-24.04 + Playwright Chromium install (green again 12-12)
 - `scripts/*`, `audit/*`, `.githooks/pre-push` — dev/audit server = `OCA_BASE_URL`, else `devBaseUrl()` (:3000 + offset)
-- `server-lib/storage/migrations.js` — `runMigrations` loop, no try/catch
-- `server-lib/boot/load-fixed.js:226` — swallows the migration failure
-- `storage/migrations/` — 22 files, 11 recorded in `_schema_migrations`
+- `server-lib/storage/migrations.js` — `runMigrations` stops at the first failure and reports `{failed, pending}`; `getMigrationStatus()` feeds `/healthz` (fixed 12-12)
+- `server-lib/boot/load-fixed.js` — logs a failed migration by file name at boot
+- `storage/migrations/` — 22 files, all recorded; `test/contracts/migrations.test.js` INV-1 gates new ones
 
 ## Related memory / docs
 - [[project_two_terminal_coordination_2026_07_07]] — the original "one terminal owns the DB" protocol

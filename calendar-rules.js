@@ -62,6 +62,8 @@ const {
   isVesperalLiturgyDay,
   isRoyalHoursDay,
   isBurialVespersDay,
+  getRoyalHoursKind,
+  getVesperalLiturgyKind,
 } = require('./calendar/holy-week-services');
 const { VESPERS_SUNG_EVE } = require('./calendar/vespers-shared');
 const { generateCalendarEntry } = require('./calendar/entry');
@@ -91,6 +93,8 @@ module.exports = {
   isVesperalLiturgyDay,
   isRoyalHoursDay,
   isBurialVespersDay,
+  getRoyalHoursKind,
+  getVesperalLiturgyKind,
   getEothinon,
   generateCalendarEntry,
   VESPERS_SUNG_EVE,

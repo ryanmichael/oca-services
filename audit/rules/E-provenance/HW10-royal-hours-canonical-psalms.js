@@ -14,6 +14,13 @@ const CANONICAL = {
   'Sixth Hour':  [53, 139, 90],
   'Ninth Hour':  [68, 69,  85],
 };
+// Nativity Eve (OCA 2024-1224 Royal Hours texts; Raphaela's Menaion agrees):
+const CANONICAL_NATIVITY = {
+  'First Hour':  [5,   44,  45],
+  'Third Hour':  [66,  86,  50],
+  'Sixth Hour':  [71,  131, 90],
+  'Ninth Hour':  [109, 110, 85],
+};
 
 module.exports = {
   id:             'HW10-royal-hours-canonical-psalms',
@@ -26,7 +33,8 @@ module.exports = {
     const blocks = ctx.assembled?.blocks || [];
     if (!blocks.length) return [];
     const issues = [];
-    for (const [hour, psalms] of Object.entries(CANONICAL)) {
+    const set = ctx.assembled?.royalHoursKind === 'nativity' ? CANONICAL_NATIVITY : CANONICAL;
+    for (const [hour, psalms] of Object.entries(set)) {
       const inHour = blocks.filter(b => (b.section || '') === `${hour} — Psalms`);
       const headings = inHour
         .map(b => (b.text || '').trim())

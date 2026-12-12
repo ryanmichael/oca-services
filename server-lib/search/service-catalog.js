@@ -85,7 +85,9 @@ const SERVICE_CATALOG = [
     key: 'liturgy', name: 'Divine Liturgy', kind: 'date',
     description: 'The Eucharistic Liturgy of St. John Chrysostom or St. Basil.',
     keywords: ['liturgy', 'eucharist', 'communion', 'chrysostom', 'basil', 'antiphons', 'beatitudes'],
-    isServed: (d) => !!(d.entry?.liturgy) || d.ctx.isLiturgyServed(d.cur, d.style),
+    // On the Eve of the Nativity the Liturgy IS the Vesperal Liturgy of St Basil.
+    isServed: (d) => d.ctx.getVesperalLiturgyKind(d.cur, d.style) !== 'nativity'
+      && (!!(d.entry?.liturgy) || d.ctx.isLiturgyServed(d.cur, d.style)),
   },
   {
     key: 'typika', name: "Reader's Typika", kind: 'date',
@@ -113,10 +115,10 @@ const SERVICE_CATALOG = [
     isServed: (d) => d.ctx.isPassionGospelsDay(d.cur),
   },
   {
-    key: 'royalHours', name: 'Royal Hours of Great Friday', kind: 'date',
-    description: 'The First, Third, Sixth and Ninth Hours read together on Great Friday morning.',
-    keywords: ['royal hours', 'hours', 'great friday', 'holy friday', 'good friday'],
-    isServed: (d) => d.ctx.isRoyalHoursDay(d.cur),
+    key: 'royalHours', name: 'Royal Hours', kind: 'date',
+    description: 'The First, Third, Sixth and Ninth Hours read together — Great Friday morning and the Eve of the Nativity.',
+    keywords: ['royal hours', 'hours', 'great friday', 'holy friday', 'good friday', 'nativity', 'christmas eve', 'eve of the nativity'],
+    isServed: (d) => d.ctx.isRoyalHoursDay(d.cur, d.style),
   },
   {
     key: 'lamentations', name: 'The Lamentations', kind: 'date',
@@ -126,9 +128,9 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'vesperalLiturgy', name: 'Vesperal Liturgy of St. Basil', kind: 'date',
-    description: 'Vespers with the Liturgy of St. Basil — Great Saturday, and the eves of Nativity and Theophany.',
-    keywords: ['vesperal', 'basil', 'holy saturday', 'great saturday', 'fifteen readings', 'arise o god'],
-    isServed: (d) => d.ctx.isVesperalLiturgyDay(d.cur),
+    description: 'Vespers with the Liturgy of St. Basil — Great Saturday, and the Eve of the Nativity.',
+    keywords: ['vesperal', 'basil', 'holy saturday', 'great saturday', 'fifteen readings', 'arise o god', 'nativity', 'christmas eve', 'eve of the nativity'],
+    isServed: (d) => d.ctx.isVesperalLiturgyDay(d.cur, d.style),
   },
   {
     key: 'paschaCollection', name: 'Holy Pascha Collection', kind: 'date',

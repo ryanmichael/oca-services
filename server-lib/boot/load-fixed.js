@@ -173,6 +173,13 @@ function boot() {
     return t;
   });
 
+  // Eve of the Nativity: the same two services, their own texts
+  // (calendar/holy-week-services.js getRoyalHoursKind / getVesperalLiturgyKind).
+  const royalHoursNativityFixed = loadOrExit('Nativity Royal Hours fixed texts', () =>
+    loadJSON('fixed-texts/royal-hours-nativity-fixed.json'));
+  const vesperalLiturgyNativityFixed = loadOrExit('Nativity Vesperal Liturgy fixed texts', () =>
+    loadJSON('fixed-texts/vesperal-liturgy-nativity-fixed.json'));
+
   const matinsFixed = loadOrExit('Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/matins-fixed.json');
     // Registered so a parish layer can override Matins-only keys (the Passion
@@ -226,6 +233,7 @@ function boot() {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
+    royalHoursNativityFixed, vesperalLiturgyNativityFixed,
     matinsFixed, typikaFixed, panikhidaFixed, akathistThanksgivingFixed,
     // Shared helpers
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,

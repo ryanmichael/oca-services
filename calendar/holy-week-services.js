@@ -10,6 +10,50 @@
 'use strict';
 
 const { getDayOfWeek, getLiturgicalSeason } = require('./seasons');
+const { fixedFeastDate }                    = require('./fixed-feasts');
+
+// ── Nativity Eve ────────────────────────────────────────────────────────────
+// The same two services are served on the Eve of the Nativity (12-24): the
+// Royal Hours in the morning, then Vespers with the Liturgy of St Basil. When
+// 12-24 falls on a Saturday or Sunday the Royal Hours move to the preceding
+// Friday and there is no Vesperal Liturgy (Vespers alone; St Basil's Liturgy
+// on the feast) — that weekend form is not built, so those years get the
+// Royal Hours only. Theophany Eve (01-05) has the same shape and is NOT built
+// yet: no texts. See features/nativity-eve-services.md.
+function nativityEveParts(date, style) {
+  const adj = fixedFeastDate(date, style);
+  return { month: adj.getUTCMonth() + 1, day: adj.getUTCDate(), dow: getDayOfWeek(date) };
+}
+function isNativityRoyalHoursDay(date, style = 'new') {
+  const { month, day, dow } = nativityEveParts(date, style);
+  if (month !== 12) return false;
+  if (day === 24) return !['saturday', 'sunday'].includes(dow);
+  // Eve on Saturday → Friday the 23rd; Eve on Sunday → Friday the 22nd.
+  return dow === 'friday' && (day === 23 || day === 22);
+}
+function isNativityVesperalLiturgyDay(date, style = 'new') {
+  const { month, day, dow } = nativityEveParts(date, style);
+  return month === 12 && day === 24 && !['saturday', 'sunday'].includes(dow);
+}
+
+/**
+ * Which Royal Hours are served on this date: 'greatFriday' | 'nativity' | null.
+ */
+function getRoyalHoursKind(date, style = 'new') {
+  if (getLiturgicalSeason(date) === 'holyWeek' && getDayOfWeek(date) === 'friday') return 'greatFriday';
+  if (isNativityRoyalHoursDay(date, style)) return 'nativity';
+  return null;
+}
+
+/**
+ * Which Vesperal Liturgy of St Basil is served on this date:
+ * 'holySaturday' | 'nativity' | null.
+ */
+function getVesperalLiturgyKind(date, style = 'new') {
+  if (getLiturgicalSeason(date) === 'holyWeek' && getDayOfWeek(date) === 'saturday') return 'holySaturday';
+  if (isNativityVesperalLiturgyDay(date, style)) return 'nativity';
+  return null;
+}
 
 /**
  * Returns true if Bridegroom Matins is served on this date.
@@ -44,23 +88,19 @@ function isLamentationsDay(date) {
 }
 
 /**
- * Returns true if the Vesperal Liturgy of St. Basil is served on this date.
- * Served on Great Saturday morning.
+ * Returns true if the Vesperal Liturgy of St. Basil is served on this date:
+ * Great Saturday morning, and the Eve of the Nativity (Mon–Fri).
  */
-function isVesperalLiturgyDay(date) {
-  const season = getLiturgicalSeason(date);
-  const dow    = getDayOfWeek(date);
-  return season === 'holyWeek' && dow === 'saturday';
+function isVesperalLiturgyDay(date, style = 'new') {
+  return getVesperalLiturgyKind(date, style) !== null;
 }
 
 /**
- * Returns true if the Royal Hours are served on this date.
- * Served on the morning of Great Friday.
+ * Returns true if the Royal Hours are served on this date: the morning of
+ * Great Friday, and the Eve of the Nativity (or the Friday before it).
  */
-function isRoyalHoursDay(date) {
-  const season = getLiturgicalSeason(date);
-  const dow    = getDayOfWeek(date);
-  return season === 'holyWeek' && dow === 'friday';
+function isRoyalHoursDay(date, style = 'new') {
+  return getRoyalHoursKind(date, style) !== null;
 }
 
 /**
@@ -80,4 +120,6 @@ module.exports = {
   isVesperalLiturgyDay,
   isRoyalHoursDay,
   isBurialVespersDay,
+  getRoyalHoursKind,
+  getVesperalLiturgyKind,
 };

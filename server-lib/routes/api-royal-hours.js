@@ -13,6 +13,7 @@ function handle(req, res, ctx) {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
+    royalHoursNativityFixed, getRoyalHoursKind,
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
@@ -24,7 +25,7 @@ function handle(req, res, ctx) {
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
-    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation,
+    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle,
     assembleForDate, applyYouYour, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -55,18 +56,26 @@ function handle(req, res, ctx) {
       }
 
       const d = new Date(date + 'T12:00:00Z');
-      if (!isRoyalHoursDay(d)) {
+      // Old Style parishes keep the Eve on the civil 6th of January.
+      const kind = getRoyalHoursKind(d, resolveStyle(q, resolveTranslation(q)));
+      if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
-          error: 'The Royal Hours are only served on the morning of Great Friday.',
+          error: 'The Royal Hours are served on the morning of Great Friday and on the Eve of the Nativity.',
           date,
         }));
         return;
       }
+      const KIND = {
+        greatFriday: { fixed: royalHoursFixed, name: 'Royal Hours of Great Friday',
+                       label: 'Great and Holy Friday', season: 'holyWeek' },
+        nativity:    { fixed: royalHoursNativityFixed, name: 'Royal Hours of the Nativity',
+                       label: 'Eve of the Nativity of Christ', season: null },
+      }[kind];
 
       let blocks;
       try {
-        blocks = assembleRoyalHours(royalHoursFixed);
+        blocks = assembleRoyalHours(KIND.fixed);
       } catch (err) {
         console.error('assembleRoyalHours error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -82,7 +91,7 @@ function handle(req, res, ctx) {
       }
 
       if (format === 'html') {
-        renderServiceHTML(res, blocks, 'Royal Hours of Great Friday', `${formatDate(date)} · Great and Holy Friday`, pronoun);
+        renderServiceHTML(res, blocks, KIND.name, `${formatDate(date)} · ${KIND.label}`, pronoun);
         return;
       }
 
@@ -90,9 +99,10 @@ function handle(req, res, ctx) {
       res.end(JSON.stringify({
         date,
         serviceType:    'royalHours',
-        serviceName:    'Royal Hours of Great Friday',
-        season:         'holyWeek',
-        liturgicalLabel: 'Great and Holy Friday',
+        royalHoursKind: kind,
+        serviceName:    KIND.name,
+        season:         KIND.season || getLiturgicalSeason(d),
+        liturgicalLabel: KIND.label,
         blocks,
       }));
 

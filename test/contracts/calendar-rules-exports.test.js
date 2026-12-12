@@ -28,8 +28,10 @@ const FROZEN_EXPORTS = [
   'getLiturgicalKey',
   'getLiturgicalSeason',
   'getLiturgyVariant',
+  'getRoyalHoursKind',          // 2026-12-11: Great Friday | Nativity Eve
   'getTone',
   'getTrisagionSubstitution',
+  'getVesperalLiturgyKind',     // 2026-12-11: Holy Saturday | Nativity Eve
   'getWeekOfLent',
   'isBridegroomMatins',
   'isBurialVespersDay',
@@ -47,7 +49,7 @@ describe('calendar-rules public export shape', () => {
   const mod = require('../../calendar-rules');
   const actual = Object.keys(mod).sort();
 
-  it('exports the frozen 27-key set (no additions, no removals)', () => {
+  it('exports the frozen 29-key set (no additions, no removals)', () => {
     assert.deepEqual(actual, FROZEN_EXPORTS);
   });
 

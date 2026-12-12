@@ -20,8 +20,13 @@ module.exports = {
   severity:       'high',
   description:    'Vesperal Liturgy renders all fifteen Old Testament readings (First through Fifteenth).',
   needsAssembled: true,
+  // Holy Saturday only: the Nativity Eve Vesperal Liturgy (8 readings, the
+  // ordinary Trisagion/Alleluia/Cherubic Hymn) is a different set — its shape
+  // is pinned by test/contracts/nativity-eve-services.test.js.
   appliesTo: (ctx) => ctx.service === 'vesperal-liturgy',
   check: (ctx) => {
+    const kind = ctx.assembled?.vesperalLiturgyKind;
+    if (kind && kind !== 'holySaturday') return [];
     const sections = new Set((ctx.assembled?.blocks || []).map(b => b.section).filter(Boolean));
     if (!sections.has('First Reading')) return [];   // Service not assembled — quiet exit
     const missing = READINGS.filter(s => !sections.has(s));

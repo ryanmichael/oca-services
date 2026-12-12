@@ -13,8 +13,13 @@ module.exports = {
   severity:       'high',
   description:    'Vesperal Liturgy "Song of the Three Youths" contains "O all ye works of the Lord".',
   needsAssembled: true,
+  // Holy Saturday only: the Nativity Eve Vesperal Liturgy (8 readings, the
+  // ordinary Trisagion/Alleluia/Cherubic Hymn) is a different set — its shape
+  // is pinned by test/contracts/nativity-eve-services.test.js.
   appliesTo: (ctx) => ctx.service === 'vesperal-liturgy',
   check: (ctx) => {
+    const kind = ctx.assembled?.vesperalLiturgyKind;
+    if (kind && kind !== 'holySaturday') return [];
     const blocks = (ctx.assembled?.blocks || []).filter(b => b.section === 'Song of the Three Youths');
     if (!blocks.length) return [];
     const joined = blocks.map(b => (b.text || '').toLowerCase()).join(' ');

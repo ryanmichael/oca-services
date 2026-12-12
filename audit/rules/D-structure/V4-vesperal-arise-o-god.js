@@ -11,8 +11,13 @@ module.exports = {
   severity:       'high',
   description:    'Vesperal Liturgy "Arise, O God" section contains "Arise, O God, judge the earth".',
   needsAssembled: true,
+  // Holy Saturday only: the Nativity Eve Vesperal Liturgy (8 readings, the
+  // ordinary Trisagion/Alleluia/Cherubic Hymn) is a different set — its shape
+  // is pinned by test/contracts/nativity-eve-services.test.js.
   appliesTo: (ctx) => ctx.service === 'vesperal-liturgy',
   check: (ctx) => {
+    const kind = ctx.assembled?.vesperalLiturgyKind;
+    if (kind && kind !== 'holySaturday') return [];
     const blocks = (ctx.assembled?.blocks || []).filter(b => b.section === 'Arise, O God');
     if (!blocks.length) return [];
     const joined = blocks.map(b => (b.text || '').toLowerCase()).join(' ');

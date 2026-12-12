@@ -60,14 +60,49 @@ function assembleRoyalHours(f) {
     // Troparion
     const tropSection = `${name} — Troparia`;
     blocks.push(S(`${pfx}-trop`, tropSection, 'hymn', 'choir', hour.troparion.text,
-      { tone: hour.troparion.tone }));
-    blocks.push(S(`${pfx}-glory-label`, tropSection, 'doxology', null,
-      'Glory to the Father, and to the Son, and to the Holy Spirit.'));
-    blocks.push(S(`${pfx}-glory`, tropSection, 'hymn', 'choir', hour.glory.text,
-      hour.glory.tone ? { tone: hour.glory.tone } : undefined));
-    blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', null,
-      'Now and ever and unto ages of ages. Amen.'));
+      hour.troparion.label ? { tone: hour.troparion.tone, label: hour.troparion.label }
+                           : { tone: hour.troparion.tone }));
+    if (hour.glory) {
+      blocks.push(S(`${pfx}-glory-label`, tropSection, 'doxology', null,
+        'Glory to the Father, and to the Son, and to the Holy Spirit.'));
+      blocks.push(S(`${pfx}-glory`, tropSection, 'hymn', 'choir', hour.glory.text,
+        hour.glory.tone ? { tone: hour.glory.tone } : undefined));
+      blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', null,
+        'Now and ever and unto ages of ages. Amen.'));
+    } else {
+      // Nativity: the troparion, then ONE "Glory… now and ever…" and the
+      // Theotokion of the Hour — no separate Glory hymn.
+      blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', null,
+        'Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen.'));
+    }
     blocks.push(S(`${pfx}-theot`, tropSection, 'hymn', 'choir', hour.theotokion.text));
+
+    // Stichera — after the Theotokion, BEFORE the prokeimenon and readings
+    // (the Royal Hours' order on both days: OCA 2024-1224 Royal Hours texts and
+    // Raphaela's Menaion print "After the troparion and the usual Theotokion of
+    // the hour: Stikhera" … then "Prokeimenon", "Readings"). Until 2026-12-11
+    // this ran after the Gospel.
+    const stiSection = `${name} — Stichera`;
+    // Each entry may carry a verse or a doxology before it, a rubric, and
+    // `repeat` (the same sticheron sung again — Nativity sings each twice).
+    let lastTone = null;
+    for (let i = 0; i < hour.stichera.length; i++) {
+      const st = hour.stichera[i];
+      if (st.verse) {
+        blocks.push(S(`${pfx}-stich-${i}-v`, stiSection, 'verse', 'reader', st.verse));
+      }
+      if (st.doxology) {
+        blocks.push(S(`${pfx}-stich-${i}-dox`, stiSection, 'doxology', null, st.doxology));
+      }
+      if (st.rubric) {
+        blocks.push(S(`${pfx}-stich-${i}-rubric`, stiSection, 'rubric', null, st.rubric));
+      }
+      const tone = st.tone ?? (st.repeat ? lastTone : undefined);
+      const extras = { tone };
+      if (st.label) extras.label = st.label;
+      blocks.push(S(`${pfx}-stich-${i}`, stiSection, 'hymn', 'choir', st.text, extras));
+      if (st.tone) lastTone = st.tone;
+    }
 
     // Prokeimenon
     const prokSection = `${name} — Prokeimenon`;
@@ -97,17 +132,6 @@ function assembleRoyalHours(f) {
     blocks.push(S(`${pfx}-gospel`, readSection, 'prayer', 'deacon',
       hour.gospel.text));
 
-    // Stichera (3 idiomela)
-    const stiSection = `${name} — Stichera`;
-    for (let i = 0; i < hour.stichera.length; i++) {
-      if (hour.stichera[i].verse) {
-        blocks.push(S(`${pfx}-stich-${i}-v`, stiSection, 'verse', 'reader',
-          hour.stichera[i].verse));
-      }
-      blocks.push(S(`${pfx}-stich-${i}`, stiSection, 'hymn', 'choir',
-        hour.stichera[i].text, { tone: hour.stichera[i].tone }));
-    }
-
     // Trisagion → Our Father before Kontakion
     const closeSec = `${name} — Closing`;
     blocks.push(S(`${pfx}-trisagion`, closeSec, 'prayer', 'reader', f.opening.trisagion));
@@ -116,10 +140,21 @@ function assembleRoyalHours(f) {
 
     // Kontakion
     blocks.push(S(`${pfx}-kontakion`, `${name} — Kontakion`, 'hymn', 'choir',
-      hour.kontakion.text, { tone: hour.kontakion.tone }));
+      hour.kontakion.text, hour.kontakion.label
+        ? { tone: hour.kontakion.tone, label: hour.kontakion.label }
+        : { tone: hour.kontakion.tone }));
 
     // Lord have mercy ×40 + closing prayer
     blocks.push(S(`${pfx}-lhm40`, closeSec, 'response', 'reader', 'Lord, have mercy. (×40)'));
+  }
+
+  // ── Typika (Nativity: only its kontakion is given) ────────────────────────
+  if (f.typika) {
+    blocks.push(S('typika-rubric', 'Typika', 'rubric', null, f.typika.rubric));
+    if (f.typika.kontakion) {
+      blocks.push(S('typika-kontakion', 'Typika', 'hymn', 'choir', f.typika.kontakion.text,
+        { tone: f.typika.kontakion.tone, label: f.typika.kontakion.label }));
+    }
   }
 
   // ── Dismissal ─────────────────────────────────────────────────────────────

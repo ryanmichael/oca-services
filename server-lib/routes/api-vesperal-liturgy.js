@@ -13,6 +13,7 @@ function handle(req, res, ctx) {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
+    vesperalLiturgyNativityFixed, getVesperalLiturgyKind, resolveProkeimena,
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
@@ -24,7 +25,7 @@ function handle(req, res, ctx) {
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
-    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation,
+    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle,
     assembleForDate, applyYouYour, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -55,14 +56,20 @@ function handle(req, res, ctx) {
       }
 
       const d = new Date(date + 'T12:00:00Z');
-      if (!isVesperalLiturgyDay(d)) {
+      // Old Style parishes keep the Eve on the civil 6th of January.
+      const kind = getVesperalLiturgyKind(d, resolveStyle(q, resolveTranslation(q)));
+      if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
-          error: 'The Vesperal Liturgy of St. Basil is only served on Great Saturday morning.',
+          error: 'The Vesperal Liturgy of St. Basil is served on Great Saturday morning and on the Eve of the Nativity (Monday–Friday).',
           date,
         }));
         return;
       }
+      const KIND = {
+        holySaturday: { fixed: vesperalLiturgyFixed, label: 'Great and Holy Saturday', season: 'holyWeek' },
+        nativity:     { fixed: vesperalLiturgyNativityFixed, label: 'Eve of the Nativity of Christ', season: null },
+      }[kind];
 
       const translation = resolveTranslation(q);
       const liturgyFixedResolved = getLiturgyFixed(translation);
@@ -76,7 +83,15 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        blocks = assembleVesperalLiturgy(vesperalLiturgyFixed, vespersFixedResolved, liturgyFixedResolved);
+        // Nativity: the evening prokeimenon of the weekday (the parish's stack
+        // reaches it) and the ordinary St Basil dismissal with the day's patron.
+        const opts = {};
+        if (kind === 'nativity') {
+          const dow = getDayOfWeek(d);
+          opts.prokeimenon = resolveProkeimena(sources, translation)?.weekday?.[dow] || null;
+          opts.dismissalSpec = { dayPatron: (DAY_PATRONS && DAY_PATRONS[dow]) || null };
+        }
+        blocks = assembleVesperalLiturgy(KIND.fixed, vespersFixedResolved, liturgyFixedResolved, opts);
       } catch (err) {
         console.error('assembleVesperalLiturgy error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -92,7 +107,7 @@ function handle(req, res, ctx) {
       }
 
       if (format === 'html') {
-        renderServiceHTML(res, blocks, 'Vesperal Liturgy of St. Basil', `${formatDate(date)} · Great and Holy Saturday`, pronoun);
+        renderServiceHTML(res, blocks, 'Vesperal Liturgy of St. Basil', `${formatDate(date)} · ${KIND.label}`, pronoun);
         return;
       }
 
@@ -100,9 +115,10 @@ function handle(req, res, ctx) {
       res.end(JSON.stringify({
         date,
         serviceType:    'vesperal-liturgy',
+        vesperalLiturgyKind: kind,
         serviceName:    'Vesperal Liturgy of St. Basil',
-        season:         'holyWeek',
-        liturgicalLabel: 'Great and Holy Saturday',
+        season:         KIND.season || getLiturgicalSeason(d),
+        liturgicalLabel: KIND.label,
         blocks,
       }));
 

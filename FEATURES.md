@@ -28,6 +28,7 @@ Run the regression gate: `npm run test:contracts`
 |---|---|---|---|
 | Week-bar icon buttons — Search as a magnifier, Date as a calendar page showing the day in view | [features/week-bar-icons.md](features/week-bar-icons.md) | [test/contracts/week-bar-icons.test.js](test/contracts/week-bar-icons.test.js) — INV-1..5 | built 2026-11-29 |
 | Parish switcher — the parish named in the header, `/p/<slug>` parish links, first-visit "Where do you worship?" | [features/parish-switcher.md](features/parish-switcher.md) | [test/contracts/parish-switcher.test.js](test/contracts/parish-switcher.test.js) — INV-1..13 | shipped 2026-11-29 |
+| Eve of the Nativity — Royal Hours + Vesperal Liturgy of St Basil | [features/nativity-eve-services.md](features/nativity-eve-services.md) | [test/contracts/nativity-eve-services.test.js](test/contracts/nativity-eve-services.test.js) — INV-1..9 | built 2026-12-11 |
 
 ## How to add a feature here
 

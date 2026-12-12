@@ -1,0 +1,98 @@
+# Feature: Eve of the Nativity — Royal Hours + Vesperal Liturgy of St Basil
+
+**Status:** built 2026-12-11
+**Contract test:** `test/contracts/nativity-eve-services.test.js`
+**Session context:** Tyler serves both on the morning of 12-24 (decided 2026-12-11). Connie may send her packet the week of 12-14; Tyler-specific wording then goes through the choir-correction routes, not this file.
+
+## Purpose
+
+The Eve of the Nativity has the same two services as Great Friday and Great Saturday: the Royal Hours, then Vespers with the Liturgy of St Basil. Until this feature, both builders served only Holy Week, and 12-24 offered a plain St Basil Liturgy with no Vespers, no readings, and no Hours.
+
+## Interface
+
+- `GET /api/royal-hours?date=YYYY-MM-DD` returns `royalHoursKind`: `greatFriday` | `nativity`.
+- `GET /api/vesperal-liturgy?date=…` returns `vesperalLiturgyKind`: `holySaturday` | `nativity`, and honours `translation=`.
+- Day rules: `getRoyalHoursKind(date, style)` and `getVesperalLiturgyKind(date, style)` in `calendar/holy-week-services.js`. `isRoyalHoursDay` and `isVesperalLiturgyDay` wrap them.
+- Texts:
+  - `fixed-texts/royal-hours-nativity-fixed.json`
+  - `fixed-texts/vesperal-liturgy-nativity-fixed.json`
+  - Sources:
+    - Hymns: the OCA service-text files in `reference/oca-service-texts/`.
+    - Readings: `data/orthocal/2026-12-24.json`.
+
+## Behaviour table
+
+| 12-24 falls on | Royal Hours | Vesperal Liturgy | Plain Liturgy listed |
+|---|---|---|---|
+| Mon–Fri | 12-24 | 12-24 | no |
+| Saturday | Friday 12-23 | — (not built: Vespers alone) | yes |
+| Sunday | Friday 12-22 | — (not built) | yes |
+
+## Shape
+
+**Royal Hours.** Each Hour runs in this order:
+
+1. The three psalms
+2. The troparion of the forefeast
+3. One "Glory… now and ever", then the Theotokion of the Hour
+4. Three stichera, each sung twice; the Ninth Hour's third is sung once under Glory/Now
+5. The prokeimenon
+6. The prophecy, the Epistle and the Gospel
+7. The Trisagion through Our Father
+8. The kontakion of the forefeast
+9. Lord, have mercy ×40
+
+After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendered. Then the dismissal.
+
+**Vesperal Liturgy.**
+
+1. Psalm 103 and the Great Litany.
+2. Lord, I Call on 8: four stichera, each sung twice. Then Cassia's "When Augustus" under a single "Glory… now and ever".
+3. The entrance and Gladsome Light.
+4. The evening prokeimenon of the weekday, from the parish's stack.
+5. Eight readings:
+   - readings 1–3, then "In the secrecy of a cave" with Psalm 86 verses;
+   - readings 4–6, then "From a virgin Thou didst rise" with Psalm 92 verses;
+   - readings 7–8.
+6. The Little Litany and the ordinary Trisagion.
+7. Prokeimenon Tone 1, Hebrews 1:1-12, Alleluia Tone 5, Luke 2:1-20.
+8. The ordinary Cherubic Hymn.
+9. The St Basil anaphora with "All of creation rejoices".
+10. Communion Hymn: "Praise the Lord from the heavens".
+11. The ordinary St Basil dismissal, naming the day's patron.
+12. Before the icon: the feast's troparion and kontakion.
+
+## Invariants (test/contracts/nativity-eve-services.test.js)
+
+- **INV-1** Day rules as in the table. Theophany Eve (01-05) returns null: it is not built.
+- **INV-2** On 12-24, the `/api/days` list has `royalHours` and `vesperalLiturgy`, and `liturgy` is false.
+- **INV-3** Each Hour runs Psalms → Troparia → Stichera → Prokeimenon → Readings, with psalms 5/44/45, 66/86/50, 71/131/90 and 109/110/85 (LXX). Each Hour has the troparion "Mary was of David's seed" in Tone 4, and the forefeast kontakion.
+- **INV-4** The Nativity stichera, prokeimena and readings, and the Typika after the Ninth Hour.
+- **INV-5** Great Friday keeps its own texts (129 blocks). Its stichera now also precede the prokeimenon.
+- **INV-6** Vespers: the 8 Lord, I Call stichera, then Cassia under one Glory/Now; the prokeimenon between Gladsome Light and the first reading; the readings in three groups with the two troparia.
+- **INV-7** The Liturgy part:
+  - the Trisagion, not the baptismal hymn;
+  - one "Peace be unto all" before the prokeimenon;
+  - the Alleluia and Luke 2;
+  - the ordinary Cherubic Hymn;
+  - "All of creation";
+  - "Praise the Lord from the heavens";
+  - the feast's troparion and kontakion after the dismissal.
+- **INV-8** Tyler's layer reaches it: the trilingual Trisagion and "Establish, O God".
+- **INV-9** Holy Saturday keeps its own service.
+
+## Edge cases and known gaps
+
+- **The Isaiah lesson** (6th Hour, and the 8th reading): OCA cites 8:1-4, 8-10, but the orthocal text is 8:1-4, 9-10. Not resolved.
+- **Dismissal:** the OCA file prints none, so the ordinary dismissal is used. The festal "Who was born in a cave" form is not in our corpus.
+- **Weekend 24th:** the Vespers-alone form, and St Basil on the feast, are not built.
+- **Theophany Eve:** same shape, no texts yet.
+- **Tyler:** hears the OCA texts. Mother Raphaela's Menaion (Tyler's Menaion source) also has the Royal Hours; whether Tyler takes it waits on Connie.
+
+## Keep in sync
+
+- `calendar/holy-week-services.js` (rules)
+- `server-lib/search/service-catalog.js` (day rows and search)
+- `server-lib/render/dashboard.js`
+- `server-lib/routes/api-royal-hours.js` and `api-vesperal-liturgy.js`
+- the audit rules HW5, V2–V5 (Holy Saturday only) and HW10 (both psalm sets)

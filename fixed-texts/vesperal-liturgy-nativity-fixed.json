@@ -1,0 +1,207 @@
+{
+  "_meta": {
+    "description": "Texts unique to Vespers with the Liturgy of St. Basil the Great on the Eve of the Nativity (December 24, Monday–Friday).",
+    "tradition": "OCA (Orthodox Church in America)",
+    "translation": "OCA service texts 2025-1224 Vespers with the Divine Liturgy of St Basil (tt): \"modified versions of translations provided by the Department of Religious Education, OCA (The Services of Christmas, 1981)\". Readings: the orthocal mirror.",
+    "version": "1.0.0",
+    "_source": "reference/oca-service-texts/2025-1224-texts-vesplit-tt.docx",
+    "_authored": "2026-12-11, from the OCA file read as text; hymn lines verbatim, \"//\" melodic marks removed. The Lord-I-Call psalm verses, Gladsome Light, the evening prokeimenon of the day, the Trisagion, Cherubic Hymn, Anaphora (St Basil megalynarion \"All of creation\" — the same text the OCA file prints) and the dismissal come from the shared Vespers/Liturgy texts, so a parish layer reaches them.",
+    "_notes": [
+      "8th reading: the OCA file cites Isaiah 7:10-16; 8:1-4, 8-10; the orthocal text is 8:1-4, 9-10. Flagged, not resolved.",
+      "Dismissal: the OCA file prints none; the ordinary Liturgy dismissal (St Basil named) is used. The festal \"Who was born in a cave\" form is not in our corpus and is not assumed for the Eve.",
+      "When the 24th is a Saturday or Sunday this service is not served (Vespers alone; St Basil on the feast) — calendar/holy-week-services.js."
+    ]
+  },
+  "lordICall": {
+    "source": "menaion",
+    "stichera": [
+      {
+        "tone": 2,
+        "text": "Come, let us greatly rejoice in the Lord,\nas we sing of this present mystery:\nthe wall that divided God from man has been destroyed;\nthe flaming sword withdraws from Eden’s gate;\nthe Cherubim withdraw from the Tree of Life;\nand I, who had been cast out through my disobedience,\nnow feast on the delights of Paradise:\nfor today the Father’s perfect Image,\nmarked with the stamp of His eternity,\nhas taken the form of a servant.\nWithout undergoing change He is born from an unwedded mother;\nHe was true God, and He remains the same,\nbut through His love for mankind,\nHe has become what He never was: true man.\nCome, O faithful, let us cry to Him:\n“O God, born of the Virgin, have mercy on us!”",
+        "label": "by Germanus"
+      },
+      {
+        "tone": 2,
+        "text": "Come, let us greatly rejoice in the Lord,\nas we sing of this present mystery:\nthe wall that divided God from man has been destroyed;\nthe flaming sword withdraws from Eden’s gate;\nthe Cherubim withdraw from the Tree of Life;\nand I, who had been cast out through my disobedience,\nnow feast on the delights of Paradise:\nfor today the Father’s perfect Image,\nmarked with the stamp of His eternity,\nhas taken the form of a servant.\nWithout undergoing change He is born from an unwedded mother;\nHe was true God, and He remains the same,\nbut through His love for mankind,\nHe has become what He never was: true man.\nCome, O faithful, let us cry to Him:\n“O God, born of the Virgin, have mercy on us!”"
+      },
+      {
+        "tone": 2,
+        "text": "When the Lord Jesus was born of the Holy Virgin,\nthe whole universe was filled with light.\nThe shepherds watched in the fields.\nThe Wise Men worshipped, and the Angels sang.\nBut Herod was troubled,\nfor God had appeared in the flesh.\nHe is the Savior of our souls.",
+        "label": "by Anatolius"
+      },
+      {
+        "tone": 2,
+        "text": "When the Lord Jesus was born of the Holy Virgin,\nthe whole universe was filled with light.\nThe shepherds watched in the fields.\nThe Wise Men worshipped, and the Angels sang.\nBut Herod was troubled,\nfor God had appeared in the flesh.\nHe is the Savior of our souls."
+      },
+      {
+        "tone": 2,
+        "text": "Thy Kingdom endures forever, O Christ our God.\nThy rule is from age to age.\nMade flesh by the Holy Spirit,\nmade man of the ever-virgin Mary,\nThou hast filled all creation with joy.\nThe light of Thy coming has shone on us;\nevery living creature praises Thee,\nthe Image of the Father’s glory.\nLight of Light, the radiance of the Father,\nthe same yesterday, today, and forever,\nThou hast shone forth from the Virgin.\nO God, have mercy on us!"
+      },
+      {
+        "tone": 2,
+        "text": "Thy Kingdom endures forever, O Christ our God.\nThy rule is from age to age.\nMade flesh by the Holy Spirit,\nmade man of the ever-virgin Mary,\nThou hast filled all creation with joy.\nThe light of Thy coming has shone on us;\nevery living creature praises Thee,\nthe Image of the Father’s glory.\nLight of Light, the radiance of the Father,\nthe same yesterday, today, and forever,\nThou hast shone forth from the Virgin.\nO God, have mercy on us!"
+      },
+      {
+        "tone": 2,
+        "text": "What shall we offer Thee, O Christ,\nWho for our sakes hast appeared on earth as a man?\nEvery creature made by Thee offers Thee thanks:\nthe Angels offer a hymn; the heavens, a star;\nthe Wise Men, gifts; the shepherds, their wonder;\nthe earth, its cave; the wilderness, a manger,\nand we offer Thee a virgin Mother!\nO Pre-eternal God, have mercy on us!"
+      },
+      {
+        "tone": 2,
+        "text": "What shall we offer Thee, O Christ,\nWho for our sakes hast appeared on earth as a man?\nEvery creature made by Thee offers Thee thanks:\nthe Angels offer a hymn; the heavens, a star;\nthe Wise Men, gifts; the shepherds, their wonder;\nthe earth, its cave; the wilderness, a manger,\nand we offer Thee a virgin Mother!\nO Pre-eternal God, have mercy on us!"
+      }
+    ],
+    "gloryNow": {
+      "tone": 2,
+      "text": "When Augustus ruled alone upon the earth,\nthe many kingdoms of men came to an end,\nand when Thou wast made man of the pure Virgin,\nthe many gods of idolatry were destroyed.\nThe cities of the world passed under one single rule,\nand the nations came to believe in one sovereign Godhead.\nThe peoples were enrolled by the decree of Caesar,\nand we the faithful were enrolled in the name of the Godhead,\nwhen Thou, our God, wast made man.\nGreat is Thy mercy, O Lord, glory to Thee!",
+      "label": "by Cassia the nun"
+    },
+    "_source": "reference/oca-service-texts/2025-1224-texts-vesplit-tt.docx lines 5-107 (each sticheron sung twice, verses 8→1)"
+  },
+  "prokeimenonOfTheDay": true,
+  "readingGroups": [
+    {
+      "readings": [
+        {
+          "order": 1,
+          "label": "First Reading",
+          "book": "Genesis",
+          "pericope": "1:1-13",
+          "text": "In the beginning God created the heaven and the earth. And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters. And God said, Let there be light: and there was light. And God saw the light, that it was good: and God divided the light from the darkness. And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day. And God said, Let there be a firmament in the midst of the waters, and let it divide the waters from the waters. And God made the firmament, and divided the waters which were under the firmament from the waters which were above the firmament: and it was so. And God called the firmament Heaven. And the evening and the morning were the second day. And God said, Let the waters under the heaven be gathered together unto one place, and let the dry land appear: and it was so. And God called the dry land Earth; and the gathering together of the waters called he Seas: and God saw that it was good. And God said, Let the earth bring forth grass, the herb yielding seed, and the fruit tree yielding fruit after his kind, whose seed is in itself, upon the earth: and it was so. And the earth brought forth grass, and herb yielding seed after his kind, and the tree yielding fruit, whose seed was in itself, after his kind: and God saw that it was good. And the evening and the morning were the third day.",
+          "_source": "data/orthocal/2026-12-24.json readings[12] (Vespers: Genesis 1.1-13)"
+        },
+        {
+          "order": 2,
+          "label": "Second Reading",
+          "book": "Numbers",
+          "pericope": "24:2-3, 5-9, 17-18",
+          "text": "And Balaam lifted up his eyes, and he saw Israel abiding in his tents according to their tribes; and the spirit of God came upon him. And he took up his parable, and said, Balaam the son of Beor hath said, and the man whose eyes are open hath said: How goodly are thy tents, O Jacob, and thy tabernacles, O Israel! As the valleys are they spread forth, as gardens by the river’s side, as the trees of lign aloes which the LORD hath planted, and as cedar trees beside the waters. He shall pour the water out of his buckets, and his seed shall be in many waters, and his king shall be higher than Agag, and his kingdom shall be exalted. God brought him forth out of Egypt; he hath as it were the strength of an unicorn: he shall eat up the nations his enemies, and shall break their bones, and pierce them through with his arrows. He couched, he lay down as a lion, and as a great lion: who shall stir him up? Blessed is he that blesseth thee, and cursed is he that curseth thee. I shall see him, but not now: I shall behold him, but not nigh: there shall come a Star out of Jacob, and a Sceptre shall rise out of Israel, and shall smite the corners of Moab, and destroy all the children of Sheth. And Edom shall be a possession, Seir also shall be a possession for his enemies; and Israel shall do valiantly.",
+          "_source": "data/orthocal/2026-12-24.json readings[13] (Vespers: Numbers 24.2-3, 5-9, 17-18)"
+        },
+        {
+          "order": 3,
+          "label": "Third Reading",
+          "book": "Micah",
+          "pericope": "4:6-7; 5:2-4",
+          "text": "In that day, saith the LORD, will I assemble her that halteth, and I will gather her that is driven out, and her that I have afflicted; And I will make her that halted a remnant, and her that was cast far off a strong nation: and the LORD shall reign over them in mount Zion from henceforth, even for ever. But thou, Beth-lehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel; whose goings forth have been from of old, from everlasting. Therefore will he give them up, until the time that she which travaileth hath brought forth: then the remnant of his brethren shall return unto the children of Israel. And he shall stand and feed in the strength of the LORD, in the majesty of the name of the LORD his God; and they shall abide: for now shall he be great unto the ends of the earth.",
+          "_source": "data/orthocal/2026-12-24.json readings[14] (Vespers: Micah 4.6-7; 5.2-4)"
+        }
+      ],
+      "troparion": {
+        "tone": 6,
+        "text": "In the secrecy of a cave Thou wast born,\nbut heaven spoke openly through a star, revealing Thee to all, O Savior.\nThe star led the Wise Men to worship Thee;\nas on them, O Lord, have mercy on us!",
+        "refrain": "The star led the Wise Men to worship Thee;\nas on them, O Lord, have mercy on us!",
+        "verses": [
+          "His foundations are in the holy mountains. The Lord loves the gates of Zion more than all the dwellings of Jacob.",
+          "Glorious things are spoken of thee, O City of God. I will make mention of Rahab and Babylon to those who know Me.",
+          "Behold, O Philistia and Tyre and the people of Ethiopia!",
+          "“This one was born there,” And of Zion it will be said, “This one and that one were born in her, and the Most High Himself shall establish her.”",
+          "The Lord will record, when He registers the people and the princes born in her. All rejoice to have their dwelling in thee."
+        ],
+        "rubric": "Then we stand and sing the troparion: the reader chants the verses and the choir responds."
+      }
+    },
+    {
+      "readings": [
+        {
+          "order": 4,
+          "label": "Fourth Reading",
+          "book": "Isaiah",
+          "pericope": "11:1-10",
+          "text": "And there shall come forth a rod out of the stem of Jesse, and a Branch shall grow out of his roots: And the spirit of the LORD shall rest upon him, the spirit of wisdom and understanding, the spirit of counsel and might, the spirit of knowledge and of the fear of the LORD; And shall make him of quick understanding in the fear of the LORD: and he shall not judge after the sight of his eyes, neither reprove after the hearing of his ears: But with righteousness shall he judge the poor, and reprove with equity for the meek of the earth: and he shall smite the earth with the rod of his mouth, and with the breath of his lips shall he slay the wicked. And righteousness shall be the girdle of his loins, and faithfulness the girdle of his reins. The wolf also shall dwell with the lamb, and the leopard shall lie down with the kid; and the calf and the young lion and the fatling together; and a little child shall lead them. And the cow and the bear shall feed; their young ones shall lie down together: and the lion shall eat straw like the ox. And the sucking child shall play on the hole of the asp, and the weaned child shall put his hand on the cockatrice’ den. They shall not hurt nor destroy in all my holy mountain: for the earth shall be full of the knowledge of the LORD, as the waters cover the sea. And in that day there shall be a root of Jesse, which shall stand for an ensign of the people; to it shall the Gentiles seek: and his rest shall be glorious.",
+          "_source": "data/orthocal/2026-12-24.json readings[15] (Vespers: Isaiah 11.1-10)"
+        },
+        {
+          "order": 5,
+          "label": "Fifth Reading",
+          "book": "Baruch",
+          "pericope": "3:35-4:4",
+          "text": "This is our God, and there shall none other be accounted of in comparison of him He hath found out all the way of knowledge, and hath given it unto Jacob his servant, and to Israel his beloved. Afterward did he shew himself upon earth, and conversed with men. This is the book of the commandments of God, and the law that endureth for ever: all they that keep it shall come to life; but such as leave it shall die. Turn thee, O Jacob, and take hold of it: walk in the presence of the light thereof, that thou mayest be illuminated. Give not thine honour to another, nor the things that are profitable unto thee to a strange nation. O Israel, happy are we: for things that are pleasing to God are made known unto us.",
+          "_source": "data/orthocal/2026-12-24.json readings[16] (Vespers: Jeremiah (Baruch 3.35-4.4))"
+        },
+        {
+          "order": 6,
+          "label": "Sixth Reading",
+          "book": "Daniel",
+          "pericope": "2:31-36, 44-45",
+          "text": "Thou, O king, sawest, and behold a great image. This great image, whose brightness was excellent, stood before thee; and the form thereof was terrible. This image’s head was of fine gold, his breast and his arms of silver, his belly and his thighs of brass, His legs of iron, his feet part of iron and part of clay. Thou sawest till that a stone was cut out without hands, which smote the image upon his feet that were of iron and clay, and brake them to pieces. Then was the iron, the clay, the brass, the silver, and the gold, broken to pieces together, and became like the chaff of the summer threshingfloors; and the wind carried them away, that no place was found for them: and the stone that smote the image became a great mountain, and filled the whole earth. This is the dream; and we will tell the interpretation thereof before the king. And in the days of these kings shall the God of heaven set up a kingdom, which shall never be destroyed: and the kingdom shall not be left to other people, but it shall break in pieces and consume all these kingdoms, and it shall stand for ever. Forasmuch as thou sawest that the stone was cut out of the mountain without hands, and that it brake in pieces the iron, the brass, the clay, the silver, and the gold; the great God hath made known to the king what shall come to pass hereafter: and the dream is certain, and the interpretation thereof sure.",
+          "_source": "data/orthocal/2026-12-24.json readings[17] (Vespers: Daniel 2.31-36, 44-45)"
+        }
+      ],
+      "troparion": {
+        "tone": 6,
+        "text": "From a virgin Thou didst rise, O Christ,\nour spiritual Sun of Righteousness.\nThough nothing can contain Thee,\na star revealed Thee as contained in a cave.\nThou hast led the Wise Men to worship Thee;\nWith them we magnify Thee: “O Giver of Life, glory to Thee!”",
+        "refrain": "Thou hast led the Wise Men to worship Thee;\nWith them we magnify Thee: “O Giver of Life, glory to Thee!”",
+        "verses": [
+          "The Lord is King; He is robed in majesty! The Lord is robed, He is girded with strength.",
+          "For He has established the world, so that it shall never be moved; Thy throne is from of old; Thou art from everlasting.",
+          "The floods have lifted up, O Lord, the floods have lifted up their voice; the floods lift up their waves at the voice of many waters.",
+          "Wonderful are the mighty waves of the sea; wonderful is the Lord on high.  Thy testimonies are very sure.",
+          "Holiness befits Thy house, O Lord, forevermore!"
+        ],
+        "rubric": "Then we stand and sing the troparion in the same manner."
+      }
+    },
+    {
+      "readings": [
+        {
+          "order": 7,
+          "label": "Seventh Reading",
+          "book": "Isaiah",
+          "pericope": "9:6-7",
+          "text": "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace. Of the increase of his government and peace there shall be no end, upon the throne of David, and upon his kingdom, to order it, and to establish it with judgment and with justice from henceforth even for ever. The zeal of the LORD of hosts will perform this.",
+          "_source": "data/orthocal/2026-12-24.json readings[18] (Vespers: Isaiah 9.6-7)"
+        },
+        {
+          "order": 8,
+          "label": "Eighth Reading",
+          "book": "Isaiah",
+          "pericope": "7:10-16; 8:1-4, 9-10",
+          "text": "Moreover the LORD spake again unto Ahaz, saying, Ask thee a sign of the LORD thy God; ask it either in the depth, or in the height above. But Ahaz said, I will not ask, neither will I tempt the LORD. And he said, Hear ye now, O house of David; Is it a small thing for you to weary men, but will ye weary my God also? Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel. Butter and honey shall he eat, that he may know to refuse the evil, and choose the good. For before the child shall know to refuse the evil, and choose the good, the land that thou abhorrest shall be forsaken of both her kings. Moreover the LORD said unto me, Take thee a great roll, and write in it with a man’s pen concerning Maher-shalal-hash-baz. And I took unto me faithful witnesses to record, Uriah the priest, and Zechariah the son of Jeberechiah. And I went unto the prophetess; and she conceived, and bare a son. Then said the LORD to me, Call his name Maher-shalal-hash-baz. For before the child shall have knowledge to cry, My father, and my mother, the riches of Damascus and the spoil of Samaria shall be taken away before the king of Assyria. Associate yourselves, O ye people, and ye shall be broken in pieces; and give ear, all ye of far countries: gird yourselves, and ye shall be broken in pieces; gird yourselves, and ye shall be broken in pieces. Take counsel together, and it shall come to nought; speak the word, and it shall not stand: for God is with us.",
+          "_source": "data/orthocal/2026-12-24.json readings[19] (Vespers: Isaiah 7.10-16; 8.1-4, 9-10)"
+        }
+      ]
+    }
+  ],
+  "trisagion": "typical",
+  "epistle": {
+    "prokeimenon": {
+      "tone": 1,
+      "refrain": "The Lord said to Me: “Thou art My Son, this day have I begotten Thee.”",
+      "verse": "“Ask of Me, and I shall give Thee the nations for Thine inheritance, and the ends of the earth as Thy possession.”"
+    },
+    "book": "Hebrews",
+    "pericope": "1:1-12",
+    "text": "God, who at sundry times and in divers manners spake in time past unto the fathers by the prophets, Hath in these last days spoken unto us by his Son, whom he hath appointed heir of all things, by whom also he made the worlds; Who being the brightness of his glory, and the express image of his person, and upholding all things by the word of his power, when he had by himself purged our sins, sat down on the right hand of the Majesty on high; Being made so much better than the angels, as he hath by inheritance obtained a more excellent name than they. For unto which of the angels said he at any time, Thou art my Son, this day have I begotten thee? And again, I will be to him a Father, and he shall be to me a Son? And again, when he bringeth in the firstbegotten into the world, he saith, And let all the angels of God worship him. And of the angels he saith, Who maketh his angels spirits, and his ministers a flame of fire. But unto the Son he saith, Thy throne, O God, is for ever and ever: a sceptre of righteousness is the sceptre of thy kingdom. Thou hast loved righteousness, and hated iniquity; therefore God, even thy God, hath anointed thee with the oil of gladness above thy fellows. And, Thou, Lord, in the beginning hast laid the foundation of the earth; and the heavens are the works of thine hands: They shall perish; but thou remainest; and they all shall wax old as doth a garment; And as a vesture shalt thou fold them up, and they shall be changed: but thou art the same, and thy years shall not fail.",
+    "_source": "data/orthocal/2026-12-24.json readings[20] (Hebrews 1.1-12)"
+  },
+  "alleluia": {
+    "tone": 5,
+    "verses": [
+      "The Lord said to my Lord: “Sit at My right hand until I make Thine enemies Thy footstool!”",
+      "The Lord sends forth from Zion Thy mighty scepter: “Rule in the midst of Thine enemies.”",
+      "Out of the womb before the morning star have I begotten Thee."
+    ]
+  },
+  "gospel": {
+    "label": "The Holy Gospel",
+    "book": "Luke",
+    "pericope": "2:1-20",
+    "text": "And it came to pass in those days, that there went out a decree from Cæsar Augustus, that all the world should be taxed. (And this taxing was first made when Cyrenius was governor of Syria.) And all went to be taxed, every one into his own city. And Joseph also went up from Galilee, out of the city of Nazareth, into Judæa, unto the city of David, which is called Bethlehem; (because he was of the house and lineage of David:) To be taxed with Mary his espoused wife, being great with child. And so it was, that, while they were there, the days were accomplished that she should be delivered. And she brought forth her firstborn son, and wrapped him in swaddling clothes, and laid him in a manger; because there was no room for them in the inn. And there were in the same country shepherds abiding in the field, keeping watch over their flock by night. And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid. And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord. And this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger. And suddenly there was with the angel a multitude of the heavenly host praising God, and saying, Glory to God in the highest, and on earth peace, good will toward men. And it came to pass, as the angels were gone away from them into heaven, the shepherds said one to another, Let us now go even unto Bethlehem, and see this thing which is come to pass, which the Lord hath made known unto us. And they came with haste, and found Mary, and Joseph, and the babe lying in a manger. And when they had seen it, they made known abroad the saying which was told them concerning this child. And all they that heard it wondered at those things which were told them by the shepherds. But Mary kept all these things, and pondered them in her heart. And the shepherds returned, glorifying and praising God for all the things that they had heard and seen, as it was told unto them.",
+    "_source": "data/orthocal/2026-12-24.json readings[21] (Luke 2.1-20)"
+  },
+  "cherubic": "cherubic-hymn",
+  "communionHymn": {
+    "text": "Praise the Lord from the heavens, praise Him in the highest!\nAlleluia, Alleluia, Alleluia!"
+  },
+  "afterDismissal": {
+    "rubric": "Immediately after the Dismissal the clergy go to the center of the church, where the icon of the feast has been placed, and the Troparion and Kontakion of the feast are sung.",
+    "troparion": {
+      "tone": 4,
+      "text": "Thy Nativity, O Christ our God,\nhas shone to the world the light of wisdom!\nFor by it, those who worshipped the stars,\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.\nO Lord, glory to Thee!"
+    },
+    "kontakion": {
+      "tone": 3,
+      "text": "Today the Virgin gives birth to the Transcendent One,\nand the earth offers a cave to the Unapproachable One!\nAngels with shepherds glorify Him!\nThe wise men journey with the star,\nsince for our sake the eternal God was born as a little Child!"
+    }
+  }
+}

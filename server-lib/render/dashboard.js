@@ -16,6 +16,7 @@ const {
   isPresanctifiedDay,
   isRoyalHoursDay,
   isVesperalLiturgyDay,
+  getVesperalLiturgyKind,
 } = require('../../calendar-rules');
 
 const { openDb }                  = require('../cache/sqlite');
@@ -125,10 +126,13 @@ function buildDashboardData(year, sources, style = 'new') {
       burialVespers: isBurialVespersDay(cur),
       bridegroomMatins: isBridegroomMatins(cur),
       lamentations: isLamentationsDay(cur),
-      vesperalLiturgy: isVesperalLiturgyDay(cur),
-      royalHours: isRoyalHoursDay(cur),
+      vesperalLiturgy: isVesperalLiturgyDay(cur, style),
+      royalHours: isRoyalHoursDay(cur, style),
       matins: !!buildMatinsSpec(dateStr, cur, dowStr, season, getTone(cur), sources, style),
-      liturgy: !!(entry?.liturgy) || isLiturgyServed(cur, style),
+      // On the Eve of the Nativity the Liturgy IS the Vesperal Liturgy of St
+      // Basil (features/nativity-eve-services.md) — no second Liturgy row.
+      liturgy: getVesperalLiturgyKind(cur, style) !== 'nativity'
+        && (!!(entry?.liturgy) || isLiturgyServed(cur, style)),
       passionGospels: isPassionGospelsDay(cur),
       presanctified: isPresanctifiedDay(cur, style),
       paschalHours: getLiturgicalSeason(cur) === 'brightWeek',

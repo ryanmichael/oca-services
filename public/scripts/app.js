@@ -572,7 +572,7 @@ async function _showPanel(rowEl, date, svcType) {
                  : svcType === 'burialVespers'   ? 'BURIAL VESPERS'
                  : svcType === 'bridegroomMatins' ? 'BRIDEGROOM MATINS'
                  : svcType === 'lamentations'    ? 'THE LAMENTATIONS'
-                 : svcType === 'royalHours'      ? 'ROYAL HOURS OF GREAT FRIDAY'
+                 : svcType === 'royalHours'      ? 'ROYAL HOURS'
                  : svcType === 'vesperalLiturgy' ? 'VESPERAL LITURGY OF ST. BASIL'
                  : svcType === 'passionGospels'  ? 'TWELVE PASSION GOSPELS'
                  : svcType === 'presanctified'    ? 'PRESANCTIFIED LITURGY'

@@ -1230,6 +1230,8 @@ const KNOWN_LABEL_MISKEYS = new Set([
   1,    // 1-1   Circumcision of the Lord     ← "(St. Basil)" x2 -> 3
   17,   // 1-4   Synaxis of the Seventy       ← "(for Ven. Theoctistus)" x3 -> 19
   63,   // 1-10  (9-13 sibling)               ← "(Sts. Gregory and Dometian)" -> 65
+  85,   // 1-13  Afterfeast of the Theophany  ← "the holy martyrs Hermylus and Stratonicus" x3 -> 86
+         //       (named by migration 2026-12-13-afterfeast-saint-labels.sql; was "the holy martyrs")
   71,   // 1-11  Ven. Theodosius              ← "(Ven. Theodosius)" -> 74
   124,  // 1-18  Athanasius & Cyril           ← "(Sts. Athanasius and Cyril)" x2 -> 125
   154,  // 1-21  St. Neophytus                ← "(St. Neophytus)" -> 155
@@ -1240,6 +1242,8 @@ const KNOWN_LABEL_MISKEYS = new Set([
   1127, // 6-6   Ven. Bessarion               ← "St. Hilarion" x5 -> 1128
   1465, // 7-21  Prophet Ezekiel              ← "(Sts. Simeon and John)" x2 -> 1466
   1533, // 7-31  Forefeast of the Procession  ← "(St. Eudocimus)" x2 -> 1534
+  1621, // 8-12  Afterfeast of the Transfiguration ← "(for Ven. Maximus the Confessor)" x2 -> 2641
+         //       (named by migration 2026-12-13-feast-window-glory-labels.sql; was "the venerable one")
   1626, // 8-13  Leavetaking of Transfiguration ← "(St. Tikhon)" -> 1627
   1707, // 8-22  Afterfeast of the Dormition  ← "the holy martyr Agathonicus" x8 -> 1708
   1728, // 8-25  Relics of Apostle Bartholomew ← "(St. Titus)" -> 1729 (already in the 7-25 backlog)

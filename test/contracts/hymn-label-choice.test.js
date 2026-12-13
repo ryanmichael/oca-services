@@ -295,17 +295,25 @@ describe('Feature contract: hymn label choice (row label vs slot label)', () => 
     assert.match(glory.label || '', /Sinai and Raithu/, `got "${glory.label}"`);
   });
 
-  it('INV-13: a feast doxastikon carrying a saint\'s bare descriptor keeps the feast title', async () => {
-    // Scrape bleed: these Glory rows are the FEAST's but are labelled for the
-    // day's saint ("the holy martyr", "the holy martyrs"). A bare descriptor
-    // must not win at a feast-window Glory.
-    for (const [date, incipit, title] of [
-      ['2026-01-08', /^The hosts of the angels today/, /^Afterfeast of the Theophany/],
+  it('INV-13: a feast-window Glory prints whose hymn it is — the feast\'s title or the saint', async () => {
+    // These Glory rows carried the day's saint's bare descriptor by scrape
+    // bleed until migration 2026-12-13-feast-window-glory-labels.sql. The
+    // renderer must not let a bare descriptor win here (INV-15 holds that
+    // rule as a unit case); the stored labels are now guarded by
+    // hymn-label-hygiene.test.js. Anchored on TEXT.
+    //
+    // 2026-01-08 was first listed here as a FEAST doxastikon. Its text
+    // commemorates "the martyr Polyeuctus": it is the saint's Glory, and now
+    // names him.
+    for (const [date, incipit, label] of [
       ['2026-09-16', /^Exalted today, the Tree of life/, /^Afterfeast of the Elevation of the Cross/],
+      ['2026-12-29', /Glory to God in the highest/, /^Afterfeast of the Nativity of our Lord/],
+      ['2026-01-08', /^The hosts of the angels today/, /Polyeuctus/],
+      ['2026-08-11', /^We honou?r (thee|you), Maximus/, /Maximus/],
     ]) {
       const { glory } = await licOf(date);
-      assert.ok(glory && incipit.test(glory.text || ''), `precondition: ${date} Glory is the feast's`);
-      assert.match(glory.label || '', title, `${date}: got "${glory.label}"`);
+      assert.ok(glory && incipit.test(glory.text || ''), `precondition: ${date} Glory is the expected hymn`);
+      assert.match(glory.label || '', label, `${date}: got "${glory.label}"`);
     }
   });
 

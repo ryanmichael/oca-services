@@ -3,6 +3,7 @@
 const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
 const warnings  = require('../_shared/warnings');
+const { provenanceOf } = require('../_shared/provenance');
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -14,16 +15,19 @@ function _litFeastAntiphon(antiphon, sectionName, prefix) {
       detail: 'antiphon present but has neither `verses` nor `glory` — nothing to render' });
     return blocks;
   }
+  // The feast's (or Pascha's) own psalm verses and refrains. The "Glory…"
+  // doxology between them is fixed text.
+  const prov = provenanceOf(antiphon);
   if (antiphon.verses) {
     antiphon.verses.forEach((v, i) => {
-      blocks.push(makeBlock(`${prefix}-v${i}`, sectionName, 'verse', 'choir', v));
-      blocks.push(makeBlock(`${prefix}-r${i}`, sectionName, 'response', 'choir', antiphon.refrain));
+      blocks.push(makeBlock(`${prefix}-v${i}`, sectionName, 'verse', 'choir', v, prov));
+      blocks.push(makeBlock(`${prefix}-r${i}`, sectionName, 'response', 'choir', antiphon.refrain, prov));
     });
   }
   if (antiphon.glory) {
     blocks.push(makeBlock(`${prefix}-glory`, sectionName, 'doxology', 'choir', antiphon.glory));
     blocks.push(makeBlock(`${prefix}-grefrain`, sectionName, 'response', 'choir',
-      antiphon.gloryRefrain || antiphon.refrain));
+      antiphon.gloryRefrain || antiphon.refrain, prov));
   }
   return blocks;
 }
@@ -118,7 +122,9 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
     && tropSpeaker === 'reader';
   const verseExtra = printCues ? { print: { emphasis: 'sung' } } : undefined;
   const tropExtra  = (t) => {
-    const x = { tone: t.tone, label: t.label, source: t.source };
+    // An untagged troparion is a variable text we cannot trace: 'unknown',
+    // never '' (which read as "no source" and dropped out of every count).
+    const x = { tone: t.tone, label: t.label, ...provenanceOf(t) };
     if (printCues) x.print = { cue: t.cue || 'Troparion' };
     return x;
   };
@@ -148,6 +154,7 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
         tone:   group.tone,
         label:  group.label || '',
         source: group.source || '',
+        _source: group._source,
         text:   group.text,
         cue:    group.cue,
       });
@@ -172,6 +179,7 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
           tone:   group.tone,
           label:  group.label || '',
           source: group.source || '',
+          _source: group._source,
           text:   (IS_PRODUCTION || group.reserved) ? null
                   : `[${group.label} — troparion ${n + 1} of ${group.count}. Text to be sourced.]`,
           cue:    group.cue,

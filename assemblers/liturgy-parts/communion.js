@@ -1,6 +1,7 @@
 'use strict';
 
 const makeBlock = require('../_shared/make-block');
+const { provenanceOf } = require('../_shared/provenance');
 const mustGet   = require('../_shared/must-get');
 
 function _litPreCommunion(isBasil, f, opts = {}) {
@@ -121,12 +122,12 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       const stripped = primaryText.replace(TRAILING_ALLELUIA, '');
       primaryText = /[.!?]$/.test(stripped) ? stripped : `${stripped}!`;
     }
-    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', primaryText));
+    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', primaryText, provenanceOf(communionHymn)));
     if (communionHymn.secondary) {
       const sec = communionHymn.secondary;
       if (sec.label)
         blocks.push(makeBlock('ch-2-label', section, 'rubric', null, sec.label));
-      blocks.push(makeBlock('ch-2-text', section, 'hymn', 'choir', sec.text));
+      blocks.push(makeBlock('ch-2-text', section, 'hymn', 'choir', sec.text, provenanceOf(sec)));
     }
   }
   // While the clergy commune, the parish's standing set comes FIRST, then any
@@ -141,7 +142,11 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
   extra.forEach((g, gi) => {
     if (!g || !Array.isArray(g.hymns) || !g.hymns.length) return;
     const prefix = `ch-${g.id || `extra${gi + 1}`}`;
-    const prov   = g.seasonalLayer ? { seasonalLayer: g.seasonalLayer } : {};
+    // A dated seasonal layer is the parish's own set; an untagged group is
+    // a variable text we cannot trace.
+    const prov   = g.seasonalLayer
+      ? { seasonalLayer: g.seasonalLayer, source: 'parish', sourceRef: `seasonal-layer:${g.seasonalLayer}` }
+      : provenanceOf(g);
     if (g.label) blocks.push(makeBlock(`${prefix}-label`, section, 'rubric', null, `${g.label}:`, prov));
     g.hymns.forEach((h, i) => {
       if (h && h.doxology) {
@@ -169,7 +174,7 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       }
       if (!h || !h.text) return;
       blocks.push(makeBlock(`ch-season-${i + 1}`, section, 'hymn', 'choir', h.text,
-        h.tone ? { tone: h.tone } : {}));
+        { ...(h.tone ? { tone: h.tone } : {}), ...provenanceOf(pch) }));
     });
   }
 
@@ -277,7 +282,8 @@ function _litPostCommunion(spec, f) {
     // Custom substitution (e.g. Ascension troparion during afterfeast)
     return [
       makeBlock('pcb-priest',   section, 'prayer',   'priest', pc.priest),
-      makeBlock('we-have-seen', section, 'hymn',     'choir',  spec.weHaveSeen),
+      makeBlock('we-have-seen', section, 'hymn',     'choir',  spec.weHaveSeen,
+        { source: spec.weHaveSeenSource || 'unknown' }),
     ];
   }
   return [

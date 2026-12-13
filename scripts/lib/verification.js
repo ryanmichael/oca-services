@@ -83,8 +83,9 @@ const scorable = (b) => b.type === 'hymn' && String(b.text || '').length > 40;
 /**
  * Which book a block comes from: fixed / tone / saint / season / feast.
  * ctx: { cls, season, rubric } — `rubric` is the nearest preceding rubric in
- * the same section (the Liturgy labels its troparia that way and carries no
- * `source`; Vespers blocks carry `source`).
+ * the same section (the Liturgy labels its troparia that way). Liturgy blocks
+ * have carried `source` too since 2026-12-13, but this classifier was built and
+ * baselined on position + rubric and still reads those, not the tag.
  */
 function classify(b, ctx) {
   const fam = CLASSES[ctx.cls].family;

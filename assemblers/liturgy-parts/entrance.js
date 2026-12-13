@@ -2,6 +2,7 @@
 
 const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
+const { provenanceOf } = require('../_shared/provenance');
 
 function _litSmallEntrance(f) {
   const section = 'Little Entrance';
@@ -22,11 +23,13 @@ function _litEntranceHymn(entranceHymn) {
   // Great Feasts of the Lord carry a proper entrance verse (eisodikon), intoned
   // by the priest before the entrance hymn.
   const verse = typeof entranceHymn === 'object' ? entranceHymn.verse : null;
-  if (verse) blocks.push(makeBlock('entrance-verse', section, 'verse', 'priest', verse));
+  // No spec object means the hard-coded fallback above: a fixed text, untagged.
+  const prov = entranceHymn && typeof entranceHymn === 'object' ? provenanceOf(entranceHymn) : {};
+  if (verse) blocks.push(makeBlock('entrance-verse', section, 'verse', 'priest', verse, prov));
   // `seasonalLayer`: provenance when a parish's dated layer supplied the words.
   const layer = typeof entranceHymn === 'object' ? entranceHymn.seasonalLayer : null;
   blocks.push(makeBlock('entrance-hymn', section, 'hymn', 'choir', text,
-    layer ? { seasonalLayer: layer } : {}));
+    layer ? { seasonalLayer: layer, source: 'parish', sourceRef: `seasonal-layer:${layer}` } : prov));
   return blocks;
 }
 
@@ -37,7 +40,7 @@ function _litTroparia(tropariaSpec) {
   tropariaSpec.forEach((t, i) => {
     if (t.rubric) blocks.push(makeBlock(`trop-rubric-${i}`, section, 'rubric', null, t.rubric));
     blocks.push(makeBlock(`trop-${i}`, section, 'hymn', 'choir', t.text,
-      { tone: t.tone }));
+      { tone: t.tone, ...provenanceOf(t) }));
   });
   return blocks;
 }
@@ -51,8 +54,10 @@ function _litKontakia(kontakiaSpec) {
       blocks.push(makeBlock(`kont-conn-${i}`, section, 'doxology', null, k.connector));
     }
     if (k.rubric)    blocks.push(makeBlock(`kont-rubric-${i}`, section, 'rubric', null, k.rubric));
+    // The Kontakion-Theotokion ("Steadfast Protectress…") is liturgy-fixed
+    // text placed by the Sunday/weekday shape: fixed, so untagged.
     blocks.push(makeBlock(`kont-${i}`, section, 'hymn', 'choir', k.text,
-      { tone: k.tone }));
+      { tone: k.tone, ...provenanceOf(k, k.theotokion ? null : 'unknown') }));
   });
   return blocks;
 }
@@ -72,7 +77,7 @@ function _litPostAmbonRite(rite, liturgyFixed) {
   if (rite.rubric) blocks.push(makeBlock('par-rubric', section, 'rubric', null, rite.rubric));
   if (rite.troparion) {
     blocks.push(makeBlock('par-troparion', section, 'hymn', 'choir',
-      rite.troparion.text, { tone: rite.troparion.tone }));
+      rite.troparion.text, { tone: rite.troparion.tone, ...provenanceOf(rite.troparion) }));
   }
   if (rite.troparion && rite.kontakion) {
     blocks.push(makeBlock('par-glory-now', section, 'doxology', null,
@@ -80,7 +85,7 @@ function _litPostAmbonRite(rite, liturgyFixed) {
   }
   if (rite.kontakion) {
     blocks.push(makeBlock('par-kontakion', section, 'hymn', 'choir',
-      rite.kontakion.text, { tone: rite.kontakion.tone }));
+      rite.kontakion.text, { tone: rite.kontakion.tone, ...provenanceOf(rite.kontakion) }));
   }
   (rite.prayers || []).forEach((pr, i) => {
     blocks.push(makeBlock(`par-p${i}-bid`,   section, 'prayer',   'deacon', 'Let us pray to the Lord.'));

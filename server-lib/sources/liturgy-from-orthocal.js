@@ -74,6 +74,53 @@ const {
 } = require('./propers');
 const { movableEntry } = require('./movable-commemorations');
 
+// ── Provenance tags ─────────────────────────────────────────────────────────
+// Every variable text this builder hands the assembler carries `source`: the
+// BOOK it came from where the selection logic below names one unambiguously
+// (octoechos, menaion, triodion, pentecostarion, feast, general-menaion), the
+// non-book source where it does not (orthocal for the readings, the
+// daily-propers / liturgy-defaults tables, 'parish' for a stack's own text).
+// `sourceRef` adds the specific file, table key or parish variant where that
+// says more. `_source` stays what it is everywhere else: a TRANSLATION tag
+// carried by the data (HTM-Boston, stSergius-pentecostarion…), which
+// `audit --print` lists as a provenance gap — so attribution detail never goes
+// there. The assembler copies all three onto the ServiceBlock, which is what
+// the provenance ratchet (scripts/provenance-sweep.js) and D23 read.
+//
+// Tagging never mutates a shared table: GREAT_FEAST_VARIANTS and friends are
+// module-level caches, so every tag is a shallow copy. An existing `source`
+// on a data entry wins (the Beatitudes blend sets its own).
+function tagged(obj, source, extra) {
+  if (!obj || typeof obj !== 'object') return obj;
+  const out = { ...obj, source: obj.source || source };
+  if (extra && extra.sourceRef) out.sourceRef = extra.sourceRef;
+  return out;
+}
+const taggedAll = (arr, source, extra) => (arr || []).map(x => tagged(x, source, extra));
+
+// The Menaion table also holds the year's Triodion and Pentecostarion
+// commemorations, keyed by their distance from Pascha (`pascha_offset`). A row
+// with an offset is a moveable-cycle text, whichever table it is stored in.
+function bookOfComm(comm) {
+  const off = comm?.paschaOffset;
+  if (off === null || off === undefined) return 'menaion';
+  return off < 0 ? 'triodion' : 'pentecostarion';
+}
+/** One book for a group of commemorations sharing a hymn; 'unknown' if mixed. */
+function bookOfComms(comms) {
+  const books = new Set(comms.map(bookOfComm));
+  return books.size === 1 ? [...books][0] : 'unknown';
+}
+
+/** Did the stack's variable-source cascade change what `pick` reads? Then the
+ *  text is the parish's own, not the base table's. */
+function stackSupplied(file, stack, pick) {
+  if (!stack) return false;
+  const mine = pick(loadVariableSourceJSON(file, stack) || {});
+  if (mine === undefined || mine === null) return false;
+  return JSON.stringify(mine) !== JSON.stringify(pick(loadVariableSourceJSON(file, null) || {}));
+}
+
 const { pickPrincipalByOrthocalOrder, applyPrincipalOverride, applyTemplePrincipal,
         FEAST_CYCLE_TITLE,
         windowClaimsNowAndEver,
@@ -323,6 +370,16 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // prokeimenon as "The righteous one shall rejoice…", 12-04 packet p.7).
   const overlay = loadVariableSourceJSON('cocelebrated-overlays.json', opts.stack)?.[dateKey]
                || COCELEBRATED_OVERLAYS[dateKey] || null;
+  // A co-celebrated saint's own propers: Menaion texts, held in
+  // cocelebrated-overlays.json — or the parish's wording of them when its
+  // stack overrides that field.
+  const tagOverlay = (field) => {
+    const v = overlay?.[field];
+    if (!v) return v;
+    return stackSupplied('cocelebrated-overlays.json', opts.stack, d => d?.[dateKey]?.[field])
+      ? tagged(v, 'parish', { sourceRef: `${opts.stack}/cocelebrated-overlays.json` })
+      : tagged(v, 'menaion', { sourceRef: 'cocelebrated-overlays.json' });
+  };
 
   // ── Scripture readings from the API ──────────────────────────────────────────
   const readings   = orthocalData.readings || [];
@@ -467,6 +524,13 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Found 2026-12-11: 2026-12-20 sang "O how magnified are Thy works".
   const sundayBeforeNativity = isSunday && !feast && !pentOverride
     && (orthocalData.feasts || []).some(t => /^sunday before (the )?nativity\s*$/i.test(t || ''));
+  const forefathersPropersKey = forefathersSunday ? 'forefathersSundayProper'
+    : sundayBeforeNativity ? 'sundayBeforeNativityProper' : null;
+  // Per field: a stack may reword one of the three and leave the rest.
+  const forefathersPropersTag = (field) => (forefathersPropersKey
+    && stackSupplied('daily-propers.json', opts.stack, d => d?.[forefathersPropersKey]?.[field]))
+    ? { source: 'parish', sourceRef: `${opts.stack}/daily-propers.json#${forefathersPropersKey}` }
+    : { source: 'daily-propers' };
   const forefathersProper = forefathersSunday
     ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.forefathersSundayProper || FOREFATHERS_SUNDAY_PROPER)
     : sundayBeforeNativity
@@ -705,15 +769,16 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   const feastOnly = !!feast?.troparia || !!(pentOverride?.feastOnly);
 
   if (feast?.troparia) {
-    troparia.push(...feast.troparia);
+    troparia.push(...taggedAll(feast.troparia, 'feast'));
   } else if (pentOverride?.troparia) {
-    troparia.push(...pentOverride.troparia);
+    troparia.push(...taggedAll(pentOverride.troparia, 'pentecostarion'));
   } else if (!feastOnly) {
     // Start with resurrectional troparion (Sundays)
     const troparionRaw  = srcs.octoechos?.[tk]?.saturday?.vespers?.troparion;
     const troparionText = typeof troparionRaw === 'object' ? troparionRaw?.text : troparionRaw;
     if (isSunday && troparionText) {
-      troparia.push({ tone, rubric: `Troparion of the Resurrection, Tone ${tone}:`, text: troparionText });
+      troparia.push({ tone, rubric: `Troparion of the Resurrection, Tone ${tone}:`, text: troparionText,
+                      source: 'octoechos' });
     }
 
     // Feast-window troparion (see feastCycleComm above) — sits between the
@@ -731,6 +796,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         tone:   feastCycleTrop.tone,
         rubric: `Troparion of ${feastCycleComm.title}, Tone ${feastCycleTrop.tone}:`,
         text:   feastCycleTrop.text,
+        source: bookOfComm(feastCycleComm),
+        ...(feastCycleTrop._parishVariant ? { sourceRef: `parish-variant:${feastCycleTrop._parishVariant}` } : {}),
         // Same tag the window path sets: the patron-of-temple insertion in
         // routes/api-liturgy.js must land AFTER the feast. This branch already
         // emits the feast second; without the tag the patron was still spliced
@@ -762,22 +829,27 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
           : [...coCommemorations.filter(c => c.liturgyBeforeWindow),
              ...(menaionPrincipal ? [menaionPrincipal] : []),
              ...coCommemorations.filter(c => !c.liturgyBeforeWindow)];
-      const groups = new Map();  // key -> { tone, text, titles: [] }
+      const groups = new Map();  // key -> { tone, text, titles: [], comms: [], _source, sourceRef }
       for (const comm of sourceComms) {
         const trop = comm.troparia.find(t => t.type === 'troparion');
         if (!trop) continue;
-        const ovr  = MENAION_HYMN_OVERRIDES[comm.title]?.troparion;
+        const ovrEntry = MENAION_HYMN_OVERRIDES[comm.title];
+        const ovr  = ovrEntry?.troparion;
         const tone = ovr?.tone ?? trop.tone;
         const text = ovr?.text ?? trop.text;
         const key  = dedupKey(comm.saint_type, tone, text);
         if (groups.has(key)) {
           groups.get(key).titles.push(comm.title);
+          groups.get(key).comms.push(comm);
         } else {
-          groups.set(key, { tone, text, titles: [comm.title] });
+          groups.set(key, { tone, text, titles: [comm.title], comms: [comm],
+            _source: ovr ? ovrEntry._source : undefined,
+            sourceRef: !ovr && trop._parishVariant ? `parish-variant:${trop._parishVariant}` : undefined });
         }
       }
-      for (const { tone, text, titles } of groups.values()) {
-        troparia.push({ tone, rubric: `Troparion of ${joinTitles(titles)}, Tone ${tone}:`, text });
+      for (const { tone, text, titles, comms, _source, sourceRef } of groups.values()) {
+        troparia.push({ tone, rubric: `Troparion of ${joinTitles(titles)}, Tone ${tone}:`, text,
+          source: bookOfComms(comms), ...(_source ? { _source } : {}), ...(sourceRef ? { sourceRef } : {}) });
       }
     }
     if (heldWindowTrop) troparia.push(heldWindowTrop);
@@ -790,18 +862,19 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // Feast". The Sunday restructure in api-liturgy.js never touches feastOnly
     // days, so the connector has to be set here. A feast with two kontakia is
     // left alone (no order in hand says how the pair is connected).
-    kontakia.push(...(feast.kontakia.length === 1
+    kontakia.push(...taggedAll(feast.kontakia.length === 1
       ? [{ ...feast.kontakia[0], connector: 'Glory to the Father, and to the Son, and to the Holy Spirit. Now and ever, and unto ages of ages. Amen.' }]
-      : feast.kontakia));
+      : feast.kontakia, 'feast'));
   } else if (pentOverride?.kontakia) {
-    kontakia.push(...pentOverride.kontakia);
+    kontakia.push(...taggedAll(pentOverride.kontakia, 'pentecostarion'));
   } else if (!feastOnly) {
     // Start with resurrectional kontakion (Sundays)
     const kontakionRaw = srcs.octoechos?.[tk]?.saturday?.vespers?.kontakion;
     if (isSunday && kontakionRaw) {
       const kText = typeof kontakionRaw === 'object' ? kontakionRaw.text : kontakionRaw;
       const kTone = typeof kontakionRaw === 'object' ? (kontakionRaw.tone ?? tone) : tone;
-      if (kText) kontakia.push({ tone: kTone, rubric: `Kontakion of the Resurrection, Tone ${kTone}:`, text: kText });
+      if (kText) kontakia.push({ tone: kTone, rubric: `Kontakion of the Resurrection, Tone ${kTone}:`, text: kText,
+                                 source: 'octoechos' });
     }
 
     // Inject Menaion kontakia from DB. Group by text like troparia above so
@@ -820,17 +893,21 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       for (const comm of sourceComms) {
         const kont = comm.troparia.find(t => t.type === 'kontakion');
         if (!kont) continue;
-        const ovr  = MENAION_HYMN_OVERRIDES[comm.title]?.kontakion;
+        const ovrEntry = MENAION_HYMN_OVERRIDES[comm.title];
+        const ovr  = ovrEntry?.kontakion;
         const tone = ovr?.tone ?? kont.tone;
         const text = ovr?.text ?? kont.text;
         const key  = dedupKey(comm.saint_type, tone, text);
         if (groups.has(key)) {
           groups.get(key).titles.push(comm.title);
+          groups.get(key).comms.push(comm);
         } else {
-          groups.set(key, { tone, text, titles: [comm.title] });
+          groups.set(key, { tone, text, titles: [comm.title], comms: [comm],
+            _source: ovr ? ovrEntry._source : undefined,
+            sourceRef: !ovr && kont._parishVariant ? `parish-variant:${kont._parishVariant}` : undefined });
         }
       }
-      for (const { tone, text, titles } of groups.values()) {
+      for (const { tone, text, titles, comms, _source, sourceRef } of groups.values()) {
         // The Forefathers' kontakion holds "Now and ever…" like a Great
         // Feast's window: "Glory… now and ever… Kontakion of the Forefathers"
         // alone (orders 2022-2025), "Now and ever…" after St Herman (2026).
@@ -838,6 +915,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
                       && titles.includes(menaionPrincipal.title);
         kontakia.push({
           tone, rubric: `Kontakion of ${joinTitles(titles)}, Tone ${tone}:`, text,
+          source: bookOfComms(comms), ...(_source ? { _source } : {}), ...(sourceRef ? { sourceRef } : {}),
           ...(isWindow ? { feastCycle: true } : {}),
         });
       }
@@ -852,6 +930,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         tone:   feastCycleKont.tone,
         rubric: `Kontakion of ${feastCycleComm.title}, Tone ${feastCycleKont.tone}:`,
         text:   feastCycleKont.text,
+        source: bookOfComm(feastCycleComm),
+        ...(feastCycleKont._parishVariant ? { sourceRef: `parish-variant:${feastCycleKont._parishVariant}` } : {}),
         // Untagged for a lesser feast's window: it is pushed last, so the
         // Sunday restructure reads it as an ordinary kontakion, sings it ahead
         // of the Glory, and leaves "Now and ever…" to the Theotokion — which
@@ -877,8 +957,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     const windowTropIdx = principalIsFeastWindow
       ? troparia.findIndex(t => (t.rubric || '').includes(menaionPrincipal.title))
       : -1;
-    if (windowTropIdx >= 0) troparia.splice(windowTropIdx, 0, overlay.troparion);
-    else troparia.push(overlay.troparion);
+    if (windowTropIdx >= 0) troparia.splice(windowTropIdx, 0, tagOverlay('troparion'));
+    else troparia.push(tagOverlay('troparion'));
   }
 
   // Move the window troparion into second place (see `windowSingsSecond`).
@@ -911,16 +991,16 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // "Now and ever…" onto the Resurrection kontakion and pushed the Image
     // ahead of it.
     kontakia.splice(feastCycleKontIdx, 0, {
-      ...overlay.kontakion,
+      ...tagOverlay('kontakion'),
       connector: overlay.kontakion.connector
               || 'Glory to the Father, and to the Son, and to the Holy Spirit.',
     });
   } else if (overlay?.kontakion && kontakia.length > 0) {
     // Force "Now and ever..." connector onto the feast kontakion (was implicit default)
     kontakia[0] = { ...kontakia[0], connector: 'Now and ever, and unto ages of ages. Amen.' };
-    kontakia.unshift(overlay.kontakion);
+    kontakia.unshift(tagOverlay('kontakion'));
   } else if (overlay?.kontakion) {
-    kontakia.push(overlay.kontakion);
+    kontakia.push(tagOverlay('kontakion'));
   }
 
   // Communion hymn, Sunday/weekday/Lenten prokeimena and alleluia maps are loaded
@@ -963,26 +1043,28 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Great Feast / Pentecostarion Sunday prokeimenon/alleluia override (highest priority)
   if (feast?.prokeimenon) {
     const fp = feast.prokeimenon;
-    prokeimenon = { tone: fp.tone, refrain: fp.refrain, verse: fp.verse };
+    prokeimenon = { tone: fp.tone, refrain: fp.refrain, verse: fp.verse, source: 'feast' };
   } else if (pentOverride?.prokeimenon) {
     const pp = pentOverride.prokeimenon;
-    prokeimenon = { tone: pp.tone, refrain: pp.refrain, verse: pp.verse };
+    prokeimenon = { tone: pp.tone, refrain: pp.refrain, verse: pp.verse, source: 'pentecostarion' };
   } else if (lentenKey !== null && LENTEN_SUNDAY_PROKEIMENA[lentenKey]) {
     const lp = LENTEN_SUNDAY_PROKEIMENA[lentenKey];
-    prokeimenon = { tone: lp.tone, refrain: lp.refrain, verse: lp.verse };
+    prokeimenon = { tone: lp.tone, refrain: lp.refrain, verse: lp.verse,
+                    source: 'triodion', sourceRef: 'daily-propers.json' };
     // Lenten commemoration Sundays (Palamas week 2, Climacus 4, Mary of Egypt 5)
     // sing the saint's proper prokeimenon in addition to the Sunday cycle.
     // Secondary is authored in daily-propers.json against the general-menaion
     // hierarch/monastic common. Cross Sunday (week 3) and Orthodoxy (week 1)
     // are self-contained — no secondary.
-    if (lp.secondary) prokeimenon.secondary = { ...lp.secondary };
+    if (lp.secondary) prokeimenon.secondary = tagged({ ...lp.secondary }, 'general-menaion', { sourceRef: 'daily-propers.json' });
   } else if (forefathersProper?.prokeimenon) {
     const fp = forefathersProper.prokeimenon;
-    prokeimenon = { tone: fp.tone, label: fp.label, refrain: fp.refrain, verse: fp.verse };
+    prokeimenon = { tone: fp.tone, label: fp.label, refrain: fp.refrain, verse: fp.verse,
+                    ...forefathersPropersTag('prokeimenon') };
   } else if (sundayBeforeElevation && SUNDAY_BEFORE_ELEVATION_PROPER?.prokeimenon) {
     // Replaces the Octoechos-tone pair: this IS the Sunday's set.
     const bp = SUNDAY_BEFORE_ELEVATION_PROPER.prokeimenon;
-    prokeimenon = { tone: bp.tone, label: bp.label, refrain: bp.refrain, verse: bp.verse };
+    prokeimenon = { tone: bp.tone, label: bp.label, refrain: bp.refrain, verse: bp.verse, source: 'daily-propers' };
   } else if (isSunday && SUNDAY_PROKEIMENA[tone]) {
     // Read through the variable-source cascade so a stack can carry its own
     // wording (variable-sources/translations/<stack>/daily-propers.json).
@@ -991,15 +1073,18 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // 11.29.26 p.7). The module-level table stays the fallback.
     const sp = loadVariableSourceJSON('daily-propers.json', opts.stack)?.sundayProkeimena?.[tone]
             || SUNDAY_PROKEIMENA[tone];
-    prokeimenon = { tone, refrain: sp.refrain, verse: sp.verse };
+    prokeimenon = { tone, refrain: sp.refrain, verse: sp.verse,
+      ...(stackSupplied('daily-propers.json', opts.stack, d => d?.sundayProkeimena?.[tone])
+        ? { source: 'parish', sourceRef: `${opts.stack}/daily-propers.json` }
+        : { source: 'daily-propers' }) };
   } else if (!isSunday && !isWeekdayGreatSaintFeast && WEEKDAY_PROKEIMENA[dow]) {
     const wp = WEEKDAY_PROKEIMENA[dow];
-    prokeimenon = { tone: wp.tone, refrain: wp.refrain, verse: wp.verse };
+    prokeimenon = { tone: wp.tone, refrain: wp.refrain, verse: wp.verse, source: 'daily-propers' };
   }
 
   // Attach co-celebrated secondary prokeimenon (e.g., Constantine & Helen on Ascension)
   if (prokeimenon && overlay?.prokeimenon) {
-    prokeimenon = { ...prokeimenon, secondary: overlay.prokeimenon };
+    prokeimenon = { ...prokeimenon, secondary: tagOverlay('prokeimenon') };
   } else if (!prokeimenon && isWeekdayGreatSaintFeast && overlay?.propersOnly && overlay.prokeimenon) {
     // Weekday great-saint feast: the daily cycle is suppressed above, so a
     // `propersOnly` entry — the saint's OWN prokeimenon, standing in for the
@@ -1008,21 +1093,21 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // otherwise sing the hierarch common's Tone 1 instead of his Tone 7).
     // Only `propersOnly` entries: 5-21's Constantine & Helen entry carries no
     // verse and is a co-celebration secondary, not a replacement.
-    prokeimenon = { ...overlay.prokeimenon, ownPropers: true };
+    prokeimenon = { ...tagOverlay('prokeimenon'), ownPropers: true };
   }
   // Holy Fathers Sunday: the Fathers' Tone-4 prokeimenon alongside the Sunday one.
   if (holyFathersSunday && prokeimenon && !prokeimenon.secondary && HOLY_FATHERS_PROPER?.prokeimenon) {
-    prokeimenon = { ...prokeimenon, secondary: HOLY_FATHERS_PROPER.prokeimenon };
+    prokeimenon = { ...prokeimenon, secondary: tagged(HOLY_FATHERS_PROPER.prokeimenon, 'daily-propers') };
   }
   // 9-13 Founding of the Church: its Tone-4 prokeimenon alongside the day's.
   if (foundingChurchDay && prokeimenon && !prokeimenon.secondary && FOUNDING_CHURCH_PROPER?.prokeimenon) {
-    prokeimenon = { ...prokeimenon, secondary: FOUNDING_CHURCH_PROPER.prokeimenon };
+    prokeimenon = { ...prokeimenon, secondary: tagged(FOUNDING_CHURCH_PROPER.prokeimenon, 'daily-propers') };
   }
   // Sunday After the Exaltation: the feast's Tone-7 prokeimenon beside the
   // Sunday one. Refrain only, no verse — the OCA co-celebrated convention, and
   // reference/scrape/2025-09-21.docx prints no stichos for the feast half.
   if (sundayAfterElevation && prokeimenon && !prokeimenon.secondary && SUNDAY_AFTER_ELEVATION_PROPER?.prokeimenon) {
-    prokeimenon = { ...prokeimenon, secondary: SUNDAY_AFTER_ELEVATION_PROPER.prokeimenon };
+    prokeimenon = { ...prokeimenon, secondary: tagged(SUNDAY_AFTER_ELEVATION_PROPER.prokeimenon, 'daily-propers') };
   }
 
   // ── Polyeleos+ saint secondary propers ──────────────────────────────────────
@@ -1048,9 +1133,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // The saint's own propers already stand in for the category common.
   } else if (gmp && !prokeimenon && isWeekdayGreatSaintFeast) {
     // Weekday great-saint feast: daily cycle suppressed; gmp becomes primary.
-    prokeimenon = { ...gmp.prokeimenon, label: gmpLabel };
+    prokeimenon = { ...gmp.prokeimenon, label: gmpLabel, source: 'general-menaion' };
   } else if (gmp && prokeimenon && !prokeimenon.secondary) {
-    prokeimenon = { ...prokeimenon, secondary: { ...gmp.prokeimenon, label: gmpLabel } };
+    prokeimenon = { ...prokeimenon, secondary: { ...gmp.prokeimenon, label: gmpLabel, source: 'general-menaion' } };
   }
   // Afterfeast Sunday: the feast's prokeimenon beside the Sunday one. Refrain
   // only — the OCA co-celebrated convention ("and Feast, Tone 3: My soul doth
@@ -1061,7 +1146,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // koinonikon blocks below already give it.
   if (afterfeastSundayFeast?.prokeimenon && prokeimenon && !prokeimenon.secondary) {
     const fp = afterfeastSundayFeast.prokeimenon;
-    prokeimenon = { ...prokeimenon, secondary: { tone: fp.tone, label: afterfeastLabel, refrain: fp.refrain } };
+    prokeimenon = { ...prokeimenon, secondary: { tone: fp.tone, label: afterfeastLabel, refrain: fp.refrain, source: 'feast' } };
   }
   // Safety: if we suppressed the weekday cascade but no General Menaion entry
   // exists for this saint's category (Forerunner, Theotokos icons, generic
@@ -1070,30 +1155,30 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // than to drop the section.
   if (!prokeimenon && isWeekdayGreatSaintFeast && WEEKDAY_PROKEIMENA[dow]) {
     const wp = WEEKDAY_PROKEIMENA[dow];
-    prokeimenon = { tone: wp.tone, refrain: wp.refrain, verse: wp.verse };
+    prokeimenon = { tone: wp.tone, refrain: wp.refrain, verse: wp.verse, source: 'daily-propers' };
   }
 
   if (feast?.alleluia) {
     const fa = feast.alleluia;
-    alleluia = { tone: fa.tone, verses: fa.verses };
+    alleluia = { tone: fa.tone, verses: fa.verses, source: 'feast' };
   } else if (pentOverride?.alleluia) {
     const pa = pentOverride.alleluia;
-    alleluia = { tone: pa.tone, verses: pa.verses };
+    alleluia = { tone: pa.tone, verses: pa.verses, source: 'pentecostarion' };
   } else if (lentenKey !== null && LENTEN_SUNDAY_ALLELUIA[lentenKey]) {
     const la = LENTEN_SUNDAY_ALLELUIA[lentenKey];
-    alleluia = { tone: la.tone, verses: la.verses };
-    if (la.secondary) alleluia.secondary = { ...la.secondary };
+    alleluia = { tone: la.tone, verses: la.verses, source: 'triodion', sourceRef: 'daily-propers.json' };
+    if (la.secondary) alleluia.secondary = tagged({ ...la.secondary }, 'general-menaion', { sourceRef: 'daily-propers.json' });
   } else if (forefathersProper?.alleluia) {
     const fa = forefathersProper.alleluia;
-    alleluia = { tone: fa.tone, label: fa.label, verses: fa.verses };
+    alleluia = { tone: fa.tone, label: fa.label, verses: fa.verses, ...forefathersPropersTag('alleluia') };
   } else if (sundayBeforeElevation && SUNDAY_BEFORE_ELEVATION_PROPER?.alleluia) {
     const ba = SUNDAY_BEFORE_ELEVATION_PROPER.alleluia;
-    alleluia = { tone: ba.tone, label: ba.label, verses: ba.verses };
+    alleluia = { tone: ba.tone, label: ba.label, verses: ba.verses, source: 'daily-propers' };
   } else if (isSunday && SUNDAY_ALLELUIA[tone]) {
-    alleluia = { tone, verses: SUNDAY_ALLELUIA[tone] };
+    alleluia = { tone, verses: SUNDAY_ALLELUIA[tone], source: 'daily-propers' };
   } else if (!isSunday && !isWeekdayGreatSaintFeast && WEEKDAY_ALLELUIA[dow]) {
     const wa = WEEKDAY_ALLELUIA[dow];
-    alleluia = { tone: wa.tone, verses: wa.verses };
+    alleluia = { tone: wa.tone, verses: wa.verses, source: 'daily-propers' };
   }
 
   // ── Entrance hymn: feast override → Paschal period → Sunday → weekday ────
@@ -1109,35 +1194,35 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // intoned before the entrance hymn — Transfiguration: "Send out Thy light
     // and Thy truth…" (Ps. 42:3). Only feasts that carry `entranceVerse` get
     // one; the rest render the entrance hymn alone as before.
-    entranceHymn = { text: feast.entranceHymn, verse: feast.entranceVerse || null };
+    entranceHymn = { text: feast.entranceHymn, verse: feast.entranceVerse || null, source: 'feast' };
   } else if (isPaschalPeriod) {
-    entranceHymn = { text: GREAT_FEAST_VARIANTS.pascha.entranceHymn };
+    entranceHymn = { text: GREAT_FEAST_VARIANTS.pascha.entranceHymn, source: 'feast', sourceRef: 'great-feast-variants.json#pascha' };
   } else if (isSunday) {
     // `kind` lets a parish's dated seasonal layer replace the Sunday form alone
     // (server-lib/overlays/seasonal-layers.js) without matching on wording.
-    entranceHymn = { text: LITURGY_DEFAULTS.entranceHymn.resurrection, kind: 'resurrection' };
+    entranceHymn = { text: LITURGY_DEFAULTS.entranceHymn.resurrection, kind: 'resurrection', source: 'liturgy-defaults' };
   } else {
-    entranceHymn = { text: LITURGY_DEFAULTS.entranceHymn.saints, kind: 'saints' };
+    entranceHymn = { text: LITURGY_DEFAULTS.entranceHymn.saints, kind: 'saints', source: 'liturgy-defaults' };
   }
 
   // ── Megalynarion: feast → Paschal period → Basil → typical ─────────────────
   let megalynarion;
   if (feast?.megalynarion) {
-    megalynarion = { text: feast.megalynarion };
+    megalynarion = { text: feast.megalynarion, source: 'feast' };
   } else if (pentOverride?.megalynarion) {
-    megalynarion = { text: pentOverride.megalynarion };
+    megalynarion = { text: pentOverride.megalynarion, source: 'pentecostarion' };
   } else if (isTransfigurationAfterfeast && GREAT_FEAST_VARIANTS.transfiguration?.megalynarion) {
-    megalynarion = { text: GREAT_FEAST_VARIANTS.transfiguration.megalynarion };
+    megalynarion = { text: GREAT_FEAST_VARIANTS.transfiguration.megalynarion, source: 'feast' };
   } else if (isDormitionAfterfeast && GREAT_FEAST_VARIANTS.dormition?.megalynarion) {
-    megalynarion = { text: GREAT_FEAST_VARIANTS.dormition.megalynarion };
+    megalynarion = { text: GREAT_FEAST_VARIANTS.dormition.megalynarion, source: 'feast' };
   } else if (isElevationAfterfeast && GREAT_FEAST_VARIANTS.elevation?.megalynarion) {
-    megalynarion = { text: GREAT_FEAST_VARIANTS.elevation.megalynarion };
+    megalynarion = { text: GREAT_FEAST_VARIANTS.elevation.megalynarion, source: 'feast' };
   } else if (afterfeastSundayFeast?.megalynarion) {
     // Entry / Meeting / Nativity of the Theotokos / Annunciation afterfeast
     // Sundays (Transfiguration and Dormition are covered window-wide above).
-    megalynarion = { text: afterfeastSundayFeast.megalynarion };
+    megalynarion = { text: afterfeastSundayFeast.megalynarion, source: 'feast' };
   } else if (isPaschalPeriod) {
-    megalynarion = { text: LITURGY_DEFAULTS.paschalMegalynarion };
+    megalynarion = { text: LITURGY_DEFAULTS.paschalMegalynarion, source: 'liturgy-defaults' };
   } else if (isBasil) {
     megalynarion = 'basil-liturgy';
   } else {
@@ -1146,59 +1231,59 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
 
   // Attach co-celebrated secondary alleluia (e.g., Constantine & Helen on Ascension)
   if (alleluia && overlay?.alleluia) {
-    alleluia = { ...alleluia, secondary: overlay.alleluia };
+    alleluia = { ...alleluia, secondary: tagOverlay('alleluia') };
   } else if (!alleluia && isWeekdayGreatSaintFeast && overlay?.propersOnly && overlay.alleluia) {
     // Same precedence as the prokeimenon above: the saint's own alleluia is
     // primary on a weekday great-saint feast, ahead of the category common.
-    alleluia = { ...overlay.alleluia, ownPropers: true };
+    alleluia = { ...tagOverlay('alleluia'), ownPropers: true };
   }
   if (alleluia?.ownPropers) {
     // The saint's own propers already stand in for the category common.
   } else if (gmp && !alleluia && isWeekdayGreatSaintFeast) {
-    alleluia = { ...gmp.alleluia, label: gmpLabel };
+    alleluia = { ...gmp.alleluia, label: gmpLabel, source: 'general-menaion' };
   } else if (gmp && alleluia && !alleluia.secondary) {
-    alleluia = { ...alleluia, secondary: { ...gmp.alleluia, label: gmpLabel } };
+    alleluia = { ...alleluia, secondary: { ...gmp.alleluia, label: gmpLabel, source: 'general-menaion' } };
   }
   // Holy Fathers Sunday: the Fathers' Tone-1 alleluia alongside the Sunday one.
   if (holyFathersSunday && alleluia && !alleluia.secondary && HOLY_FATHERS_PROPER?.alleluia) {
-    alleluia = { ...alleluia, secondary: HOLY_FATHERS_PROPER.alleluia };
+    alleluia = { ...alleluia, secondary: tagged(HOLY_FATHERS_PROPER.alleluia, 'daily-propers') };
   }
   // 9-13 Founding of the Church: its Tone-2 alleluia alongside the day's.
   if (foundingChurchDay && alleluia && !alleluia.secondary && FOUNDING_CHURCH_PROPER?.alleluia) {
-    alleluia = { ...alleluia, secondary: FOUNDING_CHURCH_PROPER.alleluia };
+    alleluia = { ...alleluia, secondary: tagged(FOUNDING_CHURCH_PROPER.alleluia, 'daily-propers') };
   }
   // Sunday After the Exaltation: the feast's Tone-1 alleluia beside the Sunday
   // one — a single verse (Ps. 73:2), where the feast day itself sings two.
   if (sundayAfterElevation && alleluia && !alleluia.secondary && SUNDAY_AFTER_ELEVATION_PROPER?.alleluia) {
-    alleluia = { ...alleluia, secondary: SUNDAY_AFTER_ELEVATION_PROPER.alleluia };
+    alleluia = { ...alleluia, secondary: tagged(SUNDAY_AFTER_ELEVATION_PROPER.alleluia, 'daily-propers') };
   }
   // Afterfeast Sunday: the feast's alleluia beside the Sunday one — its first
   // verse only, the same single-verse convention as the Sunday After the
   // Exaltation (the feast day itself sings both).
   if (afterfeastSundayFeast?.alleluia && alleluia && !alleluia.secondary) {
     const fa = afterfeastSundayFeast.alleluia;
-    alleluia = { ...alleluia, secondary: { tone: fa.tone, label: afterfeastLabel, verses: (fa.verses || []).slice(0, 1) } };
+    alleluia = { ...alleluia, secondary: { tone: fa.tone, label: afterfeastLabel, verses: (fa.verses || []).slice(0, 1), source: 'feast' } };
   }
   // Safety fallback (parallel to prokeimenon): weekday daily alleluia when no
   // saint-category propers exist for this rank.
   if (!alleluia && isWeekdayGreatSaintFeast && WEEKDAY_ALLELUIA[dow]) {
     const wa = WEEKDAY_ALLELUIA[dow];
-    alleluia = { tone: wa.tone, verses: wa.verses };
+    alleluia = { tone: wa.tone, verses: wa.verses, source: 'daily-propers' };
   }
 
   // ── Communion hymn: feast → Pentecostarion Sunday → day-of-week ───────────
   let communionHymn;
   if (feast?.communionHymn) {
-    communionHymn = { text: feast.communionHymn };
+    communionHymn = { text: feast.communionHymn, source: 'feast' };
   } else if (pentOverride?.communionHymn) {
-    communionHymn = { text: pentOverride.communionHymn };
+    communionHymn = { text: pentOverride.communionHymn, source: 'pentecostarion' };
   } else if (isWeekdayGreatSaintFeast && gmp) {
     // Weekday great-saint feast: saint koinonikon replaces the day-of-week one.
-    communionHymn = { ...gmp.communionHymn, label: gmpLabel };
+    communionHymn = { ...gmp.communionHymn, label: gmpLabel, source: 'general-menaion' };
   } else {
     // Includes the safety fallback for weekday great-saint feasts where gmp
     // is null: just use the day-of-week koinonikon.
-    communionHymn = { text: COMMUNION_HYMNS[dow] || COMMUNION_HYMNS.sunday };
+    communionHymn = { text: COMMUNION_HYMNS[dow] || COMMUNION_HYMNS.sunday, source: 'daily-propers' };
   }
   // `prescribed: true` marks an overlay koinonikon the OCA order actually
   // prints for the day, as opposed to the opt-in extra the default assumes.
@@ -1210,7 +1295,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   const overlayKoinonikonPrescribed =
     overlay?.communionHymn?.prescribed === true && secondKoinonikonAllowed;
   if (overlay?.communionHymn && (overlayKoinonikonOptIn || overlayKoinonikonPrescribed)) {
-    communionHymn = { ...communionHymn, secondary: overlay.communionHymn };
+    communionHymn = { ...communionHymn, secondary: tagOverlay('communionHymn') };
   }
   // Polyeleos+ saint koinonikon — rendered unless the parish opted out. On a
   // polyeleos Sunday the second Communion Verse IS sung at OCA parishes, so
@@ -1219,7 +1304,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // the only slot. On a weekday great-saint feast the saint koinonikon is
   // already primary (above) so there's nothing to attach as secondary.
   if (gmp && secondKoinonikonAllowed && !communionHymn.secondary && !isWeekdayGreatSaintFeast) {
-    communionHymn = { ...communionHymn, secondary: { ...gmp.communionHymn, label: gmpLabel } };
+    communionHymn = { ...communionHymn, secondary: { ...gmp.communionHymn, label: gmpLabel, source: 'general-menaion' } };
   }
   // The OCA order PRESCRIBES both communion verses on these days, exactly as it
   // prescribes both Gospels (see the `secondary` gospel below, which forces the
@@ -1237,34 +1322,34 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Lenten commemoration Sundays (Palamas week 2, Climacus 4, Mary of Egypt 5)
   // sing the saint's koinonikon in addition to the standard Sunday one.
   if (lentenKey !== null && (secondKoinonikonAllowed || prescribedSecondKoinonikon) && LENTEN_SUNDAY_COMMUNION && LENTEN_SUNDAY_COMMUNION[lentenKey] && !communionHymn.secondary) {
-    communionHymn = { ...communionHymn, secondary: LENTEN_SUNDAY_COMMUNION[lentenKey] };
+    communionHymn = { ...communionHymn, secondary: tagged(LENTEN_SUNDAY_COMMUNION[lentenKey], 'general-menaion', { sourceRef: 'daily-propers.json' }) };
   }
   // Holy Fathers Sunday: the Fathers' koinonikon ("Rejoice in the Lord, O ye
   // righteous…") alongside the standard Sunday one.
   if (holyFathersSunday && (secondKoinonikonAllowed || prescribedSecondKoinonikon) && !communionHymn.secondary && HOLY_FATHERS_PROPER?.communionHymn) {
-    communionHymn = { ...communionHymn, secondary: HOLY_FATHERS_PROPER.communionHymn };
+    communionHymn = { ...communionHymn, secondary: tagged(HOLY_FATHERS_PROPER.communionHymn, 'daily-propers') };
   }
   // Sunday of the Forefathers, and the Sunday before the Nativity: "Rejoice
   // in the Lord, O you righteous…".
   if (forefathersProper?.communionHymn && !communionHymn.secondary) {
-    communionHymn = { ...communionHymn, secondary: { ...forefathersProper.communionHymn, prescribed: true } };
+    communionHymn = { ...communionHymn, secondary: { ...forefathersProper.communionHymn, prescribed: true, ...forefathersPropersTag('communionHymn') } };
   }
   // Sunday After the Exaltation: "The light of Thy countenance…" beside
   // "Praise the Lord from the heavens…". Subject to the parish
   // secondKoinonikon toggle at render time, like every other second koinonikon.
   if (sundayAfterElevation && (secondKoinonikonAllowed || prescribedSecondKoinonikon) && !communionHymn.secondary && SUNDAY_AFTER_ELEVATION_PROPER?.communionHymn) {
-    communionHymn = { ...communionHymn, secondary: SUNDAY_AFTER_ELEVATION_PROPER.communionHymn };
+    communionHymn = { ...communionHymn, secondary: tagged(SUNDAY_AFTER_ELEVATION_PROPER.communionHymn, 'daily-propers') };
   }
   // Afterfeast Sunday: the feast koinonikon ("I will receive the cup of
   // salvation…" for the Theotokos feasts) after "Praise the Lord…". Prescribed
   // by the order, so it renders past a parish's optional-verse toggle.
   if (afterfeastSundayFeast?.communionHymn && !communionHymn.secondary) {
-    communionHymn = { ...communionHymn, secondary: { label: afterfeastLabel, text: afterfeastSundayFeast.communionHymn, prescribed: true } };
+    communionHymn = { ...communionHymn, secondary: { label: afterfeastLabel, text: afterfeastSundayFeast.communionHymn, prescribed: true, source: 'feast' } };
   }
   // 9-13 Founding of the Church: "I have loved the beauty of Thy house…"
   // alongside the day's koinonikon.
   if (foundingChurchDay && secondKoinonikonAllowed && !communionHymn.secondary && FOUNDING_CHURCH_PROPER?.communionHymn) {
-    communionHymn = { ...communionHymn, secondary: FOUNDING_CHURCH_PROPER.communionHymn };
+    communionHymn = { ...communionHymn, secondary: tagged(FOUNDING_CHURCH_PROPER.communionHymn, 'daily-propers') };
   }
 
   // ── A stack's own propers for one date (variable-source cascade) ─────────
@@ -1275,9 +1360,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // "Rejoice in the Lord" (11-30 packet), not the Friday set. Added 2026-11-30.
   {
     const dp = loadVariableSourceJSON('daily-propers.json', opts.stack)?.datePropers?.[dateStr.slice(5)];
-    if (dp?.prokeimenon) prokeimenon = { ...dp.prokeimenon };
-    if (dp?.alleluia)    alleluia    = { ...dp.alleluia };
-    if (dp?.communionHymn) communionHymn = { ...dp.communionHymn };
+    // The base file holds no datePropers, so any entry is the stack's own.
+    const dpTag = { source: 'parish', sourceRef: `${opts.stack}/daily-propers.json#datePropers` };
+    if (dp?.prokeimenon) prokeimenon = { ...dp.prokeimenon, ...dpTag };
+    if (dp?.alleluia)    alleluia    = { ...dp.alleluia, ...dpTag };
+    if (dp?.communionHymn) communionHymn = { ...dp.communionHymn, ...dpTag };
   }
 
   // ── Feast antiphons (Lord's feasts only) ──────────────────────────────────
@@ -1294,6 +1381,18 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     if (alt) feastAntiphons = alt;
     else console.warn(`antiphonSet '${antiphonSetName}' not found for feast '${feastKey}' — using default`);
   }
+  if (feastAntiphons) {
+    // The parish's named set is still the feast's own psalm selection, read
+    // from great-feast-variants.json; `sourceRef` names which set.
+    const ex = antiphonSetName && feast.antiphonSets?.[antiphonSetName]
+      ? { sourceRef: `great-feast-variants.json#${feastKey}.antiphonSets.${antiphonSetName}` } : undefined;
+    feastAntiphons = {
+      ...feastAntiphons,
+      first:  tagged(feastAntiphons.first,  'feast', ex),
+      second: tagged(feastAntiphons.second, 'feast', ex),
+      third:  tagged(feastAntiphons.third,  'feast', ex),
+    };
+  }
 
   // ── Paschal antiphons for 1st/2nd during Bright Week only ────────────────
   // Most OCA parishes sing Paschal Antiphons (Ps. 65/66) only during Bright
@@ -1301,8 +1400,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // my soul") for the rest of the Paschal period.
   const isBrightWeek = daysSincePascha >= 0 && daysSincePascha <= 6;
   const paschalAntiphons12 = (!feastAntiphons && isBrightWeek)
-    ? { first: GREAT_FEAST_VARIANTS.pascha.antiphons.first,
-        second: GREAT_FEAST_VARIANTS.pascha.antiphons.second }
+    ? { first:  tagged(GREAT_FEAST_VARIANTS.pascha.antiphons.first,  'feast', { sourceRef: 'great-feast-variants.json#pascha' }),
+        second: tagged(GREAT_FEAST_VARIANTS.pascha.antiphons.second, 'feast', { sourceRef: 'great-feast-variants.json#pascha' }) }
     : null;
 
   // ── Litany for the Departed (Soul Saturdays) ─────────────────────────────
@@ -1356,6 +1455,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       text: windowTrop.text,
       tone: windowTrop.tone ?? null,
       rubric: `Troparion of ${windowComm.title}, Tone ${windowTrop.tone}:`,
+      source: bookOfComm(windowComm),
+      ...(windowTrop._parishVariant ? { sourceRef: `parish-variant:${windowTrop._parishVariant}` } : {}),
     };
   }
 
@@ -1389,7 +1490,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     const mvTrop = (mv?.troparia || [])[0];
     if (mvTrop) {
       feastWindow.troparion = {
-        text: mvTrop.text, tone: mvTrop.tone ?? null, rubric: mvTrop.rubric,
+        text: mvTrop.text, tone: mvTrop.tone ?? null, rubric: mvTrop.rubric, source: 'feast',
       };
     }
   }
@@ -1412,7 +1513,12 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       if (key.startsWith('_') || !s || !Array.isArray(s.hymns) || !s.hymns.length) continue;
       if (md >= s.from && md <= s.to && (!best || span(s) < span(best.s))) best = { key, s };
     }
-    if (best) preCommunionHymns = { key: best.key, label: best.s.label, hymns: best.s.hymns };
+    if (best) {
+      const parish = stackSupplied('seasonal-communion-hymns.json', opts.stack, d => d?.[best.key]);
+      preCommunionHymns = { key: best.key, label: best.s.label, hymns: best.s.hymns,
+        ...(parish ? { source: 'parish', sourceRef: `${opts.stack}/seasonal-communion-hymns.json#${best.key}` }
+                   : { source: 'seasonal-communion-hymns', sourceRef: `seasonal-communion-hymns.json#${best.key}` }) };
+    }
   }
 
   return {
@@ -1432,14 +1538,18 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     hasCocelebratedOverlay: !!overlay && !overlay.propersOnly,
     feastAntiphons,
     paschalAntiphons12,
-    beatitudes: feastAntiphons ? null : { troparia: pentOverride?.beatitudesTroparia || buildBeatitudesTroparia(isSunday, tone, srcs, dateStr, fathersBeatitudesCanon, opts.stack) },
+    beatitudes: feastAntiphons ? null : { troparia: pentOverride?.beatitudesTroparia
+      ? taggedAll(pentOverride.beatitudesTroparia, 'pentecostarion')
+      : buildBeatitudesTroparia(isSunday, tone, srcs, dateStr, fathersBeatitudesCanon, opts.stack) },
     includeDepartedLitany,
     entranceHymn,
     troparia,
     kontakia,
     trisagion: { substitution: getTrisagionSubstitution(date, style) },
     prokeimenon,
+    // The readings — pericope, announcement book and text — are orthocal's.
     epistle:  epistleR ? {
+      source: 'orthocal',
       book: announceEpistleBook(epistleR.display),
       display: epistleR.display,
       text: extractPassageText(epistleR),
@@ -1457,6 +1567,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     } : null,
     alleluia,
     gospel:   gospelR ? {
+      source: 'orthocal',
       book: gospelR.book,
       display: gospelR.display,
       text: extractPassageText(gospelR),
@@ -1482,6 +1593,14 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     cherubicOverride,
     communionHymn,
     paschalOpening: isPaschalPeriod,
+    // Which table supplied the substitution for "We have seen the true Light"
+    // (a string, so its tag travels beside it). 'paschal' is a sentinel the
+    // assembler resolves to the fixed "Christ is risen", not a text.
+    weHaveSeenSource:
+      pentOverride?.weHaveSeen ? 'pentecostarion'
+      : isPaschalPeriod ? null
+      : (isAscensionAfterfeast || isPentecostAfterfeast) ? 'liturgy-defaults'
+      : null,
     weHaveSeen:
       pentOverride?.weHaveSeen
       || (isPaschalPeriod ? 'paschal' : null)
@@ -1518,6 +1637,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       dismissalTheotokos:
         feast?.dismissalTheotokos
         || (isAscensionAfterfeast ? GREAT_FEAST_VARIANTS.ascension.dismissalTheotokos : null),
+      // Both sources above are great-feast-variants.json.
+      theotokosSource:
+        (feast?.dismissalTheotokos || isAscensionAfterfeast) ? 'feast' : null,
     },
     // Dismissal Troparia: repeated after Psalm 33 before the final dismissal.
     // - Great Feast: feast troparion + kontakion (single).
@@ -1526,7 +1648,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // - Otherwise: fall back to liturgy-saint troparion + default Theotokion
     //   (rendered inside _litDismissalTroparia).
     dismissalTroparia: feast
-      ? { troparion: feast.troparia?.[0] || null, kontakion: feast.kontakia?.[0] || null }
+      ? { troparion: tagged(feast.troparia?.[0], 'feast') || null, kontakion: tagged(feast.kontakia?.[0], 'feast') || null }
       : pentOverride?.troparia
         ? { troparia: troparia, kontakia: kontakia }
         : null,
@@ -1536,8 +1658,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // shape is generic so e.g. a Theophany water blessing can be added later.
     postAmbonRite: feast?.postAmbonRite
       ? { ...feast.postAmbonRite,
-          troparion: feast.troparia?.[0] || null,
-          kontakion: feast.kontakia?.[0] || null }
+          troparion: tagged(feast.troparia?.[0], 'feast') || null,
+          kontakion: tagged(feast.kontakia?.[0], 'feast') || null }
       : null,
   };
 }

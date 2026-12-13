@@ -1,6 +1,6 @@
 'use strict';
 
-const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow } = require('../_shared/hymn-label');
+const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow, printedLabel } = require('../_shared/hymn-label');
 const makeBlock          = require('../_shared/make-block');
 const { resolveSource }  = require('../_shared/resolve');
 
@@ -134,8 +134,11 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
         // its title owns only the feast's hymns, never the co-celebrated
         // saint's that share its row.
         { tone: hymn.tone ?? slot.tone, source: slot.source,
-          label: mixedSlots.has(slot) ? preferRowLabel(hymn.label, slot.label)
-            : isFeastWindowTitle(slot.label) ? preferRowLabelInFeastWindow(hymn.label, slot.label)
+          // printedLabel: when the row's own label wins it prints as its
+          // subject only ("(for St. Gregory)(O venerable father)" → "For St.
+          // Gregory"); a slot title is passed through untouched.
+          label: mixedSlots.has(slot) ? printedLabel(preferRowLabel(hymn.label, slot.label), hymn.label, slot.label)
+            : isFeastWindowTitle(slot.label) ? printedLabel(preferRowLabelInFeastWindow(hymn.label, slot.label), hymn.label, slot.label)
             : slot.label,
           provenance: slot.provenance || hymn.provenance }
       ));
@@ -176,9 +179,9 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
         // saint (2026-01-12's is the Holy Fathers', which printed as
         // "Afterfeast of the Theophany"); a bare descriptor may not, because
         // on these days it is usually bleed on the feast's own doxastikon.
-        label: mixedSlots.size > 0 ? preferRowLabel(glorySource.label, glorySpec.label)
+        label: mixedSlots.size > 0 ? printedLabel(preferRowLabel(glorySource.label, glorySpec.label), glorySource.label, glorySpec.label)
           : isFeastWindowTitle(glorySpec.label)
-            ? preferRowLabelInFeastWindow(glorySource.label, glorySpec.label, { explicitOnly: true })
+            ? printedLabel(preferRowLabelInFeastWindow(glorySource.label, glorySpec.label, { explicitOnly: true }), glorySource.label, glorySpec.label)
           : glorySpec.label,
         provenance: glorySpec.provenance || glorySource.provenance }
     ));

@@ -147,7 +147,90 @@ function preferRowLabelInFeastWindow(rowLabel, slotLabel, { explicitOnly = false
   return preferRowLabel(rowLabel, slotLabel);
 }
 
+/**
+ * The printed form of a hymn row's OWN label: the subject it names, and nothing
+ * else. Applied only where a row label wins over its slot's title (callers use
+ * `printedLabel` below); a slot title is never reformatted, and which label wins
+ * is decided before this runs and is not changed by it.
+ *
+ * The stored labels are the St Sergius scrape's header line, kept verbatim, so
+ * they carry everything that line carried besides the subject:
+ *
+ *   (for St. Gregory)(O venerable father)      a melody incipit (the podoben)
+ *   Idiomela(for the Founding)                 a genre word, sometimes glued
+ *   (for St. Nicetas, by Theophanes)           a composer
+ *   (from the Menaion, for St. Eudocimus)      a book
+ *   (for the Martyrs, in the Tone of the week) a rubric
+ *
+ * All of those print as "For <subject>": "For St. Gregory", "For the Founding",
+ * "For St. Nicetas", "For St. Eudocimus", "For the Martyrs". The composer is
+ * dropped for every row, not kept where present: only some rows carry one
+ * (123 of the 708 explicit "for X" labels), so keeping it would make attribution
+ * look arbitrary from one hymn to the next, and the label's job is the one the
+ * choice rule above decides on — WHOSE hymn this is. The tone and melody print
+ * elsewhere (the block's `tone`) or not at all.
+ *
+ * Precedence of the subject: "for X" / "to X" first, then "from X" — "(from the
+ * Menaion, for St. Eudocimus)" names the saint, not the book. With only a book
+ * ("(from the Lenten Triodion, by Joseph)") the book is the subject:
+ * "From the Lenten Triodion".
+ *
+ * Returned UNCHANGED:
+ * - a label with no parenthesis, genre word or attribution — the bare
+ *   descriptors ("the holy martyr Agathonicus", "the venerable one") and plain
+ *   names ("St. Hilarion") already read as they should;
+ * - a label that names no subject at all — a bare melody incipit ("(With what
+ *   crowns)") or only a composer ("(by Byzantius)"). Stripping it would print a
+ *   melody as if it were a title, or nothing. Such a label should not have won
+ *   in the first place, and that is a choice-rule question, not a formatting one.
+ */
+const GENRE_PREFIX = /^\s*(?:idiomel(?:a|on)|automelon|prosomi(?:a|on))\b\s*/i;
+const GENRE_SUFFIX = /\s*\b(?:idiomel(?:a|on)|automelon|prosomi(?:a|on))\s*$/i;
+
+function formatRowLabel(label) {
+  if (label == null) return label;
+  const raw = String(label);
+  const trimmed = raw.trim();
+  const hasResidue = /[()]/.test(trimmed) || GENRE_PREFIX.test(trimmed) || /,\s*by\s|^\s*by\s/i.test(trimmed);
+  if (!hasResidue) return raw;
+
+  // Split into segments: each parenthetical, and each comma part inside one.
+  // An unclosed "(" (one truncated label) is read to the end of the string.
+  const body = trimmed.replace(GENRE_PREFIX, '').replace(GENRE_SUFFIX, '');
+  const groups = [];
+  const re = /\(([^)]*)\)?|([^()]+)/g;
+  let m;
+  while ((m = re.exec(body))) {
+    const g = (m[1] ?? m[2] ?? '').trim();
+    if (g) groups.push(g);
+  }
+  const parts = groups.flatMap(g => g.split(/\s*[,;]\s*/)).map(x => x.trim()).filter(Boolean);
+
+  const pick = (rx) => {
+    for (const p of parts) {
+      const mm = rx.exec(p);
+      if (mm && mm[2].trim()) return { prep: mm[1], subject: mm[2].trim() };
+    }
+    return null;
+  };
+  const hit = pick(/^(for|to)\s+(.+)$/i) || pick(/^(from)\s+(.+)$/i);
+  if (!hit) return raw;
+  const prep = hit.prep[0].toUpperCase() + hit.prep.slice(1).toLowerCase();
+  return `${prep} ${hit.subject.replace(/\s+/g, ' ')}`;
+}
+
+/**
+ * The label to PRINT for a hymn, given the choice already made. Formats the
+ * row's own label when it won; returns the slot's title — or anything else the
+ * choice returned — untouched.
+ */
+function printedLabel(chosen, rowLabel, slotLabel) {
+  if (chosen == null || chosen !== rowLabel || rowLabel === slotLabel) return chosen;
+  return formatRowLabel(rowLabel);
+}
+
 module.exports = {
   labelSubject, preferRowLabel, contentWords,
   isFeastWindowTitle, namesSubjectExplicitly, preferRowLabelInFeastWindow,
+  formatRowLabel, printedLabel,
 };

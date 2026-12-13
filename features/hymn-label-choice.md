@@ -60,6 +60,49 @@ for the entire bare-descriptor family.
      Tree of life" labelled `the holy martyrs`), while every true saint's Glory
      in the sweep used the explicit form.
 
+7. **Printed form of a winning row label** (2026-12-13). Rules 1–6 decide
+   WHICH label prints. When it is the row's own, it prints through
+   `formatRowLabel`, by way of `printedLabel(chosen, row, slot)` at the four
+   sites that can print a row label: the numbered stichera and the Glory in
+   `lord-i-call.js`, `preferOwn` and `preferOwnAtNow` in `aposticha.js`.
+   `printedLabel` formats only when the choice IS the row label and differs
+   from the slot's. A slot title, or whatever else the choice returned, passes
+   through verbatim. Neither the stored label nor the choice changes.
+
+   The stored label is the St Sergius scrape's header line, verbatim. Besides
+   the subject it carries a melody incipit (`(for St. Gregory)(O venerable
+   father)`), a genre word, sometimes glued (`Idiomela(for the Founding)`),
+   a composer (`(for St. Nicetas, by Theophanes)`), a book (`(from the
+   Menaion, for St. Eudocimus)`) or a rubric (`(for the Martyrs, in the Tone
+   of the week)`). All of these print as **`<Preposition> <subject>`**:
+   `For St. Gregory`, `For the Founding`, `For St. Nicetas`,
+   `For St. Eudocimus`, `For the Martyrs`.
+
+   - **Subject precedence:** `for X` / `to X` first, then `from X`. So
+     `(from the Menaion, for St. Eudocimus)` names the saint, and
+     `(from the Lenten Triodion, by Joseph)`, which has only a book, prints
+     `From the Lenten Triodion`. The preposition is kept, capitalised:
+     `(to the Apostles, by Joseph)` prints `To the Apostles`.
+   - **The composer is dropped, always.** Only some rows carry one (123 of the
+     708 explicit `for X` labels; 54 of the 120 `for the Feast` ones), so keeping it would make attribution look
+     arbitrary from one hymn to the next. The label's job is the one rules
+     1–6 decide on, which is WHOSE hymn this is. Rule 6 already treated a
+     raw composer attribution printed on five Leavetakings as a defect.
+     Cost: on Lenten weekdays the Triodion's Joseph and Theodore sets both
+     print `From the Triodion`.
+   - **The melody incipit is dropped.** The tone prints from the block's
+     `tone`, and the podoben is not printed anywhere else either.
+   - **Unchanged:** a label with no parenthesis, genre word or `by …`. That
+     covers the whole bare-descriptor family (`the holy martyr Agathonicus`,
+     `the venerable one`); no stored bare descriptor carries residue. Plain
+     names (`St. Hilarion`) and slot markers (`Theotokion`, `Glory`) are also
+     left alone.
+   - **Unchanged: a label that names no subject.** A bare melody (`(With what
+     crowns)`) or a composer alone (`(by Byzantius)`): stripping it would
+     print a melody as if it were a title, or print nothing. These win today
+     only in mixed slots (2026-07-18, 2026-12-12, 2027-11-13 eves), and that
+     is a choice-rule question, not a formatting one (open, below).
+
 ## Invariants
 
 - **INV-1** — 8-29 Lord, I Call: the Forerunner's stichera are not labelled for
@@ -87,6 +130,26 @@ for the entire bare-descriptor family.
 - **INV-14** — a Leavetaking keeps its title over `(for the Feast…)` rows.
 - **INV-15** — `isFeastWindowTitle` / `preferRowLabelInFeastWindow` cases.
 
+- **INV-16** — `formatRowLabel`: the residue forms above print their subject;
+  bare descriptors, plain names, slot markers and subject-less labels do not
+  change.
+- **INV-17** — `printedLabel` formats a winning row label and never a slot
+  title, including a slot titled with the raw row string.
+- **INV-18** — 2026-01-09 eve, base and Tyler: Gregory of Nyssa's three
+  stichera and both Glories print `For St. Gregory` (anchored on text). The
+  Octoechos rows keep `Octoechos`.
+- **INV-19** — 2027-09-12 eve: the Founding's three idiomela and both Glories
+  print `For the Founding` (genre word and both composers gone); the
+  Aposticha "Now and ever" prints `For the Forefeast`.
+- **INV-20** — 2026-09-14 Nicetas' Glory prints `For St. Nicetas`; 2026-03-06's
+  Octoechos slot title `For the Martyrs (in the Tone of the week)`, which the
+  formatter WOULD rewrite, prints verbatim, and so does 2026-08-05's
+  parenthesised Transfiguration title.
+
+Falsified 2026-12-13 (printed form): `printedLabel` returning its input fails
+INV-17..20; formatting every chosen label fails INV-17; formatting the plain
+slot-title branch in lord-i-call.js fails INV-20.
+
 Falsified 2026-12-13: reverting lord-i-call.js fails INV-11/12; ignoring
 `explicitOnly` fails INV-13/15; dropping the feast-subject test fails INV-14/15.
 
@@ -108,6 +171,30 @@ Nicetas, Catherine, the Righteous Ones, the Image, the Sinai fathers). It
 needed migration `2026-12-13-afterfeast-saint-labels.sql` to name the saint
 on 11 rows. The parish-selection baseline confirms it independently: 01-10,
 01-13, 07-31 and 08-22 now print the Glory saint the ocanwa parish sings.
+
+**Printed form (2026-12-13):** 2026–2027, every Vespers eve (civil dates
+2026-01-01..2027-12-31), base and Tyler, every Lord I Call and Aposticha hymn
+block: 528 label changes, 89 distinct before→after pairs, 190 date×config
+renders. Zero changes to id, section, source, text or order. Every pair was
+read: each one strips a melody, genre word, composer, book or rubric down to
+its subject. The parish-selection baseline (`--check`) is unchanged, 56/56
+with 0 new and 0 resolved. Its keys hold no label strings, so it needed no
+refresh.
+
+Still raw after this change, and out of its reach:
+- **Tyler 2026-09-30 eve** (Protection and Romanus): 8 blocks print `(for the Protection)…` / `(for St. Romanus)`. On
+  that path the SLOT title is itself the raw row label, copied upstream
+  (`server-lib/assemble/service-set.js` builds spec hymns with
+  `label: row.label`), and a slot title is not reformatted. The fix belongs
+  where the slot title is built.
+- **Melody-only row labels that win in a mixed slot:** 2026-07-18 `(Oh, the
+  Marvelous Wonder)` ×3, 2026-12-12 `(With what crowns)` ×3 + `(Thou hast
+  given a sign)`, 2027-11-13 `(Having placed all their hope)` ×3 +
+  `(by Byzantius)`. `preferRowLabel` reads a melody's words as a subject that
+  differs from the slot's, so the melody wins. That is a choice-rule
+  question. A stored `(St. Gregory)`-style label (a subject in parentheses,
+  with no "for") is indistinguishable from a melody by shape, which is why
+  the formatter leaves both alone.
 
 ## Known consequence: bad label data is now visible
 

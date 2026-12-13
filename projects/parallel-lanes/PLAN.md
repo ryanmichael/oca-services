@@ -86,21 +86,21 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [x] Checkpoint the WAL before committing the DB.
 
 ### Phase 5 — DB changes travel as `.sql`
-- [ ] Rule: every DB change is a new `storage/migrations/YYYY-MM-DD-<slug>.sql`, applied with `npm run migrate`. No more direct `sqlite3` writes for committed fixes.
-- [ ] `scripts/db-merge.sh`: on an `oca.db` merge conflict, take staging's DB (`--ours` while on staging), run `npm run migrate`, checkpoint, `git add`. Document it in the lane rules.
-- [ ] pre-push warning when `storage/oca.db` changed in the pushed range but no file under `storage/migrations/` did.
-- [ ] Check the corrections_log stamp step (`af99c5e`: the stamp dirties the DB): make it a migration too, or keep it as the one services-lane-only exception.
-- [ ] Check the Tyler Raphaela rebuild (`raphaela-parish-build.js`) still runs after a stichera migration.
-- [ ] **Verify:** a worktree branch adds one harmless `.sql`; merging it into staging needs no binary conflict, and the change is present after `migrate`.
+- [x] Rule: every DB change is a new `storage/migrations/YYYY-MM-DD-<slug>.sql`, applied with `npm run migrate`. No more direct `sqlite3` writes for committed fixes.
+- [x] `scripts/db-merge.sh`: on an `oca.db` merge conflict, take staging's DB (`--ours` while on staging), run `npm run migrate`, checkpoint, `git add`. Document it in the lane rules.
+- [x] pre-push warning when `storage/oca.db` changed in the pushed range but no file under `storage/migrations/` did.
+- [x] Check the corrections_log stamp step (`af99c5e`: the stamp dirties the DB): make it a migration too, or keep it as the one services-lane-only exception.
+- [x] Check the Tyler Raphaela rebuild (`raphaela-parish-build.js`) still runs after a stichera migration.
+- [x] **Verify:** a worktree branch adds one harmless `.sql`; merging it into staging needs no binary conflict, and the change is present after `migrate`.
 
 ### Phase 6 — Session open/close glue
-- [ ] `session-handoff` skill: add a closing checklist (merged? worktree removed? session archived?).
-- [ ] `next-round-prompt` skill: output a **lane list** for the week (services lane + up to 3 code lanes, each with its files), so Monday planning starts the parallel sessions directly.
-- [ ] `choir-packet-review` skill: fan out one subagent per service in the packet. This is read-only; one server, nothing else running.
-- [ ] Optional: a Monday-morning scheduled task that runs `report:verification:prompt` and drafts the lane list.
+- [x] `session-handoff` skill: add a closing checklist (merged? worktree removed? session archived?).
+- [x] `next-round-prompt` skill: output a **lane list** for the week (services lane + up to 3 code lanes, each with its files), so Monday planning starts the parallel sessions directly.
+- [x] `choir-packet-review` skill: fan out one subagent per service in the packet. This is read-only; one server, nothing else running.
+- [ ] (Not done; needs Ryan's OK to create a recurring task) Optional: a Monday-morning scheduled task that runs `report:verification:prompt` and drafts the lane list.
 
 ## Open questions
-- Remove the 8 merged worktrees and archive their sessions? (Ryan)
+- ~~Remove the merged worktrees?~~ Done 12-12: 7 removed on Ryan's OK (branches kept). Their 7 sessions archived 12-12.
 - Does the packet-diff ratchet need untracked packet files, and should those be committed or the ratchet stay local? (Phase 3a finding → Ryan)
 - Any of the 11 migrations whose effect is NOT in the data: apply, rewrite, or drop? (Phase 4 finding → Ryan, Connie if it's a text)
 - Timing: avoid Phases 3–5 during the Holy Fathers (12-19/20) and Nativity (12-24/25) crunch? Phases 1–2 are safe any time.

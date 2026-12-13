@@ -2,6 +2,42 @@
 
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
+## 2026-12-12 (later) — Phase 6: skill glue
+- **`scripts/lanes-status.sh`** (read-only; it never removes anything). One line per worktree: merged into staging?, commits ahead, dirty files, a node process running in it, port offset, STATE (`open` / `closable?`). Then the services lane: staging pushed?, commits not in prod, uncommitted `oca.db`, CI on the tip.
+  - First run: all **9** old worktrees merged.
+    - 7 are `closable?`. **Every one of them predates Phase 2, so OFFSET none**: they would use the shared base test ports if anything ran there.
+    - `zen-khayyam` is open (Ryan's dev server on :4600).
+    - `jolly-bardeen` is the new booklet lane (dirty, 0 commits yet).
+  - "closable?" is a hint, not proof: a lane with no commits yet looks merged. The skills say to check the session list first.
+- **`session-handoff`**: step 5 runs lanes-status, and a closing checklist covers merged / DB as `.sql` / gate+CI / worktree removed / session archived / promoted. The handoff body gets a `## Lanes` section. The skill **never removes or archives**: it lists and asks.
+- **`next-round-prompt`**: gathers `report:verification:prompt`, `lanes-status` and CI. It writes a 4th part, a **lane list for the week**: services + ≤3 code lanes, with owned files disjoint, DB as `.sql`, a model per lane, and a paste-ready brief each. "Close first" lists merged-but-on-disk worktrees. Non-negotiables now include fast push / CI gate / promote.sh / migrations.
+- **`choir-packet-review`**: with ≥2 services in the packet, **one subagent per service**, all reading one server, with renders pre-fetched to files. A vigil stays one subagent. Each returns one table per packet page in order. The main session checks page coverage and re-verifies every non-no-op row itself before reporting. `:3000` and `/tmp` replaced with the checkout's `$BASE` and the scratchpad.
+- Not done: the optional Monday scheduled task (creating a recurring task is Ryan's call).
+
+## 2026-12-12 (later) — Phase 5: DB changes travel as .sql
+- **Rule** (`storage/migrations/README.md`):
+  - Every committed DB change is a `YYYY-MM-DD-<slug>.sql`, wrapped in BEGIN/COMMIT.
+  - Target rows by content as well as id. Never hard-code an id for a new row: lanes branch from different staging commits.
+- **`scripts/db-merge.sh`** is the one step that turns merged `.sql` into DB state:
+  1. Refuses if any process holds `oca.db` open.
+  2. Checkpoints the WAL.
+  3. On an `oca.db` conflict, takes staging's copy: `--ours` on staging, `--theirs` when merging staging into a lane; refuses anything else. It warns that the other side's binary-only edits are dropped.
+  4. Runs `migrate`, then checkpoints.
+  5. Checks the Raphaela layer: rebuilds and stages it in the main checkout; in a worktree it says "SKIPPED, the services lane rebuilds".
+  6. Stages `oca.db` in the main checkout only.
+  - `--reset` (worktree only) drops the lane's derived local DB so `git merge staging` can run.
+- **`.githooks/pre-commit`**: in a linked worktree, refuses a staged `oca.db` unless it is byte-identical to staging's (what merging staging brings). `ALLOW_DB_COMMIT=1` overrides. The main checkout is not checked.
+- **pre-push warning, never blocking.** It fires when a pushed range changes `oca.db` tables other than `_schema_migrations`/`corrections_log` and adds no `.sql`.
+  - It uses the new `scripts/db-diff-tables.js` (per-table row hashes, ~0.3 s; `--rev <rev>` compares against a commit).
+  - On history: the stamp commit `af99c5e` is silent; `0105a21` (only `_schema_migrations`) is silent; the direct data fix `cf9e0c5` warns, naming troparia, parish_variant_picks and parish_settings_history.
+- **corrections_log stamp:** kept as a services-lane exception. The stamp needs the commit SHA, which a migration can't know. Parish-admin writes are the same kind of exception. Both are documented in the README.
+- **Verified in a throwaway local clone** (clone = main checkout, plus worktrees; the real repo was never touched):
+  - A. A lane writes a probe `.sql`; `db-merge` applies it and leaves `oca.db` unstaged. Committing `oca.db` is REFUSED; the `.sql`-only commit passes.
+  - B. Staging makes its own direct DB write (`corrections_log` row), then merges the lane with `--no-commit` + `db-merge`. **No binary conflict**: the probe is present, the staging row is kept, and the migration is recorded.
+  - C. A lane commits `oca.db` anyway (override). Merging it into staging conflicts; `db-merge` takes `--ours` and applies the lane's `.sql`. The lane's binary-only row is gone, as warned. 24 recorded = 24 files.
+  - D. `git merge staging` in a lane with a migrated (dirty) DB is refused by git. `db-merge --reset` → merge → `db-merge` works; `--reset` in the main checkout is refused.
+  - E. A lane migration edits a sticheron the Raphaela layer pairs with (Jan 1 LIC 2). On merge, the layer goes stale; `db-merge` rebuilds and stages the JSON; `--check` is current afterwards.
+
 ## 2026-12-12 (later) — Phase 3: fast pre-push, full CI, promote.sh
 - **Pre-push** default = FAST tier: `npm test` (validate + 259 smoke), the 3 drift guards, `audit:offline`, the contract-check reminder. **3 s** run directly; **6 s** for the real push of `10cd6b6` (was ~10 min). Boots no server, binds no test ports.
   - `PREPUSH=full` = the old whole gate. Any ref going to `refs/heads/main` forces FULL. A bad `PREPUSH` value exits 1.

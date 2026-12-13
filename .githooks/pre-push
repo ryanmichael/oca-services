@@ -46,6 +46,31 @@ case "$PREPUSH_TIER" in
 esac
 echo "pre-push: ${PREPUSH_TIER} tier (PREPUSH=full for the whole local gate)"
 
+# DB changes should travel as storage/migrations/*.sql (parallel lanes Phase 5).
+# WARN (never block) when a pushed range changes oca.db tables other than the
+# bookkeeping ones (_schema_migrations, corrections_log) and adds no migration
+# file: that is a direct write, which another lane's DB commit would conflict
+# with and git could not merge. Applying merged migrations and stamping
+# corrections_log are the services lane's routine DB commits and stay silent.
+echo "$PUSH_REFS_INPUT" | while read -r _lref LSHA _rref RSHA; do
+  [ -n "$LSHA" ] || continue
+  case "$LSHA$RSHA" in *0000000000000000000000000000000000000000*) continue ;; esac
+  git cat-file -e "$RSHA" 2>/dev/null || continue
+  git diff --quiet "$RSHA" "$LSHA" -- storage/oca.db && continue
+  git diff --quiet "$RSHA" "$LSHA" -- storage/migrations || continue
+  DBTMP=$(mktemp -d)
+  git show "$LSHA:storage/oca.db" > "$DBTMP/new.db" 2>/dev/null || { rm -rf "$DBTMP"; continue; }
+  TABLES=$(node scripts/db-diff-tables.js --rev "$RSHA" "$DBTMP/new.db" 2>/dev/null \
+             | awk -F'\t' '$1!="_schema_migrations" && $1!="corrections_log" && $1!="(no table differs)" {print "    " $1 " (" $3 ")"}')
+  rm -rf "$DBTMP"
+  if [ -n "$TABLES" ]; then
+    echo "pre-push: WARNING — storage/oca.db changed with no storage/migrations/*.sql in $(git rev-parse --short "$RSHA")..$(git rev-parse --short "$LSHA"):"
+    echo "$TABLES"
+    echo "  A direct DB write. Fine from the services lane in a hurry, but next time write it as"
+    echo "  a migration (storage/migrations/README.md) so other lanes can merge it."
+  fi
+done
+
 # Ports: this checkout's dev/audit server is :3000 in the main checkout and
 # :3000 + a per-worktree offset in a linked worktree (test/_shared/port-offset.js),
 # so a worktree's push never boots onto, or reuses, the main checkout's server.

@@ -21,6 +21,20 @@ Draft output ends with:
 2. `git status` → uncommitted work, and note the **final `main`/`staging` SHA**.
 3. Skim the conversation for: decisions made, items deliberately deferred, blockers, and anything surprising (a bug the work exposed, a coordination constraint).
 4. **Dedup check:** if a handoff for today's date already exists, *update it* — do not create a second file. Multiple same-day sessions get an `-evening` / `-pm` suffix (see prior naming).
+5. **Lanes:** `scripts/lanes-status.sh`, plus the linked-sessions list if this session started any. It lists every worktree (merged? commits ahead? dirty? a server running in it?) and the services lane's state (staging pushed? CI on the tip? commits not yet in prod? uncommitted `oca.db`?). Then run the closing checklist below.
+
+## Closing checklist (parallel lanes)
+
+A lane is closed only when all three are true: **merged** into staging, **worktree removed**, **session archived** (root `CLAUDE.md`, "Parallel Work"). A branch that is merged but whose worktree is still on disk is not closed. Nine of them piled up by 2026-12-12, four still on the old shared test ports. For each lane this session started or merged, check:
+
+- [ ] **Merged?** `lanes-status` MERGED = yes. If not: what is left on the branch, and who merges it.
+- [ ] **DB as migrations?** The lane's DB changes are `storage/migrations/*.sql` and were applied with `scripts/db-merge.sh` when merged. A lane that committed `oca.db` has lost its binary-only edits (db-merge says so).
+- [ ] **Gate + CI:** the merge was pushed (`PREPUSH=full` once per lane merge) and CI is green on that staging SHA (`lanes-status` prints it).
+- [ ] **Worktree removed?** STATE `closable?` = merged, clean, nothing running. Before suggesting removal, confirm the lane's session is idle or archived: a lane with no commits yet looks the same. Something RUNNING (often the user's dev server) means **ask, don't remove**.
+- [ ] **Session archived?**
+- [ ] **Promoted?** If the work should reach production: `scripts/promote.sh` (it refuses unless CI is green). Otherwise record "staging only".
+
+**Never remove a worktree or archive a session from inside this skill.** List the closable ones in the handoff and ask the user. Removing a worktree deletes its untracked files.
 
 ## File to write
 
@@ -57,7 +71,10 @@ Body structure:
 - <item> — <why deferred, what it's blocked on, where the fix path is>
 
 ## State at end of session
-main = staging = `<sha>` (or note divergence + what's unpromoted)
+main = staging = `<sha>` (or note divergence + what's unpromoted) · CI on staging: green/red/running
+
+## Lanes
+- <worktree [branch]> — open (what's left) | merged, not closed (remove? archive?) | closed
 ```
 
 ## Rules that make a handoff durable

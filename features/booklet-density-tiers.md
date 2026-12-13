@@ -274,6 +274,18 @@ usable piece of what it introduces can follow it. Zero widows across Great
 Vespers, Divine Liturgy and Matins. Guarded in the e2e spec, falsified by
 restoring the old condition.
 
+That fixed one level of the chain, not two. A section head followed by a
+stich-label still tested only its own height: the head stayed with
+`>= MIN_SPLIT` behind it, then the label (also `keepWithNext`, so it runs the
+same test) found less than `MIN_SPLIT` behind itself and opened a new page.
+Linux Chromium showed it first, on the first CI run of e2e (2026-12-12):
+Great Vespers at Larger text left "APOSTICHA" alone at the foot of page 26.
+The head now counts the `keepWithNext` items chained under it (`chainH`):
+`(remaining - h - chainH) >= MIN_SPLIT`, which is exactly the label's own
+test, so the two stay or go together. The synthetic e2e test sweeps a filler
+height across the boundary so every platform hits it, and fails at ten
+heights with `chainH` removed.
+
 ## Still open
 
 - `public/dashboard.html` has its own block renderer with **no density support

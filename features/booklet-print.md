@@ -241,7 +241,11 @@ boundary (`splitAtLine()`): it finds the first word of each line from the
 text's own client rects in the probe, clones the DOM range before and after the
 first line that does not fit (speaker labels and italics survive), and measures
 both halves. The head ends its page (`data-bk-split="head"`, no bottom margin),
-the tail opens the next (`"tail"`), and a long tail splits again. No clip, no
+the tail opens the next (`"tail"`), and a long tail splits again: its middle
+piece is `"tail head"` (match it with `~=`). Until 2026-12-12 that middle piece
+was overwritten to plain `"head"`; the print was right, but the structure no
+longer said the page continued anything. Linux Chromium's metrics run Psalm 103
+in the 10-31 Great Vespers one line onto a third page, which is how it showed. No clip, no
 negative offset, no line-height arithmetic. The old clip survives as
 `clipItem()`, a fallback for a block with no text to split; none of the
 services measured use it. Great Vespers 10-31 went 26 → 27 half-pages (still 7

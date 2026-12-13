@@ -1,0 +1,59 @@
+'use strict';
+
+// Contract: jurisdiction propers (demo) swap a date's variable sections
+// whole, in place, and touch nothing else. Synthetic blocks only — the real
+// propers files live in git-ignored local-sources/ (licensed texts).
+
+const test   = require('node:test');
+const assert = require('node:assert');
+const { jurisdictionOf, loadJurisdictionPropers, applyJurisdictionPropers } =
+  require('../../server-lib/overlays/jurisdiction-propers');
+
+const base = [
+  { id: 'ent',    section: 'Entrance Hymn', text: 'Come, let us worship' },
+  { id: 'trop-0', section: 'Troparia',      text: 'base troparion A' },
+  { id: 'trop-1', section: 'Troparia',      text: 'base troparion B' },
+  { id: 'kont-0', section: 'Kontakia',      text: 'base kontakion' },
+  { id: 'pre-tris-a', section: 'Kontakia',  text: 'Let us pray to the Lord.' },
+  { id: 'pre-tris-b', section: 'Kontakia',  text: 'Lord, have mercy.' },
+  { id: 'tris',   section: 'Trisagion',     text: 'Holy God' },
+];
+
+const propers = {
+  _source: 'synthetic', jurisdiction: 'antiochian',
+  sections: {
+    Troparia: [{ id: 'j-trop', type: 'hymn', speaker: 'choir', text: 'J troparion' },
+               { id: 'j-trop-2', type: 'hymn', text: 'from elsewhere', _source: 'second doc' }],
+    Kontakia: [{ id: 'j-kont', type: 'hymn', speaker: 'choir', text: 'J kontakion' },
+               { keepPrefix: 'pre-tris-' }, { keep: 'no-such-id' }],
+    Nowhere:  [{ id: 'x', text: 'never placed' }],
+  },
+};
+
+test('sections are replaced whole, in place; others untouched', () => {
+  const { blocks, report } = applyJurisdictionPropers(base, propers);
+  assert.deepStrictEqual(blocks.map(b => b.id),
+    ['ent', 'j-trop', 'j-trop-2', 'j-kont', 'pre-tris-a', 'pre-tris-b', 'tris']);
+  assert.strictEqual(blocks[0], base[0], 'untouched sections keep the same object');
+  assert.strictEqual(blocks[1].section, 'Troparia');
+  assert.strictEqual(blocks[1].source, 'antiochian-propers');
+  assert.strictEqual(blocks[1]._source, 'synthetic');
+  assert.strictEqual(blocks[2]._source, 'second doc', "an entry's own _source wins");
+  assert.deepStrictEqual(report.skipped, ['Nowhere']);
+  assert.deepStrictEqual(report.missingKeeps, ['no-such-id']);
+  assert.strictEqual(base.length, 7, 'input array is not mutated');
+});
+
+test('translation ids resolve to their jurisdiction through extends', () => {
+  assert.strictEqual(jurisdictionOf('antiochian'), 'antiochian');
+  assert.strictEqual(jurisdictionOf('antiochian-aocana'), 'antiochian');
+  assert.strictEqual(jurisdictionOf('oca'), 'oca');
+  assert.strictEqual(jurisdictionOf('no-such-overlay'), null);
+  assert.strictEqual(jurisdictionOf(null), null);
+});
+
+test('no file, or a malformed key, loads nothing', () => {
+  assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1900-01-01'), null);
+  assert.strictEqual(loadJurisdictionPropers('../etc', 'liturgy', '2026-12-13'), null);
+  assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '../../x'), null);
+});

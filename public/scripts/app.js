@@ -780,7 +780,11 @@ function syncRunningHead() {
   let sec = '';
   for (const h of body.querySelectorAll('.svc-head')) {
     if (h.getBoundingClientRect().top > line) break;
-    sec = h.textContent.trim();
+    // The heading's own words only: its dev-mode .src-tag is hidden on the
+    // page but still part of textContent ("TROPARIAoctoechos").
+    const copy = h.cloneNode(true);
+    copy.querySelectorAll('.src-tag').forEach(t => t.remove());
+    sec = copy.textContent.trim();
   }
   put('run-sec', sec);
 }

@@ -78,3 +78,6 @@ scripts/ocr/.build/
 # Mother Raphaela Menaion corpus — third-party text, permission is for USE not
 # redistribution; regenerable via scripts/menaion-ingest/raphaela-fetch.js
 reference/raphaela/corpus/
+
+# Licensed service texts (e.g. AOCANA / HTM) — local demo only, never commit
+local-sources/

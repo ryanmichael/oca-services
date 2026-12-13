@@ -10,6 +10,8 @@ const { applyPractice }    = require('../practice');
 const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
+const { jurisdictionOf, loadJurisdictionPropers,
+        applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -386,6 +388,20 @@ function handle(req, res, ctx) {
         // defeat the match).
         tagBlocksWithOverlay(blocks, 'liturgy', translation);
 
+        // DEMO: a jurisdiction's own variables for this date (git-ignored
+        // local-sources/), swapped in whole-section. No file → no change.
+        let jurisdictionPropers = null;
+        {
+          const jur = jurisdictionOf(translation);
+          const propers = jur && jur !== 'oca'
+            ? loadJurisdictionPropers(jur, 'liturgy', date) : null;
+          if (propers) {
+            const applied = applyJurisdictionPropers(blocks, propers);
+            blocks = applied.blocks;
+            jurisdictionPropers = { jurisdiction: jur, header: propers.header || null, ...applied.report };
+          }
+        }
+
         if (pronoun === 'yy') {
           for (const block of blocks) {
             if (block.text)  block.text  = applyYouYour(block.text);
@@ -466,6 +482,7 @@ function handle(req, res, ctx) {
           // window) — which set of the parish's texts this render used.
           seasonalLayers: seasonalLayers.map(l => ({ id: l.id, from: l.from, to: l.to })),
           style,
+          ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
           blocks,
         }));
       })().catch(err => {

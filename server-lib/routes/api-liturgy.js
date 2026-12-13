@@ -417,7 +417,7 @@ function handle(req, res, ctx) {
         let commemorations  = calendarEntry.commemorations || [];
         if (commemorations.length === 0) {
           const [, mm, dd] = date.split('-').map(Number);
-          const dayList = getMenaionDayList(mm, dd);
+          const dayList = getMenaionDayList(mm, dd, { date });
           if (dayList) {
             commemorations = dayList.commemorations.map((title, i) => ({
               title,

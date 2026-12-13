@@ -390,7 +390,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // server-lib/sources/menaion-overrides.js).
   // `weekday` moves a movable commemoration stored on a fixed month-day (the
   // Sunday of the Forefathers, on 12-13) onto the Sunday it falls on.
-  const ranked       = getMenaionRanked(mo, dy, { ...opts, weekday: dow });
+  // `date`: the year's Triodion / Pentecostarion rows land on their own day
+  // (pascha_offset), not on the month-day they were scraped on.
+  const ranked       = getMenaionRanked(mo, dy, { ...opts, weekday: dow, date: dateStr });
   let menaionPrincipal = ranked?.notable
     ? pickPrincipalByOrthocalOrder(ranked.notable, orthocalData, ranked.principal)
     : null;

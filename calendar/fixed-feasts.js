@@ -49,25 +49,26 @@ function fixedFeastDate(civilDate, style = 'new') {
  *   6/24 (Nativity of Forerunner), 6/29 (Sts. Peter & Paul) — these are
  *   "great feasts" in the broad sense but use typical antiphons.
  */
+// Fixed-calendar feasts, by Menaion month-day ("M-D").
+const FIXED_GREAT_FEASTS = Object.freeze({
+  '1-1':   'circumcision',
+  '12-25': 'nativity',
+  '1-6':   'theophany',
+  '2-2':   'meeting',
+  '3-25':  'annunciation',
+  '8-6':   'transfiguration',
+  '8-15':  'dormition',
+  '9-8':   'nativityTheotokos',
+  '9-14':  'elevation',
+  '11-21': 'entryTheotokos',
+});
+
 function getGreatFeastKey(date, style = 'new') {
   const adj   = fixedFeastDate(date, style);
   const month = adj.getUTCMonth() + 1;
   const day   = adj.getUTCDate();
 
-  // Fixed-calendar feasts
-  const FIXED = {
-    '1-1':   'circumcision',
-    '12-25': 'nativity',
-    '1-6':   'theophany',
-    '2-2':   'meeting',
-    '3-25':  'annunciation',
-    '8-6':   'transfiguration',
-    '8-15':  'dormition',
-    '9-8':   'nativityTheotokos',
-    '9-14':  'elevation',
-    '11-21': 'entryTheotokos',
-  };
-  const fixedKey = FIXED[`${month}-${day}`];
+  const fixedKey = FIXED_GREAT_FEASTS[`${month}-${day}`];
   if (fixedKey) return fixedKey;
 
   // Moveable feasts. Use Math.floor — pascha is midnight UTC while ctx dates
@@ -238,6 +239,7 @@ function isVigilServed(date) {
 module.exports = {
   JULIAN_OFFSET_DAYS,
   fixedFeastDate,
+  FIXED_GREAT_FEASTS,
   getGreatFeastKey,
   VIGIL_SAINTS,
   POLYELEOS_SAINTS,

@@ -44,6 +44,7 @@
     "audit:plural-address": "node scripts/plural-address-scan.js --check audit/plural-address-baseline.json",
     "audit:glory-theotokion": "node scripts/glory-theotokion-scan.js --check audit/glory-theotokion-baseline.json",
     "audit:movable-projection": "node scripts/movable-projection-scan.js --check audit/movable-projection-baseline.json",
+    "audit:paschal-commemorations": "node scripts/paschal-commemorations-scan.js --check audit/paschal-commemorations-baseline.json",
     "audit:rank-coverage": "node scripts/rank-coverage.js --check audit/rank-coverage.json",
     "menaion:inspect": "node scripts/menaion-inspect.js",
     "audit:endpoints": "node audit/endpoint-audit.js --all --year 2026",

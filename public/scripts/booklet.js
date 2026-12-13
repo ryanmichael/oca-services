@@ -172,11 +172,15 @@
       var remaining = PAGE_H - heights[idx];
       // Keep headers, stich-labels, and verses with the following content.
       // Walk the full keepWithNext chain so verse→label→hymn stay together.
-      var lookahead = 0;
+      // `chainH` is the part of that chain that is itself keepWithNext (a
+      // stich-label under a section head): it can never be split, so it has
+      // to fit on this page too before the head may stay here.
+      var lookahead = 0, chainH = 0;
       if (item.keepWithNext) {
         for (var k = i + 1; k < allItems.length; k++) {
           lookahead += itemHeights[k] || 0;
           if (!allItems[k].keepWithNext) break;
+          chainH += itemHeights[k] || 0;
         }
       }
       if (heights[idx] + h + lookahead <= PAGE_H) {
@@ -187,8 +191,8 @@
         // Either first item on page, or there's usable space and this isn't a
         // keepWithNext header — place and split if needed
         splitItem(item.html, h, remaining, itemLineHeights[i]);
-      } else if (item.keepWithNext && h <= remaining
-                 && (remaining - h) >= MIN_SPLIT) {
+      } else if (item.keepWithNext && h + chainH <= remaining
+                 && (remaining - h - chainH) >= MIN_SPLIT) {
         // A keepWithNext header whose chain overflows, but where enough room
         // is left AFTER the header for a usable piece of what it introduces —
         // so the next iteration can split content in underneath it.
@@ -201,6 +205,16 @@
         // blank third of a page. Six such widows across Great Vespers and
         // Matins on 2026-10-31, and a heading alone at the bottom is exactly
         // what `keepWithNext` exists to prevent.
+        //
+        // `chainH` closes the same hole one level down. A section head
+        // followed by a stich-label tested only its OWN height: the head
+        // stayed with >= MIN_SPLIT behind it, then the label — also
+        // keepWithNext, so it applies this same test — found less than
+        // MIN_SPLIT behind ITSELF and opened a new page, stranding the head.
+        // First seen in Linux Chromium (CI, 2026-12-12, Larger text): page 26
+        // of Great Vespers ended on "APOSTICHA" with its label and sticheron
+        // on page 27. Counting the chain makes the head's test exactly the
+        // label's, so they stay or go together.
         pages[idx].push(item.html);
         heights[idx] += h;
       } else {
@@ -295,7 +309,14 @@
         var head = el.cloneNode(false);
         head.appendChild(r1.cloneContents());
         head.style.marginBottom = '0';           // it ends the page
-        head.setAttribute('data-bk-split', 'head');
+        // A block that runs over more than one page break is split again
+        // from its own tail, so the middle piece both continues the previous
+        // page and runs onto the next: it is `"tail head"` (match with `~=`).
+        // It used to be overwritten to plain `"head"`, so the middle page
+        // claimed no continuation at all — first seen when Linux Chromium's
+        // metrics ran Psalm 103 one line onto a third page (CI, 2026-12-12).
+        var wasTail = /(^|\s)tail(\s|$)/.test(el.getAttribute('data-bk-split') || '');
+        head.setAttribute('data-bk-split', wasTail ? 'tail head' : 'head');
         var tail = el.cloneNode(false);
         tail.appendChild(r2.cloneContents());
         tail.setAttribute('data-bk-split', 'tail');

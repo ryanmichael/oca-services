@@ -67,7 +67,9 @@ async function splits(page) {
       .sort((a, b) => a.dataset.page - b.dataset.page);
     const out = [];
     halves.forEach((h, i) => {
-      [...h.querySelectorAll('[data-bk-split="head"]')].forEach((head) => {
+      // `~=`: the middle piece of a block run over two page breaks is
+      // "tail head" — it is the tail of one cut and the head of the next.
+      [...h.querySelectorAll('[data-bk-split~="head"]')].forEach((head) => {
         const next = halves[i + 1];
         const tail = next && next.firstElementChild;
         const joined = norm(head.textContent + ' ' + (tail ? tail.textContent : ''));
@@ -75,7 +77,8 @@ async function splits(page) {
           cls: head.className,
           page: +h.dataset.page,
           headIsLast: head === h.lastElementChild,
-          tailOpensNext: !!tail && tail.getAttribute('data-bk-split') === 'tail'
+          tailOpensNext: !!tail
+                         && (tail.getAttribute('data-bk-split') || '').split(' ').includes('tail')
                          && tail.className === head.className,
           // No word lost or doubled across the cut: the two halves read as one
           // run of the plain service.
@@ -99,22 +102,21 @@ async function clips(page) {
 // "Text size"). Large and Larger raise the pew's text to 18pt and 21pt, which
 // moves every page break, so each size has to pass the same checks: a new
 // line pitch is exactly what broke the cuts when density tiers landed.
-// KNOWN FAILURES ON LINUX CHROMIUM (CI), found 2026-12-12 the first time e2e
-// ran in CI (parallel lanes Phase 3, run 48993195220). macOS Chromium passes
-// all 12. On Linux, page 1 of this Great Vespers splits Psalm 103 ("Bless the
-// Lord, O my soul…", a `prayer compact` block) and the next page does NOT open
-// with the rest of it (tailOpensNext=false), at every size; at Larger a
-// heading is also stranded. Deterministic (failed on retry too). Not yet
-// diagnosed: font rasterization/metrics differ by platform, so this may be
-// what a Windows/Linux Chrome user prints.
+
+// Platform-only failures, run as test.fail() so a fix is noticed: Playwright
+// reports "expected to fail" and CI goes red until the entry is removed.
+// Never add an entry to get CI green without a written reason beside it.
 //
-// test.fail() keeps these RUNNING: if the defect is fixed (or the platform
-// stops differing) the test passes, Playwright reports "expected to fail",
-// CI goes red, and this entry must be removed. Never add to this list to get
-// CI green without a note like this one.
-const LINUX_KNOWN_FAILS = new Set([
-  'standard:cut', 'large:cut', 'larger:cut', 'larger:stranded-heading',
-]);
+// Emptied 2026-12-12. The first CI run (48993195220) failed four tests on
+// Linux Chromium that macOS passed. Neither was a rendering artifact; Linux's
+// slightly larger text metrics reached two paginator holes macOS's did not:
+//   - Psalm 103 ran one line onto a THIRD page, and the middle piece of a
+//     block split twice was relabelled "head", dropping its "tail" (cut, all
+//     three sizes). The print was right; the structure was mislabelled.
+//   - At Larger, a section head stayed at a page foot because it counted
+//     only its own height, not the stich-label chained under it (stranded).
+// Both are now forced on every platform by the synthetic tests at the end.
+const LINUX_KNOWN_FAILS = new Set([]);
 const knownLinuxFail = (key) => process.platform === 'linux' && LINUX_KNOWN_FAILS.has(key);
 
 for (const size of ['standard', 'large', 'larger']) {
@@ -228,3 +230,69 @@ test.describe(`booklet pagination (${size})`, () => {
   });
 });
 }
+
+// The two holes above surfaced only where a platform's text metrics happened
+// to land a block or a heading on the wrong pixel. These build the situation
+// directly and run the real paginate() (window.OcaBooklet) on it, so macOS
+// exercises them too. Heights are swept rather than set to one value, so they
+// do not depend on PAGE_H or MIN_SPLIT staying what they are today.
+test.describe('booklet pagination (synthetic)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(URL_);
+    await page.waitForFunction(
+      () => document.querySelectorAll('#bk-root .bk-spread').length > 0,
+      null, { timeout: 60_000 });
+  });
+
+  test('a block run over two page breaks is labelled tail AND head in the middle', async ({ page }) => {
+    const pieces = await page.evaluate(() => {
+      const verse = 'Bless the Lord, O my soul. O Lord my God, Thou art very great. ';
+      const measure = document.createElement('div');
+      // print-appendix: start on a fresh page, so the block is cut twice.
+      measure.innerHTML = '<div class="svc-sec print-appendix"><div class="prayer compact">'
+        + verse.repeat(120) + '</div></div>';
+      const pages = window.OcaBooklet.paginate(
+        measure, document.getElementById('bk-root'), 'T', 'S', '');
+      const probe = document.createElement('div');
+      return pages.map((p) => p.map((html) => {
+        probe.innerHTML = html;
+        return probe.firstElementChild.getAttribute('data-bk-split');
+      })).filter(p => p.some(Boolean));
+    });
+    expect(pieces.length, 'the block should span at least three pages').toBeGreaterThanOrEqual(3);
+    expect(pieces[0]).toEqual(['head']);
+    pieces.slice(1, -1).forEach((p) => expect(p).toEqual(['tail head']));
+    expect(pieces[pieces.length - 1]).toEqual(['tail']);
+  });
+
+  test('a section head never strands above its stich-label', async ({ page }) => {
+    const result = await page.evaluate(() => {
+      const root = document.getElementById('bk-root');
+      const text = 'We magnify Thee in songs of praise, O incarnate Christ. '.repeat(40);
+      const fixed = 'margin:0;padding:0;border:0;box-sizing:border-box;';
+      const widows = [], kept = [], moved = [];
+      for (let f = 300; f <= 720; f += 4) {
+        const measure = document.createElement('div');
+        measure.innerHTML = '<div class="svc-sec print-appendix">'
+          + `<div class="prayer" data-t="filler" style="${fixed}height:${f}px"></div>`
+          + `<div class="svc-head" style="${fixed}height:40px">APOSTICHA</div>`
+          + `<div class="stich-label" style="${fixed}height:40px">Sticheron 1</div>`
+          + `<div class="prayer compact">${text}</div></div>`;
+        const pages = window.OcaBooklet.paginate(measure, root, 'T', 'S', '');
+        const pageOf = (re) => pages.findIndex(p => p.some(h => re.test(h)));
+        const head = pageOf(/class="svc-head"/), label = pageOf(/class="stich-label"/);
+        const filler = pageOf(/data-t="filler"/);
+        if (head !== label) widows.push(f);
+        else if (head === filler) kept.push(f);
+        else moved.push(f);
+      }
+      return { widows, kept, moved };
+    });
+    expect(result.widows, 'filler heights (px) at which the head printed alone: '
+      + result.widows.join(', ')).toEqual([]);
+    // Guard the guard: the sweep must cross the boundary, keeping head+label
+    // under the filler at some heights and moving them at others.
+    expect(result.kept.length, 'head never stayed on the filler page').toBeGreaterThan(0);
+    expect(result.moved.length, 'head never moved to a new page').toBeGreaterThan(0);
+  });
+});

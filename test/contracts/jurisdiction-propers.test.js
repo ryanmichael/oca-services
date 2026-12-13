@@ -52,6 +52,26 @@ test('translation ids resolve to their jurisdiction through extends', () => {
   assert.strictEqual(jurisdictionOf(null), null);
 });
 
+test('env bundle applies ONLY with the matching ?preview token', () => {
+  const zlib = require('zlib');
+  const file = { jurisdiction: 'antiochian', sections: { Troparia: [] } };
+  const bundle = zlib.gzipSync(JSON.stringify({ 'antiochian/liturgy/1999-01-03': file })).toString('base64');
+  const env = { JURISDICTION_PROPERS_GZ_B64: bundle, JURISDICTION_PREVIEW_TOKEN: 's3cret-token' };
+  const load = (preview, e = env) =>
+    loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-03', { preview, env: e });
+
+  assert.deepStrictEqual(load('s3cret-token'), file, 'right token → the bundled file');
+  assert.strictEqual(load(null), null, 'no token in the request → nothing');
+  assert.strictEqual(load('s3cret-tokeN'), null, 'wrong token → nothing');
+  assert.strictEqual(load('s3cret'), null, 'prefix of the token → nothing');
+  assert.strictEqual(load('s3cret-token', { JURISDICTION_PROPERS_GZ_B64: bundle }), null,
+    'no token configured → the bundle is never served');
+  assert.strictEqual(load('s3cret-token', { ...env, JURISDICTION_PROPERS_GZ_B64: 'not-gzip' }), null,
+    'an unreadable bundle → nothing, no throw');
+  assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-04',
+    { preview: 's3cret-token', env }), null, 'a date the bundle lacks → nothing');
+});
+
 test('no file, or a malformed key, loads nothing', () => {
   assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1900-01-01'), null);
   assert.strictEqual(loadJurisdictionPropers('../etc', 'liturgy', '2026-12-13'), null);

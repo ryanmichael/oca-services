@@ -114,7 +114,16 @@ async function fetchDays(from, to) {
 
 /** Builds the &translation= suffix when an overlay is selected. */
 function translationParam() {
-  return activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : '';
+  return (activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : '')
+    + previewParam();
+}
+
+/** A hidden-preview link (`?preview=<token>`) rides along on every API call
+ *  of this page load; the server ignores it unless the token matches
+ *  (server-lib/overlays/jurisdiction-propers.js). */
+function previewParam() {
+  const p = INITIAL_PARAMS.get('preview');
+  return p ? `&preview=${encodeURIComponent(p)}` : '';
 }
 
 /** Builds the &style= suffix when the user has explicitly overridden style.
@@ -487,8 +496,13 @@ function syncUrlParish() {
 }
 
 function setUrlState(date, svcType, replace = false) {
-  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}`
-              : (date ? `?date=${date}${parishSuffix()}` : location.pathname);
+  // A hidden-preview link keeps its token AND its translation pin across
+  // reloads (a `?translation=` pin is not saved to localStorage).
+  const preview = previewParam()
+    ? `${activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : ''}${previewParam()}`
+    : '';
+  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}${preview}`
+              : (date ? `?date=${date}${parishSuffix()}${preview}` : location.pathname);
   const state = { date, svcType: svcType || null };
   if (replace) history.replaceState(state, '', url);
   else         history.pushState(state, '', url);

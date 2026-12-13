@@ -389,12 +389,13 @@ function handle(req, res, ctx) {
         tagBlocksWithOverlay(blocks, 'liturgy', translation);
 
         // DEMO: a jurisdiction's own variables for this date (git-ignored
-        // local-sources/), swapped in whole-section. No file → no change.
+        // local-sources/, or the env bundle behind ?preview=<token>),
+        // swapped in whole-section. Nothing found → no change.
         let jurisdictionPropers = null;
         {
           const jur = jurisdictionOf(translation);
           const propers = jur && jur !== 'oca'
-            ? loadJurisdictionPropers(jur, 'liturgy', date) : null;
+            ? loadJurisdictionPropers(jur, 'liturgy', date, { preview: q.preview }) : null;
           if (propers) {
             const applied = applyJurisdictionPropers(blocks, propers);
             blocks = applied.blocks;

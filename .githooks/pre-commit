@@ -1,0 +1,42 @@
+#!/bin/sh
+# Code lanes do not commit storage/oca.db.  (parallel lanes Phase 5, 2026-12-12)
+#
+# In a linked git worktree (a code lane), refuse a commit that stages an
+# oca.db different from the staging branch's. git cannot merge the binary: two
+# lanes that each commit it produce a conflict where one side's changes are
+# silently lost. DB changes travel as storage/migrations/*.sql instead; the
+# services lane (main checkout) applies them to staging's DB with
+# scripts/db-merge.sh.
+#
+# Allowed: staging's own oca.db (what merging staging into the lane brings).
+# The main checkout is not checked: it is the services lane, the one place
+# oca.db is committed.
+#
+# Override (you are sure — e.g. the lane IS doing services work):
+#   ALLOW_DB_COMMIT=1 git commit ...
+
+DB=storage/oca.db
+git diff --cached --quiet -- "$DB" && exit 0          # oca.db not staged
+
+GIT_DIR=$(git rev-parse --git-dir)
+COMMON_DIR=$(git rev-parse --git-common-dir)
+[ "$(cd "$GIT_DIR" && pwd -P)" = "$(cd "$COMMON_DIR" && pwd -P)" ] && exit 0   # main checkout
+
+[ "$ALLOW_DB_COMMIT" = "1" ] && { echo "pre-commit: ALLOW_DB_COMMIT=1 — committing ${DB} from a worktree."; exit 0; }
+
+STAGED=$(git rev-parse ":$DB" 2>/dev/null || echo none)
+STAGING_BLOB=$(git rev-parse "staging:$DB" 2>/dev/null || echo none)
+[ "$STAGED" = "$STAGING_BLOB" ] && exit 0               # identical to staging's
+
+cat >&2 <<EOF
+pre-commit: REFUSED — this worktree is a code lane, and ${DB} differs from staging's.
+
+  Code lanes never commit the binary DB. Put the change in a migration:
+    storage/migrations/$(date +%Y-%m-%d)-<slug>.sql      (see storage/migrations/README.md)
+    scripts/db-merge.sh        # applies it to this worktree's DB, leaves it unstaged
+  then unstage the DB:
+    git restore --staged ${DB}
+
+  Override only if you are sure:  ALLOW_DB_COMMIT=1 git commit ...
+EOF
+exit 1

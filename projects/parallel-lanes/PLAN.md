@@ -86,12 +86,12 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [x] Checkpoint the WAL before committing the DB.
 
 ### Phase 5 — DB changes travel as `.sql`
-- [ ] Rule: every DB change is a new `storage/migrations/YYYY-MM-DD-<slug>.sql`, applied with `npm run migrate`. No more direct `sqlite3` writes for committed fixes.
-- [ ] `scripts/db-merge.sh`: on an `oca.db` merge conflict, take staging's DB (`--ours` while on staging), run `npm run migrate`, checkpoint, `git add`. Document it in the lane rules.
-- [ ] pre-push warning when `storage/oca.db` changed in the pushed range but no file under `storage/migrations/` did.
-- [ ] Check the corrections_log stamp step (`af99c5e`: the stamp dirties the DB): make it a migration too, or keep it as the one services-lane-only exception.
-- [ ] Check the Tyler Raphaela rebuild (`raphaela-parish-build.js`) still runs after a stichera migration.
-- [ ] **Verify:** a worktree branch adds one harmless `.sql`; merging it into staging needs no binary conflict, and the change is present after `migrate`.
+- [x] Rule: every DB change is a new `storage/migrations/YYYY-MM-DD-<slug>.sql`, applied with `npm run migrate`. No more direct `sqlite3` writes for committed fixes.
+- [x] `scripts/db-merge.sh`: on an `oca.db` merge conflict, take staging's DB (`--ours` while on staging), run `npm run migrate`, checkpoint, `git add`. Document it in the lane rules.
+- [x] pre-push warning when `storage/oca.db` changed in the pushed range but no file under `storage/migrations/` did.
+- [x] Check the corrections_log stamp step (`af99c5e`: the stamp dirties the DB): make it a migration too, or keep it as the one services-lane-only exception.
+- [x] Check the Tyler Raphaela rebuild (`raphaela-parish-build.js`) still runs after a stichera migration.
+- [x] **Verify:** a worktree branch adds one harmless `.sql`; merging it into staging needs no binary conflict, and the change is present after `migrate`.
 
 ### Phase 6 — Session open/close glue
 - [ ] `session-handoff` skill: add a closing checklist (merged? worktree removed? session archived?).

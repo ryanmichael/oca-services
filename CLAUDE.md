@@ -94,19 +94,26 @@ folder share `storage/oca.db`, :3000 and the test ports; git cannot merge the
 binary DB. So work runs in lanes (plan: `projects/parallel-lanes/PLAN.md`):
 
 - **Services lane — one session, main checkout, `staging`.** The ONLY session
-  that writes or commits `storage/oca.db`. Owns the coming weekend's services
+  that commits `storage/oca.db`. Owns the coming weekend's services
   (choir-week → packet review → corrections) and integrating other lanes.
-- **Code lanes — at most 2–3, each in its own worktree.** Code only: no DB
-  writes. A code fix that needs a DB change hands that change to the services
-  lane (until DB changes travel as migration files — Phase 5 of the plan).
+  Its DB fixes are migrations too; direct writes (corrections_log stamps,
+  parish-admin picks) stay allowed here, and pre-push warns on other tables.
+- **Code lanes — at most 2–3, each in its own worktree.** A DB change is a
+  `storage/migrations/YYYY-MM-DD-<slug>.sql` file (rules:
+  `storage/migrations/README.md`), applied locally with `scripts/db-merge.sh`.
+  Commit the `.sql`, **never `oca.db`** — the pre-commit hook refuses it.
+  To take staging's latest: `scripts/db-merge.sh --reset && git merge staging
+  && scripts/db-merge.sh`.
 - **Read-only lanes** (research, attribution, packet reading) may share the
   main checkout. They take NO measurements (scorecard, provenance, packet-diff,
   sweeps) while another lane is running tests or a server.
 - **Before a push or a measurement:** no other session in this checkout is
   working, and `pgrep -fl "node .*server.js|--test"` is empty.
-- **Closing a lane:** commit on its branch → the services lane merges into
-  `staging`, runs the full gate once (`PREPUSH=full git push`) → remove the
-  worktree, archive the session. A merged branch with its worktree still on
+- **Closing a lane:** commit on its branch → the services lane merges it
+  (`git merge --no-ff --no-commit <branch> && scripts/db-merge.sh && git commit`;
+  db-merge applies its migrations, rebuilds the Raphaela layer if stichera
+  changed, stages oca.db) → full gate once (`PREPUSH=full git push`) → remove
+  the worktree, archive the session. A merged branch with its worktree still on
   disk is not closed.
 - **The gate:** a plain `git push` runs the FAST pre-push (~5 s: smoke, drift
   guards, offline audit). CI runs everything else on the staging push

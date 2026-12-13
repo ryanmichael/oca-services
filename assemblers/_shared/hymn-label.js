@@ -96,4 +96,141 @@ function preferRowLabel(rowLabel, slotLabel) {
   return rowLabel;
 }
 
-module.exports = { labelSubject, preferRowLabel, contentWords };
+/**
+ * Is this slot title a feast window — "Afterfeast of …", "Forefeast of …",
+ * "Prefeast of …", "Leavetaking of …"?
+ *
+ * Such a title owns only the FEAST's hymns, but the commemoration row behind it
+ * hosts the day's co-celebrated saint's hymns too: that is how the Menaion day
+ * file is laid out, so the stichera arrive on the afterfeast row with the
+ * saint's descriptor ("the holy martyrs", "the apostle Thaddeus"). The title is
+ * therefore never the true owner of a saint-labelled row, so the per-row rule
+ * may decide even when every hymn in the slot is that one saint's and the slot
+ * is not "mixed". On 2026-01-12 eve the three stichera of Martyrs Hermylus and
+ * Stratonicus and the Holy Fathers' Glory all printed as "Afterfeast of the
+ * Theophany"; on 2026-08-20 eve Thaddeus' three did the same.
+ *
+ * Feast-labelled rows are unaffected: "the feast", "(for the Theophany)" and
+ * "(for the Dormition)" share a word with the title, so preferRowLabel keeps it.
+ * An ordinary saint's slot is NOT widened, because there a bare descriptor
+ * usually describes that same saint less well (features/hymn-label-choice.md).
+ */
+function isFeastWindowTitle(label) {
+  return /^\s*(?:after|fore|pre)-?feast\b|^\s*leave-?taking\b/i.test(String(label || ''));
+}
+
+/** True when a label names its subject explicitly: "(for X)" / "from X". */
+function namesSubjectExplicitly(label) {
+  return !!label && /(?:^|\()\s*(?:for|from)\s+/i.test(label);
+}
+
+/**
+ * The label to print for one hymn in a feast-window slot that is not mixed.
+ *
+ * - A row whose subject is the feast ("the feast", "(for the Feast, by John
+ *   the Monk)") keeps the slot's title. preferRowLabel cannot see that under
+ *   "Leavetaking of …", which shares no word with "feast", and printed the raw
+ *   composer attribution on five Leavetakings.
+ * - `explicitOnly` (the Glory): only an explicit "(for X)" / "from X" label
+ *   may win. Measured over 2026–2027, the Glory row on a feast-window day is
+ *   usually the FEAST's doxastikon carrying the co-saint's bare descriptor by
+ *   scrape bleed — 01-08 "The hosts of the angels today…" labelled "the holy
+ *   martyr", 09-16 "Exalted today, the Tree of life" labelled "the holy
+ *   martyrs" — while every true saint's Glory in that sweep used the explicit
+ *   form ("(for St. Gregory)", "(for the Forerunner)", "(for St. Catherine)").
+ *   Same narrowing as the Aposticha "Now and ever" (aposticha.js).
+ */
+function preferRowLabelInFeastWindow(rowLabel, slotLabel, { explicitOnly = false } = {}) {
+  const subject = labelSubject(rowLabel);
+  if (!subject || /\bfeast\b/i.test(subject)) return slotLabel || rowLabel;
+  if (explicitOnly && !namesSubjectExplicitly(rowLabel)) return slotLabel || rowLabel;
+  return preferRowLabel(rowLabel, slotLabel);
+}
+
+/**
+ * The printed form of a hymn row's OWN label: the subject it names, and nothing
+ * else. Applied only where a row label wins over its slot's title (callers use
+ * `printedLabel` below); a slot title is never reformatted, and which label wins
+ * is decided before this runs and is not changed by it.
+ *
+ * The stored labels are the St Sergius scrape's header line, kept verbatim, so
+ * they carry everything that line carried besides the subject:
+ *
+ *   (for St. Gregory)(O venerable father)      a melody incipit (the podoben)
+ *   Idiomela(for the Founding)                 a genre word, sometimes glued
+ *   (for St. Nicetas, by Theophanes)           a composer
+ *   (from the Menaion, for St. Eudocimus)      a book
+ *   (for the Martyrs, in the Tone of the week) a rubric
+ *
+ * All of those print as "For <subject>": "For St. Gregory", "For the Founding",
+ * "For St. Nicetas", "For St. Eudocimus", "For the Martyrs". The composer is
+ * dropped for every row, not kept where present: only some rows carry one
+ * (123 of the 708 explicit "for X" labels), so keeping it would make attribution
+ * look arbitrary from one hymn to the next, and the label's job is the one the
+ * choice rule above decides on — WHOSE hymn this is. The tone and melody print
+ * elsewhere (the block's `tone`) or not at all.
+ *
+ * Precedence of the subject: "for X" / "to X" first, then "from X" — "(from the
+ * Menaion, for St. Eudocimus)" names the saint, not the book. With only a book
+ * ("(from the Lenten Triodion, by Joseph)") the book is the subject:
+ * "From the Lenten Triodion".
+ *
+ * Returned UNCHANGED:
+ * - a label with no parenthesis, genre word or attribution — the bare
+ *   descriptors ("the holy martyr Agathonicus", "the venerable one") and plain
+ *   names ("St. Hilarion") already read as they should;
+ * - a label that names no subject at all — a bare melody incipit ("(With what
+ *   crowns)") or only a composer ("(by Byzantius)"). Stripping it would print a
+ *   melody as if it were a title, or nothing. Such a label should not have won
+ *   in the first place, and that is a choice-rule question, not a formatting one.
+ */
+const GENRE_PREFIX = /^\s*(?:idiomel(?:a|on)|automelon|prosomi(?:a|on))\b\s*/i;
+const GENRE_SUFFIX = /\s*\b(?:idiomel(?:a|on)|automelon|prosomi(?:a|on))\s*$/i;
+
+function formatRowLabel(label) {
+  if (label == null) return label;
+  const raw = String(label);
+  const trimmed = raw.trim();
+  const hasResidue = /[()]/.test(trimmed) || GENRE_PREFIX.test(trimmed) || /,\s*by\s|^\s*by\s/i.test(trimmed);
+  if (!hasResidue) return raw;
+
+  // Split into segments: each parenthetical, and each comma part inside one.
+  // An unclosed "(" (one truncated label) is read to the end of the string.
+  const body = trimmed.replace(GENRE_PREFIX, '').replace(GENRE_SUFFIX, '');
+  const groups = [];
+  const re = /\(([^)]*)\)?|([^()]+)/g;
+  let m;
+  while ((m = re.exec(body))) {
+    const g = (m[1] ?? m[2] ?? '').trim();
+    if (g) groups.push(g);
+  }
+  const parts = groups.flatMap(g => g.split(/\s*[,;]\s*/)).map(x => x.trim()).filter(Boolean);
+
+  const pick = (rx) => {
+    for (const p of parts) {
+      const mm = rx.exec(p);
+      if (mm && mm[2].trim()) return { prep: mm[1], subject: mm[2].trim() };
+    }
+    return null;
+  };
+  const hit = pick(/^(for|to)\s+(.+)$/i) || pick(/^(from)\s+(.+)$/i);
+  if (!hit) return raw;
+  const prep = hit.prep[0].toUpperCase() + hit.prep.slice(1).toLowerCase();
+  return `${prep} ${hit.subject.replace(/\s+/g, ' ')}`;
+}
+
+/**
+ * The label to PRINT for a hymn, given the choice already made. Formats the
+ * row's own label when it won; returns the slot's title — or anything else the
+ * choice returned — untouched.
+ */
+function printedLabel(chosen, rowLabel, slotLabel) {
+  if (chosen == null || chosen !== rowLabel || rowLabel === slotLabel) return chosen;
+  return formatRowLabel(rowLabel);
+}
+
+module.exports = {
+  labelSubject, preferRowLabel, contentWords,
+  isFeastWindowTitle, namesSubjectExplicitly, preferRowLabelInFeastWindow,
+  formatRowLabel, printedLabel,
+};

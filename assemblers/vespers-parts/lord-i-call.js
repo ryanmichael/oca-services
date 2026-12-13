@@ -1,6 +1,6 @@
 'use strict';
 
-const { labelSubject, preferRowLabel } = require('../_shared/hymn-label');
+const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow, printedLabel } = require('../_shared/hymn-label');
 const makeBlock          = require('../_shared/make-block');
 const { resolveSource }  = require('../_shared/resolve');
 
@@ -130,8 +130,16 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
         `lic-hymn-v${verse.number}`, section, 'hymn', 'choir', hymn.text,
         // Mixed slot (see mixedSlots above) → the sticheron's own label; every
         // other slot renders exactly as before.
+        // A feast-window slot (isFeastWindowTitle) gets a per-row rule too:
+        // its title owns only the feast's hymns, never the co-celebrated
+        // saint's that share its row.
         { tone: hymn.tone ?? slot.tone, source: slot.source,
-          label: mixedSlots.has(slot) ? preferRowLabel(hymn.label, slot.label) : slot.label,
+          // printedLabel: when the row's own label wins it prints as its
+          // subject only ("(for St. Gregory)(O venerable father)" → "For St.
+          // Gregory"); a slot title is passed through untouched.
+          label: mixedSlots.has(slot) ? printedLabel(preferRowLabel(hymn.label, slot.label), hymn.label, slot.label)
+            : isFeastWindowTitle(slot.label) ? printedLabel(preferRowLabelInFeastWindow(hymn.label, slot.label), hymn.label, slot.label)
+            : slot.label,
           provenance: slot.provenance || hymn.provenance }
       ));
     }
@@ -167,8 +175,13 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
         // "Hieromartyr Hierotheus, Bishop of Athens" — same subject, and the
         // raw override printed the descriptor. preferRowLabel also handles the
         // 129 rows labelled bare "Glory", which name nothing.
-        label: mixedSlots.size > 0
-          ? preferRowLabel(glorySource.label, glorySpec.label)
+        // Feast window: an explicit "(for X)" label may name the Glory's
+        // saint (2026-01-12's is the Holy Fathers', which printed as
+        // "Afterfeast of the Theophany"); a bare descriptor may not, because
+        // on these days it is usually bleed on the feast's own doxastikon.
+        label: mixedSlots.size > 0 ? printedLabel(preferRowLabel(glorySource.label, glorySpec.label), glorySource.label, glorySpec.label)
+          : isFeastWindowTitle(glorySpec.label)
+            ? printedLabel(preferRowLabelInFeastWindow(glorySource.label, glorySpec.label, { explicitOnly: true }), glorySource.label, glorySpec.label)
           : glorySpec.label,
         provenance: glorySpec.provenance || glorySource.provenance }
     ));

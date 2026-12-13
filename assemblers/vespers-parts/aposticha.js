@@ -1,6 +1,6 @@
 'use strict';
 
-const { labelSubject, preferRowLabel } = require('../_shared/hymn-label');
+const { labelSubject, preferRowLabel, printedLabel } = require('../_shared/hymn-label');
 const makeBlock                    = require('../_shared/make-block');
 const { resolveSource, deepGet }   = require('../_shared/resolve');
 
@@ -16,8 +16,11 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
   // bare-descriptor family never won and 2026-08-30's aposticha Glory — row
   // 9041, "the holy forerunner" — printed as "Saint Alexander, Patriarch of
   // Constantinople". Same rule as lord-i-call.js, now literally the same code.
+  // Both rules hand their choice to printedLabel, which prints a winning row
+  // label as its subject only and leaves the slot's title untouched
+  // (features/hymn-label-choice.md, "Printed form").
   const preferOwn = (own, slot) =>
-    (labelSubject(own) ? preferRowLabel(own, slot) : (slot || own));
+    printedLabel(labelSubject(own) ? preferRowLabel(own, slot) : (slot || own), own, slot);
 
   // The "Now and ever" slot keeps the NARROW rule: only an explicit "(for X)" /
   // "from X" label may override it. Its heading is structural — what is sung
@@ -29,7 +32,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
   // Dormition's sticheron there: "(for the Dormition, by the Emperor Leo the
   // Wise)".
   const namesCommemoration = (label) => !!label && /(?:^|\()\s*(?:for|from)\s+/i.test(label);
-  const preferOwnAtNow = (own, slot) => (namesCommemoration(own) ? own : (slot || own));
+  const preferOwnAtNow = (own, slot) => printedLabel(namesCommemoration(own) ? own : (slot || own), own, slot);
 
   const section = 'Aposticha';
   const blocks = [];

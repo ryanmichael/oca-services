@@ -16,7 +16,10 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const { labelSubject, preferRowLabel } = require('../../assemblers/_shared/hymn-label');
+const {
+  labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow,
+  formatRowLabel, printedLabel,
+} = require('../../assemblers/_shared/hymn-label');
 
 const { offsetPort } = require('../_shared/port-offset.js');
 const PORT = offsetPort(3102); // distinct: sunday-kontakia 3096, vigil-rank 3100, beatitudes-feast-blend 3101
@@ -248,5 +251,224 @@ describe('Feature contract: hymn label choice (row label vs slot label)', () => 
     const glory = lic.slice(gi + 1).find(b => b.type === 'hymn');
     assert.ok(glory, 'precondition: a Glory hymn renders');
     assert.match(glory.label || '', /Hierotheus/, `expected the principal's title, got "${glory.label}"`);
+  });
+
+  // ── Feast-window slots (2026-12-13) ───────────────────────────────────────
+  // On an Afterfeast / Forefeast / Leavetaking day the Menaion row is the
+  // feast's commemoration and hosts the co-celebrated saint's hymns too. The
+  // slot is single-subject, so INV-1's "mixed" rule never fired and the feast's
+  // title printed over the saint's stichera and Glory. Anchored on hymn TEXT.
+
+  /** Lord-I-Call hymns of a date, and the Glory hymn (first hymn after it). */
+  async function licOf(date) {
+    const r = await get(`/api/service?date=${date}`);
+    const lic = (r.json.blocks || []).filter(b => b.section === 'Lord, I Have Cried');
+    const gi = lic.findIndex(b => b.type === 'doxology' && /^Glory to the Father/.test(b.text || ''));
+    return {
+      stichera: lic.slice(0, gi === -1 ? lic.length : gi).filter(b => b.type === 'hymn'),
+      glory: gi === -1 ? null : lic.slice(gi + 1).find(b => b.type === 'hymn'),
+    };
+  }
+
+  it('INV-11: a feast-window slot names the saint on his own stichera', async () => {
+    // 2026-01-12 eve (liturgical 1-13): Martyrs Hermylus and Stratonicus.
+    const jan = await licOf('2026-01-12');
+    const hermylus = jan.stichera.filter(b => /Hermylus/.test(b.text || ''));
+    assert.ok(hermylus.length >= 2, 'precondition: the Hermylus stichera render');
+    for (const b of hermylus) {
+      assert.match(b.label || '', /Hermylus/, `expected Hermylus, got "${b.label}"`);
+    }
+    // 2026-08-20 eve (liturgical 8-21): the Apostle Thaddeus.
+    const aug = await licOf('2026-08-20');
+    const thaddeus = aug.stichera.filter(b => /Thaddeus/.test(b.text || ''));
+    assert.equal(thaddeus.length, 3, 'precondition: the three Thaddeus stichera render');
+    for (const b of thaddeus) {
+      assert.match(b.label || '', /Thaddeus/, `expected Thaddeus, got "${b.label}"`);
+      assert.doesNotMatch(b.label || '', /Afterfeast/);
+    }
+  });
+
+  it('INV-12: a feast-window Glory with an explicit "(for X)" label names its saint', async () => {
+    const { glory } = await licOf('2026-01-12');
+    assert.ok(glory, 'precondition: a Glory hymn renders');
+    assert.match(glory.text || '', /^Thou didst study the law of the Lord/,
+      'precondition: the Glory is the Holy Fathers\' doxastikon');
+    assert.match(glory.label || '', /Sinai and Raithu/, `got "${glory.label}"`);
+  });
+
+  it('INV-13: a feast-window Glory prints whose hymn it is — the feast\'s title or the saint', async () => {
+    // These Glory rows carried the day's saint's bare descriptor by scrape
+    // bleed until migration 2026-12-13-feast-window-glory-labels.sql. The
+    // renderer must not let a bare descriptor win here (INV-15 holds that
+    // rule as a unit case); the stored labels are now guarded by
+    // hymn-label-hygiene.test.js. Anchored on TEXT.
+    //
+    // 2026-01-08 was first listed here as a FEAST doxastikon. Its text
+    // commemorates "the martyr Polyeuctus": it is the saint's Glory, and now
+    // names him.
+    for (const [date, incipit, label] of [
+      ['2026-09-16', /^Exalted today, the Tree of life/, /^Afterfeast of the Elevation of the Cross/],
+      ['2026-12-29', /Glory to God in the highest/, /^Afterfeast of the Nativity of our Lord/],
+      ['2026-01-08', /^The hosts of the angels today/, /Polyeuctus/],
+      ['2026-08-11', /^We honou?r (thee|you), Maximus/, /Maximus/],
+    ]) {
+      const { glory } = await licOf(date);
+      assert.ok(glory && incipit.test(glory.text || ''), `precondition: ${date} Glory is the expected hymn`);
+      assert.match(glory.label || '', label, `${date}: got "${glory.label}"`);
+    }
+  });
+
+  it('INV-14: a Leavetaking keeps its title over "(for the Feast…)" rows', async () => {
+    // "Leavetaking" shares no word with "feast", so preferRowLabel alone would
+    // print "(for the Feast, by John the Monk)" on every one of these.
+    const { stichera, glory } = await licOf('2026-01-13');
+    const menaion = [...stichera, glory].filter(b => b && b.source === 'menaion');
+    assert.ok(menaion.length >= 3, 'precondition: the Leavetaking stichera render');
+    for (const b of menaion) {
+      assert.match(b.label || '', /^Leavetaking of the Theophany/, `got "${b.label}"`);
+    }
+  });
+
+  it('INV-15: the feast-window helpers', () => {
+    assert.ok(isFeastWindowTitle('Afterfeast of the Dormition of the Mother of God'));
+    assert.ok(isFeastWindowTitle('Forefeast of the Theophany of our Lord'));
+    assert.ok(isFeastWindowTitle('Leavetaking of the Transfiguration of our Lord'));
+    assert.ok(!isFeastWindowTitle('Martyr Mamas of Caesarea in Cappadocia'));
+    assert.ok(!isFeastWindowTitle('The Dormition of the Mother of God'));
+
+    const AF = 'Afterfeast of the Theophany of our Lord and Savior Jesus Christ';
+    const LT = 'Leavetaking of the Theophany of our Lord and Savior Jesus Christ';
+    // A saint's descriptor wins on a numbered sticheron…
+    assert.equal(preferRowLabelInFeastWindow('the venerable George', AF), 'the venerable George');
+    // …but not at the Glory, where only the explicit form may.
+    assert.equal(preferRowLabelInFeastWindow('the holy martyr', AF, { explicitOnly: true }), AF);
+    assert.equal(preferRowLabelInFeastWindow('(for St. Gregory)', AF, { explicitOnly: true }), '(for St. Gregory)');
+    // The feast's own rows keep the title, under any feast-window prefix.
+    assert.equal(preferRowLabelInFeastWindow('(for the Feast, by John the Monk)', LT), LT);
+    assert.equal(preferRowLabelInFeastWindow('the feast', LT), LT);
+    // No label, or a label naming no subject, keeps the title.
+    assert.equal(preferRowLabelInFeastWindow(null, AF), AF);
+    assert.equal(preferRowLabelInFeastWindow('Glory', AF), AF);
+  });
+
+  // ── Printed form of a winning row label (2026-12-13) ──────────────────────
+  // The rule above decides WHICH label prints; these decide how a row's own
+  // label looks when it wins. The stored label is the scrape's header line
+  // verbatim, melody incipit, genre word and composer included.
+
+  it('INV-16: formatRowLabel prints the subject only, and leaves non-residue labels alone', () => {
+    const cases = [
+      // the five forms that printed raw in 2026–2027
+      ['(for St. Gregory)(O venerable father)', 'For St. Gregory'],
+      ['Idiomela(for the Founding)', 'For the Founding'],
+      ['Idiomela (for the Feast, by Cosmas the Monk)', 'For the Feast'],
+      ['(for St. Nicetas, by Theophanes)', 'For St. Nicetas'],
+      ['(from the Menaion, for St. Eudocimus)', 'For St. Eudocimus'],
+      ['(for the Apostles)(Thou hast given a sign)', 'For the Apostles'],
+      // spacing, genre word after, rubric tail, unparenthesised, "to"
+      ['(for the Forefeast) (On the third day)', 'For the Forefeast'],
+      ['(for the Feast, by Patriarch Germanus) Idiomela', 'For the Feast'],
+      ['(for the Martyrs, in the Tone of the week)', 'For the Martyrs'],
+      ['For St. Eustathius (by Ephraim of Kayres)', 'For St. Eustathius'],
+      ['from the Triodion, by Joseph', 'From the Triodion'],
+      ['(to the Apostles, by Joseph) (When Thou didst appear)', 'To the Apostles'],
+      // a book alone is the subject; a book plus a subject names the subject
+      ['(from the Lenten Triodion) (The Paradise in Eden)', 'From the Lenten Triodion'],
+      ['(from the Pentecostarion, for the Samaritan Woman)', 'For the Samaritan Woman'],
+      ['(from the Octoechos; Prosomia of the Cross)', 'From the Octoechos'],
+      // the one truncated label has no closing parenthesis
+      ['(from the 2nd Canon of Pentecost, by John of', 'From the 2nd Canon of Pentecost'],
+    ];
+    for (const [raw, want] of cases) assert.equal(formatRowLabel(raw), want, raw);
+
+    // Unchanged: bare descriptors and plain names already read right…
+    for (const keep of ['the holy martyr Agathonicus', 'the venerable one', 'the holy martyrs',
+      'St. Hilarion', 'Saint George', 'Theotokion', 'Glory']) {
+      assert.equal(formatRowLabel(keep), keep, keep);
+    }
+    // …and a label that names no subject is not dressed up as a title.
+    for (const keep of ['(With what crowns)', '(by Byzantius)', 'Automelon', '(St. Gregory)']) {
+      assert.equal(formatRowLabel(keep), keep, keep);
+    }
+    assert.equal(formatRowLabel(null), null);
+    assert.equal(formatRowLabel(undefined), undefined);
+  });
+
+  it('INV-17: printedLabel formats a winning row label and never a slot title', () => {
+    const SLOT = 'Great Martyr Marina (Margaret) of Antioch';
+    const ROW = '(for St. Gregory)(O venerable father)';
+    assert.equal(printedLabel(ROW, ROW, SLOT), 'For St. Gregory', 'the row won');
+    assert.equal(printedLabel(SLOT, ROW, SLOT), SLOT, 'the slot won: verbatim, parentheses and all');
+    assert.equal(printedLabel(ROW, ROW, ROW), ROW, 'a slot titled with the raw string is still a slot title');
+    assert.equal(printedLabel(ROW, ROW, null), 'For St. Gregory', 'no slot title: the row label printed');
+    assert.equal(printedLabel(null, null, null), null);
+  });
+
+  /** Lord I Call + Aposticha hymn blocks of one rendered eve. */
+  async function vespersHymns(date, query = '') {
+    const r = await get(`/api/service?date=${date}${query}`);
+    return (r.json.blocks || []).filter(b => b.type === 'hymn' && /Lord, I|Aposticha/.test(b.section || ''));
+  }
+
+  it('INV-18: 2026-01-09 eve — St Gregory of Nyssa\'s stichera and Glories print "For St. Gregory"', async () => {
+    // Stored: "(for St. Gregory)(O venerable father)" ×3 and "(for St. Gregory)"
+    // ×2. Anchored on TEXT: the three "O righteous father … Gregory" stichera,
+    // the LIC Glory "O Gregory of Nyssa" and the Aposticha Glory
+    // "O God-revealing Gregory" (Tyler sings the Raphaela text, without the "O").
+    for (const q of ['', `&translation=${TYLER}&parish=${TYLER}`]) {
+      const hs = await vespersHymns('2026-01-09', q);
+      const greg = hs.filter(b => /^(?:O )?[Rr]ighteous [Ff]ather,[^:]*Gregory|^(?:O )?Gregory of Nyssa|^(?:O )?God-revealing Gregory/.test(b.text || ''));
+      assert.equal(greg.length, 5, `precondition${q && ' (Tyler)'}: Gregory's 3 stichera + 2 Glories render`);
+      for (const b of greg) assert.equal(b.label, 'For St. Gregory', `${b.id}${q && ' (Tyler)'}: "${b.label}"`);
+      // The Octoechos rows around them keep their slot title.
+      const oct = hs.filter(b => b.source === 'octoechos' && /^Putting on the shield of faith/.test(b.text || ''));
+      assert.ok(oct.length === 1 && oct[0].label === 'Octoechos', 'Octoechos slot title unchanged');
+    }
+  });
+
+  it('INV-19: 2027-09-12 eve — the Founding\'s idiomela and both Glories print "For the Founding"', async () => {
+    // Stored: "Idiomela(for the Founding)" ×3, "(for the Founding, by John the
+    // Monk)" at the LIC Glory, "(for the Founding, by Anatolius)" at the
+    // Aposticha Glory — genre word and composer both go.
+    const hs = await vespersHymns('2027-09-12');
+    const founding = hs.filter(b => /^Dedication is to be honored|^Be dedicated anew|^O Christ, the pre-eternal Word, Thou hast set up Thy Church|^Celebrating the memory of the dedication|^We glorify Thee, O Lord, as we celebrate the dedication/.test(b.text || ''));
+    assert.equal(founding.length, 5, 'precondition: 3 idiomela + 2 Glories of the Founding render');
+    for (const b of founding) assert.equal(b.label, 'For the Founding', `${b.id}: "${b.label}"`);
+    // The Aposticha "Now and ever" names the Forefeast through the narrow rule.
+    const now = hs.find(b => /^The Cross of the Giver of life, a divine treasure/.test(b.text || ''));
+    assert.ok(now, 'precondition: the Forefeast sticheron at "Now and ever"');
+    assert.equal(now.label, 'For the Forefeast');
+  });
+
+  it('INV-20: a slot title is never reformatted, even one the formatter would rewrite', async () => {
+    // 2026-09-14 eve: the Nicetas Glory "(for St. Nicetas, by Theophanes)" is a
+    // ROW label that wins, and loses its composer.
+    const sep = await vespersHymns('2026-09-14');
+    const nicetas = sep.find(b => /^O light-giver of the martyrs, Nicetas/.test(b.text || ''));
+    assert.ok(nicetas, 'precondition: Nicetas\' LIC Glory renders');
+    assert.equal(nicetas.label, 'For St. Nicetas');
+
+    // 2026-03-06 eve: the Octoechos martyrika's SLOT title is
+    // "For the Martyrs (in the Tone of the week)". formatRowLabel would make it
+    // "For the Martyrs" — so this fails if the formatter is applied to the
+    // plain slot-title branch (falsified 2026-12-13); a title without
+    // "for"/"from" could not show that. A slot title that wins THROUGH
+    // printedLabel is guarded by INV-17: over 2026–2027 the only rendered one
+    // the formatter would change is Tyler's 9-30 "(for St. Romanus)", a raw
+    // row label copied upstream into the slot, which is not worth pinning.
+    const SLOT = 'For the Martyrs (in the Tone of the week)';
+    assert.notEqual(formatRowLabel(SLOT), SLOT, 'precondition: the formatter would rewrite this title');
+    const mar = await vespersHymns('2026-03-06');
+    const martyrika = mar.filter(b => b.source === 'octoechos' &&
+      /^The passion-bearers quenched the fire|^Putting on the shield of faith/.test(b.text || ''));
+    assert.equal(martyrika.length, 2, 'precondition: the two Octoechos martyrika render');
+    for (const b of martyrika) assert.equal(b.label, SLOT, `${b.id}: "${b.label}"`);
+
+    // 2026-08-05 eve: a slot title with its own parenthesis prints verbatim.
+    const aug = await vespersHymns('2026-08-05');
+    const TITLE = 'The Holy Transfiguration of our Lord God and Savior Jesus Christ (the Second “Feast of the Savior” in August)';
+    const men = aug.filter(b => b.source === 'menaion');
+    assert.ok(men.length >= 8, 'precondition: the Transfiguration stichera render');
+    for (const b of men) assert.equal(b.label, TITLE, `${b.id}: "${b.label}"`);
   });
 });

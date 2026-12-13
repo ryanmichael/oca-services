@@ -4465,6 +4465,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.publicanPharisee.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -5056,6 +5057,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.prodigalSon.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -6283,6 +6285,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.forgivenessSunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 8
         },
@@ -12460,6 +12463,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -12560,6 +12564,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -12678,6 +12683,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -12780,6 +12786,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -12882,6 +12889,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -12984,6 +12992,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -13086,6 +13095,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -13212,6 +13222,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13335,6 +13346,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13437,6 +13449,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13555,6 +13568,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13657,6 +13671,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13775,6 +13790,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -13894,6 +13910,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -14020,6 +14037,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14136,6 +14154,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14238,6 +14257,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14340,6 +14360,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14442,6 +14463,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14544,6 +14566,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14646,6 +14669,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -14772,6 +14796,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -14930,6 +14955,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -15032,6 +15058,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -15134,6 +15161,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -15236,6 +15264,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -15357,6 +15386,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -15483,6 +15513,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -15599,6 +15630,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -15701,6 +15733,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -15803,6 +15836,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -15958,6 +15992,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.ascension.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -16077,6 +16112,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -16179,6 +16215,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -16299,6 +16336,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16448,6 +16486,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16550,6 +16589,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16652,6 +16692,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16754,6 +16795,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16856,6 +16898,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -16958,6 +17001,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -17095,6 +17139,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.pentecost.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 0
         },
@@ -36565,6 +36610,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.publicanPharisee.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 8
         },
@@ -37141,6 +37187,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.prodigalSon.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -38368,6 +38415,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.forgivenessSunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -44539,6 +44587,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -44639,6 +44688,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -44741,6 +44791,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -44843,6 +44894,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -44945,6 +44997,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -45047,6 +45100,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -45149,6 +45203,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -45275,6 +45330,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45398,6 +45454,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45500,6 +45557,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45602,6 +45660,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45704,6 +45763,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45822,6 +45882,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -45924,6 +45985,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -46050,6 +46112,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46166,6 +46229,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46268,6 +46332,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46386,6 +46451,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46488,6 +46554,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46590,6 +46657,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46692,6 +46760,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -46818,6 +46887,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -46934,6 +47004,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47036,6 +47107,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47138,6 +47210,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47256,6 +47329,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47358,6 +47432,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47476,6 +47551,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -47619,6 +47695,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -47735,6 +47812,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -47837,6 +47915,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -47939,6 +48018,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -48094,6 +48174,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.ascension.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -48213,6 +48294,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -48315,6 +48397,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -48435,6 +48518,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -48584,6 +48668,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -48728,6 +48813,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -48830,6 +48916,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -48932,6 +49019,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -49034,6 +49122,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -49190,6 +49279,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.pentecost.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 0
         },
@@ -69169,6 +69259,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.publicanPharisee.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -69760,6 +69851,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.prodigalSon.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -70911,6 +71003,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.forgivenessSunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -77132,6 +77225,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77232,6 +77326,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77334,6 +77429,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77436,6 +77532,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77538,6 +77635,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77640,6 +77738,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77742,6 +77841,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -77868,6 +77968,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -77991,6 +78092,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78093,6 +78195,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78195,6 +78298,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78297,6 +78401,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78399,6 +78504,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78501,6 +78607,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -78627,6 +78734,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -78743,6 +78851,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -78845,6 +78954,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -78947,6 +79057,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -79049,6 +79160,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -79151,6 +79263,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -79269,6 +79382,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -79395,6 +79509,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -79511,6 +79626,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -79613,6 +79729,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -79715,6 +79832,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -79833,6 +79951,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -79935,6 +80054,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -80037,6 +80157,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -80163,6 +80284,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80279,6 +80401,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80381,6 +80504,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80483,6 +80607,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80638,6 +80763,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.ascension.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80757,6 +80883,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80859,6 +80986,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -80995,6 +81123,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81144,6 +81273,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81246,6 +81376,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81348,6 +81479,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81450,6 +81582,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81552,6 +81685,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81654,6 +81788,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -81791,6 +81926,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.pentecost.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 0
         },
@@ -104119,6 +104255,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.publicanPharisee.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -104710,6 +104847,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.prodigalSon.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -105937,6 +106075,7 @@
       "lordICall": {
         "glory": {
           "key": "triodion.forgivenessSunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 8
         },
@@ -112125,6 +112264,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112225,6 +112365,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112327,6 +112468,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112429,6 +112571,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112531,6 +112674,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112649,6 +112793,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112751,6 +112896,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.2.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 1
         },
@@ -112877,6 +113023,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113000,6 +113147,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113102,6 +113250,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113204,6 +113353,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113306,6 +113456,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113408,6 +113559,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113526,6 +113678,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.3.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 2
         },
@@ -113652,6 +113805,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -113784,6 +113938,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -113903,6 +114058,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -114005,6 +114161,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -114107,6 +114264,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -114209,6 +114367,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -114311,6 +114470,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.4.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 3
         },
@@ -114437,6 +114597,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -114553,6 +114714,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -114655,6 +114817,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -114757,6 +114920,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -114901,6 +115065,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -115003,6 +115168,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.5.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 4
         },
@@ -115129,6 +115295,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115245,6 +115412,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115366,6 +115534,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115468,6 +115637,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115623,6 +115793,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.ascension.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115742,6 +115913,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115844,6 +116016,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.6.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 5
         },
@@ -115964,6 +116137,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.sunday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116113,6 +116287,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.monday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116215,6 +116390,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.tuesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116317,6 +116493,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.wednesday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116419,6 +116596,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.thursday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116521,6 +116699,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.friday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116623,6 +116802,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.week.7.saturday.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 6
         },
@@ -116760,6 +116940,7 @@
       "lordICall": {
         "glory": {
           "key": "pentecostarion.pentecost.vespers.lordICall.glory",
+          "ownTone": true,
           "source": "db",
           "tone": 0
         },

@@ -67,7 +67,31 @@ function orderResurrectionCount(sundayIso) {
  * same file later carries the Aposticha and Praises Glorys in the same shape
  * and in different tones.
  */
+// ── Errata: where an order contradicts the OCA's own service text ──────────
+//
+// The order is a summary typed separately from the texts, and once in a while
+// it prints a tone the texts do not. An erratum here corrects the ORACLE, the
+// way server-lib/sources/orthocal-corrections.js corrects orthocal — it is not
+// a suppression: the corrected value is still asserted, and every entry must
+// cite the sources that outvote the order. Never add one without them.
+const ORDER_ERRATA = {
+  '2026-09-27': {
+    licGloryTone: 4,
+    // Order: "Glory… St. Callistratus, Tone 6". Three sources say Tone 4, and
+    // all three print the same hymn, "Before the time of Thy precious Cross":
+    //   - OCA service text for 2026-09-27 (reference/scrape/2026-09-27.docx in
+    //     the main checkout): "Tone 4 (for St. Callistratus, by Byzantius)"
+    //   - Tyler choir packet, Great Vespers 09.26.26 p.5 (docs/choir-packets/
+    //     2026-09-24/ocr/great-vespers-2026-09-26.txt): "Glory… Tone 4"
+    //   - stichera rows for comm 1992, sources raphaela + stSergius: tone 4
+    // No Tone-6 Callistratus doxastikon exists in any repo source.
+    evidence: 'OCA text 2026-09-27 + Tyler packet 09.26.26 + comm 1992 rows: Tone 4',
+  },
+};
+
 function orderLicGloryTone(sundayIso) {
+  const erratum = ORDER_ERRATA[sundayIso];
+  if (erratum && erratum.licGloryTone != null) return erratum.licGloryTone;
   const file = orderPathFor(sundayIso);
   if (!file) return null;
   let txt;
@@ -85,4 +109,4 @@ function orderLicGloryTone(sundayIso) {
   return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
 }
 
-module.exports = { ORDERS_DIR, orderPathFor, orderResurrectionCount, orderLicGloryTone };
+module.exports = { ORDERS_DIR, ORDER_ERRATA, orderPathFor, orderResurrectionCount, orderLicGloryTone };

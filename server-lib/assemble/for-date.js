@@ -10,7 +10,7 @@ const { orderResurrectionCount } = require('../sources/order-of-services');
 const { familyOf: translationFamily, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
 const { getCalendarEntry }                        = require('../sources/calendar');
-const { getMenaionRanked }                        = require('../sources/menaion');
+const { getMenaionRanked, getLeavetakingFeastStichera } = require('../sources/menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         applyTemplePrincipal,
@@ -261,6 +261,20 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         ? [{ id: ranked.sticheraComm.id, title: ranked.sticheraComm.title,
              rank: ranked.sticheraComm.rank, stichera: ranked.sticheraComm.stichera }]
         : null;
+    }
+
+    // A leavetaking with no stichera of its own sings its FEAST's, never the
+    // General Menaion's generic set: 8-23 rendered "(name of the event/Icon)"
+    // hymns and a Tone-6 Glory where OCA order 2026-0823 appoints the
+    // Dormition's own, Tone 1 (audit D24). The rows keep the leavetaking's
+    // title, so the slot is labelled for the day being kept.
+    // See getLeavetakingFeastStichera in sources/menaion.js.
+    if (!sticheraData && primary) {
+      const feastSet = getLeavetakingFeastStichera(...adjustedMD(), primary, opts);
+      if (feastSet) {
+        sticheraData = [{ id: primary.id, title: primary.title,
+          rank: primary.rank, stichera: feastSet.stichera }];
+      }
     }
 
     // General Menaion fallback: when no day-specific stichera exist,

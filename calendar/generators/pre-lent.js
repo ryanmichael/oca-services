@@ -100,7 +100,13 @@ function generatePreLentenDay(dateStr, dow, tone, litKey) {
             slots: [
               { verses: [6, 5, 4, 3, 2, 1], count: 6, source: 'db', key: `${litKey}.vespers.lordICall`, tone, label: 'Stichera' },
             ],
-            glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone },
+            // Own tone here too. The Triodion doxastikon is the same hymn in
+            // every year; only the week's tone moves. 2026-02-01 sang "I know
+            // the value of tears" in Tone 1 (the week's) where the row and
+            // order 2026-0201 give Tone 8; 02-22 "Adam sat before the gates of
+            // Eden" Tone 4 for 6. D24 never saw them: it exempted any Glory
+            // LABELLED Triodion (audit D24, 2026-12-13).
+            glory: { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone, ownTone: true },
             now:   { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Dogmatikon' },
           },
       prokeimenon: { ...SATURDAY_GREAT_VESPERS_PROKEIMENON },

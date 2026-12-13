@@ -16,7 +16,9 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const { labelSubject, preferRowLabel } = require('../../assemblers/_shared/hymn-label');
+const {
+  labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow,
+} = require('../../assemblers/_shared/hymn-label');
 
 const { offsetPort } = require('../_shared/port-offset.js');
 const PORT = offsetPort(3102); // distinct: sunday-kontakia 3096, vigil-rank 3100, beatitudes-feast-blend 3101
@@ -248,5 +250,95 @@ describe('Feature contract: hymn label choice (row label vs slot label)', () => 
     const glory = lic.slice(gi + 1).find(b => b.type === 'hymn');
     assert.ok(glory, 'precondition: a Glory hymn renders');
     assert.match(glory.label || '', /Hierotheus/, `expected the principal's title, got "${glory.label}"`);
+  });
+
+  // ── Feast-window slots (2026-12-13) ───────────────────────────────────────
+  // On an Afterfeast / Forefeast / Leavetaking day the Menaion row is the
+  // feast's commemoration and hosts the co-celebrated saint's hymns too. The
+  // slot is single-subject, so INV-1's "mixed" rule never fired and the feast's
+  // title printed over the saint's stichera and Glory. Anchored on hymn TEXT.
+
+  /** Lord-I-Call hymns of a date, and the Glory hymn (first hymn after it). */
+  async function licOf(date) {
+    const r = await get(`/api/service?date=${date}`);
+    const lic = (r.json.blocks || []).filter(b => b.section === 'Lord, I Have Cried');
+    const gi = lic.findIndex(b => b.type === 'doxology' && /^Glory to the Father/.test(b.text || ''));
+    return {
+      stichera: lic.slice(0, gi === -1 ? lic.length : gi).filter(b => b.type === 'hymn'),
+      glory: gi === -1 ? null : lic.slice(gi + 1).find(b => b.type === 'hymn'),
+    };
+  }
+
+  it('INV-11: a feast-window slot names the saint on his own stichera', async () => {
+    // 2026-01-12 eve (liturgical 1-13): Martyrs Hermylus and Stratonicus.
+    const jan = await licOf('2026-01-12');
+    const hermylus = jan.stichera.filter(b => /Hermylus/.test(b.text || ''));
+    assert.ok(hermylus.length >= 2, 'precondition: the Hermylus stichera render');
+    for (const b of hermylus) {
+      assert.match(b.label || '', /Hermylus/, `expected Hermylus, got "${b.label}"`);
+    }
+    // 2026-08-20 eve (liturgical 8-21): the Apostle Thaddeus.
+    const aug = await licOf('2026-08-20');
+    const thaddeus = aug.stichera.filter(b => /Thaddeus/.test(b.text || ''));
+    assert.equal(thaddeus.length, 3, 'precondition: the three Thaddeus stichera render');
+    for (const b of thaddeus) {
+      assert.match(b.label || '', /Thaddeus/, `expected Thaddeus, got "${b.label}"`);
+      assert.doesNotMatch(b.label || '', /Afterfeast/);
+    }
+  });
+
+  it('INV-12: a feast-window Glory with an explicit "(for X)" label names its saint', async () => {
+    const { glory } = await licOf('2026-01-12');
+    assert.ok(glory, 'precondition: a Glory hymn renders');
+    assert.match(glory.text || '', /^Thou didst study the law of the Lord/,
+      'precondition: the Glory is the Holy Fathers\' doxastikon');
+    assert.match(glory.label || '', /Sinai and Raithu/, `got "${glory.label}"`);
+  });
+
+  it('INV-13: a feast doxastikon carrying a saint\'s bare descriptor keeps the feast title', async () => {
+    // Scrape bleed: these Glory rows are the FEAST's but are labelled for the
+    // day's saint ("the holy martyr", "the holy martyrs"). A bare descriptor
+    // must not win at a feast-window Glory.
+    for (const [date, incipit, title] of [
+      ['2026-01-08', /^The hosts of the angels today/, /^Afterfeast of the Theophany/],
+      ['2026-09-16', /^Exalted today, the Tree of life/, /^Afterfeast of the Elevation of the Cross/],
+    ]) {
+      const { glory } = await licOf(date);
+      assert.ok(glory && incipit.test(glory.text || ''), `precondition: ${date} Glory is the feast's`);
+      assert.match(glory.label || '', title, `${date}: got "${glory.label}"`);
+    }
+  });
+
+  it('INV-14: a Leavetaking keeps its title over "(for the Feast…)" rows', async () => {
+    // "Leavetaking" shares no word with "feast", so preferRowLabel alone would
+    // print "(for the Feast, by John the Monk)" on every one of these.
+    const { stichera, glory } = await licOf('2026-01-13');
+    const menaion = [...stichera, glory].filter(b => b && b.source === 'menaion');
+    assert.ok(menaion.length >= 3, 'precondition: the Leavetaking stichera render');
+    for (const b of menaion) {
+      assert.match(b.label || '', /^Leavetaking of the Theophany/, `got "${b.label}"`);
+    }
+  });
+
+  it('INV-15: the feast-window helpers', () => {
+    assert.ok(isFeastWindowTitle('Afterfeast of the Dormition of the Mother of God'));
+    assert.ok(isFeastWindowTitle('Forefeast of the Theophany of our Lord'));
+    assert.ok(isFeastWindowTitle('Leavetaking of the Transfiguration of our Lord'));
+    assert.ok(!isFeastWindowTitle('Martyr Mamas of Caesarea in Cappadocia'));
+    assert.ok(!isFeastWindowTitle('The Dormition of the Mother of God'));
+
+    const AF = 'Afterfeast of the Theophany of our Lord and Savior Jesus Christ';
+    const LT = 'Leavetaking of the Theophany of our Lord and Savior Jesus Christ';
+    // A saint's descriptor wins on a numbered sticheron…
+    assert.equal(preferRowLabelInFeastWindow('the venerable George', AF), 'the venerable George');
+    // …but not at the Glory, where only the explicit form may.
+    assert.equal(preferRowLabelInFeastWindow('the holy martyr', AF, { explicitOnly: true }), AF);
+    assert.equal(preferRowLabelInFeastWindow('(for St. Gregory)', AF, { explicitOnly: true }), '(for St. Gregory)');
+    // The feast's own rows keep the title, under any feast-window prefix.
+    assert.equal(preferRowLabelInFeastWindow('(for the Feast, by John the Monk)', LT), LT);
+    assert.equal(preferRowLabelInFeastWindow('the feast', LT), LT);
+    // No label, or a label naming no subject, keeps the title.
+    assert.equal(preferRowLabelInFeastWindow(null, AF), AF);
+    assert.equal(preferRowLabelInFeastWindow('Glory', AF), AF);
   });
 });

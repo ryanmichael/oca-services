@@ -44,6 +44,22 @@ for the entire bare-descriptor family.
 5. The Aposticha **"Now and ever"** slot keeps the narrow rule: only an explicit
    `(for X)` / `from X` label may override its structural heading.
 
+6. **Feast-window slots** (2026-12-13). A slot titled `Afterfeast of …`,
+   `Forefeast of …`, `Prefeast of …` or `Leavetaking of …` gets a per-row rule
+   even when it is not mixed: the feast's commemoration row also hosts the
+   co-celebrated saint's hymns, so the feast's title is never their true owner.
+   `preferRowLabelInFeastWindow` decides:
+   - a row whose subject is the feast (`the feast`, `(for the Feast, by …)`)
+     keeps the title — under `Leavetaking` that word test is needed, because
+     `preferRowLabel` finds no shared word;
+   - numbered stichera: otherwise `preferRowLabel`;
+   - **the Glory: only an explicit `(for X)` / `from X` label may win.** Over
+     2026–2027 the feast-window Glory row is usually the FEAST's doxastikon
+     carrying the saint's bare descriptor by scrape bleed (01-08 "The hosts of
+     the angels today" labelled `the holy martyr`; 09-16 "Exalted today, the
+     Tree of life" labelled `the holy martyrs`), while every true saint's Glory
+     in the sweep used the explicit form.
+
 ## Invariants
 
 - **INV-1** — 8-29 Lord, I Call: the Forerunner's stichera are not labelled for
@@ -62,6 +78,18 @@ for the entire bare-descriptor family.
 - **INV-7** — `preferRowLabel` keeps the slot title for the slot's own subject,
   including the containment and genre-stopword cases.
 
+- **INV-11** — feast window, stichera: 2026-01-12 Hermylus and 2026-08-20
+  Thaddeus print their saint, not the Afterfeast.
+- **INV-12** — feast window, Glory, explicit form: 2026-01-12's Holy Fathers'
+  Glory prints "(for the Holy Fathers slain at Sinai and Raithu)".
+- **INV-13** — feast window, Glory, bare descriptor: 2026-01-08 and 2026-09-16
+  feast doxastika keep the feast's title over their bleed labels.
+- **INV-14** — a Leavetaking keeps its title over `(for the Feast…)` rows.
+- **INV-15** — `isFeastWindowTitle` / `preferRowLabelInFeastWindow` cases.
+
+Falsified 2026-12-13: reverting lord-i-call.js fails INV-11/12; ignoring
+`explicitOnly` fails INV-13/15; dropping the feast-subject test fails INV-14/15.
+
 ## Blast radius
 
 45 of 365 days change, labels only — no text, tone, order or slot count moves.
@@ -69,6 +97,17 @@ Most are a parenthetical melody incipit giving way to the real title
 ("(for St. Athanasius) (As one valiant among the martyrs)" → "Saint Athanasius
 the Great, Archbishop of Alexandria"). The rest replace a *false* specific title
 with a *true* but vaguer descriptor, which is the point.
+
+
+**Feast-window rule (2026-12-13):** 2026–2027, every Vespers eve, base and
+Tyler — 75 base label changes on 34 eves, labels only. Every one names the
+saint whose hymn it is (George, Gregory, Hermylus, Dometius, Photius,
+Thaddeus, Agathonicus, Luppus, Anysia, the Seventy, the Founding, and the
+explicit-form Glories of Seraphim, the Forerunner, Eudocimus, Tikhon,
+Nicetas, Catherine, the Righteous Ones, the Image, the Sinai fathers). It
+needed migration `2026-12-13-afterfeast-saint-labels.sql` to name the saint
+on 11 rows. The parish-selection baseline confirms it independently: 01-10,
+01-13, 07-31 and 08-22 now print the Glory saint the ocanwa parish sings.
 
 ## Known consequence: bad label data is now visible
 

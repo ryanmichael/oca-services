@@ -96,4 +96,58 @@ function preferRowLabel(rowLabel, slotLabel) {
   return rowLabel;
 }
 
-module.exports = { labelSubject, preferRowLabel, contentWords };
+/**
+ * Is this slot title a feast window — "Afterfeast of …", "Forefeast of …",
+ * "Prefeast of …", "Leavetaking of …"?
+ *
+ * Such a title owns only the FEAST's hymns, but the commemoration row behind it
+ * hosts the day's co-celebrated saint's hymns too: that is how the Menaion day
+ * file is laid out, so the stichera arrive on the afterfeast row with the
+ * saint's descriptor ("the holy martyrs", "the apostle Thaddeus"). The title is
+ * therefore never the true owner of a saint-labelled row, so the per-row rule
+ * may decide even when every hymn in the slot is that one saint's and the slot
+ * is not "mixed". On 2026-01-12 eve the three stichera of Martyrs Hermylus and
+ * Stratonicus and the Holy Fathers' Glory all printed as "Afterfeast of the
+ * Theophany"; on 2026-08-20 eve Thaddeus' three did the same.
+ *
+ * Feast-labelled rows are unaffected: "the feast", "(for the Theophany)" and
+ * "(for the Dormition)" share a word with the title, so preferRowLabel keeps it.
+ * An ordinary saint's slot is NOT widened, because there a bare descriptor
+ * usually describes that same saint less well (features/hymn-label-choice.md).
+ */
+function isFeastWindowTitle(label) {
+  return /^\s*(?:after|fore|pre)-?feast\b|^\s*leave-?taking\b/i.test(String(label || ''));
+}
+
+/** True when a label names its subject explicitly: "(for X)" / "from X". */
+function namesSubjectExplicitly(label) {
+  return !!label && /(?:^|\()\s*(?:for|from)\s+/i.test(label);
+}
+
+/**
+ * The label to print for one hymn in a feast-window slot that is not mixed.
+ *
+ * - A row whose subject is the feast ("the feast", "(for the Feast, by John
+ *   the Monk)") keeps the slot's title. preferRowLabel cannot see that under
+ *   "Leavetaking of …", which shares no word with "feast", and printed the raw
+ *   composer attribution on five Leavetakings.
+ * - `explicitOnly` (the Glory): only an explicit "(for X)" / "from X" label
+ *   may win. Measured over 2026–2027, the Glory row on a feast-window day is
+ *   usually the FEAST's doxastikon carrying the co-saint's bare descriptor by
+ *   scrape bleed — 01-08 "The hosts of the angels today…" labelled "the holy
+ *   martyr", 09-16 "Exalted today, the Tree of life" labelled "the holy
+ *   martyrs" — while every true saint's Glory in that sweep used the explicit
+ *   form ("(for St. Gregory)", "(for the Forerunner)", "(for St. Catherine)").
+ *   Same narrowing as the Aposticha "Now and ever" (aposticha.js).
+ */
+function preferRowLabelInFeastWindow(rowLabel, slotLabel, { explicitOnly = false } = {}) {
+  const subject = labelSubject(rowLabel);
+  if (!subject || /\bfeast\b/i.test(subject)) return slotLabel || rowLabel;
+  if (explicitOnly && !namesSubjectExplicitly(rowLabel)) return slotLabel || rowLabel;
+  return preferRowLabel(rowLabel, slotLabel);
+}
+
+module.exports = {
+  labelSubject, preferRowLabel, contentWords,
+  isFeastWindowTitle, namesSubjectExplicitly, preferRowLabelInFeastWindow,
+};

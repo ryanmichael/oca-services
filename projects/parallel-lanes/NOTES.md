@@ -2,6 +2,18 @@
 
 Running log, newest first. Record decisions **with rationale** and dead-ends (so they aren't re-tried).
 
+## 2026-12-12 (later) — Phase 6: skill glue
+- **`scripts/lanes-status.sh`** (read-only; it never removes anything). One line per worktree: merged into staging?, commits ahead, dirty files, a node process running in it, port offset, STATE (`open` / `closable?`). Then the services lane: staging pushed?, commits not in prod, uncommitted `oca.db`, CI on the tip.
+  - First run: all **9** old worktrees merged.
+    - 7 are `closable?`. **Every one of them predates Phase 2, so OFFSET none**: they would use the shared base test ports if anything ran there.
+    - `zen-khayyam` is open (Ryan's dev server on :4600).
+    - `jolly-bardeen` is the new booklet lane (dirty, 0 commits yet).
+  - "closable?" is a hint, not proof: a lane with no commits yet looks merged. The skills say to check the session list first.
+- **`session-handoff`**: step 5 runs lanes-status, and a closing checklist covers merged / DB as `.sql` / gate+CI / worktree removed / session archived / promoted. The handoff body gets a `## Lanes` section. The skill **never removes or archives**: it lists and asks.
+- **`next-round-prompt`**: gathers `report:verification:prompt`, `lanes-status` and CI. It writes a 4th part, a **lane list for the week**: services + ≤3 code lanes, with owned files disjoint, DB as `.sql`, a model per lane, and a paste-ready brief each. "Close first" lists merged-but-on-disk worktrees. Non-negotiables now include fast push / CI gate / promote.sh / migrations.
+- **`choir-packet-review`**: with ≥2 services in the packet, **one subagent per service**, all reading one server, with renders pre-fetched to files. A vigil stays one subagent. Each returns one table per packet page in order. The main session checks page coverage and re-verifies every non-no-op row itself before reporting. `:3000` and `/tmp` replaced with the checkout's `$BASE` and the scratchpad.
+- Not done: the optional Monday scheduled task (creating a recurring task is Ryan's call).
+
 ## 2026-12-12 (later) — Phase 5: DB changes travel as .sql
 - **Rule** (`storage/migrations/README.md`):
   - Every committed DB change is a `YYYY-MM-DD-<slug>.sql`, wrapped in BEGIN/COMMIT.

@@ -43,8 +43,45 @@ reading anything. Two traps, both seen:
 Check whether a vigil is appointed rather than assuming:
 
 ```bash
-curl -s "http://localhost:3000/api/days?from=<d>&to=<d>" | python3 -m json.tool | grep -i vigil
+curl -s "$BASE/api/days?from=<d>&to=<d>" | python3 -m json.tool | grep -i vigil
 ```
+
+`$BASE` is this checkout's dev server: `BASE=$(node test/_shared/port-offset.js --url)`
+(:3000 in the main checkout, offset in a worktree). Start ONE server for the
+whole review: `PORT=$(node test/_shared/port-offset.js) node server.js &`.
+
+## Fan-out: one subagent per service
+
+A weekend packet is 20–30 scanned pages across 2–4 services, and reading them
+is most of the time. When the packet covers **two or more services**, do Steps
+2–5 with **one subagent per service, in parallel**; with one service, do them
+yourself. The review is read-only, so it parallelizes safely, provided:
+
+- **One server, nothing else running.** You start it; subagents never start one,
+  run tests, or take measurements. Better still, **pre-fetch every render to files**
+  (Step 3, base AND `&translation=st-john-damascus-tyler`) into the scratchpad,
+  so the subagents only read files.
+- **A vigil is still ONE service.** One subagent gets both its Vespers and its
+  Matins pages, or the Vespers→Matins seam goes unreviewed.
+
+Each subagent's brief, self-contained (it has not seen this conversation):
+- The service, its API date and content date (the Vespers shift, from `manifest.json`).
+- The exact PDF paths/pages for that service. Note superseded sheets: review the revision.
+- The render JSON paths (base + parish overlay).
+- The oracle paths: `reference/scrape/<date>.docx`, and `reference/orders/…` if a Sunday.
+- Steps 2, 4 and 5 and the Hard rules below, pasted in, not referenced.
+- **Return exactly one table**, one row per packet piece **in packet order**, matched or not:
+  `page · piece · packet (tone, opening line, pen marks) · ours (block id, tone, opening line) · text/tone/position/presence verdict · bucket · evidence`.
+  Plus a list of our blocks the packet doesn't have.
+- "Do not edit anything. Do not start a server or run tests."
+
+When they return:
+1. **Coverage:** every packet page appears in some agent's table. A missing page
+   is unreviewed, not clean.
+2. **Verify every row that isn't a no-op yourself**: open that PDF page and that
+   block before it goes in the report. Subagents report mistakes as confidently as
+   findings, and a wrong "our-defect" sends someone to break a correct service.
+3. Merge into the single Step 6 report, most service-critical first.
 
 ## Step 2 — Read the packet (expect scans)
 
@@ -66,10 +103,10 @@ While reading, capture for each piece: **tone**, **the opening line**, and any
 ## Step 3 — Pull our render for the same services
 
 ```bash
-node server.js &
-curl -s "http://localhost:3000/api/service?date=<eve>&service=vespers" -o /tmp/v.json
-curl -s "http://localhost:3000/api/liturgy?date=<date>" -o /tmp/l.json
-curl -s "http://localhost:3000/api/vigil?date=<eve>"   -o /tmp/g.json   # if a vigil
+# the one server from Step 1; $SCRATCH = this session's scratchpad
+curl -s "$BASE/api/service?date=<eve>&service=vespers" -o "$SCRATCH/v.json"
+curl -s "$BASE/api/liturgy?date=<date>" -o "$SCRATCH/l.json"
+curl -s "$BASE/api/vigil?date=<eve>"   -o "$SCRATCH/g.json"   # if a vigil
 ```
 
 **Also pull the parish overlay** — it is what they will actually print:

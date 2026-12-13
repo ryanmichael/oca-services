@@ -60,6 +60,14 @@ standing example — never block a push, so they drift indefinitely and are
 exactly what a planning prompt exists to surface. If the full sweep and the last
 push disagree, say so in the prompt.
 
+And the week's lane inputs (Step 2b uses them):
+
+```bash
+npm run report:verification:prompt   # the next 7 days' services per parish — the services lane's work
+scripts/lanes-status.sh              # open worktrees; merged-but-not-closed ones get closed FIRST
+gh run list --branch staging --limit 1   # CI on the tip; a red tip is the first item, ahead of everything
+```
+
 Also collect, because the audit cannot see them:
 
 - Items blocked on a **source** or a **ruling from the parish** (First Hour needs
@@ -72,15 +80,54 @@ Also collect, because the audit cannot see them:
 
 ## Step 2 — Write the file
 
-Three parts, in this order:
+Four parts, in this order:
 
 1. **Header** — one line on what the file is, plus an explicit instruction to
    update the snapshot when items close, and the SHA + date it was true at.
 2. **The fenced prompt block** — everything the fresh session needs, structured:
    *Orient first* (with the state-gathering commands, and "if they disagree, the
    repo wins") · *Known open items* · *Non-negotiables* · *What I want back*.
-3. **"Why this prompt is shaped the way it is"** — the framing choices worth
+3. **The lane list for the week** (Step 2b) — outside the fenced block, so the
+   user can start the parallel sessions straight from it.
+4. **"Why this prompt is shaped the way it is"** — the framing choices worth
    defending, so a future editor does not flatten them back out.
+
+### Step 2b — The lane list
+
+Monday planning should end with sessions running, not just a list. Propose one
+**services lane** and up to **three code lanes** (root `CLAUDE.md`, "Parallel
+Work"), as a table plus a paste-ready opening brief for each:
+
+```markdown
+## Lanes this week (true at <sha>, <date>)
+
+Close first: <merged-but-on-disk worktrees from lanes-status, or "none">
+
+| Lane | Where | Goal / done when | Owns (files) | DB | Model |
+|---|---|---|---|---|---|
+| services | main checkout, `staging` | <weekend dates>: choir-week → packet review → corrections; merges the code lanes | `storage/oca.db`, `docs/choir-packets/`, parish overlays | direct (the only lane that commits oca.db) | Opus |
+| code-1 | worktree | <goal; what "done" is> | <paths> | none / `.sql` migration | Opus/Sonnet |
+
+**services** — <2–4 line brief to paste into the session>
+**code-1** — <brief: the task, the files, done-when, "DB changes as storage/migrations/*.sql only">
+```
+
+How to assign:
+- **Owned files must not overlap** between lanes. Two items that both touch,
+  say, `server-lib/assemble/for-date.js` go in ONE lane, or run one after the other.
+- **Services lane always:** the coming weekend's packet work, anything needing
+  the gitignored Raphaela corpus (the parish-layer rebuild), and direct parish-admin
+  writes. Work that must be live before the weekend's services also goes here, or
+  in a code lane merged by Thursday.
+- **Code lanes:** work that needs a DB change ships it as a `storage/migrations/*.sql`
+  file (`storage/migrations/README.md`), never as `oca.db`.
+- **Read-only work** (research, attribution, packet reading) is a cheaper-model
+  session in the main checkout that takes no measurements while tests run. List it
+  under the table, not as a lane.
+- **Fewer lanes is fine.** A weekend crunch week may be services-only. Don't pad
+  the list to three.
+- Items **blocked on a source or a parish ruling** are not lanes. They stay as
+  questions for the user (Step 1).
 
 Ask for a **triaged plan, not edits**: each item bucketed (data-drift /
 structural / source-incomplete / needs-my-decision), with blast radius, what it
@@ -122,6 +169,10 @@ These are hard-won; carry them forward unless the repo proves them obsolete.
 - Audit the parish overlay too: `?translation=st-john-damascus-tyler`.
 - Production deploys take 45–60s; poll for new **content**, since a check that
   merely parses a response reads the stale build.
+- Lanes: `git push` runs the FAST pre-push, and CI is the gate (read it with
+  `gh run list --branch staging --limit 1`). Production goes only through
+  `scripts/promote.sh`. DB changes travel as `storage/migrations/*.sql`, applied
+  with `scripts/db-merge.sh`.
 
 ## Step 4 — Save and ship
 
@@ -129,8 +180,8 @@ Write `docs/next-round-prompt.md`, then commit with a message saying **what
 changed in the backlog** since the previous version — not just "update prompt".
 The commit log then doubles as a record of the backlog burning down.
 
-Push per `project_dev_workflow`: staging → staging, promote to main when the user
-asks. Kill any `node server.js` first (SQLite lock → 15-min pre-push timeout).
+Push per `project_dev_workflow`: staging → staging, promote to main with
+`scripts/promote.sh` when the user asks. Kill any `node server.js` first.
 
 ## Anti-patterns
 
@@ -140,3 +191,5 @@ asks. Kill any `node server.js` first (SQLite lock → 15-min pre-push timeout).
   *still open* is the signal; note how long it has been open.
 - Turning a warning back into a task because it looked like an easy win.
 - Listing blocked-on-a-source items among the work rather than as questions.
+- Two lanes that own the same file, or a code lane that "just fixes the DB row":
+  it will conflict, or the services lane's merge will drop it.

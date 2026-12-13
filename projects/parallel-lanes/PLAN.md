@@ -94,10 +94,10 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [x] **Verify:** a worktree branch adds one harmless `.sql`; merging it into staging needs no binary conflict, and the change is present after `migrate`.
 
 ### Phase 6 — Session open/close glue
-- [ ] `session-handoff` skill: add a closing checklist (merged? worktree removed? session archived?).
-- [ ] `next-round-prompt` skill: output a **lane list** for the week (services lane + up to 3 code lanes, each with its files), so Monday planning starts the parallel sessions directly.
-- [ ] `choir-packet-review` skill: fan out one subagent per service in the packet. This is read-only; one server, nothing else running.
-- [ ] Optional: a Monday-morning scheduled task that runs `report:verification:prompt` and drafts the lane list.
+- [x] `session-handoff` skill: add a closing checklist (merged? worktree removed? session archived?).
+- [x] `next-round-prompt` skill: output a **lane list** for the week (services lane + up to 3 code lanes, each with its files), so Monday planning starts the parallel sessions directly.
+- [x] `choir-packet-review` skill: fan out one subagent per service in the packet. This is read-only; one server, nothing else running.
+- [ ] (Not done; needs Ryan's OK to create a recurring task) Optional: a Monday-morning scheduled task that runs `report:verification:prompt` and drafts the lane list.
 
 ## Open questions
 - Remove the 8 merged worktrees and archive their sessions? (Ryan)

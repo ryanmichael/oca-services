@@ -100,7 +100,7 @@ Phases 1, 2 and 4 touch different files and can run **in parallel** (use this pr
 - [ ] (Not done; needs Ryan's OK to create a recurring task) Optional: a Monday-morning scheduled task that runs `report:verification:prompt` and drafts the lane list.
 
 ## Open questions
-- Remove the 8 merged worktrees and archive their sessions? (Ryan)
+- ~~Remove the merged worktrees?~~ Done 12-12: 7 removed on Ryan's OK (branches kept). Their 7 sessions archived 12-12.
 - Does the packet-diff ratchet need untracked packet files, and should those be committed or the ratchet stay local? (Phase 3a finding → Ryan)
 - Any of the 11 migrations whose effect is NOT in the data: apply, rewrite, or drop? (Phase 4 finding → Ryan, Connie if it's a text)
 - Timing: avoid Phases 3–5 during the Holy Fathers (12-19/20) and Nativity (12-24/25) crunch? Phases 1–2 are safe any time.

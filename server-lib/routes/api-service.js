@@ -117,7 +117,7 @@ function handle(req, res, ctx) {
         const adj          = ctx.fixedFeastDate(civilDate, style);
         const mm = adj.getUTCMonth() + 1;
         const dd = adj.getUTCDate();
-        const dayList = getMenaionDayList(mm, dd);
+        const dayList = getMenaionDayList(mm, dd, { date: vespersDate });
         if (dayList) {
           commemorations = dayList.commemorations.map((title, i) => ({
             title,

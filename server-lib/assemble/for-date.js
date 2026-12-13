@@ -136,7 +136,17 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     // the one seam where a parish's own sticheron replaces a Menaion row.
     // `weekday` lets a movable commemoration stored on a fixed month-day (the
     // Sunday of the Forefathers) land on the Sunday it actually falls on.
-    const ranked = getMenaionRanked(mm, dd, { ...opts, weekday: calendarEntry.dayOfWeek });
+    // `date` serves the year's Triodion / Pentecostarion rows (pascha_offset)
+    // on their own day and not on the month-day they were scraped on. When the
+    // generated spec already sings that day's troparion from the Triodion, a
+    // pascha-keyed row with nothing else to give (Lazarus Saturday) steps out:
+    // injecting it sang "By raising Lazarus…" twice and named the Raising of
+    // Lazarus among the saints at the dismissal. See getMenaionRanked.
+    const triodionTroparion = (calendarEntry.vespers?.troparia?.slots || [])
+      .some(s => s.source === 'triodion');
+    const ranked = getMenaionRanked(mm, dd, {
+      ...opts, weekday: calendarEntry.dayOfWeek, date, paschalTroparionSung: triodionTroparion,
+    });
     // Orthocal-aware principal override: when our stichera-rich default
     // disagrees with OCA's canonical principal (e.g. Apostle Mark Apr 25,
     // Spyridon Dec 12), rebind to the orthocal-listed saint. Conservative

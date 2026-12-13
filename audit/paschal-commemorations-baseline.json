@@ -1,0 +1,17 @@
+{
+  "captured": "2026-12-13T22:53:54.843Z",
+  "keys": [
+    "A:2339",
+    "A:649",
+    "A:679",
+    "B:1450",
+    "B:2095"
+  ],
+  "notes": {
+    "A:649": "Ven. Mary of Egypt, her own fixed memory (4-1). The 5th Sunday of Lent is dedicated to her and sings the same troparion and kontakion; not a copy of the Sunday.",
+    "A:679": "The Life Giving Fountain icon on fixed 4-4. It shares Bright Friday's kontakion, but 4-4 is never Bright Friday (Bright Friday runs 04-09..05-13 for every Pascha 1900-2099): a fixed icon commemoration, not a scrape of the movable day.",
+    "A:2339": "St Gregory Palamas, his own fixed memory (11-14). The 2nd Sunday of Lent is his and sings the same troparion and kontakion; not a copy of the Sunday.",
+    "B:1450": "OPEN. Fathers of the First Six Councils: movable by a SUNDAY WINDOW (Jul 13-19), not by Pascha. Row on 7-19: Monday 2027-07-19 sings them, Sunday 2027-07-18 does not. Belongs in server-lib/sources/movable-commemorations.js (services lane); a registry entry alone is not enough (the day-list header and the 7-19 Seraphim co-commemoration change): see the code-1 hand-over note of 2026-12-13.",
+    "B:2095": "OPEN. Fathers of the Seventh Council: movable by a SUNDAY WINDOW (Oct 11-17). Row on 10-11: Monday 2027-10-11 sings them, Sunday 2027-10-17 does not. Same fix and same hand-over as B:1450."
+  }
+}

@@ -111,6 +111,14 @@ echo "Running movable-service projection drift guard..."
 # audit at 0/0/0. Fails only on commemorations the baseline does not list.
 npm run audit:movable-projection
 
+echo "Running paschal-commemorations drift guard..."
+# The same scrape-by-date mechanism one table over: a Triodion/Pentecostarion
+# day stored in `commemorations` on the month-day it fell on in the scrape year
+# is served there every year. In 2027 the Sunday of Orthodoxy sang the 4th
+# Saturday of Lent's troparion and Climacus Sunday Holy Saturday's, with the
+# audit at 0/0/0. Fails on an unkeyed movable day the baseline does not list.
+npm run audit:paschal-commemorations
+
 echo "Running server-free structural audit (audit:offline)..."
 # Only the 9 of 131 rules that need no assembled output. Renamed from
 # `audit:quick` 2026-10-06: under its old name it passed 0/0/0 on 365 dates

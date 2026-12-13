@@ -6,6 +6,10 @@ const {
   applyToStichera, applyToTroparia, overridesFrom,
 } = require('./menaion-overrides');
 const { relocateCommemorations, displacingEntryOn, rowSungOn } = require('./movable-commemorations');
+const { paschaDistance, paschaOffsetSelect, relocatePaschal } = require('./paschal-commemorations');
+// A feast window (Midfeast, the Postfeast of Pentecost…) keyed by Pascha keeps
+// its own window handling — it is sung beside the day's saint, not over him.
+const { FEAST_CYCLE_TITLE } = require('./menaion-principal');
 
 /**
  * Returns the primary commemoration for a day — the first one that has a
@@ -118,22 +122,33 @@ function getMenaionRanked(month, day, opts = {}) {
     db = openDb();
     if (!db) return null;
 
+    const offCol = paschaOffsetSelect(db);
     const rawComms = db.prepare(`
-      SELECT id, title, rank, tone, saint_type FROM commemorations
+      SELECT id, title, rank, tone, saint_type${offCol} FROM commemorations
       WHERE month = ? AND day = ? ORDER BY id
     `).all(month, day);
     // A movable commemoration stored on a fixed month-day (the Sunday of the
     // Forefathers on 12-13) is moved onto the day it actually falls on, when
     // the caller says which weekday this is. See movable-commemorations.js.
     const byTitle = db.prepare(`
-      SELECT id, title, rank, tone, saint_type FROM commemorations
+      SELECT id, title, rank, tone, saint_type${offCol} FROM commemorations
       WHERE title = ? AND month = ? AND day = ?
     `);
-    const comms = relocateCommemorations(rawComms, month, day, opts.weekday,
-      (title, [m, d]) => byTitle.get(title, m, d) || null);
-    if (comms.length === 0) return null;
+    // A Triodion / Pentecostarion commemoration (pascha_offset) is served on
+    // its own day in the year of `opts.date`, and dropped from the month-day
+    // it was scraped on. See paschal-commemorations.js.
+    const dist = paschaDistance(opts.date);
+    const dayComms = relocatePaschal(
+      relocateCommemorations(rawComms, month, day, opts.weekday,
+        (title, [m, d]) => byTitle.get(title, m, d) || null),
+      dist,
+      d => db.prepare(`
+        SELECT id, title, rank, tone, saint_type${offCol} FROM commemorations
+        WHERE pascha_offset = ? ORDER BY id
+      `).all(d), `${month}-${day}`);
+    if (dayComms.length === 0) return null;
 
-    const ids          = comms.map(c => c.id);
+    const ids          = dayComms.map(c => c.id);
     const placeholders = ids.map(() => '?').join(',');
 
     const tropRows = db.prepare(
@@ -165,12 +180,21 @@ function getMenaionRanked(month, day, opts = {}) {
     // stay, so the Forefeast's troparion still closes the Vespers troparia.
     // See movable-commemorations.js.
     const displacer = displacingEntryOn(month, day, opts.weekday);
-    for (const c of comms) {
+    for (const c of dayComms) {
       if (!sticheraMap[c.id]) continue;
       if (displacer && c.title !== displacer.title) { delete sticheraMap[c.id]; continue; }
       sticheraMap[c.id] = sticheraMap[c.id].filter(s => rowSungOn(c.title, s, month, day));
       if (!sticheraMap[c.id].length) delete sticheraMap[c.id];
     }
+    // opts.paschalTroparionSung: the caller's service already sings the
+    // movable day's own troparion from the Triodion. A pascha-keyed row that
+    // brings nothing else — no stichera, as Lazarus Saturday's — would only
+    // sing it a second time and stand in the dismissal as a saint, so it
+    // steps out. One with stichera of its own (the Lenten Saturdays) stays.
+    const comms = opts.paschalTroparionSung
+      ? dayComms.filter(c => c.pascha_offset == null || sticheraMap[c.id])
+      : dayComms;
+    if (comms.length === 0) return null;
     // Prefer OCA source when multiple translations exist for the same slot
     for (const [commId, stichera] of Object.entries(sticheraMap)) {
       sticheraMap[commId] = deduplicateBySource(
@@ -190,6 +214,7 @@ function getMenaionRanked(month, day, opts = {}) {
       rank:         c.rank,
       tone:         c.tone,
       saint_type:   c.saint_type,
+      paschaOffset: c.pascha_offset ?? null,
       troparia:     applyToTroparia(ovr, month, day, c, tropariaMap[c.id] ?? []),
       stichera:     applyToStichera(ovr, month, day, c, sticheraMap[c.id] ?? []),
       hasTroparion: (tropariaMap[c.id] ?? []).some(t => t.type === 'troparion'),
@@ -199,7 +224,13 @@ function getMenaionRanked(month, day, opts = {}) {
     const sticheraSaint = enriched.find(c => c.hasStichera && c.hasTroparion)
                        ?? enriched.find(c => c.hasStichera);
     const firstNotable  = enriched.find(c => c.hasTroparion);
-    const principal     = sticheraSaint ?? firstNotable ?? enriched[0] ?? null;
+    // The Triodion / Pentecostarion day itself outranks the fixed saints it
+    // falls among, stichera or not: Lazarus Saturday has none of its own here
+    // (its Vespers are Triodion texts), and Martyr Savva's would otherwise
+    // make him the principal of 2027-04-24. A feast window is the exception.
+    const paschalDay    = dist == null ? null : enriched.find(c =>
+      c.paschaOffset === dist && c.hasTroparion && !FEAST_CYCLE_TITLE.test(c.title || ''));
+    const principal     = paschalDay ?? sticheraSaint ?? firstNotable ?? enriched[0] ?? null;
     const sticheraComm  = enriched.find(c => c.hasStichera) ?? null;
     const notable       = enriched.filter(c => c.hasTroparion);
 
@@ -229,15 +260,22 @@ function getMenaionDayList(month, day, opts = {}) {
   try {
     db = openDb();
     if (!db) return null;
-    const rows = db.prepare(`
-      SELECT c.id, c.title
+    const offCol = paschaOffsetSelect(db, 'c');
+    const withTroparion = `
+      SELECT c.id, c.title${offCol}
       FROM commemorations c
       JOIN troparia t ON t.commemoration_id = c.id
-      WHERE c.month = ? AND c.day = ? AND t.type = 'troparion'
+      WHERE %WHERE% AND t.type = 'troparion'
         AND t.pronoun = 'tt'
       GROUP BY c.id
-      ORDER BY c.id
-    `).all(month, day);
+      ORDER BY c.id`;
+    // opts.date: serve the day's Triodion / Pentecostarion rows, not the ones
+    // scraped onto this month-day (paschal-commemorations.js).
+    const rows = relocatePaschal(
+      db.prepare(withTroparion.replace('%WHERE%', 'c.month = ? AND c.day = ?')).all(month, day),
+      paschaDistance(opts.date),
+      d => db.prepare(withTroparion.replace('%WHERE%', 'c.pascha_offset = ?')).all(d),
+      `${month}-${day}`);
     if (rows.length === 0) return null;
     if (opts.temple) {
       const { applyTemplePrincipal } = require('./menaion-principal');
@@ -261,10 +299,14 @@ function getMenaionDay(month, day, opts = {}) {
   try {
     db = openDb();
     if (!db) return null;
-    const comms = db.prepare(`
-      SELECT id, title, rank, tone FROM commemorations
+    const offCol = paschaOffsetSelect(db);
+    const comms = relocatePaschal(db.prepare(`
+      SELECT id, title, rank, tone${offCol} FROM commemorations
       WHERE month = ? AND day = ? ORDER BY id
-    `).all(month, day);
+    `).all(month, day), paschaDistance(opts.date), d => db.prepare(`
+      SELECT id, title, rank, tone${offCol} FROM commemorations
+      WHERE pascha_offset = ? ORDER BY id
+    `).all(d), `${month}-${day}`);
     if (comms.length === 0) return null;
     const getTroparia = db.prepare(`
       SELECT type, tone, text, pronoun FROM troparia

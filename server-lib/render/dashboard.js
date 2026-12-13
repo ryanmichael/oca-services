@@ -145,7 +145,7 @@ function buildDashboardData(year, sources, style = 'new') {
     // Feast name from Menaion DB
     let feast = null;
     try {
-      const dayList = getMenaionDayList(parseInt(mm), parseInt(dd));
+      const dayList = getMenaionDayList(parseInt(mm), parseInt(dd), { date: dateStr });
       if (dayList) feast = dayList.principal;
     } catch (_) {}
 

@@ -648,7 +648,9 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
   // Build a minimal spec with fixed content + Menaion DB troparion/kontakion
   if (!menaionData || !menaionData.matins) {
     const kathNums = getMatinsKathismata(dow, season);
-    const menaionRanked = getMenaionRanked(mo, dy);
+    // `date`: a Triodion / Pentecostarion row is served on its own day of
+    // this year (pascha_offset), not on the month-day it was scraped on.
+    const menaionRanked = getMenaionRanked(mo, dy, { date: dateStr });
     // Orthocal-aware override: bring weekday-Matins troparion/kontakion into
     // agreement with OCA's canonical principal saint when our default elevates
     // a stichera-rich lesser saint. Same picker used by Vespers + Liturgy.

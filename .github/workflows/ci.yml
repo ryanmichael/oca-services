@@ -66,6 +66,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run audit:movable-projection
 
+      - name: Drift guard — paschal commemorations on a fixed date
+        if: ${{ !cancelled() }}
+        run: npm run audit:paschal-commemorations
+
       - name: Contract-check (strict — flag any code surface change missing spec/test updates)
         run: node scripts/contract-check.js --strict --base origin/${{ github.base_ref || github.ref_name }}
         continue-on-error: true

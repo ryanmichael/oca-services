@@ -92,11 +92,16 @@ describe('Feature contract: Lazarus Saturday is not a fixed April 4 commemoratio
     }
   });
 
+  // Since 2026-12-13 (commemorations.pascha_offset) the movable Cross Sunday
+  // row reaches its own 2027 day and leads; Joseph, the fixed 4-4 saint, follows.
   it('INV-2: the 2027-04-03 eve (Cross Sunday Vespers) does not name Lazarus Saturday as the day\'s principal', async () => {
     for (const q of ['', TYLER]) {
+      const tag = q ? 'Tyler' : 'base';
       const d = (await get(`/api/service?date=2027-04-03${q}`)).json;
-      assert.doesNotMatch(d.commemorations[0].title, LAZARUS, q ? 'Tyler' : 'base');
-      assert.match(d.commemorations[0].title, /Joseph the Hymnographer/, q ? 'Tyler' : 'base');
+      const titles = d.commemorations.map(c => c.title);
+      assert.ok(!titles.some(t => LAZARUS.test(t)), `${tag}: no Lazarus commemoration on 4-4: ${titles.join(' ; ')}`);
+      assert.match(titles[0], /Veneration of the Cross/, tag);
+      assert.match(titles[1], /Joseph the Hymnographer/, tag);
     }
   });
 

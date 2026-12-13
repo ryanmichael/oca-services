@@ -10,7 +10,9 @@ carries forward the framing that keeps the "do not fix" items from being read as
 tasks.
 
 **Keep it current.** The state snapshot, open items and lane list below were
-true at `c6b3062` (2026-12-13). When items are closed or the SHA moves, update
+true at `c6b3062` (2026-12-13), amended at `377e14e` the same evening: code-1
+(2027 Triodion) is LIVE, and code-2 found L39 is a source gap, not a code bug.
+When items are closed or the SHA moves, update
 this file in the same commit. A stale planning prompt is worse than none,
 because it reads authoritative.
 
@@ -37,23 +39,34 @@ parts to take.
 3. Reconcile what you find against the list below. If they disagree, the repo
    wins. Say so explicitly rather than planning against a stale list.
 
-As of 2026-12-13: main = staging = c6b3062, CI green, tree clean apart from
-untracked choir-PDF folders. Year sweep: 1 high, 14 medium, 149 low.
+As of 2026-12-13 (evening): main = staging = 377e14e, CI green, tree clean
+apart from untracked choir-PDF folders. Year sweep (run at c6b3062): 1 high,
+14 medium, 149 low.
 drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
 12-13 merges.
 
-## The one HIGH, and it is invisible to every gate
+## The one HIGH: a SOURCE GAP, not a bug. Do not "fix" the code.
 
 - L39 2026-10-11 Liturgy. On the October Holy Fathers Sunday (7th Council) the
-  Beatitudes sing only the 8 Octoechos troparia. The 4 Fathers troparia (Ode 3
-  of the 1st Canon) are missing. Same in 2027-10-17. The JULY Holy Fathers
-  Sunday (2026-07-19) renders them correctly, so this is the October path only.
-  2026-10-11 is not in the 214-date pre-push/CI sample, so every push and every
-  CI run has been green while it stood. Next occurrence: 2027-10-17.
-  Look at buildBeatitudesTroparia's feastCanonOverride and
-  beatitudesReplaceGloryNow in server-lib/sources/beatitudes.js. The
-  12-slot RIGHT-ALIGNMENT hazard below applies: four troparia must replace four,
-  not be appended.
+  Beatitudes sing only the 8 Octoechos troparia; the 4 Fathers troparia (Ode 3
+  of the Seventh Council Fathers' canon, Tone 8) are missing. Same in
+  2027-10-17. The JULY Sunday (Six Councils, Tone 6, 2026-07-19) is correct.
+  This fallback is DELIBERATE: until 90501fa (2026-10-12) the July canon was
+  applied to both Sundays, and a reader at Tyler caught July's hymns being read
+  aloud on 10-11. liturgy-from-orthocal.js now passes a canon only on the Six
+  Councils Sunday, contract INV-2 in beatitudes-fathers-canon.test.js REQUIRES
+  the October fallback, and features/beatitudes-fathers-canon.md records the
+  gap. A missing commemoration is a smaller fault than four wrong hymns.
+  Do NOT re-route the July canon, and do not silence L39 with an audit
+  exception: it is the only thing keeping the gap visible.
+  The text is in NO repo source (checked 12-13 by the code-2 lane: OCA scrapes
+  for 2024-2026, orders that name the hymns without printing them, the Raphaela
+  October 11-17 file, the 10-11 choir packet, feast-canons/, oca.db); the
+  saintjonah pages 404. Once the text exists in reference/: add a Tone 8 canon
+  file, pass it on the October Sunday, and change INV-2 to assert places 7-10.
+  The 12-slot RIGHT-ALIGNMENT hazard below applies: replace, never append.
+  2026-10-11 is outside the 214-date pre-push/CI sample, so no push or CI run
+  shows this finding. Next occurrence: 2027-10-17.
 
 ## Known open items, by severity
 
@@ -118,14 +131,15 @@ drift:check's 4 warnings (pre-existing):
 
 ## Not audit-visible, and time-boxed
 
-- 2027 TRIODION, DEADLINE ~2027-02-14 (Publican & Pharisee). ~40 movable 2026
-  commemorations sit on FIXED dates in `commemorations`, so the 2027 Liturgy
-  sings them: 03-21 (Orthodoxy) gets 4th-Saturday propers, 04-11 (Climacus)
-  gets Holy Saturday's, 2027-04-24 Lazarus Saturday prints St Savva. P&P /
-  Prodigal / Forgiveness LIC still carry 2026's tone (no source gives the split
-  for a year without the forefeast). Render the NEXT year, not the scrape year
-  (project_triodion_year_specific_rows). `audit:movable-projection` covers the
-  stichera table, NOT `commemorations`.
+- 2027 TRIODION: the fixed-date leak is FIXED and LIVE (377e14e, 12-13). 40
+  movable commemorations are keyed by `commemorations.pascha_offset`;
+  production verified 2027-03-21 Orthodoxy, 04-11 Climacus, 04-24 Lazarus.
+  Detector: audit:paschal-commemorations + paschal-commemorations.test.js.
+  STILL OPEN before ~2027-02-14: P&P / Prodigal / Forgiveness LIC still carry
+  2026's tone (no source gives the split for a year without the forefeast);
+  the Councils Sundays (comms 1450/2095) are Sunday-window rows in the
+  services-lane registry; the Lazarus Liturgy prokeimenon, alleluia and
+  koinonikon have no source. Render the NEXT year, not the scrape year.
 - THEOPHANY EVE (2027-01-05), three weeks out: Royal Hours and the Vesperal
   Liturgy are built for Holy Week and Nativity Eve only
   (server-lib/search/service-catalog.js). Theophany has the same shape but NO
@@ -191,18 +205,21 @@ drift:check's 4 warnings (pre-existing):
 
 A triaged plan: each item bucketed (data-drift / structural / source-incomplete /
 needs-my-decision), with blast radius, what it is blocked on, and the fix path.
-Order by service-correctness risk and by DEADLINE (Theophany 01-05, Triodion
-02-14), not by ease. Call out anything that needs a source or a ruling from me;
+Order by service-correctness risk and by DEADLINE (Theophany 01-05, the rest
+of the Triodion 02-14), not by ease. Call out anything that needs a source or a ruling from me;
 those I have to unblock. Then ask before starting.
 ```
 
 ---
 
-## Lanes this week (true at `c6b3062`, 2026-12-13)
+## Lanes this week (true at `c6b3062`, 2026-12-13; status at `377e14e`)
+
+Status 12-13 evening: code-1 DONE (merged, promoted, lane closed). code-2
+STOPPED on a source gap, correctly (see L39 above), and its lane is closed.
+`wonderful-chaum-91b02a` closed. Branches are kept.
 
 Close first:
-- `wonderful-chaum-91b02a` (label-bleed lane): merged into `c6b3062`, live.
-  Remove the worktree, archive its session, delete the merged lane A/B branches
+- Optional: delete the merged lane A/B branches
   (`claude/feast-glory-labels-662d88`, `claude/label-display-649007`).
 - `antiochian-demo`: merged, clean, nothing running. Also delete the licensed
   texts from the Railway env vars once the demo test is over (Ryan only).
@@ -212,17 +229,17 @@ Close first:
 | Lane | Where | Goal / done when | Owns (files) | DB | Model |
 |---|---|---|---|---|---|
 | services | main checkout, `staging` | 12-19/20 Holy Fathers weekend, then Nativity 12-24/25: choir-week, packet review, corrections, all live by Thursday 12-17 and 12-22; merges the code lanes | `storage/oca.db`, `docs/choir-packets/`, parish overlays, `scripts/verification-report.js` | direct (the only lane that commits oca.db) | Opus |
-| code-1 | worktree | 2027 Triodion: no 2026 movable commemoration renders on a 2027 fixed date; 2027-03-21, 04-11, 04-24 Liturgies correct; a detector for the `commemorations` table that can fail | `storage/migrations/*-triodion-*.sql`, `scripts/movable-projection-scan.js` (or a sibling), new contract test | `.sql` migrations only | Opus |
-| code-2 | worktree | L39: the October Holy Fathers Beatitudes carry the 4 Fathers troparia on 2026-10-11 and 2027-10-17 without shifting the 12-slot alignment; L39 = 0 in the full sweep | `server-lib/sources/beatitudes.js`, its feast-canon data, a contract test | none expected | Opus |
+| code-1 (DONE) | worktree | 2027 Triodion: no 2026 movable commemoration renders on a 2027 fixed date; 2027-03-21, 04-11, 04-24 Liturgies correct; a detector for the `commemorations` table that can fail | `storage/migrations/*-triodion-*.sql`, `scripts/movable-projection-scan.js` (or a sibling), new contract test | `.sql` migrations only | Opus |
+| code-2 (BLOCKED: source) | worktree | L39: only once the Seventh Council Fathers' Ode 3 text (Tone 8) is in reference/: the October Holy Fathers Beatitudes carry it in places 7-10 on 2026-10-11 and 2027-10-17; INV-2 updated; L39 = 0 in the full sweep | `server-lib/sources/liturgy-from-orthocal.js`, a new Tone 8 canon file, `beatitudes-fathers-canon.test.js` | none expected | Opus |
 
 **services**: This week is Holy Fathers (Sat 12-19 Great Vespers, Sun 12-20
 Liturgy), then Nativity (12-24 Royal Hours + Vesperal Liturgy, 12-25 Liturgy).
 First fix `report:verification:prompt`, which fails with sqlite error 14 (open
 the DB via node:sqlite readOnly instead of the `sqlite3 -readonly` CLI). Then
-run choir-week, choir-packet-review, and corrections. Merge code-1 and code-2
-when they report done, with `git merge --no-ff --no-commit <b> &&
+run choir-week, choir-packet-review, and corrections. Merge any code lane
+when it reports done, with `git merge --no-ff --no-commit <b> &&
 scripts/db-merge.sh && git commit`, then `PREPUSH=full` once. Prod only via
-`scripts/promote.sh`.
+`scripts/promote.sh`. (code-1 is already merged and live at 377e14e.)
 
 **code-1**: ~40 movable 2026 commemorations sit on FIXED dates in
 `commemorations` and leak into 2027 (03-21 Orthodoxy gets 4th-Saturday propers,
@@ -234,13 +251,15 @@ every 2027 Triodion Sunday and Saturday before and after. Done by 2027-02-01,
 ahead of the Triodion. The P&P/Prodigal/Forgiveness LIC tone split has NO
 source: report it, don't invent it.
 
-**code-2**: The full sweep's only high, L39: 2026-10-11 (and 2027-10-17)
-Liturgy Beatitudes have 0 of the 4 Fathers troparia (Ode 3, 1st Canon); the
-July Holy Fathers Sunday (2026-07-19) has them, so compare the two paths in
-server-lib/sources/beatitudes.js (feastCanonOverride, beatitudesReplaceGloryNow).
-The renderer right-aligns troparia into 12 slots: replace four, never append.
-Cite the canon text from reference/, never memory. Contract test that asserts
-the position, falsified. DB changes, if any, only as storage/migrations/*.sql.
+**code-2**: BLOCKED until someone puts Ode 3 of the Seventh Council Fathers'
+canon (Tone 8: 3 troparia plus the Theotokion, thee/thy) into reference/.
+Candidate sources: the Lambertsen October Menaion, St John of Kronstadt Press,
+or Connie's book. Then: add a Tone 8 canon file that replaces the Octoechos
+Glory and Theotokion (as July's does), pass it only on the October Sunday in
+liturgy-from-orthocal.js, and change INV-2 in beatitudes-fathers-canon.test.js
+to assert places 7-10 are the Tone 8 Fathers troparia. Falsify it. The
+renderer right-aligns into 12 slots: replace, never append. Full source search:
+code-2-L39-source-gap.md in the shared side-session notes folder.
 
 Read-only (main checkout, cheaper model, no measurements while tests run):
 - Theophany Eve source hunt: what in reference/ (scrape, orders, PDFs) covers
@@ -248,10 +267,13 @@ Read-only (main checkout, cheaper model, no measurements while tests run):
   Blessing of Water? Report what exists and what is missing. Building it is a
   lane only once Ryan confirms Tyler serves it and a source exists.
 
-Next after code-2 merges (it would overlap code-2's files): Liturgy provenance
-tags, so the provenance ratchet measures Liturgy at all.
+Free for a code lane now (code-2 holds no files): Liturgy provenance tags, so
+the provenance ratchet measures Liturgy at all.
 
 Questions for Ryan (not lanes):
+- L39: can you get Ode 3 of the Seventh Council Fathers' canon (Tone 8),
+  e.g. from the Lambertsen October Menaion or Connie's book? Needed by
+  2027-10-17.
 - Theophany Eve 01-05: does Tyler serve the Royal Hours and the Vesperal
   Liturgy, and where would the texts come from?
 - 7-22 Phocas/Magdalene: what does Tyler sing at Lord, I Have Cried?
@@ -264,10 +286,14 @@ Questions for Ryan (not lanes):
 
 ## Why this prompt is shaped the way it is
 
-**The only high is invisible to every gate, and the prompt leads with it.**
-2026-10-11 is outside the 214-date sample that pre-push and CI audit, so it
-never blocked a push. This is the same lesson M19 taught in September, now with
-a live instance. That is why the orient step insists on the 365-date sweep.
+**The only high is a source gap, and the prompt says so before anyone touches
+code.** The first version of this file sent a lane to fix L39 in beatitudes.js;
+that lane found the October fallback is deliberate (a reader caught the
+borrowed July hymns in church) and that the needed text exists nowhere in the
+repo. Framed as a bug, the easy fix is to re-route July's canon, which is the
+exact defect 90501fa removed. It is also outside the 214-date sample that
+pre-push and CI audit, which is why the orient step insists on the 365-date
+sweep.
 
 **Deadlines order the work, not ease.** Theophany Eve (01-05) and the 2027
 Triodion (02-14) are not audit findings at all, so a plan sorted by severity
@@ -277,8 +303,8 @@ would put them last. Both are listed with their dates so they cannot be.
 all look like quick wins and all produce a confidently wrong *service* if taken
 at face value: the first two by sliding every troparion late through the
 renderer's 12-slot right-alignment, the third by asserting a rubric no
-available source settles. The L39 fix carries the same alignment warning,
-because it is the same renderer.
+available source settles. L39 carries the same alignment warning, because
+it is the same renderer.
 
 **Deliberate exclusions say why.** D19 records why three feasts were left out on
 09-19, and now that the Nativity Eve Vesperal Liturgy exists, the prompt says

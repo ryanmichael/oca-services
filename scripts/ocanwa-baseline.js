@@ -152,18 +152,37 @@ function civilEve(mm, dd) {
 }
 const THEO = /Theotokos|Ever-?virgin|most pure Virgin|Lady Theotokos|Mother of God|Dogmatikon/i;
 
+// From a rendered service's blocks: how many Menaion stichera Lord I Call sings
+// before the Glory, and the label of the doxastikon we sing (null when none).
+function readLordICall(blocks) {
+  const lic = (blocks || []).filter(b => /Cried|Lord, I/.test(b.section || ''));
+  // A doxastikon sits under a Glory-ONLY doxology. Under the combined "Glory…
+  // now and ever…" the hymn is the Theotokion, whose label names no saint, so
+  // it is not our pick and must not be read as one. Since 87cfa4e (2026-10-27)
+  // a weekday saint with no Glory of his own sings exactly that shape over the
+  // Menaion's own Theotokion (source 'menaion', label 'Theotokion'), and this
+  // harness read the label "Theotokion" as our doxastikon: 0718, 1029 and 1210
+  // went to `rank` with the parish's saint still our principal (issue #6,
+  // 2026-12-13). Decided by the doxology's text, the position, not the label.
+  let sawGlory = false, gloryIsTheotokion = false, menCount = 0, gloryLabel = null;
+  for (const b of lic) {
+    if (b.type === 'doxology' && /^Glory to the Father/.test(b.text || '')) {
+      sawGlory = true;
+      gloryIsTheotokion = /now and ever/i.test(b.text);
+      continue;
+    }
+    if (b.type === 'hymn' && b.source === 'menaion') {
+      if (!sawGlory) menCount++;
+      else if (!gloryLabel && !gloryIsTheotokion) gloryLabel = b.label || null;
+    }
+  }
+  return { menCount, gloryLabel };
+}
+
 async function ourVespers(mm, dd) {
   const civil = civilEve(mm, dd);
   const j = await getJSON(`${HOST}/api/service?date=${civil}&format=json`);
-  const lic = (j.blocks || []).filter(b => /Cried|Lord, I/.test(b.section || ''));
-  let sawGlory = false, menCount = 0, gloryLabel = null;
-  for (const b of lic) {
-    if (b.type === 'doxology' && /^Glory to the Father/.test(b.text || '')) { sawGlory = true; continue; }
-    if (b.type === 'hymn' && b.source === 'menaion') {
-      if (!sawGlory) menCount++;
-      else if (!gloryLabel) gloryLabel = b.label || null;
-    }
-  }
+  const { menCount, gloryLabel } = readLordICall(j.blocks);
   const commems = (j.commemorations || []).map(c => ({ title: c.title, isPrincipal: !!c.isPrincipal }));
   // The LIC render follows the isPrincipal FLAG, not array order — the two can
   // disagree (e.g. Jul 4: [0]=Maximus but isPrincipal=Andrew, and Andrew is what
@@ -230,7 +249,8 @@ const findingKey = (key, parishPrincipal, cls) =>
   `${key}:${[...tokens(parishPrincipal)].sort().join('.')}:${cls}`;
 
 // ── run ─────────────────────────────────────────────────────────────────────
-(async () => {
+module.exports = { readLordICall, classify, overlap, tokens };
+if (require.main === module) (async () => {
   const perDate = loadManifests();
   const dates = Object.keys(perDate).sort();
   const rows = [];

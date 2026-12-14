@@ -1,0 +1,64 @@
+'use strict';
+
+// Contract: the propers checker finds what is wrong or missing in a day's file
+// and never echoes its text (the real files are licensed). Synthetic only.
+
+const test   = require('node:test');
+const assert = require('node:assert');
+const fs     = require('node:fs');
+const path   = require('node:path');
+const { checkPropers, VARIABLE_SECTIONS } = require('../../scripts/antiochian-check');
+
+const SECRET = 'SYNTHETIC-TEXT-MUST-NOT-APPEAR';
+const hymn = (id) => ({ id, type: 'hymn', speaker: 'choir', text: SECRET });
+const good = () => ({
+  date: '1999-01-03', jurisdiction: 'antiochian', _source: 'synthetic',
+  sections: Object.fromEntries(VARIABLE_SECTIONS.map((s, i) => [s, [hymn(`j-${i}`)]])),
+});
+
+test('a complete file is clean', () => {
+  const r = checkPropers(good());
+  assert.deepStrictEqual([r.errors, r.warnings, r.uncovered], [[], [], []]);
+});
+
+test('missing sections are named; deletion and kept Beatitudes are warned', () => {
+  const f = good();
+  delete f.sections.Alleluia;
+  f.sections['Communion Hymn'] = [];
+  f.sections['Third Antiphon'] = [{ keepPrefix: 'beat-' }];
+  const r = checkPropers(f);
+  assert.deepStrictEqual(r.errors, []);
+  assert.deepStrictEqual(r.uncovered, ['Third Antiphon', 'Alleluia']);
+  assert.ok(r.warnings.some(w => w.startsWith('Communion Hymn: empty list')));
+  assert.ok(r.warnings.some(w => w.startsWith('Third Antiphon[0]: keeps the OCA Beatitudes')));
+});
+
+test('a section that only keeps the base blocks still counts as OCA text', () => {
+  const f = good();
+  f.sections.Alleluia = [{ keepPrefix: 'al-' }];
+  f.sections.Dismissal = [hymn('j-dis'), { keep: 'dis-amen' }];
+  const r = checkPropers(f);
+  assert.deepStrictEqual(r.uncovered, ['Alleluia']);
+  assert.ok(!r.covered.includes('Alleluia') && r.covered.includes('Dismissal'));
+  assert.deepStrictEqual(r.mixed, ['Dismissal']);
+});
+
+test('malformed entries are errors, and no message carries the text', () => {
+  const f = good();
+  delete f._source;
+  f.sections.Troparia = [hymn('dup'), hymn('dup'), { id: 'x', text: SECRET }, null];
+  const r = checkPropers(f);
+  for (const want of [/_source/, /duplicate id "dup"/, /no "type"/, /not an object/]) {
+    assert.ok(r.errors.some(e => want.test(e)), `expected ${want}`);
+  }
+  assert.ok(!JSON.stringify(r).includes(SECRET));
+});
+
+// The list above is only worth something while the assembler still uses these
+// names: a renamed section would be silently skipped by the swap.
+test('every variable section is one the Liturgy assembler emits', () => {
+  const root = path.join(__dirname, '..', '..', 'assemblers');
+  const src = ['liturgy.js', ...fs.readdirSync(path.join(root, 'liturgy-parts')).map(f => `liturgy-parts/${f}`)]
+    .map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  for (const name of VARIABLE_SECTIONS) assert.ok(src.includes(`'${name}'`), name);
+});

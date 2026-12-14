@@ -10,7 +10,7 @@ An Antiochian parish opens Gladsome Light on any Sunday and gets its own Divine 
 - **The demo worktree and branch were removed on 12-13.** Nothing was lost: the code is on main, and the text file was copied to the main checkout's `local-sources/`.
 
 ## Steps
-- [ ] **Licence first.** Ask HTM, through the Archdiocese, for written permission to display the texts. The contact is Fr. Peter Samore, OLG@antiochian.org. Record the answer in NOTES.md. Until it comes, the texts stay local only.
+- [ ] **Licence first.** Ryan reports written permission (2026-12-14); its terms still need recording in NOTES.md. Ask HTM, through the Archdiocese, for written permission to display the texts. The contact is Fr. Peter Samore, OLG@antiochian.org. Record the answer in NOTES.md. Until it comes, the texts stay local only.
 - [ ] Decide the source pipeline. AOCANA publishes one RTF per date ("Divine Liturgy Variables on …"), and its daily files never print the antiphons. Write a converter from RTF to the `sections` JSON. Run it locally and write its output only to `local-sources/`.
 - [ ] Antiphon refrains: find a parish or Archdiocese source that covers every Sunday. The 12-13 demo took them from one parish's web page.
 - [ ] Fill the sections that are still OCA: the alleluia, the communion hymn, and the hierarch's name.

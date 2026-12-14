@@ -19,6 +19,16 @@
 //                                request carrying ?preview=<token>
 // Without both, or without the right token, every request renders as before.
 //
+// PRIVATE STORE, once display is licensed (the env bundle is too small for
+// more than a few dozen dates):
+//   JURISDICTION_PROPERS_DIR  directory outside the checkout (a mounted
+//                             volume), laid out like local-sources/
+//   JURISDICTION_PUBLIC       comma-separated jurisdictions whose texts anyone
+//                             may be shown, e.g. "antiochian"
+// Both deployed sources (store and bundle) fail closed: a request gets their
+// text only if its jurisdiction is listed in JURISDICTION_PUBLIC, or it carries
+// the preview token.
+//
 // File shape: { _source, date, jurisdiction, service, header, sections }
 // where sections maps a block `section` name to its COMPLETE new content, an
 // ordered list of entries:
@@ -73,14 +83,37 @@ function envBundle(env = process.env) {
   }
 }
 
-/** A local file (dev checkout) wins; otherwise the env bundle, but only for
- *  a request whose `preview` matches JURISDICTION_PREVIEW_TOKEN. */
+/** Listed in JURISDICTION_PUBLIC: licensed for anyone to see. */
+function isPublic(jurisdiction, env = process.env) {
+  return String(env.JURISDICTION_PUBLIC || '').split(',')
+    .map(s => s.trim()).includes(jurisdiction);
+}
+
+function readPropers(dir, jurisdiction, service, date) {
+  const file = path.join(dir, jurisdiction, service, `${date}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    // A half-copied file must not take the service down: render without it.
+    // The message is not logged, because V8 quotes the file's text in it.
+    console.error(`Unreadable propers file: ${jurisdiction}/${service}/${date}.json`);
+    return null;
+  }
+}
+
+/** A local file (dev checkout) wins. Otherwise the private store, then the env
+ *  bundle, both only for a public jurisdiction or a matching `preview`. */
 function loadJurisdictionPropers(jurisdiction, service, date, { preview = null, env = process.env } = {}) {
   if (!jurisdiction || !/^[a-z-]+$/.test(jurisdiction) || !/^[a-z-]+$/.test(service || '')
       || !/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
-  const file = path.join(DIR, jurisdiction, service, `${date}.json`);
-  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!previewAllowed(preview, env)) return null;
+  const local = readPropers(DIR, jurisdiction, service, date);
+  if (local) return local;
+  if (!isPublic(jurisdiction, env) && !previewAllowed(preview, env)) return null;
+  if (env.JURISDICTION_PROPERS_DIR) {
+    const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date);
+    if (stored) return stored;
+  }
   const bundle = envBundle(env);
   return (bundle && bundle[`${jurisdiction}/${service}/${date}`]) || null;
 }

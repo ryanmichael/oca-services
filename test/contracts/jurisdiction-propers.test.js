@@ -77,3 +77,24 @@ test('no file, or a malformed key, loads nothing', () => {
   assert.strictEqual(loadJurisdictionPropers('../etc', 'liturgy', '2026-12-13'), null);
   assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '../../x'), null);
 });
+
+test('private store is served ONLY to a listed jurisdiction or the preview token', (t) => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'propers-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = { jurisdiction: 'antiochian', sections: { Troparia: [] } };
+  fs.mkdirSync(path.join(dir, 'antiochian', 'liturgy'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'antiochian', 'liturgy', '1999-01-03.json'), JSON.stringify(file));
+  fs.writeFileSync(path.join(dir, 'antiochian', 'liturgy', '1999-01-10.json'), '{ half a fi');
+
+  const load = (extra, preview = null, date = '1999-01-03') => loadJurisdictionPropers(
+    'antiochian', 'liturgy', date, { preview, env: { JURISDICTION_PROPERS_DIR: dir, ...extra } });
+
+  assert.strictEqual(load({}), null, 'nothing listed, no token → closed');
+  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'serbian' }), null, 'another church listed → closed');
+  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'antiochian-aocana' }), null, 'no prefix match');
+  assert.deepStrictEqual(load({ JURISDICTION_PUBLIC: 'serbian, antiochian' }), file);
+  assert.deepStrictEqual(load({ JURISDICTION_PREVIEW_TOKEN: 's3cret-token' }, 's3cret-token'), file);
+  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'antiochian' }, null, '1999-01-10'), null,
+    'an unreadable file → nothing, no throw');
+});

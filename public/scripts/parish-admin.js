@@ -10,6 +10,8 @@ const slug = location.pathname.split('/').filter(Boolean)[1];
 const SETTINGS_URL = `/parish-admin/${slug}/settings`;
 const PATRON_URL   = (q) => `/parish-admin/${slug}/patron-search?q=${encodeURIComponent(q)}`;
 const VARIANTS_URL = (key) => `/parish-admin/${slug}/variants?key=${encodeURIComponent(key)}`;
+// The read-only Verification page (server-lib/verification/page.js).
+document.getElementById('pa-verification-link')?.setAttribute('href', `/parish-admin/${slug}/verification`);
 const PICK_LIBRARY_URL = '/api/pick-library';
 const RUBRIC_REGISTRY_URL = '/api/rubric-registry';
 const REGISTRY_URL = '/api/rubric-registry';

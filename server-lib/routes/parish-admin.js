@@ -6,6 +6,8 @@
 //   GET  /parish-admin/<slug>            → HTML settings page (auth required)
 //   GET  /parish-admin/<slug>/settings   → JSON of current settings
 //   POST /parish-admin/<slug>/settings   → JSON save (writes DB, refreshes overlay)
+//   GET  /parish-admin/<slug>/verification → HTML, read-only: how much of what
+//        the choir sings a director's sheet has confirmed (server-lib/verification)
 //
 // Auth: see server-lib/parishes/auth.js. Token in ?token=, on success becomes
 // HttpOnly cookie; the route then 302-redirects to the clean URL.
@@ -29,6 +31,7 @@ const {
 const { loadPracticeLibrary } = require('../practice/library');
 const { loadVariantLibrary }  = require('../variants');
 const { readPracticePicks }   = require('../parishes');
+const { loadVerification, renderVerificationPage } = require('../verification/page');
 
 const ROOT       = path.resolve(__dirname, '..', '..');
 const PAGE_HTML  = path.join(ROOT, 'public', 'parish-admin.html');
@@ -396,6 +399,12 @@ function handle(req, res, _ctx) {
   if (parsed.subpath === '/variants') {
     if (req.method !== 'GET') return send(res, 405, { error: 'method_not_allowed' });
     return handleVariantsList(url, res);
+  }
+  if (parsed.subpath === '/verification') {
+    if (req.method !== 'GET') return send(res, 405, { error: 'method_not_allowed' });
+    const data = fetchSettingsRow(parishId);
+    const html = renderVerificationPage({ parishId, parishName: data && data.row.name, loaded: loadVerification(parishId) });
+    return sendHtml(res, 200, html, { 'Cache-Control': 'no-store' });
   }
   if (parsed.subpath === '/settings') {
     if (req.method === 'GET')  return handleGetSettings(parishId, res);

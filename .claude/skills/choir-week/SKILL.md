@@ -241,9 +241,15 @@ Once the week's corrections have landed, record what the sheets now confirm,
 so a later edit to any of those texts is flagged "changed since checked":
 
 ```bash
-npm run report:verification:record   # writes audit/verification/<parish>.ledger.json — commit it
+npm run report:verification:record   # writes audit/verification/<parish>.ledger.json + .snapshot.json — commit both
 npm run scorecard:record             # one history row; it now carries the verification figures
 ```
+
+The `.snapshot.json` is what the parish-admin **Verification** page shows
+(`/parish-admin/<parish>/verification`); production cannot recompute it, so the
+page is as fresh as the last recorded, promoted snapshot. A stale one fails
+`test/contracts/parish-verification-page.test.js` (it compares the page with a
+fresh CLI run) — re-record and commit.
 
 ## Hard rules
 

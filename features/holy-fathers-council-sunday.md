@@ -59,9 +59,9 @@ The fix is a row in the weekday registry
 Sunday before the Nativity use): window **Oct 11-17, Sunday**, the window both
 orthocal and the OCA calendar keep (oca.org lists the Fathers on 2023-10-15,
 2027-10-17, 2028-10-15; the 2023-1008 order is the lone exception). It moves
-the row onto the Sunday for Vespers and Liturgy alike. Still missing: the
-three Old Testament lessons (Gen. 14:14-20, Deut. 1:8-11,15-17,
-Deut. 10:14-21) every order prints, which no year renders.
+the row onto the Sunday for Vespers and Liturgy alike, and carries the three
+Old Testament lessons (Gen. 14:14-20, Deut. 1:8-11,15-17, Deut. 10:14-21),
+which no year had rendered.
 
 Parish text addressed to the Fathers by month-day follows them: a relocated
 row carries `storedOn: [10, 11]`, and `getMenaionRanked` looks up the parish's
@@ -69,5 +69,5 @@ picks and Raphaela layer by that month-day (`menaion-overrides.js`
 `overridesFrom(..., serviceDay)`). Tyler's `parish-pairs.json` "10-11" and the
 `fathers-council-kontakion` pick are unchanged and apply on 2027-10-16/17.
 
-INV-8…INV-12 pin it for 2025-2029, with the Sunday at both ends of the window,
+INV-8…INV-13 pin it for 2025-2029, with the Sunday at both ends of the window,
 and its absence the Saturday before and on a weekday 10-11.

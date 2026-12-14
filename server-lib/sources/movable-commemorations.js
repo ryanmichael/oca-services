@@ -49,6 +49,16 @@ const MOVABLE_COMMEMORATIONS = [
     fixed: [10, 11],
     window: { month: 10, from: 11, to: 17 },
     weekday: 'sunday',
+    // Great Vespers' three Old Testament lessons, printed by every order in
+    // hand (2022-1016, 2024-1013, 2025-1012, 2026-1011) — the same three as
+    // the Sunday before the Nativity. They never rendered: there is no
+    // menaion/october-11.json for attachPolyeleosParemias to read, and a
+    // fixed-date file could not have followed the Sunday anyway.
+    otReadings: [
+      { order: 1, book: 'Genesis',     pericope: '14:14-20' },
+      { order: 2, book: 'Deuteronomy', pericope: '1:8-11, 15-17' },
+      { order: 3, book: 'Deuteronomy', pericope: '10:14-21' },
+    ],
   },
   {
     title: 'Sunday of the Forefathers',

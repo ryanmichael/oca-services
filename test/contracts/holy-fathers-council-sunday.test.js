@@ -264,4 +264,24 @@ describe('Holy Fathers of an Ecumenical Council — Sunday propers', () => {
   });
 
 
+  it('INV-13: the eve reads the Fathers’ three Old Testament lessons after the prokeimenon', async () => {
+    // Every order: "Old Testament Readings / Genesis 14:14-20 / Deuteronomy
+    // 1:8-11, 15-17 / Deuteronomy 10:14-21", between the Saturday prokeimenon
+    // and the Augmented Litany. They rendered in no year before 2026-12-13.
+    for (const [eve] of EVES) {
+      const bs = await vespers(eve);
+      const first = bs.findIndex(b => b.section === 'Old Testament Readings');
+      assert.ok(first > 0, `${eve}: lessons present`);
+      assert.equal(bs[first - 1].section, 'Evening Prokeimenon', `${eve}: right after the prokeimenon`);
+      const cites = bs.filter(b => b.section === 'Old Testament Readings' && b.type === 'rubric'
+        && /^(Genesis|Deuteronomy) \d/.test(b.text)).map(b => b.text);
+      assert.deepEqual(cites, ['Genesis 14:14-20', 'Deuteronomy 1:8-11, 15-17', 'Deuteronomy 10:14-21'], `${eve}: in order`);
+      assert.match(bs.find(b => b.section === 'Old Testament Readings' && b.type === 'prayer').text,
+        /^And when Abram heard that his brother was taken captive/, `${eve}: the text, not just the citation`);
+    }
+    for (const d of NOT_EVES) {
+      assert.ok(!(await vespers(d)).some(b => /^Genesis 14:14-20$/.test(b.text || '')), `${d}: no Fathers' lessons`);
+    }
+  });
+
 });

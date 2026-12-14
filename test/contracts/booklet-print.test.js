@@ -984,8 +984,14 @@ describe('Booklet printing', () => {
     // left and 2k+1 on the right; the back 2k+2 left, N-1-2k right. A back
     // turned for the long-edge flip shows that same back rotated: N-1-2k on
     // the left, 2k+2 on the right, both upside down.
-    const front = (N, k) => `${N - 2 * k}|${2 * k + 1}`;
-    const back = (N, k, turned) => turned ? `${N - 1 - 2 * k}|${2 * k + 2}*` : `${2 * k + 2}|${N - 1 - 2 * k}`;
+    // A page past the service's own `n` is the blank padding that rounds the
+    // booklet up to whole sheets: it prints, empty, as 0. (2026-10-10 came to
+    // exactly 32 pages until the Fathers' three lessons made it 30, 2026-12-13.)
+    const pg = (p, n) => (p > n ? 0 : p);
+    const front = (N, k, n) => `${pg(N - 2 * k, n)}|${pg(2 * k + 1, n)}`;
+    const back = (N, k, turned, n) => turned
+      ? `${pg(N - 1 - 2 * k, n)}|${pg(2 * k + 2, n)}*`
+      : `${pg(2 * k + 2, n)}|${pg(N - 1 - 2 * k, n)}`;
     const pad = n => Math.ceil(n / 4) * 4;
     const halves = page => page.evaluate(() =>
       document.querySelectorAll('#bk-sheets .bk-half[data-page]').length);
@@ -1000,10 +1006,11 @@ describe('Booklet printing', () => {
       await openBooklet(page);
       await page.evaluate(() => { window.print = () => {}; });
       await page.click('#btn-print');
-      const N = pad(await halves(page));
+      const n = await halves(page);
+      const N = pad(n);
       assert.ok(N >= 8, 'a booklet of more than one sheet');
       const want = [];
-      for (let k = 0; k < N / 4; k++) want.push(front(N, k), back(N, k, rotate));
+      for (let k = 0; k < N / 4; k++) want.push(front(N, k, n), back(N, k, rotate, n));
       assert.deepEqual(await printed(page), want,
         `two-sided${rotate ? ', backs turned' : ''}: printed sheet sides, left|right (* = upside down)`);
       await page.close();
@@ -1015,13 +1022,14 @@ describe('Booklet printing', () => {
       await page.addInitScript(() => { localStorage.setItem('booklet-duplex', 'false'); });
       await openBooklet(page);
       await page.evaluate(() => { window.print = () => {}; });
-      const N = pad(await halves(page));
+      const n = await halves(page);
+      const N = pad(n);
       await page.click('#btn-print');   // Print fronts
       const fronts = await printed(page);
       await page.click('#btn-print');   // Print backs (INV-17)
       const backs = await printed(page);
-      assert.deepEqual(fronts, Array.from({ length: N / 4 }, (_, k) => front(N, k)), 'the fronts pass, sheet by sheet');
-      assert.deepEqual(backs, Array.from({ length: N / 4 }, (_, k) => back(N, k, false)), 'the backs pass, sheet by sheet');
+      assert.deepEqual(fronts, Array.from({ length: N / 4 }, (_, k) => front(N, k, n)), 'the fronts pass, sheet by sheet');
+      assert.deepEqual(backs, Array.from({ length: N / 4 }, (_, k) => back(N, k, false, n)), 'the backs pass, sheet by sheet');
       await page.close();
     }
 

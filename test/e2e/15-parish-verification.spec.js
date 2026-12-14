@@ -61,18 +61,31 @@ test('verification: the summary tiles show the recorded figures (desktop)', asyn
   await signIn(page);
   const m = snapshot();
   await expect(page.locator('h1')).toHaveText(/St\.? John of Damascus/);
-  // One tile per service class, each figure the model's.
+  // One tile per service class, each figure the model's: the share of what is
+  // sung there (since 2026-12-13), then its distinct texts. Every figure on the
+  // page is checked by value in test/contracts/parish-verification-page; this
+  // checks the served page in a real browser shows them.
+  const sum = (c) => Object.values(c || {}).reduce((a, b) => a + b, 0);
+  const num = (v) => Number(v).toLocaleString('en-US');
   await expect(page.locator('.tile')).toHaveCount(Object.keys(m.classes).length);
+  const all = {};
   for (const [id, c] of Object.entries(m.classes)) {
+    const sung = sum(c.sung);
+    expect(sung, `${id}: the snapshot has no sung counts — re-record it`).toBeGreaterThan(0);
+    for (const [s, v] of Object.entries(c.sung)) all[s] = (all[s] || 0) + v;
+    await expect(page.locator(`[data-fig="${id}.sung.pct"]`)).toHaveText(String(Math.round(100 * (c.sung.ok || 0) / sung)));
+    await expect(page.locator(`[data-fig="${id}.sung.total"]`)).toHaveText(num(sung));
     for (const k of ['fixed', 'tones', 'dated']) {
-      const counts = c.tiles[k];
-      const n = Object.values(counts).reduce((a, b) => a + b, 0);
-      const ok = page.locator(`[data-fig="${id}.${k}.ok"]`);
+      const n = sum(c.texts?.[k]);
+      const ok = page.locator(`[data-fig="${id}.texts.${k}.ok"]`);
       if (!n) { await expect(ok).toHaveCount(0); continue; }
-      await expect(ok).toHaveText(String(counts.ok || 0));
-      await expect(page.locator(`[data-fig="${id}.${k}.total"]`)).toHaveText(String(n));
+      await expect(ok).toHaveText(String(c.texts[k].ok || 0));
+      await expect(page.locator(`[data-fig="${id}.texts.${k}.total"]`)).toHaveText(String(n));
     }
   }
+  // The topline band leads the page: the share of everything sung, all services.
+  await expect(page.locator('section.top')).toBeVisible();
+  await expect(page.locator('[data-fig="topline.sung.pct"]')).toHaveText(String(Math.round(100 * (all.ok || 0) / sum(all))));
   // Nothing wider than the window: every wide table scrolls inside itself.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await shot(page, testInfo, 'verification-desktop');

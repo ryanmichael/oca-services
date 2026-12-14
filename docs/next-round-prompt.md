@@ -10,7 +10,8 @@ carries forward the framing that keeps the "do not fix" items from being read as
 tasks.
 
 **Keep it current.** The state snapshot, open items and lane list below were
-true at `c6b3062` (2026-12-13), amended at `377e14e` the same evening: code-1
+true at `c6b3062` (2026-12-13), amended at `377e14e` and again at `65f36f1`
+(D24 and Liturgy provenance LIVE; Theophany Eve: Tyler serves neither service). code-1
 (2027 Triodion) is LIVE, and code-2 found L39 is a source gap, not a code bug.
 When items are closed or the SHA moves, update
 this file in the same commit. A stale planning prompt is worse than none,
@@ -39,7 +40,7 @@ parts to take.
 3. Reconcile what you find against the list below. If they disagree, the repo
    wins. Say so explicitly rather than planning against a stale list.
 
-As of 2026-12-13 (evening): main = staging = 377e14e, CI green, tree clean
+As of 2026-12-13 (late): main = staging = 65f36f1, CI green, tree clean
 apart from untracked choir-PDF folders. Year sweep (run at c6b3062): 1 high,
 14 medium, 149 low.
 drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
@@ -71,13 +72,16 @@ drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
 ## Known open items, by severity
 
 Medium:
-- D24 x6: Sunday Lord-I-Call Glory tone differs from the OCA order:
-  2026-04-25, 05-02, 05-09, 06-06, 08-22, 09-26 (Saturday-evening dates).
-  The hint names two causes: the principal commemoration has no own
-  lordICall order-0 row, so the multi-commemoration merge in for-date.js
-  borrows a co-commemoration's doxastikon; or the row is a movable Saturday's
-  memorial text. Same family as the 12-13 label-bleed work. All past dates for
-  2026, so check the 2027 equivalents render before calling them fixed.
+- D24: FIXED and LIVE (65f36f1, 12-13), 6 -> 1. The pentecostarion and
+  pre-Lent generators stamped the week's tone over the Glory's own (ownTone);
+  a leavetaking with no rows now sings its feast's; 09-26 is a cited order
+  erratum (ORDER_ERRATA). 18 Saturday evenings changed across 2026-27.
+  STILL OPEN: 06-06 All Saints has no stichera in any repo source (a source
+  gap; then raise D24 to high). Also found, not fixed: 08-22 sings 7+3 where
+  the order wants 4+6; leavetakings split Glory/Now where the order joins
+  them; 2027-05-13 sings a St George Glory stored with 2026's Paschal
+  Thursday; 2027-03-25 prints rubric text as stichera. See
+  project_d24_lic_glory_tone.
 - L45 x8: Third Antiphon mixes two translations: 05-24, 06-14, 07-19, 08-16,
   09-20, 11-01, 11-08, 11-22. Source-incomplete, not a bug: no OCA
   Beatitudes exist (project_antiphon_translation_family). A parish can be
@@ -140,10 +144,12 @@ drift:check's 4 warnings (pre-existing):
   the Councils Sundays (comms 1450/2095) are Sunday-window rows in the
   services-lane registry; the Lazarus Liturgy prokeimenon, alleluia and
   koinonikon have no source. Render the NEXT year, not the scrape year.
-- THEOPHANY EVE (2027-01-05), three weeks out: Royal Hours and the Vesperal
-  Liturgy are built for Holy Week and Nativity Eve only
-  (server-lib/search/service-catalog.js). Theophany has the same shape but NO
-  texts in the repo, plus the Great Blessing of Water. Blocked on a source.
+- THEOPHANY EVE (2027-01-05): NOT A BUILD. Tyler serves neither the Royal
+  Hours nor the Vesperal Liturgy (Ryan, 12-13). The OCA texts for both exist
+  (2026-0105 royalhours/vesplit .docx, found 12-13, not filed in reference/);
+  only the Great Blessing of Water's own text is missing. D19 01-05 stays open
+  until someone authors vespers.otReadings for 01-06 or exempts the date in
+  the rule: a services-lane call.
 - 7-22: Phocas' 3 stichera sit on Mary Magdalene's row (comm 1469 orders 2-4;
   should be comm 1470), and we sing 3 Octoechos + 3 Menaion where the ocanwa
   parish sings 6. PARKED for a ruling: what does Tyler sing? Not a code task
@@ -160,9 +166,9 @@ drift:check's 4 warnings (pre-existing):
   docs/choir-packets/ start at 2026-09-24, so the Exaltation weekend
   (9-12/13/14) has never been compared against our output. Check
   docs/choir-packets/index.json bindings before assuming the others are done.
-- The provenance ratchet has NEVER measured Liturgy: its baseline is liturgy
-  0 named / 330 no-content, because liturgy blocks carry no provenance tags.
-  "Provenance OK" means Vespers only.
+- Liturgy provenance: LIVE (65f36f1, 12-13). The ratchet now measures
+  Liturgy: 463/1753 named, M2 285 pass / 45 fail / 0 no-content. 1290 blocks
+  are `defaulted` (OCA assumed, not matched): the next provenance work.
 - CI and nightly jobs:
   - claude-code-review fails on every PR since 08-14 (expired
     CLAUDE_CODE_OAUTH_TOKEN secret).
@@ -261,21 +267,15 @@ to assert places 7-10 are the Tone 8 Fathers troparia. Falsify it. The
 renderer right-aligns into 12 slots: replace, never append. Full source search:
 code-2-L39-source-gap.md in the shared side-session notes folder.
 
-Read-only (main checkout, cheaper model, no measurements while tests run):
-- Theophany Eve source hunt: what in reference/ (scrape, orders, PDFs) covers
-  the Royal Hours of Theophany, its Vesperal Liturgy paremias and the Great
-  Blessing of Water? Report what exists and what is missing. Building it is a
-  lane only once Ryan confirms Tyler serves it and a source exists.
-
-Free for a code lane now (code-2 holds no files): Liturgy provenance tags, so
-the provenance ratchet measures Liturgy at all.
+Done 12-13 late (merged, promoted at 65f36f1, worktrees removed, sessions
+archived, branches kept): D24 (`claude/d24-lic-glory-tone-7e3f8e`), Liturgy
+provenance (`claude/liturgy-provenance-tags-7fef1a`), and the read-only
+Theophany Eve source hunt (no build: see above).
 
 Questions for Ryan (not lanes):
 - L39: can you get Ode 3 of the Seventh Council Fathers' canon (Tone 8),
   e.g. from the Lambertsen October Menaion or Connie's book? Needed by
   2027-10-17.
-- Theophany Eve 01-05: does Tyler serve the Royal Hours and the Vesperal
-  Liturgy, and where would the texts come from?
 - 7-22 Phocas/Magdalene: what does Tyler sing at Lord, I Have Cried?
 - Refresh the CLAUDE_CODE_OAUTH_TOKEN repo secret; top up API credits for the
   weekly LLM judge (or turn it off).

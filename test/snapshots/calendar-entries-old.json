@@ -27861,6 +27861,23 @@
         "tone": 1,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"
@@ -61061,6 +61078,23 @@
         "tone": 3,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"
@@ -94314,6 +94348,23 @@
         "tone": 4,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"
@@ -127590,6 +127641,23 @@
         "tone": 1,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"

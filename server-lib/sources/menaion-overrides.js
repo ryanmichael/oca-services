@@ -142,15 +142,19 @@ function raphaelaFor(month, day) {
  * The overrides in force for one Menaion day: the parish's explicit picks,
  * then (when the parish sings Raphaela) that day's translation layer.
  * `month`/`day` are optional; without them only the explicit picks apply.
+ * `serviceDay` ("M-D", optional): the day being SERVED, when it differs from
+ * the month-day the overrides are looked up by — a movable commemoration moved
+ * onto its Sunday (movable-commemorations.js) keeps the overrides of the day it
+ * is stored on, while the parish's service set is for the day it is sung on.
  */
-function overridesFrom(opts, month, day) {
+function overridesFrom(opts, month, day, serviceDay = `${month}-${day}`) {
   const explicit = opts?.rubrics?.menaionOverrides || opts?.menaionOverrides || null;
   if (opts?.rubrics?.menaion?.textSource !== 'raphaela' || month == null) return explicit;
   // A hand-built parish service set for the day (rubrics.menaionServiceSet,
   // each made from a packet) is the parish's own decision for that day and
   // outranks the generated layer. Tyler 10-8 sings the OCA Glory "Where sin
   // increased, as the Apostle teaches" (10.08.26 packet), not Raphaela's.
-  if (opts.rubrics.menaionServiceSet?.[`${month}-${day}`]) return explicit;
+  if (opts.rubrics.menaionServiceSet?.[serviceDay]) return explicit;
   const layer = raphaelaFor(month, day);
   if (!layer.length) return explicit;
   return explicit ? [...explicit, ...layer] : layer;

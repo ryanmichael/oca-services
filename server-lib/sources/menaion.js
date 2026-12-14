@@ -208,18 +208,29 @@ function getMenaionRanked(month, day, opts = {}) {
     // so hasTroparion/hasStichera and every ranking decision below are
     // unaffected by whether a parish has picked one.
     const ovr = overridesFrom(opts, month, day);
-    const enriched = comms.map(c => ({
-      id:           c.id,
-      title:        c.title,
-      rank:         c.rank,
-      tone:         c.tone,
-      saint_type:   c.saint_type,
-      paschaOffset: c.pascha_offset ?? null,
-      troparia:     applyToTroparia(ovr, month, day, c, tropariaMap[c.id] ?? []),
-      stichera:     applyToStichera(ovr, month, day, c, sticheraMap[c.id] ?? []),
-      hasTroparion: (tropariaMap[c.id] ?? []).some(t => t.type === 'troparion'),
-      hasStichera:  !!(sticheraMap[c.id]?.length),
-    }));
+    // A movable commemoration moved here from the month-day it is stored on
+    // (`storedOn`, movable-commemorations.js) takes the overrides addressed
+    // to that month-day: Tyler's Raphaela text and kontakion pick for the
+    // Holy Fathers name 10-11, and must reach them on Sunday 2027-10-17.
+    // Only the weekday registry's rows: a pascha_offset row is NOT given its
+    // scrape date's overrides (paschal-commemorations.js; its Raphaela
+    // entries were paired against one year's text).
+    const enriched = comms.map((c) => {
+      const [om, od] = c.storedOn || [month, day];
+      const ov = c.storedOn ? overridesFrom(opts, om, od, `${month}-${day}`) : ovr;
+      return {
+        id:           c.id,
+        title:        c.title,
+        rank:         c.rank,
+        tone:         c.tone,
+        saint_type:   c.saint_type,
+        paschaOffset: c.pascha_offset ?? null,
+        troparia:     applyToTroparia(ov, om, od, c, tropariaMap[c.id] ?? []),
+        stichera:     applyToStichera(ov, om, od, c, sticheraMap[c.id] ?? []),
+        hasTroparion: (tropariaMap[c.id] ?? []).some(t => t.type === 'troparion'),
+        hasStichera:  !!(sticheraMap[c.id]?.length),
+      };
+    });
 
     const sticheraSaint = enriched.find(c => c.hasStichera && c.hasTroparion)
                        ?? enriched.find(c => c.hasStichera);

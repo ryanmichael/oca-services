@@ -142,3 +142,56 @@ test('phone: head is three rows; Settings tap line opens a drawer with the picke
   await page.locator('#pd-type-btn').click();
   await expect(page.locator('#view-liturgy-variant')).toHaveClass(/visible/);
 });
+
+test('phone: the parish sheet rises from the bottom with its sections, and Settings → Texts fits the width', async ({ page }) => {
+  // The church list as projects/texts-picker/PLAN.md fixes it, only while the
+  // server sends none.
+  await page.route('**/api/translations', async route => {
+    const res = await route.fetch();
+    const json = await res.json();
+    if (!Array.isArray(json.churches)) {
+      json.churches = [
+        { id: 'oca', name: 'Orthodox Church in America', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts. New Calendar." },
+        { id: 'rocor', name: 'ROCOR', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them. Old Calendar.', gap: 'Other texts OCA for now.' },
+        { id: 'antiochian', name: 'Antiochian Archdiocese', readiness: 'coming', translationId: null, style: null },
+        { id: 'goa', name: 'Greek Orthodox Archdiocese', readiness: 'coming', translationId: null, style: null },
+      ];
+    }
+    await route.fulfill({ response: res, json });
+  });
+  await page.goto('/');
+  await expect(page.locator('.svc-row:not(.dimmed)').first()).toBeVisible({ timeout: 15_000 });
+
+  await page.locator('#header-parish').click();
+  await expect(page.locator('#ps-coming')).toBeVisible();
+  const vp = page.viewportSize();
+  const sheet = await page.evaluate(() => {
+    const card = document.querySelector('.ps-card').getBoundingClientRect();
+    const top = id => document.getElementById(id).getBoundingClientRect().top;
+    return { bottom: card.bottom, width: card.width, order: top('ps-options') < top('ps-without') && top('ps-without') < top('ps-coming'),
+      overflow: document.querySelector('.ps-card').scrollWidth - document.querySelector('.ps-card').clientWidth };
+  });
+  expect(Math.abs(vp.height - sheet.bottom)).toBeLessThan(2);   // a bottom sheet
+  expect(sheet.width).toBeGreaterThanOrEqual(vp.width - 1);
+  expect(sheet.order).toBe(true);
+  expect(sheet.overflow).toBe(0);
+  // Coming names are tap targets in the sheet, not rows.
+  const name = page.locator('.ps-coming-name').first();
+  await name.scrollIntoViewIfNeeded();
+  await name.click();
+  await expect(page.locator('#ps-capture')).toBeVisible();
+  await page.locator('#ps-close').click();
+
+  await page.locator('#settings-btn').click();
+  await expect(page.locator('#view-settings')).toHaveClass(/visible/);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#texts-group .texts-row')].map(r => {
+    const b = r.getBoundingClientRect();
+    return { left: b.left, right: b.right, scroll: r.scrollWidth - r.clientWidth };
+  }));
+  expect(rows).toHaveLength(3);
+  for (const r of rows) {
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(vp.width);
+    expect(r.scroll).toBe(0);
+  }
+});

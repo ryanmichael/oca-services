@@ -487,14 +487,6 @@ header,
    want to stack vertically instead of the print picker's 2-up row. */
 .pd-options-stack { flex-direction: column; gap: 12px; }
 
-/* "More options in Settings →" link inside the Service Text quick picker. */
-.st-more-link {
-  display: block; margin-top: 18px;
-  background: none; border: none; padding: 6px 0; cursor: pointer;
-  font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--muted);
-}
-.st-more-link:hover { color: var(--rubric); }
 /* Panel detail toggle */
 .panel-detail-toggle {
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -1243,38 +1235,6 @@ body.dev-mode .src-tag { display: inline; }
   font-style: normal; color: var(--muted);
 }
 
-/* ── Settings: translation picker (jurisdiction pills + version select) ───── */
-.settings-row {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  margin-bottom: 14px;
-}
-.seg-btn-pill {
-  background: none; border: 1.5px solid var(--border); cursor: pointer;
-  font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .12em;
-  color: var(--muted); padding: 7px 14px;
-  text-transform: uppercase;
-  transition: background .12s, color .12s, border-color .12s;
-}
-.seg-btn-pill:hover { color: var(--text); border-color: var(--muted); }
-.seg-btn-pill.active {
-  background: var(--rubric); color: var(--surface); border-color: var(--rubric);
-}
-.settings-select {
-  display: block; width: 100%; max-width: 480px;
-  font-family: 'EB Garamond', serif; font-size: 15px;
-  color: var(--text); background: var(--surface);
-  border: 1.5px solid var(--border);
-  padding: 9px 12px;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
-.settings-select:focus { outline: none; border-color: var(--rubric); }
 .settings-input {
   display: block; width: 100%; max-width: 480px; box-sizing: border-box;
   font-family: 'EB Garamond', serif; font-size: 17px;
@@ -1286,8 +1246,23 @@ body.dev-mode .src-tag { display: inline; }
 .view-panikhida .settings-group { margin-bottom: 26px; }
 .view-panikhida .settings-group.disabled { opacity: .35; pointer-events: none; }
 .view-panikhida .settings-group.disabled .settings-desc::after { content: none; }
-.settings-current { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.settings-current-name { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); }
+/* ── Settings → Texts: Church / Language / Calendar, each with its source ──
+   features/parish-switcher.md INV-7. Hairlines between rows, no fills. */
+.texts-rows { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.texts-row {
+  display: grid; grid-template-columns: 96px 1fr; gap: 6px 18px; align-items: baseline;
+  padding: 14px 0;
+}
+.texts-row + .texts-row { border-top: 1px solid var(--rule); }
+.texts-key { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+.texts-val { min-width: 0; }
+.texts-value { display: block; font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text); }
+.texts-value[hidden], .texts-val .settings-segmented[hidden], .texts-src [hidden] { display: none; }
+.texts-src { display: block; margin-top: 4px; font-family: 'EB Garamond', serif; font-size: 14px; font-style: italic; color: var(--ink-2); line-height: 1.5; }
+.texts-src .settings-link { font-size: 14px; padding: 2px 0; }
+@media (max-width: 767px) {
+  .texts-row { grid-template-columns: 1fr; gap: 6px; }
+}
 .settings-link {
   background: none; border: 0; padding: 6px 0; cursor: pointer;
   font-family: 'EB Garamond', serif; font-size: 16px; color: var(--text);
@@ -1930,7 +1905,40 @@ body.bk-size-larger { --bk-pew-scale: 1.4; }
 .ps-option.active .ps-option-name { color: var(--rubric); font-weight: 500; }
 .ps-option:hover .ps-option-name { color: var(--rubric); }
 .ps-option:focus-visible { outline: 2px solid var(--rubric); outline-offset: -2px; }
+/* Sections under the parishes: "Without a parish" and "Coming" (INV-21).
+   Ready rows carry no mark; a partial row names itself in a Cinzel eyebrow
+   and states its gap; Coming churches are words, not rows. */
+.ps-section[hidden] { display: none; }
+.ps-sec {
+  font-family: 'Cinzel', serif; font-weight: 400; font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ink-2); margin: 18px 0 0; padding-bottom: 6px;
+}
+.ps-pr { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.ps-option.active .ps-pr { color: var(--ink-2); }
+.ps-option-desc + .ps-option-desc { margin-top: 4px; }
+.ps-coming { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 2px 12px; }
+.ps-coming-names { font-family: 'EB Garamond', serif; font-size: 16px; font-style: italic; color: var(--ink-2); line-height: 1.9; }
+.ps-coming-name {
+  background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: inherit;
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px;
+}
+.ps-coming-name:hover, .ps-coming-name:focus-visible { color: var(--rubric); }
+.ps-coming-name:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+.ps-coming-name[aria-pressed="true"] { color: var(--rubric); font-weight: 500; text-decoration-color: var(--rubric); }
+.ps-dot { padding: 0 7px; font-style: normal; }
+.ps-note { font-family: 'EB Garamond', serif; font-size: 14px; font-style: italic; color: var(--ink-2); line-height: 1.5; margin: 2px 0 0; }
+.ps-note[hidden], .ps-capture[hidden], .ps-write-row[hidden] { display: none; }
+.ps-capture { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.ps-capture-text { font-family: 'EB Garamond', serif; font-size: 16px; line-height: 1.5; color: var(--text); margin: 0 0 10px; }
+.ps-write-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 10px; }
+.ps-write {
+  font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+  color: var(--surface); background: var(--rubric); border: 1.5px solid var(--rubric); padding: 10px 22px;
+}
+.ps-write:hover, .ps-write:focus-visible { background: none; color: var(--rubric); }
+.ps-addr { font-family: 'EB Garamond', serif; font-size: 15px; font-style: italic; color: var(--ink-2); }
 .ps-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.ps-foot:not(:has(:not([hidden]))) { display: none; }
 .ps-link {
   background: none; border: 0; padding: 6px 0; cursor: pointer;
   font-family: 'EB Garamond', serif; font-size: 15px; color: var(--text);

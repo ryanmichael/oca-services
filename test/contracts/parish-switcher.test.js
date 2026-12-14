@@ -57,17 +57,37 @@ async function freshPage(opts, { welcome = false, translation = null } = {}) {
   return ctx.newPage();
 }
 
-/** The welcome asks only once two or more parishes are listed. Production
- *  lists one, so tests of the welcome add a second through a route stub. */
-async function withTwoParishes(page) {
+/** The church list as PLAN.md's contract fixes it (projects/texts-picker).
+ *  Used only while the server sends no `churches` (Lane A not merged yet);
+ *  once it does, the real list passes through untouched. */
+const CHURCHES_STUB = [
+  { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new',
+    blurb: "The OCA's own texts. New Calendar." },
+  { id: 'oca-myrrhbearers', name: 'OCA, with Holy Myrrh-bearers Sunday hymns', jurisdiction: 'oca', readiness: 'ready',
+    translationId: 'myrrhbearers', style: 'new', blurb: "The OCA's texts, with the Sunday hymns from Holy Myrrh-bearers. New Calendar." },
+  { id: 'rocor', name: 'ROCOR', jurisdiction: 'rocor', readiness: 'partial', translationId: 'rocor', style: 'old',
+    blurb: 'Texts as Jordanville prints them. Old Calendar.', gap: 'Liturgy prayers from Jordanville; other texts OCA for now.' },
+  { id: 'antiochian', name: 'Antiochian Archdiocese', jurisdiction: 'antiochian', readiness: 'coming', translationId: null, style: null },
+  { id: 'goa', name: 'Greek Orthodox Archdiocese', jurisdiction: 'goa', readiness: 'coming', translationId: null, style: null },
+];
+
+/** Stubs /api/translations. `secondParish`: the welcome asks only once two
+ *  or more parishes are listed, and production lists one. `churches`: 'stub'
+ *  adds the contract's list when the server sends none; 'none' removes it. */
+async function stubTranslations(page, { secondParish = false, churches = 'stub' } = {}) {
   await page.route('**/api/translations', async route => {
     const res = await route.fetch();
     const json = await res.json();
-    json.translations.push({ id: 'test-second-parish', name: 'Holy Trinity, Elsewhere, TX', city: 'Elsewhere, TX',
-      kind: 'parish', jurisdiction: 'oca', extends: ['oca'], listed: true });
+    if (secondParish) {
+      json.translations.push({ id: 'test-second-parish', name: 'Holy Trinity, Elsewhere, TX', city: 'Elsewhere, TX',
+        kind: 'parish', jurisdiction: 'oca', extends: ['oca'], listed: true });
+    }
+    if (churches === 'none') delete json.churches;
+    else if (!Array.isArray(json.churches)) json.churches = CHURCHES_STUB;
     await route.fulfill({ response: res, json });
   });
 }
+const withTwoParishes = page => stubTranslations(page, { secondParish: true });
 
 /** GET with an explicit Host header (fetch cannot set one). */
 function getWithHost(pathname, host) {
@@ -167,15 +187,110 @@ describe('Parish switcher', () => {
     await weekReady(page);
     await page.click('#header-parish');
     await page.waitForSelector('#parish-sheet:not([hidden]) .ps-option');
-    const options = await page.$$eval('.ps-option .ps-option-name', els => els.map(e => e.textContent));
-    assert.ok(options.includes('St. John of Damascus') && options.includes('No parish'), `parishes + No parish, got ${options}`);
-    await page.locator('.ps-option', { hasText: 'St. John of Damascus' }).click();
+    const options = await page.$$eval('#ps-options .ps-option .ps-option-name', els => els.map(e => e.textContent));
+    assert.ok(options.includes('St. John of Damascus'), `parishes listed, got ${options}`);
+    await page.locator('#ps-options .ps-option', { hasText: 'St. John of Damascus' }).click();
     assert.ok(await page.isHidden('#parish-sheet'), 'a pick closes the sheet');
     assert.equal(await page.evaluate(() => localStorage.getItem('translation')), PARISH);
     assert.equal((await page.textContent('#hp-name')).trim(), 'St. John of Damascus');
     const req = page.waitForRequest(r => r.url().includes('/api/') && r.url().includes(`translation=${PARISH}`), { timeout: 15000 });
     await page.locator('.svc-row:not(.dimmed)').first().click();
     await req;
+    await page.context().close();
+  });
+
+  it('INV-21: the sheet reads Parishes, then Without a parish, then Coming, top to bottom; no other way out', async function () {
+    if (!chromium) return;
+    for (const opts of [DESK, PHONE]) {
+      const page = await freshPage(opts, { translation: PARISH });
+      await stubTranslations(page);
+      await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
+      await weekReady(page);
+      await page.click('#header-parish');
+      await page.waitForSelector('#ps-without:not([hidden]) .ps-option');
+      const r = await page.evaluate(() => {
+        const box = id => document.getElementById(id).getBoundingClientRect();
+        const card = document.querySelector('.ps-card');
+        const rows = sel => [...document.querySelectorAll(sel)].map(e => e.dataset.church || e.dataset.parish);
+        return {
+          inCard: ['ps-options', 'ps-without', 'ps-coming'].every(id => card.contains(document.getElementById(id))),
+          order: box('ps-options').bottom <= box('ps-without').top + 1 && box('ps-without').bottom <= box('ps-coming').top + 1,
+          parishes: rows('#ps-options .ps-option'),
+          without: rows('#ps-without .ps-option'),
+          coming: rows('#ps-coming .ps-coming-name'),
+          comingAreRows: document.querySelectorAll('#ps-coming .ps-option').length,
+          active: rows('.ps-option.active'),
+          more: !!document.getElementById('ps-more'),
+          served: (translationsCache?.churches || []).map(c => [c.id, c.readiness]),
+        };
+      });
+      assert.ok(r.inCard && r.order, `three sections in order, inside the sheet (${opts.viewport.width}px)`);
+      assert.deepEqual(r.parishes, [PARISH]);
+      assert.deepEqual(r.without, r.served.filter(([, x]) => x === 'ready' || x === 'partial').map(([id]) => id),
+        'Without a parish lists the ready and partial churches, in the server\'s order');
+      assert.deepEqual(r.coming, r.served.filter(([, x]) => x === 'coming').map(([id]) => id), 'Coming, in order');
+      assert.equal(r.comingAreRows, 0, 'Coming churches are words, not rows');
+      assert.deepEqual(r.active, [PARISH], 'only the parish in use is marked');
+      assert.ok(!r.more, 'the "Other jurisdictions & translations" link is gone');
+      await page.context().close();
+    }
+  });
+
+  it('INV-21: choosing a Coming church saves nothing, asks for no texts, and sends exactly one interest beacon', async function () {
+    if (!chromium) return;
+    const page = await freshPage(DESK, { translation: PARISH });
+    await stubTranslations(page);
+    await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+    await liturgyText(page);
+    const sent = [];
+    page.on('request', r => { if (r.url().includes('/api/')) sent.push(r.url()); });
+    await page.click('#header-parish');
+    await page.waitForSelector('#ps-coming:not([hidden]) .ps-coming-name');
+    const [first, second] = await page.$$eval('.ps-coming-name', els => els.map(e => e.dataset.church));
+    await page.click(`.ps-coming-name[data-church="${first}"]`);
+    await page.click(`.ps-coming-name[data-church="${first}"]`);   // a second tap asks nothing more
+    await page.waitForSelector('#ps-capture:not([hidden])');
+    await page.waitForTimeout(600);
+    const beacons = sent.filter(u => u.includes('/api/interest'));
+    assert.deepEqual(beacons, [`${BASE}/api/interest?church=${first}`], 'one beacon, naming the church');
+    assert.deepEqual(sent.filter(u => !u.includes('/api/interest')), [], 'no texts are asked for');
+    const st = await page.evaluate(() => ({
+      saved: localStorage.getItem('translation'),
+      open: !document.getElementById('parish-sheet').hidden,
+      pressed: [...document.querySelectorAll('.ps-coming-name[aria-pressed="true"]')].map(e => e.dataset.church),
+      capture: document.getElementById('ps-capture-text').textContent,
+      mail: !document.getElementById('ps-write-row').hidden,
+    }));
+    assert.equal(st.saved, PARISH, 'the parish stays chosen');
+    assert.ok(st.open, 'the sheet stays open on the capture line');
+    assert.deepEqual(st.pressed, [first]);
+    assert.ok(st.capture.length > 0, 'a capture line answers the pick');
+    assert.ok(!st.mail, 'no inbox configured: no mailto row');
+    assert.equal(await page.textContent('#hp-name'), 'St. John of Damascus', 'the header is unchanged');
+    if (second) {
+      await page.click(`.ps-coming-name[data-church="${second}"]`);
+      await page.waitForTimeout(400);
+      assert.equal(sent.filter(u => u.includes('/api/interest')).length, 2, 'another church: its own one beacon');
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => localStorage.getItem('translation')), PARISH, 'closing saves nothing either');
+    await page.context().close();
+  });
+
+  it('INV-21: without a church list from the server the sheet shows parishes only, and still works', async function () {
+    if (!chromium) return;
+    const page = await freshPage(DESK);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await stubTranslations(page, { churches: 'none' });
+    await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
+    await weekReady(page);
+    await page.click('#header-parish');
+    await page.waitForSelector('#ps-options .ps-option');
+    assert.ok(await page.isHidden('#ps-without') && await page.isHidden('#ps-coming'), 'no empty sections');
+    await page.click(`#ps-options .ps-option[data-parish="${PARISH}"]`);
+    assert.equal(await page.evaluate(() => localStorage.getItem('translation')), PARISH);
+    assert.deepEqual(errors, []);
     await page.context().close();
   });
 
@@ -233,23 +348,62 @@ describe('Parish switcher', () => {
     await deep.context().close();
   });
 
-  it('INV-7: Settings names the texts in use and opens the one screen that chooses them, which lists no parishes', async function () {
+  it('INV-7: Settings → Texts names church, language and calendar, each with its source; Change opens the sheet; there is no other chooser', async function () {
     if (!chromium) return;
+    const read = page => page.evaluate(() => {
+      const box = el => el.getBoundingClientRect();
+      const groups = [...document.querySelectorAll('#view-settings .settings-group')].filter(g => box(g).height > 0);
+      const rows = [...document.querySelectorAll('#texts-group .texts-row')];
+      const shown = el => !!el && box(el).height > 0;
+      return {
+        firstGroup: groups[0]?.id,
+        rows: rows.map(r => r.dataset.row),
+        stacked: rows.every((r, i) => !i || box(rows[i - 1]).bottom <= box(r).top + 1),
+        sources: rows.map(r => r.querySelector('.texts-src').textContent.trim()),
+        church: document.getElementById('church-value').textContent,
+        churchSrc: document.getElementById('church-src').textContent,
+        calendarToggle: shown(document.getElementById('style-toggle')),
+        calendarFixed: shown(document.getElementById('calendar-value')),
+        languageToggle: shown(document.getElementById('pronoun-toggle')),
+        otherChoosers: document.querySelectorAll('#view-service-text, #st-options, .seg-btn-pill, #view-settings select, #translation-change, #ps-more').length,
+        translationButtons: [...document.querySelectorAll('[data-translation-id]')].length,
+      };
+    });
+
     const page = await freshPage(DESK, { translation: PARISH });
+    await stubTranslations(page);
     await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
     await weekReady(page);
     await page.click('#settings-btn');
-    await page.waitForFunction(() => /your parish/.test(document.getElementById('translation-current').textContent));
-    assert.equal((await page.textContent('#translation-current')).trim(), 'St. John of Damascus, Tyler, TX (your parish)');
-    assert.equal(await page.locator('#view-settings select, #view-settings #jurisdiction-row').count(), 0,
-      'no second translation picker in Settings');
-    await page.click('#translation-change');
-    await page.waitForSelector('#view-service-text.visible #st-options .pd-option');
+    await page.waitForFunction(() => /St\. John/.test(document.getElementById('church-value').textContent));
+    const r = await read(page);
+    assert.equal(r.firstGroup, 'texts-group', 'Texts heads Settings');
+    assert.deepEqual(r.rows, ['church', 'language', 'calendar']);
+    assert.ok(r.stacked, 'one row under another');
+    assert.ok(r.sources.every(t => t.length > 0), `every row says where its value comes from: ${r.sources}`);
+    assert.equal(r.church, 'St. John of Damascus, Tyler, TX');
+    assert.equal(r.churchSrc, 'your parish');
+    assert.ok(r.languageToggle, 'the language can be set for yourself');
+    assert.ok(r.calendarFixed && !r.calendarToggle, 'with a parish the calendar is the parish\'s: shown, not offered');
+    assert.equal(r.otherChoosers, 0, 'the Jurisdictions & translations screen and its pills are gone');
+    assert.equal(r.translationButtons, 0, 'no translation picker anywhere');
+    await page.click('#church-change');
+    await page.waitForSelector('#parish-sheet:not([hidden]) #ps-options .ps-option');
     assert.ok(!(await page.evaluate(() => document.getElementById('view-settings').classList.contains('visible'))), 'Settings closes');
-    const names = await page.$$eval('#st-options .pd-option-name', els => els.map(e => e.textContent));
-    assert.ok(names.length > 1, `translations listed, got ${names}`);
-    assert.ok(!names.some(n => /St\. John of Damascus/.test(n)), 'parishes are chosen in the header sheet, not here');
     await page.context().close();
+
+    // Without a parish the calendar is the visitor's to set.
+    const none = await freshPage(DESK);
+    await stubTranslations(none);
+    await none.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
+    await weekReady(none);
+    await none.click('#settings-btn');
+    await none.waitForFunction(() => document.getElementById('church-src').textContent.length > 0);
+    const n = await read(none);
+    assert.ok(n.calendarToggle && !n.calendarFixed, 'no parish: New / Old offered');
+    assert.notEqual(n.churchSrc, 'your parish');
+    assert.ok(n.sources.every(t => t.length > 0));
+    await none.context().close();
   });
 
   it('INV-10: a parish link previews as the parish; og:url is the short link', async function () {
@@ -382,6 +536,7 @@ describe('Parish switcher', () => {
   it('INV-14: while a parish is active the address bar carries it, on services, days, Back and Panikhida; without one it never does', async function () {
     if (!chromium) return;
     const page = await freshPage(DESK, { translation: PARISH });
+    await stubTranslations(page);
     await page.goto(`${BASE}/?date=2026-12-06`, { waitUntil: 'domcontentloaded' });
     await weekReady(page);
     await page.waitForFunction(p => new URLSearchParams(location.search).get('parish') === p, PARISH, { timeout: 10000 });
@@ -393,9 +548,9 @@ describe('Parish switcher', () => {
     await page.waitForFunction(() => !document.getElementById('panel').classList.contains('open'));
     assert.equal(searchOf(page).get('parish'), PARISH, 'Back to the week keeps it');
 
-    // Leaving the parish drops it from the address at once.
+    // Leaving the parish (a church without one) drops it from the address at once.
     await page.click('#header-parish');
-    await page.locator('.ps-option', { hasText: 'No parish' }).click();
+    await page.locator('#ps-without .ps-option').first().click();
     await page.waitForFunction(() => !new URLSearchParams(location.search).has('parish'), null, { timeout: 5000 });
     assert.equal(searchOf(page).get('date'), '2026-12-06', 'only the parish is dropped');
     await page.context().close();

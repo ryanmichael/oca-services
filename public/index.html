@@ -214,9 +214,31 @@
     <div class="ps-eyebrow" id="ps-eyebrow">YOUR PARISH</div>
     <h2 class="ps-title" id="ps-title">Where do you worship?</h2>
     <p class="ps-desc">Every service follows your parish: its texts, its hierarchs, its patron.</p>
-    <div class="ps-options" id="ps-options"></div>
+    <!-- Three sections, from /api/translations: the listed parishes; the
+         churches whose texts we have, for reading without a parish; and the
+         churches still to come, which only ask (INV-21). -->
+    <div class="ps-options" id="ps-options" data-section="parishes"></div>
+    <section class="ps-section" id="ps-without" data-section="without" aria-labelledby="ps-without-head" hidden>
+      <h3 class="ps-sec" id="ps-without-head">Without a parish</h3>
+      <div class="ps-options" id="ps-without-options"></div>
+    </section>
+    <section class="ps-section" id="ps-coming" data-section="coming" aria-labelledby="ps-coming-head" hidden>
+      <h3 class="ps-sec" id="ps-coming-head">Coming</h3>
+      <div class="ps-coming">
+        <div class="ps-coming-names" id="ps-coming-names"></div>
+        <p class="ps-note" id="ps-coming-note">Not here yet. Choose yours to tell us your parish is waiting.</p>
+        <div class="ps-capture" id="ps-capture" hidden>
+          <p class="ps-capture-text" id="ps-capture-text" aria-live="polite"></p>
+          <div class="ps-write-row" id="ps-write-row" hidden>
+            <a class="ps-write" id="ps-write" href="#">Write to us</a>
+            <span class="ps-addr" id="ps-addr"></span>
+            <button type="button" class="ps-link" id="ps-copy">Copy address</button>
+          </div>
+          <p class="ps-note">Until then, choose the nearest texts above; the calendar is in Settings.</p>
+        </div>
+      </div>
+    </section>
     <div class="ps-foot">
-      <button class="ps-link" id="ps-more">Other jurisdictions &amp; translations</button>
       <button class="ps-link" id="ps-skip" hidden>Skip</button>
     </div>
   </div>
@@ -368,38 +390,6 @@
 
 </div><!-- end .view-liturgy-variant -->
 
-<!-- ════════════════════════════════ VIEW: SERVICE TEXT ══════════════════════ -->
-<div class="view view-print view-service-text" id="view-service-text">
-
-  <div class="print-hdr">
-    <button class="print-back" id="st-back">
-      <svg width="8" height="13" viewBox="0 0 8 13" fill="none">
-        <path d="M7 1L1 6.5 7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      BACK
-    </button>
-  </div>
-
-  <div class="print-view-body">
-    <div class="print-view-inner">
-      <div class="pd-title">JURISDICTIONS &amp; TRANSLATIONS</div>
-      <div class="settings-row" id="st-jurisdiction-row">
-        <button class="seg-btn-pill" data-jur="all">All</button>
-        <button class="seg-btn-pill" data-jur="oca">OCA</button>
-        <button class="seg-btn-pill" data-jur="rocor">ROCOR</button>
-        <button class="seg-btn-pill" data-jur="antiochian">Antiochian</button>
-        <button class="seg-btn-pill" data-jur="goa">GOA</button>
-        <button class="seg-btn-pill" data-jur="serbian">Serbian</button>
-        <button class="seg-btn-pill" data-jur="georgian">Georgian</button>
-        <button class="seg-btn-pill" data-jur="cross">Cross-jurisdictional</button>
-      </div>
-      <div class="pd-options pd-options-stack" id="st-options"></div>
-      <button class="st-more-link" id="st-more-link">More options in Settings →</button>
-    </div>
-  </div>
-
-</div><!-- end .view-service-text -->
-
 <!-- ═══════════════════════════════════════ VIEW: PANIKHIDA ═══════════════════ -->
 <div class="view view-settings view-panikhida" id="view-panikhida">
 
@@ -528,11 +518,42 @@
         </div>
       </div>
 
-      <div class="settings-group">
-        <div class="settings-label">PRONOUNS</div>
-        <div class="settings-segmented" id="pronoun-toggle">
-          <button class="seg-btn active" data-pron="tt">Thee / Thy</button>
-          <button class="seg-btn" data-pron="yy">You / Your</button>
+      <!-- Texts: whose texts, in which language, on which calendar, each
+           with where its value comes from. The parish sheet is the one place
+           that chooses a church; Language can be set for yourself; Calendar
+           only without a parish. features/parish-switcher.md INV-7 -->
+      <div class="settings-group" id="texts-group">
+        <div class="settings-label">TEXTS</div>
+        <div class="settings-desc" id="texts-desc">Your parish sets these, and you can change the language for yourself.</div>
+        <div class="texts-rows">
+          <div class="texts-row" data-row="church">
+            <span class="texts-key">Church</span>
+            <span class="texts-val">
+              <span class="texts-value" id="church-value">Orthodox Church in America</span>
+              <span class="texts-src"><span id="church-src">not chosen</span> · <button class="settings-link" id="church-change">Change</button></span>
+            </span>
+          </div>
+          <div class="texts-row" data-row="language">
+            <span class="texts-key">Language</span>
+            <span class="texts-val">
+              <span class="settings-segmented" id="pronoun-toggle">
+                <button class="seg-btn" data-pron="tt">Thee / Thy</button>
+                <button class="seg-btn" data-pron="yy">You / Your</button>
+              </span>
+              <span class="texts-src"><span id="pronoun-src">the default</span><span id="pronoun-reset-wrap" hidden> · <button class="settings-link" id="pronoun-reset"></button></span></span>
+            </span>
+          </div>
+          <div class="texts-row" data-row="calendar">
+            <span class="texts-key">Calendar</span>
+            <span class="texts-val">
+              <span class="texts-value" id="calendar-value" hidden></span>
+              <span class="settings-segmented" id="style-toggle">
+                <button class="seg-btn" data-style="new">New</button>
+                <button class="seg-btn" data-style="old">Old</button>
+              </span>
+              <span class="texts-src"><span id="calendar-src">the default</span><span id="style-reset-wrap" hidden> · <button class="settings-link" id="style-reset"></button></span></span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -552,28 +573,6 @@
         <div class="settings-segmented" id="education-toggle">
           <button class="seg-btn active" data-edu="off">Off</button>
           <button class="seg-btn" data-edu="on">On</button>
-        </div>
-      </div>
-
-      <div class="settings-group" id="style-group">
-        <div class="settings-label">CALENDAR</div>
-        <div class="settings-desc" id="style-desc">Old Calendar churches keep fixed feasts 13 days later, so Nativity falls on January 7.</div>
-        <div class="settings-segmented" id="style-toggle">
-          <button class="seg-btn active" data-style="">Automatic</button>
-          <button class="seg-btn"        data-style="new">New</button>
-          <button class="seg-btn"        data-style="old">Old</button>
-        </div>
-      </div>
-
-      <div class="settings-group" id="translation-group">
-        <div class="settings-label">TRANSLATION</div>
-        <div class="settings-desc">The texts follow your parish, or the church you choose here if you have none.</div>
-        <!-- One place chooses translations: the "Jurisdictions & translations"
-             screen. Settings names what is in use and opens it.
-             features/parish-switcher.md -->
-        <div class="settings-current">
-          <span class="settings-current-name" id="translation-current">Orthodox Church in America</span>
-          <button class="settings-link" id="translation-change">Change</button>
         </div>
       </div>
 

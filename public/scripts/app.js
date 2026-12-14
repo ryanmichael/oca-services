@@ -12,7 +12,14 @@ let days = [];
 let activeRow = null;
 let activeDate = null;
 let activeSvcType = null;
-let activePronoun = localStorage.getItem('pronoun') || 'tt';  // 'tt' or 'yy'
+// The language register the visitor chose: 'tt' (Thee / Thy), 'yy' (You /
+// Your), or '' = not chosen. Unset sends no `pronoun=`, so the server follows
+// the parish's own `defaultPronoun` (else Thee / Thy). Sending a default here
+// used to override every parish's register (features/parish-switcher.md INV-20).
+let activePronoun = (() => {
+  try { const p = localStorage.getItem('pronoun'); return p === 'tt' || p === 'yy' ? p : ''; }
+  catch (e) { return ''; }
+})();
 // Reading light: 'day' (the default), 'lamp', or 'auto' (follow the device's
 // dark mode). The inline script in index.html applies it before first paint;
 // with nothing saved it pins Day, so a dark-mode device still opens in Day.
@@ -21,8 +28,51 @@ let activeTheme = (() => { try { return localStorage.getItem('theme') || 'day'; 
 // is hidden, so a 'choir' saved before then is ignored, or that reader would
 // be stuck in it with no way back. Flip CHOIR_MODE_OFFERED to bring it back.
 const CHOIR_MODE_OFFERED = false;
+
+// ─── Decisions (projects/texts-picker/PLAN.md D1–D3) ─────────────────────────
+// Each is one line, so a different answer is a one-line change.
+// D1: what a visitor with nothing chosen reads. The client asks for the OCA's
+//     curated texts; the server's own default (the base) does not change, so
+//     audits, scorecard and snapshots that call the API don't move.
+const NO_PARISH_TEXTS = 'oca';
+// D2: the first-visit welcome asks only once this many parishes are listed
+//     (2 since 2026-11-29: with one, it reads as that parish's app). INV-6.
+const WELCOME_MIN_PARISHES = 2;
+// D3: where a Coming request can be written. Empty: the capture line thanks
+//     the visitor and sends the count-only beacon, with no mailto row. INV-21.
+const REQUEST_INBOX = '';
 let activeMode    = (CHOIR_MODE_OFFERED && localStorage.getItem('mode')) || 'laity';
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
+// Saved choices from the retired Jurisdictions & translations screen
+// (features/parish-switcher.md INV-22). The ids still resolve on the server,
+// so a `?translation=` link keeps working; only the SAVED choice moves to what
+// it really rendered. Calendar-only entries become no texts + Old Calendar.
+const RETIRED_TEXTS = {
+  serbian:             { translation: '',      style: 'old' },
+  georgian:            { translation: '',      style: 'old' },
+  julian:              { translation: '',      style: 'old' },
+  antiochian:          { translation: 'oca' },
+  'antiochian-aocana': { translation: 'oca' },
+  hapgood:             { translation: 'oca' },
+  'htm-boston':        { translation: 'oca' },
+  jordanville:         { translation: 'rocor' },
+};
+
+/** Moves a saved retired id to its successor, once, before anything reads it.
+ *  A calendar-only choice keeps an explicit New/Old the visitor already set,
+ *  since that override was what they saw. */
+function migrateRetiredTexts() {
+  try {
+    localStorage.removeItem('jurisdiction');   // the retired screen's pill row
+    const saved = localStorage.getItem('translation');
+    const to = saved && Object.prototype.hasOwnProperty.call(RETIRED_TEXTS, saved) ? RETIRED_TEXTS[saved] : null;
+    if (!to) return;
+    if (to.translation) localStorage.setItem('translation', to.translation);
+    else localStorage.removeItem('translation');
+    if (to.style && !localStorage.getItem('style')) localStorage.setItem('style', to.style);
+  } catch (e) { /* no storage: nothing saved to move */ }
+}
+
 // Translation source order: URL `?translation=` param wins (used by the
 // parish-admin preview iframe so it can pin a specific parish without
 // touching this tab's localStorage), then localStorage, then default.
@@ -52,10 +102,13 @@ const LINKED_PARISH = (() => {
   } catch (e) { /* private mode: still applies for this visit, below */ }
   return linked;
 })();
+migrateRetiredTexts();
 let activeTranslation = INITIAL_PARAMS.get('translation') || LINKED_PARISH
   || localStorage.getItem('translation') || '';
-let activeJurisdiction = localStorage.getItem('jurisdiction') || 'all';  // filter for the translation picker
-let activeStyle = localStorage.getItem('style') || '';  // '' = follow overlay default; 'new' or 'old' = explicit override
+// The visitor's own calendar: '' = not chosen (the texts' own calendar
+// applies), 'new' or 'old'. Only without a parish: a parish's calendar is the
+// parish's (styleParam sends nothing while one is in use).
+let activeStyle = (() => { try { const v = localStorage.getItem('style'); return v === 'new' || v === 'old' ? v : ''; } catch (e) { return ''; } })();
 let translationsCache = null; // { default, translations: [...] } from /api/translations
 let educationModules = null; // cached education modules data (liturgy)
 let educationModulesVespers = null; // cached education modules data (vespers)
@@ -112,10 +165,16 @@ async function fetchDays(from, to) {
   return res.json();
 }
 
-/** Builds the &translation= suffix when an overlay is selected. */
+/** The texts in use: the visitor's choice (or a pin), else NO_PARISH_TEXTS. */
+function textsId() {
+  return activeTranslation || NO_PARISH_TEXTS;
+}
+
+/** Builds the &translation= suffix for the texts in use (D1: with nothing
+ *  chosen, NO_PARISH_TEXTS). */
 function translationParam() {
-  return (activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : '')
-    + previewParam();
+  const id = textsId();
+  return (id ? `&translation=${encodeURIComponent(id)}` : '') + previewParam();
 }
 
 /** A hidden-preview link (`?preview=<token>`) rides along on every API call
@@ -126,11 +185,35 @@ function previewParam() {
   return p ? `&preview=${encodeURIComponent(p)}` : '';
 }
 
+/** Builds the &pronoun= suffix only once the visitor has chosen a register.
+ *  Unset, the server reads the parish's `defaultPronoun` (INV-20). */
+function pronounParam() {
+  return activePronoun ? `&pronoun=${activePronoun}` : '';
+}
+
+/** The register the texts are in: the visitor's choice, else the parish's
+ *  (or jurisdiction's) default from /api/translations, else Thee / Thy. Used
+ *  to mark the Settings toggle; never sent. */
+function effectivePronoun() {
+  if (activePronoun) return activePronoun;
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
+  return t && (t.defaultPronoun === 'tt' || t.defaultPronoun === 'yy') ? t.defaultPronoun : 'tt';
+}
+
 /** Builds the &style= suffix when the user has explicitly overridden style.
  *  Empty `activeStyle` means "follow the overlay default" (which the server
- *  resolves from the active overlay's manifest, falling back to 'new'). */
+ *  resolves from the active overlay's manifest, falling back to 'new'), and so
+ *  does a parish in use: the calendar is the parish's (INV-7, INV-20). */
 function styleParam() {
-  return activeStyle ? `&style=${encodeURIComponent(activeStyle)}` : '';
+  if (!activeStyle || activeParishEntry()) return '';
+  return `&style=${encodeURIComponent(activeStyle)}`;
+}
+
+/** The /api/translations entry of the parish in use, or null (no parish, or
+ *  the list not loaded yet: init() waits for it when it matters). */
+function activeParishEntry() {
+  const t = (translationsCache?.translations || []).find(x => x.id === activeTranslation);
+  return t && t.kind === 'parish' ? t : null;
 }
 
 /** The Divine Liturgy's SERVICE-TYPE axis — the celebration MODE.
@@ -253,7 +336,7 @@ function updateMetaRow(translationId, svcType, date) {
 
 /** The API path for one service. Shared by fetchService() and the booklet
  *  link, so the service-type → endpoint map has exactly one home. */
-function serviceUrl(date, svcType, pronoun = 'tt') {
+function serviceUrl(date, svcType) {
   // The Liturgy's service types carry their own endpoints in the registry.
   const endpoint = LITURGY_TYPE_BY_KEY[svcType]?.endpoint
                  ?? (  svcType === 'presanctified'     ? '/api/presanctified'
@@ -271,14 +354,15 @@ function serviceUrl(date, svcType, pronoun = 'tt') {
                  : svcType === 'burialVespers'     ? '/api/service'
                  : '/api/service');
   const joiner = endpoint.includes('?') ? '&' : '?';
-  return `${endpoint}${joiner}date=${date}&pronoun=${pronoun}${translationParam()}${styleParam()}`;
+  return `${endpoint}${joiner}date=${date}${pronounParam()}${translationParam()}${styleParam()}`;
 }
 
-async function fetchService(date, svcType, pronoun = 'tt') {
-  const res = await fetch(serviceUrl(date, svcType, pronoun));
+async function fetchService(date, svcType) {
+  const url = serviceUrl(date, svcType);
+  const res = await fetch(url);
   if (!res.ok) {
     if (res.status === 404) return null;
-    throw new Error(`${endpoint} failed: ${res.status}`);
+    throw new Error(`${url.split('?')[0]} failed: ${res.status}`);
   }
   return res.json();
 }
@@ -624,7 +708,7 @@ async function loadPanelContent(date, svcType) {
       return await loadChoirContent(date);
     }
 
-    const data = await fetchService(date, svcType, activePronoun);
+    const data = await fetchService(date, svcType);
     if (!data) {
       document.getElementById('p-body').innerHTML =
         '<div class="panel-loading">Service not available for this date.</div>';
@@ -687,7 +771,7 @@ async function loadPanelContent(date, svcType) {
 
 async function loadChoirContent(date) {
   try {
-    choirData = await fetchChoirPrep(date, activePronoun);
+    choirData = await fetchChoirPrep(date);
     if (!choirData || !choirData.services || choirData.services.length === 0) {
       document.getElementById('p-body').innerHTML =
         '<div class="panel-loading">No services available for this date.</div>';
@@ -875,18 +959,6 @@ function updateDetailLabel() {
   }
   document.getElementById('p-detail-label-m').textContent = mobile.join(' \u2022 ');
   document.getElementById('pd-comms-head').hidden = !count;
-}
-
-// ─── Pronoun toggle ───────────────────────────────────────────────────────────
-
-function initPronounRadio() {
-  document.querySelectorAll('input[name="pron"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      activePronoun = radio.value;
-      updateDetailLabel();
-      if (activeSvcType) loadPanelContent(activeDate, activeSvcType);
-    });
-  });
 }
 
 // ─── Dev-mode toggle ─────────────────────────────────────────────────────────
@@ -1396,26 +1468,11 @@ async function init() {
   document.getElementById('lv-back').addEventListener('click', closeLiturgyVariantView);
   renderLiturgyTypeOptions();
 
-  // Parish switcher (header) + its sheet; the sheet's "Other jurisdictions &
-  // translations" opens the Service Text quick picker below.
+  // Parish switcher (header) + its sheet: the one place that chooses texts.
+  const translationsReady = loadTranslations();
   initParishSwitcher();
 
-  // Service Text quick picker
-  document.getElementById('st-back').addEventListener('click', closeServiceTextView);
-  document.querySelectorAll('#st-jurisdiction-row .seg-btn-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeJurisdiction = btn.dataset.jur;
-      localStorage.setItem('jurisdiction', activeJurisdiction);
-      renderServiceTextView();
-    });
-  });
-  document.getElementById('st-more-link').addEventListener('click', () => {
-    closeServiceTextView();
-    openSettings();
-  });
-
   document.getElementById('p-detail-toggle').addEventListener('click', togglePanelDetail);
-  initPronounRadio();
   initDevMode();
 
   // Settings
@@ -1455,7 +1512,7 @@ async function init() {
     // Close the reader only when no full-screen view sits over it; otherwise
     // Escape closes that view first, as before.
     const layered = ['view-panikhida', 'view-baptism', 'view-settings', 'view-search', 'view-cal',
-      'view-liturgy-variant', 'view-service-text']
+      'view-liturgy-variant']
       .some(id => document.getElementById(id)?.classList.contains('visible'));
     if (!layered && document.getElementById('panel').classList.contains('open')) { closePanel(); return; }
     if (document.getElementById('view-panikhida').classList.contains('visible')) closePanikhidaView();
@@ -1464,7 +1521,6 @@ async function init() {
     if (document.getElementById('view-search').classList.contains('visible'))  closeSearch();
     if (document.getElementById('view-cal').classList.contains('visible'))     closeCal();
     if (document.getElementById('view-liturgy-variant').classList.contains('visible')) closeLiturgyVariantView();
-    if (document.getElementById('view-service-text').classList.contains('visible')) closeServiceTextView();
   });
 
   // A /p/<slug> link's ?parish= was saved at load; drop it from the address
@@ -1487,6 +1543,10 @@ async function init() {
   const to   = toIso(addDays(anchor, 28));
 
   weekStart = sundayOf(anchor);
+
+  // A saved calendar applies only without a parish; whether the saved texts
+  // are a parish is in the translations list, so wait for it in that case.
+  if (activeStyle && activeTranslation) await translationsReady;
 
   try {
     days = await fetchDays(from, to);
@@ -1662,7 +1722,7 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
   document.body.classList.add('panel-open');
 
   try {
-    const res = await fetch(`/api/panikhida?${q.toString()}&pronoun=${activePronoun}${translationParam()}`);
+    const res = await fetch(`/api/panikhida?${q.toString()}${pronounParam()}${translationParam()}${styleParam()}`);
     if (!res.ok) throw new Error(`/api/panikhida failed: ${res.status}`);
     const data = await res.json();
     const label = data.liturgicalLabel ? data.liturgicalLabel[0].toUpperCase() + data.liturgicalLabel.slice(1) : '';
@@ -1781,7 +1841,7 @@ async function showBaptismPanel(opts, replace = false, skipHistory = false) {
   document.body.classList.add('panel-open');
 
   try {
-    const res = await fetch(`/api/baptism?${q.toString()}&pronoun=${activePronoun}${translationParam()}`);
+    const res = await fetch(`/api/baptism?${q.toString()}${pronounParam()}${translationParam()}${styleParam()}`);
     if (!res.ok) throw new Error(`/api/baptism failed: ${res.status}`);
     const data = await res.json();
     const label = data.liturgicalLabel || '';
@@ -1854,91 +1914,6 @@ function closeLiturgyVariantView() {
   document.getElementById('view-main').classList.remove('hidden');
 }
 
-// ─── Service Text quick picker ───────────────────────────────────────────────
-
-/** Filters the cached translation list by jurisdiction. Shared by the Settings
- *  <select> and the Service Text quick picker. */
-function filteredTranslations(jur) {
-  // Hide entries with `listed: false` in their manifest — they remain valid
-  // overlay ids (so saved selections still resolve) but are kept out of the
-  // pickers. Used for building-block overlays and pronoun-form duplicates.
-  const all = (translationsCache?.translations || []).filter(t => t.listed !== false);
-  if (jur === 'all')   return all;
-  if (jur === 'cross') return all.filter(t => t.jurisdiction == null);
-  return all.filter(t => t.jurisdiction === jur);
-}
-
-function openServiceTextView() {
-  closeSearch(/*silent=*/true);
-  closeCal();
-  document.getElementById('view-main').classList.add('hidden');
-  document.getElementById('view-service-text').classList.add('visible');
-  loadTranslations().then(renderServiceTextView);
-  renderServiceTextView();
-}
-
-function closeServiceTextView() {
-  document.getElementById('view-service-text').classList.remove('visible');
-  document.getElementById('view-main').classList.remove('hidden');
-}
-
-function renderServiceTextView() {
-  // Sync jurisdiction pills
-  document.querySelectorAll('#st-jurisdiction-row .seg-btn-pill').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.jur === activeJurisdiction);
-  });
-
-  const list = document.getElementById('st-options');
-  if (!list) return;
-  list.innerHTML = '';
-
-  // Default (no overlay) always first
-  const mkOption = (id, name, desc) => {
-    const b = document.createElement('button');
-    b.className = 'pd-option';
-    b.dataset.translationId = id;
-    if (id === (activeTranslation || '')) b.classList.add('active');
-    const n = document.createElement('span');
-    n.className = 'pd-option-name';
-    n.textContent = name;
-    b.appendChild(n);
-    if (desc) {
-      const d = document.createElement('span');
-      d.className = 'pd-option-desc';
-      d.textContent = desc;
-      b.appendChild(d);
-    }
-    b.addEventListener('click', () => {
-      setTranslation(id);
-      closeServiceTextView();
-    });
-    return b;
-  };
-
-  list.appendChild(mkOption('', 'Default', 'OCA service text without any overlay'));
-
-  if (!translationsCache) {
-    const loading = document.createElement('div');
-    loading.className = 'pd-option-desc';
-    loading.style.padding = '12px 0';
-    loading.textContent = 'Loading…';
-    list.appendChild(loading);
-    return;
-  }
-
-  const filtered = filteredTranslations(activeJurisdiction);
-  // Order: jurisdiction-kind defaults, then translation traditions. Parishes
-  // are chosen in the header's parish sheet, not here.
-  const jurisdictions = filtered.filter(t => t.kind === 'jurisdiction');
-  const traditions    = filtered.filter(t => t.kind === 'tradition');
-
-  [...jurisdictions, ...traditions].forEach(t => {
-    const tag = t.kind === 'jurisdiction' ? 'Jurisdiction default' : 'Translation';
-    const desc = t.description ? `${tag} — ${t.description}` : tag;
-    list.appendChild(mkOption(t.id, t.name, desc));
-  });
-}
-
 // ─── Parish switcher ─────────────────────────────────────────────────────────
 //
 // The header names the parish (or, without one, the jurisdiction) whose texts
@@ -1946,9 +1921,7 @@ function renderServiceTextView() {
 // nothing chosen gets the same sheet once, as a welcome. Contract:
 // features/parish-switcher.md, test/contracts/parish-switcher.test.js.
 
-// The welcome asks only once there is a real choice to offer (user decision,
-// 2026-11-29). The header switcher works with any number.
-const WELCOME_MIN_PARISHES = 2;
+// WELCOME_MIN_PARISHES and REQUEST_INBOX: see Decisions, at the top.
 
 const JURISDICTION_NAMES = {
   oca:        'Orthodox Church in America',
@@ -1979,6 +1952,9 @@ function versionLabel(id) {
   const t = (translationsCache?.translations || []).find(x => x.id === id);
   if (!t) return translationsCache ? { name: id, place: '', isParish: false } : null;
   if (t.kind === 'parish') return { name: parishDisplayName(t), place: t.city || '', isParish: true };
+  // A church chosen in the sheet is named as the sheet names it.
+  const church = sheetChurches().find(c => c.translationId === id);
+  if (church) return { name: church.name, place: '', isParish: false };
   if (t.kind === 'jurisdiction') {
     return { name: JURISDICTION_NAMES[t.jurisdiction] || t.name.replace(/\s*\(default\)$/, ''), place: '', isParish: false };
   }
@@ -2021,25 +1997,31 @@ function initParishSwitcher() {
   document.getElementById('ps-close').addEventListener('click', () => closeParishSheet());
   document.getElementById('ps-scrim').addEventListener('click', () => closeParishSheet());
   document.getElementById('ps-skip').addEventListener('click', () => closeParishSheet());
-  document.getElementById('ps-more').addEventListener('click', () => {
-    closeParishSheet(/*restoreFocus=*/false);
-    openServiceTextView();
+  document.getElementById('ps-copy').addEventListener('click', e => {
+    copyText(REQUEST_INBOX).then(ok => { e.target.textContent = ok ? 'Copied' : 'Copy address'; });
   });
   syncHeaderParish();
   loadTranslations().then(syncHeaderParish);
 }
 
-/** mode: 'switch' (from the header) or 'welcome' (first visit). */
-function openParishSheet(mode = 'switch') {
+/** mode: 'switch' (from the header) or 'welcome' (first visit). `at`:
+ *  'without' scrolls the sheet to the churches without a parish (Settings →
+ *  Change, when no parish is chosen). */
+function openParishSheet(mode = 'switch', { at = '' } = {}) {
   const sheet = document.getElementById('parish-sheet');
   sheet.dataset.mode = mode;
   document.getElementById('ps-eyebrow').textContent = mode === 'welcome' ? 'WELCOME' : 'YOUR PARISH';
   document.getElementById('ps-skip').hidden = mode !== 'welcome';
+  comingPicked = '';
   renderParishOptions();
   sheet.hidden = false;
   loadTranslations().then(() => { if (!sheet.hidden) renderParishOptions(); });
   const first = sheet.querySelector('.ps-option.active') || sheet.querySelector('.ps-option');
   (first || document.getElementById('ps-close')).focus();
+  if (at === 'without') {
+    const sec = document.getElementById('ps-without');
+    if (!sec.hidden) sec.scrollIntoView({ block: 'start' });
+  }
 }
 
 function closeParishSheet(restoreFocus = true) {
@@ -2051,22 +2033,42 @@ function closeParishSheet(restoreFocus = true) {
   if (restoreFocus) document.getElementById('header-parish').focus();
 }
 
+/** The church list from /api/translations (Lane A's `churches`), or [] when
+ *  the server doesn't send one: the sheet then shows parishes only. */
+function sheetChurches() {
+  const list = translationsCache?.churches;
+  return Array.isArray(list) ? list.filter(c => c && c.id && c.name) : [];
+}
+
 function renderParishOptions() {
   const list = document.getElementById('ps-options');
+  const without = document.getElementById('ps-without-options');
   list.innerHTML = '';
-  const mk = (name, desc, active, onPick) => {
+  without.innerHTML = '';
+  const mk = (into, name, desc, active, onPick, extra = {}) => {
     const b = document.createElement('button');
     b.className = 'ps-option' + (active ? ' active' : '');
     if (active) b.setAttribute('aria-current', 'true');
+    for (const [k, v] of Object.entries(extra.data || {})) b.dataset[k] = v;
     const n = document.createElement('span');
     n.className = 'ps-option-name';
     n.textContent = name;
-    const d = document.createElement('span');
-    d.className = 'ps-option-desc';
-    d.textContent = desc;
-    b.append(n, d);
+    if (extra.eyebrow) {
+      const e = document.createElement('span');
+      e.className = 'ps-pr';
+      e.textContent = extra.eyebrow;
+      n.append(' ', e);
+    }
+    b.appendChild(n);
+    for (const line of [desc, extra.gap]) {
+      if (!line) continue;
+      const d = document.createElement('span');
+      d.className = 'ps-option-desc';
+      d.textContent = line;
+      b.appendChild(d);
+    }
     b.addEventListener('click', onPick);
-    list.appendChild(b);
+    into.appendChild(b);
   };
 
   if (!translationsCache) {
@@ -2074,29 +2076,102 @@ function renderParishOptions() {
     loading.className = 'ps-option-desc';
     loading.textContent = 'Loading…';
     list.appendChild(loading);
+    document.getElementById('ps-without').hidden = true;
+    document.getElementById('ps-coming').hidden = true;
     return;
   }
 
-  const parishes = listedParishes();
-  for (const t of parishes) {
-    const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
-    mk(parishDisplayName(t), where, t.id === activeTranslation, () => {
-      setTranslation(t.id);
-      closeParishSheet();
-    });
-  }
-
-  // "No parish" keeps a jurisdiction or translation the visitor already chose
-  // elsewhere; leaving a parish drops back to the default texts.
-  const current = (translationsCache.translations || []).find(x => x.id === activeTranslation);
-  const onParish = current?.kind === 'parish';
-  const keepLabel = !activeTranslation || onParish ? 'Standard OCA texts' : `${versionLabel(activeTranslation).name} texts`;
   // The welcome marks nothing: the visitor hasn't answered yet.
   const welcoming = document.getElementById('parish-sheet').dataset.mode === 'welcome';
-  mk('No parish', keepLabel, !onParish && !welcoming, () => {
-    if (onParish) setTranslation('');
-    closeParishSheet();
+  const current = welcoming ? null : textsId();
+
+  for (const t of listedParishes()) {
+    const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
+    mk(list, parishDisplayName(t), where, t.id === current, () => {
+      setTranslation(t.id);
+      closeParishSheet();
+    }, { data: { parish: t.id } });
+  }
+
+  // Without a parish: the churches whose texts we have. Choosing one is the
+  // visitor's texts (it leaves a parish); a partial one names its gap.
+  const churches = sheetChurches();
+  const readable = churches.filter(c => (c.readiness === 'ready' || c.readiness === 'partial') && c.translationId);
+  for (const c of readable) {
+    mk(without, c.name, c.blurb || '', c.translationId === current, () => {
+      setTranslation(c.translationId);
+      closeParishSheet();
+    }, { data: { church: c.id }, eyebrow: c.readiness === 'partial' ? 'Partly ready' : '', gap: c.readiness === 'partial' ? c.gap : '' });
+  }
+  document.getElementById('ps-without').hidden = !readable.length;
+  renderComingNames(churches.filter(c => c.readiness === 'coming'));
+}
+
+// Coming: churches we can't serve yet. Choosing one saves nothing and asks
+// nothing of the server's texts; it records one count-only request (INV-21).
+let comingPicked = '';            // the church id whose capture line is open
+const interestSent = new Set();   // one beacon per church per page load
+
+function renderComingNames(coming) {
+  const names = document.getElementById('ps-coming-names');
+  names.innerHTML = '';
+  coming.forEach((c, i) => {
+    if (i) {
+      const dot = document.createElement('span');
+      dot.className = 'ps-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.textContent = '·';
+      names.appendChild(dot);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ps-coming-name';
+    b.dataset.church = c.id;
+    b.textContent = c.name;
+    b.setAttribute('aria-pressed', String(c.id === comingPicked));
+    b.addEventListener('click', () => pickComing(c));
+    names.appendChild(b);
   });
+  document.getElementById('ps-coming').hidden = !coming.length;
+  const picked = coming.find(c => c.id === comingPicked);
+  document.getElementById('ps-coming-note').hidden = !!picked;
+  document.getElementById('ps-capture').hidden = !picked;
+  if (picked) fillCapture(picked);
+}
+
+function pickComing(c) {
+  comingPicked = c.id;
+  if (!interestSent.has(c.id)) {
+    interestSent.add(c.id);
+    sendInterest(c.id);
+  }
+  renderComingNames(sheetChurches().filter(x => x.readiness === 'coming'));
+  document.getElementById('ps-capture').scrollIntoView({ block: 'nearest' });
+}
+
+/** Count-only: the server logs one line for a Coming id and stores nothing.
+ *  sendBeacon survives the sheet closing; it POSTs, which the route accepts. */
+function sendInterest(id) {
+  const url = `/api/interest?church=${encodeURIComponent(id)}`;
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon(url)) return;
+  } catch (e) { /* fall through */ }
+  fetch(url, { method: 'GET', keepalive: true, credentials: 'omit' }).catch(() => {});
+}
+
+function fillCapture(c) {
+  const thanks = REQUEST_INBOX
+    ? "Tell us your parish, and we'll write to you when they are."
+    : "Thank you: we've noted that your parish is waiting.";
+  document.getElementById('ps-capture-text').textContent = `${c.blurb || ''} ${thanks}`.trim();
+  const row = document.getElementById('ps-write-row');
+  row.hidden = !REQUEST_INBOX;
+  if (REQUEST_INBOX) {
+    const subject = `${c.name}: texts for Gladsome Light`;
+    document.getElementById('ps-write').href = `mailto:${REQUEST_INBOX}?subject=${encodeURIComponent(subject)}`;
+    document.getElementById('ps-addr').textContent = REQUEST_INBOX;
+    document.getElementById('ps-copy').textContent = 'Copy address';
+  }
 }
 
 /** Asks once, on a first visit that arrives with nothing chosen. Never in the
@@ -2147,10 +2222,6 @@ function syncSettingsUI() {
   document.querySelectorAll('#mode-toggle .seg-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === activeMode);
   });
-  // Pronoun toggle
-  document.querySelectorAll('#pronoun-toggle .seg-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.pron === activePronoun);
-  });
   // Reading light
   document.querySelectorAll('#theme-toggle .seg-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.themeOpt === activeTheme);
@@ -2163,56 +2234,121 @@ function syncSettingsUI() {
   document.querySelectorAll('#education-toggle .seg-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.edu === activeEducation);
   });
-  // Style toggle
-  document.querySelectorAll('#style-toggle .seg-btn').forEach(btn => {
-    btn.classList.toggle('active', (btn.dataset.style || '') === activeStyle);
-  });
-  syncTranslationSummary();
+  syncTextsGroup();
 }
 
-/** Fetches /api/translations once and caches the result. */
-async function loadTranslations() {
-  if (translationsCache) return translationsCache;
-  try {
-    const res = await fetch('/api/translations');
-    if (!res.ok) return null;
-    translationsCache = await res.json();
-    return translationsCache;
-  } catch (e) {
-    console.warn('Failed to load translations:', e);
-    return null;
+/** Fetches /api/translations once and caches the result; callers share
+ *  the one request in flight. */
+let translationsLoading = null;
+function loadTranslations() {
+  if (translationsCache) return Promise.resolve(translationsCache);
+  if (!translationsLoading) {
+    translationsLoading = (async () => {
+      try {
+        const res = await fetch('/api/translations');
+        if (!res.ok) return null;
+        translationsCache = await res.json();
+        return translationsCache;
+      } catch (e) {
+        console.warn('Failed to load translations:', e);
+        return null;
+      } finally {
+        translationsLoading = null;
+      }
+    })();
   }
+  return translationsLoading;
 }
 
-/** Settings → Translation names the texts in use; "Change" opens the
- *  Jurisdictions & translations screen, the one place that chooses them. */
-function syncTranslationSummary() {
-  const el = document.getElementById('translation-current');
-  if (!el) return;
+// ─── Settings → Texts ─────────────────────────────────────────────────────────
+// Three rows, each naming its value and where it comes from (INV-7). Church is
+// never a personal override: Change opens the parish sheet. Language can be
+// set for yourself, with a way back. Calendar is the parish's while one is
+// chosen; only without one can the visitor set it.
+
+const PRONOUN_NAMES = { tt: 'Thee / Thy', yy: 'You / Your' };
+const STYLE_NAMES   = { new: 'New Calendar', old: 'Old Calendar' };
+const NATIVITY_ON   = { new: 'Nativity on December 25', old: 'Nativity on January 7' };
+
+/** The register the texts bring with them: the parish's (or the chosen
+ *  texts') `defaultPronoun`, else Thee / Thy. */
+function textsPronoun() {
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
+  return t && (t.defaultPronoun === 'tt' || t.defaultPronoun === 'yy') ? t.defaultPronoun : 'tt';
+}
+
+/** The calendar the texts bring with them: the parish's, else the chosen
+ *  church's, else the texts' manifest, else New. */
+function textsStyle() {
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
+  if (t && (t.style === 'new' || t.style === 'old')) return t.style;
+  const c = sheetChurches().find(x => x.translationId === textsId());
+  return c && c.style === 'old' ? 'old' : 'new';
+}
+
+function effectiveStyle() {
+  return activeParishEntry() ? textsStyle() : (activeStyle || textsStyle());
+}
+
+function syncTextsGroup() {
+  const value = document.getElementById('church-value');
+  if (!value) return;
   const label = versionLabel(activeTranslation);
   if (!label) return;   // list still loading; openSettings re-runs this
-  el.textContent = label.isParish
-    ? `${label.name}${label.place ? ', ' + label.place : ''} (your parish)`
-    : label.name;
+  const parish = !!activeParishEntry();
+  const whose = parish ? 'your parish' : activeTranslation ? label.name : '';
+
+  document.getElementById('texts-desc').textContent = parish
+    ? 'Your parish sets these, and you can change the language for yourself.'
+    : 'Choose a church, or set the language and calendar for yourself.';
+
+  // Church
+  value.textContent = label.isParish && label.place ? `${label.name}, ${label.place}` : label.name;
+  document.getElementById('church-src').textContent =
+    parish ? 'your parish' : activeTranslation ? 'your choice' : 'not chosen yet';
+
+  // Language
+  const pron = effectivePronoun();
+  document.querySelectorAll('#pronoun-toggle .seg-btn').forEach(btn => {
+    const on = btn.dataset.pron === pron;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  document.getElementById('pronoun-src').textContent =
+    activePronoun ? 'your choice' : whose ? `from ${whose}` : 'the default';
+  document.getElementById('pronoun-reset-wrap').hidden = !activePronoun;
+  document.getElementById('pronoun-reset').textContent = parish
+    ? `Use your parish's (${PRONOUN_NAMES[textsPronoun()]})`
+    : `Reset (${PRONOUN_NAMES[textsPronoun()]})`;
+
+  // Calendar: the parish's while one is chosen, else the visitor's to set.
+  const style = effectiveStyle();
+  const calValue = document.getElementById('calendar-value');
+  calValue.hidden = !parish;
+  calValue.textContent = STYLE_NAMES[style];
+  document.getElementById('style-toggle').hidden = parish;
+  document.querySelectorAll('#style-toggle .seg-btn').forEach(btn => {
+    const on = btn.dataset.style === style;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  const own = !parish && !!activeStyle;
+  document.getElementById('calendar-src').textContent =
+    `${own ? 'your choice' : whose ? `from ${whose}` : 'the default'} · ${NATIVITY_ON[style]}`;
+  document.getElementById('style-reset-wrap').hidden = !own;
+  document.getElementById('style-reset').textContent = `Reset (${STYLE_NAMES[textsStyle()]})`;
 }
 
 function setTranslation(translationId) {
+  const styleBefore = styleParam();
   activeTranslation = translationId || '';
   if (activeTranslation) localStorage.setItem('translation', activeTranslation);
   else localStorage.removeItem('translation');
-  // Keep the jurisdiction pill in sync: if the chosen overlay declares a
-  // jurisdiction, switch the pill to it so the picker reads coherently
-  // (a parish under the OCA pill rather than 'All', etc.).
-  if (translationsCache && activeTranslation) {
-    const meta = (translationsCache.translations || []).find(t => t.id === activeTranslation);
-    if (meta && meta.jurisdiction && activeJurisdiction !== meta.jurisdiction) {
-      activeJurisdiction = meta.jurisdiction;
-      localStorage.setItem('jurisdiction', activeJurisdiction);
-    }
-  }
   try { localStorage.setItem('parishAsked', '1'); } catch (e) { /* ignore */ }
   syncSettingsUI();
   syncHeaderParish();
+  // Joining or leaving a parish can change the calendar the week is read in.
+  if (styleParam() !== styleBefore) reloadDays();
   if (activeSvcType) {
     loadPanelContent(activeDate, activeSvcType);
   }
@@ -2250,9 +2386,16 @@ async function setStyle(val) {
   if (activeStyle) localStorage.setItem('style', activeStyle);
   else localStorage.removeItem('style');
   syncSettingsUI();
+  await reloadDays();
+  if (activeSvcType) {
+    loadPanelContent(activeDate, activeSvcType);
+  }
+}
+
+/** Reloads the week list after the calendar changed. */
+async function reloadDays() {
   // Drop cached day data — the calendar style changes which dates are feasts.
   calDayCache = {};
-  // Reload the home list + active panel.
   try {
     const today  = new Date();
     const anchor = activeDate ? new Date(activeDate + 'T12:00:00') : today;
@@ -2263,9 +2406,6 @@ async function setStyle(val) {
     renderServiceList(days);
   } catch (err) {
     console.error('Failed to reload days after style change:', err);
-  }
-  if (activeSvcType) {
-    loadPanelContent(activeDate, activeSvcType);
   }
 }
 
@@ -2313,9 +2453,14 @@ function syncThemeColor() {
   meta.content = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FBFAF6';
 }
 
+/** 'tt' | 'yy' saves the visitor's register; '' forgets it, so the parish's
+ *  own register applies again and requests carry no `pronoun=`. */
 function setPronoun(pron) {
-  activePronoun = pron;
-  localStorage.setItem('pronoun', pron);
+  activePronoun = pron === 'tt' || pron === 'yy' ? pron : '';
+  try {
+    if (activePronoun) localStorage.setItem('pronoun', activePronoun);
+    else localStorage.removeItem('pronoun');
+  } catch (e) { /* this visit only */ }
   syncSettingsUI();
   updateDetailLabel();
   if (activeSvcType) {
@@ -2343,16 +2488,18 @@ function initSettingsToggles() {
   document.querySelectorAll('#style-toggle .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => setStyle(btn.dataset.style || ''));
   });
-  document.getElementById('translation-change').addEventListener('click', () => {
+  document.getElementById('style-reset').addEventListener('click', () => setStyle(''));
+  document.getElementById('pronoun-reset').addEventListener('click', () => setPronoun(''));
+  document.getElementById('church-change').addEventListener('click', () => {
     closeSettings();
-    openServiceTextView();
+    openParishSheet('switch', { at: activeParishEntry() ? '' : 'without' });
   });
 }
 
 // ─── Choir mode helpers ──────────────────────────────────────────────────────
 
-async function fetchChoirPrep(date, pronoun = 'tt') {
-  const res = await fetch(`/api/choir-prep?date=${date}&pronoun=${pronoun}${translationParam()}${styleParam()}`);
+async function fetchChoirPrep(date) {
+  const res = await fetch(`/api/choir-prep?date=${date}${pronounParam()}${translationParam()}${styleParam()}`);
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`/api/choir-prep failed: ${res.status}`);
@@ -2417,14 +2564,16 @@ function printBooklet() {
 
   // Form services (Panikhida, Baptism) have no date: their source is the
   // form's own query, remembered from the last render.
-  const tail = `pronoun=${activePronoun}${translationParam()}`;
-  const formSrc = activeSvcType === 'panikhida' ? `/api/panikhida?${panikhidaQuery(pkLast)}&${tail}`
-                : activeSvcType === 'baptism'   ? `/api/baptism?${baptismQuery(bpLast)}&${tail}`
+  // Only what the visitor chose rides along (INV-20): the same tail as the
+  // reader's own request.
+  const tail = `${pronounParam()}${translationParam()}${styleParam()}`;
+  const formSrc = activeSvcType === 'panikhida' ? `/api/panikhida?${panikhidaQuery(pkLast)}${tail}`
+                : activeSvcType === 'baptism'   ? `/api/baptism?${baptismQuery(bpLast)}${tail}`
                 : null;
   if (!formSrc && (!activeDate || !activeSvcType)) { alert('No service loaded.'); return; }
 
   const params = new URLSearchParams({
-    src: formSrc || serviceUrl(activeDate, activeSvcType, activePronoun),
+    src: formSrc || serviceUrl(activeDate, activeSvcType),
     title: svc,
     sub: date + (saintName ? ' | ' + saintName : ''),
   });

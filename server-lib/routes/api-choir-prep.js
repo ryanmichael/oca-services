@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 const fs   = require('fs');
 const http = require('http');          // also a pre-split server.js global
 const path = require('path');
@@ -47,7 +49,7 @@ function handle(req, res, ctx) {
 
       const q       = parseQuery(url);
       const date    = (q.date    || '').trim();
-      const pronoun = (['tt','yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+      const pronoun = routePronoun(q);
       const translation = resolveTranslation(q);
       const style       = resolveStyle(q, translation);
 

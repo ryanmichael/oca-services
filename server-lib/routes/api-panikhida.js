@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 /**
  * GET /api/panikhida
  *
@@ -22,7 +24,7 @@ function handle(req, res, ctx) {
 
   const q       = parseQuery(url);
   const date    = (q.date || '').trim();
-  const pronoun = (['tt', 'yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+  const pronoun = routePronoun(q);
   const format  = (q.format || '').trim().toLowerCase();
   const canon   = q.canon === 'brief' ? 'brief' : 'full';
   const gender  = q.gender === 'f' ? 'f' : 'm';

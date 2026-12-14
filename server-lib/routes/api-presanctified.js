@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -43,7 +45,7 @@ function handle(req, res, ctx) {
 
       const q       = parseQuery(url);
       const date    = (q.date    || '').trim();
-      const pronoun = (['tt','yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+      const pronoun = routePronoun(q);
       const format  = (q.format  || '').trim().toLowerCase();
 
       res.setHeader('Access-Control-Allow-Origin', '*');

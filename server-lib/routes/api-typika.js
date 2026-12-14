@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 // GET /api/typika?date=YYYY-MM-DD[&as=typika|typika-deacon|typika-crg][&format=html][&translation=...]
 //
 // Reader's Typika in three forms:
@@ -25,7 +27,7 @@ function handle(req, res, ctx) {
   const url = req.url || '/';
   const q   = parseQuery(url);
   const date = (q.date || '').trim();
-  const pronoun = (['tt','yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+  const pronoun = routePronoun(q);
   const format  = (q.format  || '').trim().toLowerCase();
   const variant =
       (q.as === 'typika-crg'    || q.as === 'crg')    ? 'crg'

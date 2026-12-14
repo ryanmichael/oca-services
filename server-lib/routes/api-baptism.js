@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 /**
  * GET /api/baptism
  *
@@ -24,7 +26,7 @@ function handle(req, res, ctx) {
 
   const q        = parseQuery(url);
   const date     = (q.date || '').trim();
-  const pronoun  = (['tt', 'yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+  const pronoun  = routePronoun(q);
   const format   = (q.format || '').trim().toLowerCase();
   const age      = q.age === 'adult' ? 'adult' : 'child';
   const tonsure  = !(q.tonsure === '0' || q.tonsure === 'false');

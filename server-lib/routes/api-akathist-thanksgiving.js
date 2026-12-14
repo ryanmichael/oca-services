@@ -1,5 +1,7 @@
 'use strict';
 
+const { routePronoun } = require('../overlays/route-pronoun');
+
 /**
  * GET /api/akathist-thanksgiving
  *
@@ -22,7 +24,7 @@ function handle(req, res, ctx) {
 
   const q         = parseQuery(url);
   const date      = (q.date || '').trim();
-  const pronoun   = (['tt', 'yy'].includes(q.pronoun) ? q.pronoun : 'tt');
+  const pronoun   = routePronoun(q);
   const format    = (q.format || '').trim().toLowerCase();
   const beginning = !(q.beginning === '0' || q.beginning === 'false');
   const translation = resolveTranslation(q);

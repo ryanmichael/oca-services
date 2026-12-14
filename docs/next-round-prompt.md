@@ -138,11 +138,13 @@ Low:
 - D20: 12-31 FIXED (new-year-lane, merged 12-14). The cause was a mis-key, not
   the pattern design: the Now-and-ever was stored as sticheron 6 and the Glory
   was missing (migration 2026-12-14-jan01-lic-glory-now.sql). 01-01 is out of
-  D20's known gaps, so a recurrence reports high. STILL OPEN, same evening:
-  the 12-31 APOSTICHA is wrong against reference/scrape/2024-01-01.docx
-  (generic weekday verses; Glory and Now joined; the Circumcision's Now stored
-  as Aposticha order 4; rows 6809-6812 are troparia/kontakia filed as
-  Aposticha). Due before 2026-12-31.
+  D20's known gaps, so a recurrence reports high. The 12-31 APOSTICHA is
+  FIXED too (5789898, merged 12-14): feast stichoi, Glory and Now apart, the
+  Now re-keyed, troparia/kontakia strays 6809-6812 deleted. STILL OPEN: St
+  Basil's Aposticha hymns print under the Circumcision's heading (a general
+  label rule moved ~40 Triodion/Pentecostarion services, so it was reverted;
+  needs a narrower rule); the 01-01 troparia-table wording differs from the
+  2024 docx (e.g. the end of Basil's kontakion).
 - D23 x128: translation mix within a service. The known 63%-non-OCA Menaion
   (project_translation_source_mix). A sourcing programme, not a bug list.
 
@@ -315,8 +317,9 @@ commit`, then `PREPUSH=full` once). Render 12-31 Vespers and 01-01 Liturgy for
 base AND Tyler after the merge. Prod only via `scripts/promote.sh`.
 
 **code-1**: merged into staging 12-14 (D20 12-31 LIC, L40 01-01). Its
-worktree is closable once its session is archived. Left for the services lane
-or a new lane: the 12-31 Aposticha (see D20 above), and Tyler's 12-31
+worktree is closable once its session is archived. The 12-31 Aposticha merged
+too. Left: St Basil's Aposticha heading and the 01-01 troparia wording (see
+D20 above), and Tyler's 12-31
 Circumcision stichera, which render in OCA text because the Raphaela layer
 pairs none of them.
 

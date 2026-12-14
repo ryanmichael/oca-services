@@ -24,6 +24,11 @@
     "_note": "Circumcision of our Lord (Jan 1), cocelebrated with St. Basil the Great (whose Liturgy is served). Antiphons intentionally omitted so typical antiphons (Bless the Lord / Praise the Lord) render — Circumcision does not have its own festal antiphons in OCA typikon. Basil's cocelebrated troparion/kontakion/prokeimenon/alleluia/koinonikon come from cocelebrated-overlays.json '1-1' as .secondary. Discovered 2026-07-02 via judge sweep — the Circumcision feast propers were absent because 1-1 wasn't in the Great Feast key map.",
     "type": "lord",
     "label": "The Circumcision of our Lord and Savior Jesus Christ",
+    "apostichaVerses": [
+      "My mouth shall speak wisdom, and the meditation of my heart shall be understanding.",
+      "The mouth of the righteous utters wisdom, and his tongue speaks justice."
+    ],
+    "_apostichaVersesSource": "Ps. 48:3 and Ps. 36:31 as printed in the OCA service text for January 1, reference/scrape/2024-01-01.docx: the Aposticha are St. Basil's three, so the verses are a hierarch's, not the feast's. Without these the assembler fell back to the ordinary Ps. 122 table. Indexed from the SECOND sticheron — the first carries no verse. The Glory (St. Basil, T6) and the Now (Circumcision, T8) are separate: the feast's own Now row (aposticha order -1) keeps them apart, see for-date.js.",
     "troparia": [
       {
         "tone": 1,

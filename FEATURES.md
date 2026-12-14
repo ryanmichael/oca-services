@@ -51,4 +51,4 @@ Run the regression gate: `npm run test:contracts`
 - **LLM-judge** (`audit/llm-judge.js`) — qualitative review against OCA reference DOCXs; catches translation nuance contract tests don't.
 - **Schemas** (`schema/`) — formal JSON schemas for `ServiceBlock`, `CalendarEntry`, `OverlayManifest`.
 - **Design philosophy** (`STYLE.md`) — durable design principles and anti-patterns.
-- **Strategy** (`ASSESSMENT.md`, `ROADMAP.md`) — four-lens posture and live phase tracker.
+- **Strategy** (`ASSESSMENT.md`) — four-lens posture. The live plan is `docs/next-round-prompt.md`; `ROADMAP.md` is deprecated.

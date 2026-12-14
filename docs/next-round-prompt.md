@@ -9,13 +9,18 @@ re-derives state from a full 365-date sweep, not from this file or a handoff, an
 carries forward the framing that keeps the "do not fix" items from being read as
 tasks.
 
+**This is the project's plan.** `ROADMAP.md` was retired on 2026-12-13 (it had
+not moved since 2026-06-06); its items still worth deciding are under "Longer
+horizon" below.
+
 **Keep it current.** The state snapshot, open items and lane list below were
-true at `c6b3062` (2026-12-13), amended at `377e14e` and again at `65f36f1`
-(D24 and Liturgy provenance LIVE; Theophany Eve: Tyler serves neither service). code-1
-(2027 Triodion) is LIVE, and code-2 found L39 is a source gap, not a code bug.
-When items are closed or the SHA moves, update
-this file in the same commit. A stale planning prompt is worse than none,
-because it reads authoritative.
+true at `c6b3062` (2026-12-13) and amended by hand the same evening through
+`7c478b6`: code-1 (2027 Triodion), D24 and Liturgy provenance are LIVE; L39 is
+a source gap; Theophany Eve is not a build; issues #3, #6 and #7 are closed.
+The year sweep was NOT re-run after those changes, so the next regeneration
+should run it. When items are closed or the SHA moves, update this file in the
+same commit. A stale planning prompt is worse than none, because it reads
+authoritative.
 
 ---
 
@@ -27,8 +32,8 @@ parts to take.
 ## Orient first (do not trust memory alone)
 
 1. Read MEMORY.md, then project_session_handoff_2026_12_12_lanes.md (how work
-   flows now) and project_session_handoff_2026_12_13_label_bleed.md (the last
-   work merged).
+   flows now) and project_session_handoff_2026_12_13_evening.md (the last
+   work merged and promoted).
 2. Establish real state before planning. Memory reflects when it was written:
      git log --oneline -15 ; git status --short
      git rev-parse origin/main origin/staging HEAD
@@ -40,9 +45,9 @@ parts to take.
 3. Reconcile what you find against the list below. If they disagree, the repo
    wins. Say so explicitly rather than planning against a stale list.
 
-As of 2026-12-13 (late): main = staging = 65f36f1, CI green, tree clean
-apart from untracked choir-PDF folders. Year sweep (run at c6b3062): 1 high,
-14 medium, 149 low.
+As of 2026-12-13 (late): production = 7c478b6 (issue #7 fix), CI green, tree
+clean apart from untracked choir-PDF folders. Year sweep (run at c6b3062,
+before D24 closed 5 of its 6): 1 high, 14 medium, 149 low.
 drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
 12-13 merges.
 
@@ -166,6 +171,20 @@ drift:check's 4 warnings (pre-existing):
   docs/choir-packets/ start at 2026-09-24, so the Exaltation weekend
   (9-12/13/14) has never been compared against our output. Check
   docs/choir-packets/index.json bindings before assuming the others are done.
+- Tyler's 10-11 Holy Fathers stichera are NOT in the Raphaela layer. The
+  10-10 packet (docs/choir-packets/2026-10-07) sings Mother Raphaela's
+  wording; we render base OCA. The layer build doesn't pair the corpus's
+  "October 11-17" file. Needed before the next Holy Fathers Vespers (and
+  Vespers isn't movable yet: project_holy_fathers_miskey_2026_10_08).
+- Base rows authored from a Tyler packet can be parish wording under an OCA
+  label: 10-25 Marcian & Martyrius was (fixed 7c478b6, issue #7). The
+  provenance ratchet counts such rows as OCA; only the nightly rescrape check
+  sees them. Before authoring base text from a packet, find OCA's own file for
+  that saint (try the year the saint fell on a Sunday).
+- Antiochian Liturgy demo: PARKED for a future sprint
+  (projects/antiochian-liturgy/). Its licensed HTM texts are still served on
+  production at ?preview=demo until Ryan deletes the two JURISDICTION_* Railway
+  variables on production and staging.
 - Liturgy provenance: LIVE (65f36f1, 12-13). The ratchet now measures
   Liturgy: 463/1753 named, M2 285 pass / 45 fail / 0 no-content. 1290 blocks
   are `defaulted` (OCA assumed, not matched): the next provenance work.
@@ -174,10 +193,22 @@ drift:check's 4 warnings (pre-existing):
     CLAUDE_CODE_OAUTH_TOKEN secret).
   - Weekly LLM judge fails: the Anthropic API account's credit balance is too
     low.
-  - Issue #3 (weekly OCA order fetch failing) is still OPEN, but the job has
-    succeeded on 12-04 and 12-12.
-  - Issue #6 (parish-baseline drift) should clear on the next nightly now that
-    c6b3062 is on main. Close it if the run is green.
+  - Issues #3, #6 and #7 were closed 12-13 (order fetch green 5 weeks running;
+    parish baseline green on 2b8b046; rescrape drift fixed in 7c478b6 with
+    the baseline refreshed). Open: #1 (the LLM judge, blocked on credits).
+
+## Longer horizon (carried from the retired ROADMAP.md)
+
+These need a decision from me (keep, reframe or drop), not a lane:
+- Recruit founding choir directors in other jurisdictions (ROADMAP said 5
+  across 5). Not started. The Antiochian demo is the only outside-parish test.
+- Distribution: a bishop letter and private demo, seminary outreach (St
+  Tikhon's / SVS / Holy Cross), an Ancient Faith Radio inquiry, a post about
+  the open schema. None started.
+- LLM-assisted Menaion authoring (ROADMAP weeks 6-8). Superseded in practice
+  by menaion-ingest, the Raphaela layer and the rescrape harness; the judge
+  only judges. Drop, or reframe as filling the 63%-non-OCA Menaion
+  (project_translation_source_mix)?
 
 ## Non-negotiables
 
@@ -218,19 +249,14 @@ those I have to unblock. Then ask before starting.
 
 ---
 
-## Lanes this week (true at `c6b3062`, 2026-12-13; status at `377e14e`)
+## Lanes this week (true at `c6b3062`, 2026-12-13; status at `7c478b6`)
 
-Status 12-13 evening: code-1 DONE (merged, promoted, lane closed). code-2
-STOPPED on a source gap, correctly (see L39 above), and its lane is closed.
-`wonderful-chaum-91b02a` closed. Branches are kept.
+Status 12-13 late: every lane is closed. code-1 DONE (merged, promoted). code-2
+STOPPED on a source gap, correctly (see L39 above). `wonderful-chaum-91b02a`,
+`antiochian-demo` and `zen-khayyam-197e99` closed. Branches are kept.
 
-Close first:
-- Optional: delete the merged lane A/B branches
-  (`claude/feast-glory-labels-662d88`, `claude/label-display-649007`).
-- `antiochian-demo`: merged, clean, nothing running. Also delete the licensed
-  texts from the Railway env vars once the demo test is over (Ryan only).
-- `zen-khayyam-197e99`: merged; Ryan's dev server still runs in it. Close when
-  he stops it.
+Optional: delete merged lane branches (`claude/feast-glory-labels-662d88`,
+`claude/label-display-649007` and the 12-13 lane branches).
 
 | Lane | Where | Goal / done when | Owns (files) | DB | Model |
 |---|---|---|---|---|---|
@@ -270,7 +296,12 @@ code-2-L39-source-gap.md in the shared side-session notes folder.
 Done 12-13 late (merged, promoted at 65f36f1, worktrees removed, sessions
 archived, branches kept): D24 (`claude/d24-lic-glory-tone-7e3f8e`), Liturgy
 provenance (`claude/liturgy-provenance-tags-7fef1a`), and the read-only
-Theophany Eve source hunt (no build: see above).
+Theophany Eve source hunt (no build: see above). Then, in the services lane:
+issue #7's OCA-text migration (7c478b6, promoted).
+
+Next code lane, when one is free: the Raphaela layer for Tyler's 10-11 Holy
+Fathers stichera (see "Not audit-visible"), or the 1290 `defaulted` Liturgy
+provenance blocks.
 
 Questions for Ryan (not lanes):
 - L39: can you get Ode 3 of the Seventh Council Fathers' canon (Tone 8),
@@ -279,7 +310,9 @@ Questions for Ryan (not lanes):
 - 7-22 Phocas/Magdalene: what does Tyler sing at Lord, I Have Cried?
 - Refresh the CLAUDE_CODE_OAUTH_TOKEN repo secret; top up API credits for the
   weekly LLM judge (or turn it off).
-- Close issue #3 (the weekly order fetch has been green since 12-04)?
+- Delete JURISDICTION_PROPERS_GZ_B64 and JURISDICTION_PREVIEW_TOKEN on
+  Railway, production and staging (the Antiochian demo's licensed texts).
+- Keep, reframe or drop each "Longer horizon" item.
 - M30 needs an OCA Matins order for 02-02.
 
 ---

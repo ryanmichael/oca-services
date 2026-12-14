@@ -149,7 +149,7 @@ These are shared code surfaces for multiple feature contracts (`patron-of-temple
 ## Where to ask
 
 - Liturgical/rubric questions: pair with the maintainer; OCA reference DOCXs at `https://files.oca.org/service-texts/`.
-- Architecture questions: read [`docs/`](./docs/) and the `Phase 2/3` arc in `ROADMAP.md`.
+- Architecture questions: read [`docs/`](./docs/) and the `Phase 2/3` arc in the retired `ROADMAP.md` (`git show 2068d7d:ROADMAP.md`).
 - "What does this feature do?" → [`FEATURES.md`](./FEATURES.md) and the linked spec.
 - "What's still load-bearing?" → [`HANDOFF.md`](./HANDOFF.md).
 - "What's the strategy?" → [`ASSESSMENT.md`](./ASSESSMENT.md).

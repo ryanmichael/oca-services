@@ -37,7 +37,7 @@ If you're going to make one diagram in your head, make it this one: calendar ent
 | Find a feature's spec and behavior | `FEATURES.md` (index) → `features/<name>.md` (spec + invariants) |
 | Understand the calendar/rubrical rules | `CLAUDE.md`, `STYLE.md`, the `Liturgical Glossary` in `CLAUDE.md` |
 | See the strategic posture | `ASSESSMENT.md` (four-lens audit + 90-day plan) |
-| See current phase/status | `ROADMAP.md` |
+| See current phase/status | `docs/next-round-prompt.md` (`ROADMAP.md` is deprecated) |
 | Audit a specific date | `audit/LITURGY-AUDIT-CHECKLIST.md` |
 | Find regression tests for a feature | `test/contracts/<name>.test.js` (named after the feature) |
 | Find broad smoke tests | `test/smoke.test.js`, `test/old-style.test.js` |
@@ -45,7 +45,7 @@ If you're going to make one diagram in your head, make it this one: calendar ent
 | Find Vespers structural-shape rules | `audit/rules/D-structure/D1`–`D7` (sweep) + `features/vespers-assembly.md` (contract) |
 | Find shared per-section spec builders | `calendar-rules.js` near `VESPERS_SUNG_EVE` (currently `vespersDailyProkeimenon` + `SATURDAY_GREAT_VESPERS_PROKEIMENON`; more to follow as the per-section pattern back-fills on touch) |
 | Find the formal JSON schemas | `schema/` (`ServiceBlock`, `CalendarEntry`, `OverlayManifest`) |
-| See what's tracked as backlog | `ROADMAP.md` (active), GitHub issues if any |
+| See what's tracked as backlog | `docs/next-round-prompt.md`, GitHub issues |
 
 ---
 
@@ -112,7 +112,7 @@ In order:
 ## What's NOT in this doc
 
 - Detailed architecture (it's in `docs/` and the `Phase 2/3` memory files; this doc points at them).
-- A full backlog (`ROADMAP.md` has the active phase; the OCA Order audit plan + Pentecostarion + Doxology-rank backlogs are in memory).
+- A full backlog (`docs/next-round-prompt.md` has the open items and deadlines; the OCA Order audit plan + Pentecostarion + Doxology-rank backlogs are in memory).
 - A complete feature catalog (it's in `FEATURES.md` — currently 3 features, will grow under back-fill-on-touch).
 - The full strategic posture (`ASSESSMENT.md`).
 - Code style (`STYLE.md` — 5 principles, 10 anti-patterns).

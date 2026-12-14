@@ -1,6 +1,6 @@
 'use strict';
 
-const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow, printedLabel } = require('../_shared/hymn-label');
+const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow, printedLabel, namesSubjectExplicitly } = require('../_shared/hymn-label');
 const makeBlock          = require('../_shared/make-block');
 const { resolveSource }  = require('../_shared/resolve');
 
@@ -200,8 +200,21 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
       : fixedTexts.doxology.nowOnly;
     blocks.push(makeBlock('lic-now-label', section, 'doxology', null, nowLabel));
     if (nowSource) {
+      // Same mixed-slot rule as the Glory above. The Menaion's own Now is
+      // labelled "Theotokion" by the spec, which is right for a Theotokion and
+      // wrong when the Now belongs to a co-celebrated feast: 01-01 sings
+      // "Now and ever… (for the Circumcision)", which printed as "Theotokion"
+      // (reference/scrape/2024-01-01.docx). Only an EXPLICIT "(for X)" label
+      // may name it: a bare descriptor on a Now row is bleed from the saint's
+      // header (07-21's Stavrotheotokion is labelled "the hieromartyr"), the
+      // same reason the feast-window Glory above is `explicitOnly`. A row
+      // labelled "Theotokion" names nothing and keeps the spec's label.
+      const nowHymnLabel = (mixedSlots.size > 0 && lordICallSpec.now.source === 'menaion'
+          && namesSubjectExplicitly(nowSource.label))
+        ? printedLabel(preferRowLabel(nowSource.label, lordICallSpec.now.label), nowSource.label, lordICallSpec.now.label)
+        : lordICallSpec.now.label;
       blocks.push(makeBlock('lic-now-hymn', section, 'hymn', 'choir', nowSource.text,
-        { tone: lordICallSpec.now.tone, source: lordICallSpec.now.source, label: lordICallSpec.now.label, provenance: lordICallSpec.now.provenance || nowSource.provenance }
+        { tone: lordICallSpec.now.tone, source: lordICallSpec.now.source, label: nowHymnLabel, provenance: lordICallSpec.now.provenance || nowSource.provenance }
       ));
     }
   }

@@ -42,27 +42,100 @@ const total = (c) => Object.values(c).reduce((a, b) => a + b, 0);
 const meter = (c, n, unit, key) =>
   `<div class="meter">${segbar(c, n)}<span class="fig">${key ? fig(`${key}.ok`, c.ok || 0) : `<b>${c.ok || 0}</b>`} of ${key ? fig(`${key}.total`, n, 'span') : n}<span class="unit"> ${esc(unit)}</span></span></div>`;
 
-function tile(c) {
+const num = (n) => Number(n).toLocaleString('en-US');
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const isoAdd = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const addCounts = (into, c) => { for (const [k, v] of Object.entries(c || {})) into[k] = (into[k] || 0) + v; return into; };
+const FAMILY_LABEL = { vespers: 'Vespers', liturgy: 'Divine Liturgy' };
+const TODO_STATES = ['diff', 'recheck', 'part', 'none'];
+
+/**
+ * The topline, derived from the model alone (no evidence of its own):
+ *   sung     every text each time it is sung this year, all four services (and per family)
+ *   week     the changing parts of the services from `today` through six days on
+ *   look     sheet wording differences + texts changed since checked
+ *   recent   texts first confirmed in the four weeks to the record's date
+ */
+function topline(m, today) {
+  const classes = Object.values(m.classes);
+  const sung = classes.reduce((a, c) => addCounts(a, c.sung), {});
+  const fam = {};
+  for (const c of classes) fam[c.family] = addCounts(fam[c.family] || {}, c.sung);
+  const week = m.upcoming.filter(u => u.date >= today && u.date <= isoAdd(today, 6));
+  const parts = {};
+  for (const u of week) for (const p of u.parts) parts[p.state] = (parts[p.state] || 0) + 1;
+  const prog = m.progress || [];
+  const all = prog.length ? prog[prog.length - 1][1] : 0;
+  const before = prog.filter(([d]) => d <= isoAdd(m.asOf, -28)).pop();
+  return { sung, fam, week, parts, look: { wording: (m.wording || []).length, changes: (m.changes || []).length },
+           recent: all - (before ? before[1] : 0), all };
+}
+
+function toplineBand(m, today) {
+  const t = topline(m, today);
+  const n = total(t.sung);
+  if (!n) return '';                                   // a record from before 2026-12-13 has no sung counts
+  const K = [];
+  const fams = Object.entries(t.fam).filter(([, c]) => total(c))
+    .map(([f, c]) => `${esc(FAMILY_LABEL[f] || f)} ${fig(`topline.${f}.pct`, pct(c.ok || 0, total(c)), 'span')}%`).join(' · ');
+  K.push(`<div class="kpi"><p class="kl">Confirmed</p><p class="kv">${fig('topline.sung.pct', pct(t.sung.ok || 0, n))}<span class="pc">%</span></p>` +
+    `<p class="ks">of everything the choir sings this year: ${fig('topline.sung.ok', num(t.sung.ok || 0), 'span')} of ${fig('topline.sung.total', num(n), 'span')} times sung</p>` +
+    `${segbar(t.sung, n, true)}<p class="ks">${mark('diff')} ${fig('topline.sung.diff', num(t.sung.diff || 0), 'span')} more seen on a sheet, wording unconfirmed</p>` +
+    `<p class="ks">${fams}</p></div>`);
+  const w = total(t.parts);
+  if (!t.week.length) K.push('<div class="kpi"><p class="kl">This week</p><p class="ks">No services in the next seven days.</p></div>');
+  else {
+    const todo = TODO_STATES.filter(s => t.parts[s])
+      .map(s => `<li>${mark(s)} ${fig(`topline.week.${s}`, t.parts[s], 'span')} ${esc(STATE_LABEL[s].toLowerCase())}</li>`).join('');
+    const noPacket = t.week.filter(u => !u.packet).map(u => `${CLASSES[u.cls].short} ${fmtDate(u.date, { weekday: 'short', month: 'short', day: 'numeric' })}`);
+    K.push(`<div class="kpi"><p class="kl">This week</p><p class="kv">${fig('topline.week.ok', t.parts.ok || 0)} <span class="of">of ${fig('topline.week.total', w, 'span')}</span></p>` +
+      `<p class="ks">changing parts confirmed, ${fig('topline.week.services', t.week.length, 'span')} services in the next seven days</p>` +
+      (todo ? `<ul class="kt">${todo}</ul>` : '') +
+      (noPacket.length ? `<p class="ks">No packet yet: ${esc(noPacket.join(', '))}</p>` : '') + '</div>');
+  }
+  const look = t.look.wording + t.look.changes;
+  K.push(`<div class="kpi"><p class="kl">To look at</p><p class="kv">${fig('topline.look', look)}</p>` +
+    `<p class="ks">${fig('topline.look.wording', t.look.wording, 'span')} where a sheet shows different words · ` +
+    `${fig('topline.look.changes', t.look.changes, 'span')} changed since checked</p></div>`);
+  K.push(`<div class="kpi"><p class="kl">Last four weeks</p><p class="kv">+${fig('topline.recent', t.recent)}</p>` +
+    `<p class="ks">texts confirmed on sheets · ${fig('topline.all', t.all, 'span')} since the first sheet</p></div>`);
+  return `<section class="top" aria-label="Summary">${K.join('')}</section>`;
+}
+
+// A record from before 2026-12-13 has no text or sung counts: the tile it had then.
+function tileByParts(c) {
   const t = c.tiles;
-  // Under an all-or-nothing row: the same part of the service counted text by text.
-  const textsLine = (key) => {
-    const counts = c.texts?.[key];
-    const n = counts ? total(counts) : 0;
-    return n ? `<p class="tx">${fig(`${c.id}.texts.${key}.ok`, counts.ok || 0, 'span')} of ${fig(`${c.id}.texts.${key}.total`, n, 'span')} texts</p>` : '';
-  };
   const row = (label, counts, unit, none, key) => {
     const n = total(counts);
     if (!n) return `<div class="tm"><div class="tl"><span>${label}</span><span class="unit">${none}</span></div></div>`;
     return `<div class="tm"><div class="tl"><span>${label}</span><span class="fig">${fig(`${c.id}.${key}.ok`, counts.ok || 0)} of ${fig(`${c.id}.${key}.total`, n, 'span')}` +
-      `<span class="unit"> ${unit}</span></span></div>${segbar(counts, n, true)}${key === 'sung' ? '' : textsLine(key)}</div>`;
+      `<span class="unit"> ${unit}</span></span></div>${segbar(counts, n, true)}</div>`;
   };
-  const sung = c.sung && total(c.sung)
-    ? row('Everything sung', c.sung, 'times sung', '', 'sung').replace('class="tm"', 'class="tm all"')
-    : '';
   return `<section class="tile"><h4>${esc(c.label)}</h4><p class="held">${fig(`${c.id}.packets`, c.packets, 'span')} packets of ${fig(`${c.id}.services`, c.services, 'span')} services</p>` +
     row('Fixed parts', t.fixed, 'sections', 'none measured', 'fixed') +
     row('Tone cycle', t.tones, 'tones', 'no tone cycle', 'tones') +
-    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured', 'dated') + sung + '</section>';
+    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured', 'dated') + '</section>';
+}
+
+// One service: the share of what is sung there, then its distinct texts. The
+// all-or-nothing counts (a tone is its weakest section, a date its weakest
+// part) read as 0 while most texts are confirmed; they stay in the tone grid
+// and the saint/feast table, where each cell is one tone or one section.
+function tile(c) {
+  const n = c.sung ? total(c.sung) : 0;
+  if (!n) return tileByParts(c);
+  const row = (label, key) => {
+    const counts = c.texts?.[key];
+    const k = counts ? total(counts) : 0;
+    if (!k) return '';
+    return `<div class="tm"><div class="tl"><span>${label}</span><span class="fig">${fig(`${c.id}.texts.${key}.ok`, counts.ok || 0)} of ${fig(`${c.id}.texts.${key}.total`, k, 'span')}` +
+      `<span class="unit"> texts</span></span></div>${segbar(counts, k, true)}</div>`;
+  };
+  return `<section class="tile"><h4>${esc(c.label)}</h4><p class="held">${fig(`${c.id}.packets`, c.packets, 'span')} packets of ${fig(`${c.id}.services`, c.services, 'span')} services</p>` +
+    `<p class="tv">${fig(`${c.id}.sung.pct`, pct(c.sung.ok || 0, n))}<span class="pc">%</span> <span class="unit">of what is sung</span></p>` +
+    `${segbar(c.sung, n, true)}<p class="ts">${fig(`${c.id}.sung.ok`, num(c.sung.ok || 0), 'span')} of ${fig(`${c.id}.sung.total`, num(n), 'span')} times sung</p>` +
+    row('Fixed', 'fixed') + row('Tone cycle', 'tones') +
+    row(c.id === 'feast-liturgy' ? 'Feast' : 'Saint &amp; feast', 'dated') + '</section>';
 }
 
 function toneGrid(c) {
@@ -137,6 +210,7 @@ function renderBody(m, opts = {}) {
   const C = m.classes;
   const today = opts.today || m.asOf;
   const P = [];
+  P.push(toplineBand(m, today));
   P.push('<div class="legend">' + ['ok', 'diff', 'recheck', 'part', 'none', 'na'].map(s => `<span>${mark(s)} ${STATE_LABEL[s]}</span>`).join('') + '</div>');
 
   // 1. the next two weeks
@@ -185,7 +259,7 @@ function renderBody(m, opts = {}) {
   }
 
   // 2. tiles
-  P.push('<h2>Where each service stands</h2><p class="lede">Each bar is a share of what the choir sings in that service over the year. A tone or a date counts only when every part of it is checked; the line beneath counts the same texts one by one. The last bar weighs every text by how often it is sung.</p>');
+  P.push('<h2>Where each service stands</h2><p class="lede">The large figure is the share of everything sung at that service this year that a sheet or the choir book confirms word for word, each text counted every time it is sung. Beneath it, the distinct texts, each counted once. Tone by tone and date by date, see the tables below.</p>');
   P.push('<div class="tiles">' + Object.values(C).map(tile).join('') + '</div>');
 
   // 3. tones + progress
@@ -296,8 +370,15 @@ tr.grp td{border-top:1px solid var(--rule)}
 .todo li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .todo .k{color:var(--ink-2);font-style:italic;font-size:14px}
 .fxtodo{margin-top:6px;font-size:14px}.fxtodo .k{display:block;margin-bottom:2px}.fxtodo .todo li{font-size:14px;white-space:normal}
-.tx{margin:4px 0 0;font-size:14px;color:var(--ink-2);font-style:italic;text-align:right}.tx span{font-style:normal;color:var(--text)}
-.tm.all{margin-top:16px;padding-top:10px;border-top:1px solid var(--border)}
+.top{display:grid;grid-template-columns:1.35fr 1.25fr 1fr 1fr;margin:24px 0 0;border-top:2px solid var(--text);border-bottom:1px solid var(--rule)}
+.kpi{padding:14px 18px 16px;border-left:1px solid var(--border);min-width:0}.kpi:first-child{border-left:0;padding-left:0}
+.kl{font:600 11px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rubric);margin:0}
+.kv{font:500 46px/1.05 "EB Garamond",serif;margin:6px 0 2px}.kv b{font-weight:500}.kv .pc{font-size:26px}.kv .of{font-size:20px;color:var(--ink-2);font-style:italic}
+.ks{font-size:14px;line-height:1.4;color:var(--ink-2);font-style:italic;margin:5px 0 0}.ks span[data-fig]{font-style:normal;color:var(--text)}
+.kpi .bar{margin-top:8px}
+.kt{list-style:none;margin:6px 0 0;padding:0;font-size:14px;color:var(--ink-2)}.kt li{display:flex;align-items:center;gap:7px}.kt span[data-fig]{color:var(--text);min-width:1.4em;text-align:right}
+.tv{font:500 32px/1.1 "EB Garamond",serif;margin:8px 0 6px}.tv b{font-weight:500}.tv .pc{font-size:20px}.tv .unit{font-size:15px}
+.ts{font-size:14px;color:var(--ink-2);font-style:italic;margin:4px 0 0;text-align:right}.ts span{font-style:normal;color:var(--text)}
 .clear{color:var(--ink-2);font-style:italic}
 .inc{display:block;font-size:14px;color:var(--ink-2);font-style:italic}
 .k{color:var(--ink-2);font-style:italic;font-size:14px}
@@ -308,7 +389,7 @@ tr.next{background:#F8EFEC}
 .tile:first-child{border-left:0}
 .tile h4{font:600 12px/1.3 Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 2px}
 .tile .held{font-size:14px;color:var(--ink-2);font-style:italic;margin:0 0 4px}
-.tm{margin-top:12px}.tl{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink-2);margin-bottom:5px}.tl .fig{color:var(--text)}
+.tm{margin-top:12px}.tl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--ink-2);margin-bottom:5px}.tl .fig{color:var(--text)}
 .tg td.c{text-align:center;padding:6px 4px;width:44px}.tg th.c{text-align:center;padding:6px 4px}
 .tg .m{width:22px;height:22px}.tg .m-na{width:14px;height:2px}.tg td.lab{white-space:nowrap}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
@@ -326,7 +407,8 @@ tr.next{background:#F8EFEC}
 [data-tip]:focus{outline:2px solid var(--rubric);outline-offset:2px}
 .foot{margin-top:40px;font-size:14px;color:var(--ink-2);font-style:italic}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media (max-width:820px){.tiles{grid-template-columns:1fr 1fr}.tile:nth-child(3){border-left:0}.cols{grid-template-columns:1fr}main{padding:24px 16px}}
+@media (max-width:820px){.top{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0;padding-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--border)}
+.tiles{grid-template-columns:1fr 1fr}.tile:nth-child(3){border-left:0}.cols{grid-template-columns:1fr}main{padding:24px 16px}}
 @media print{body{background:#fff}main{max-width:none;padding:0}#tip{display:none}tr.next{background:none}}`;
 
 const JS = `const tip=document.getElementById('tip');

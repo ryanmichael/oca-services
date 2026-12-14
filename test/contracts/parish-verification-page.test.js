@@ -12,7 +12,8 @@
  *     something the CLI no longer says;
  *   - the page draws a figure other than the model's.
  * INV-1 (a GATE) catches the second, BY VALUE: every figure the page prints —
- * tile counts and the text-by-text line under each, the everything-sung bar,
+ * the topline band (share of everything sung, this week, to look at, last
+ * four weeks), each tile's share of what is sung and its distinct texts,
  * each tone cell, each fixed-part mark, each saint/feast meter, each upcoming
  * service and its fixed parts not yet checked, the changed/wording lists —
  * equals the snapshot
@@ -88,28 +89,33 @@ function pageFigures(html) {
 function modelFigures(m, today) {
   const E = {};
   const sum = (c) => Object.values(c).reduce((a, b) => a + b, 0);
+  const num = (v) => Number(v).toLocaleString('en-US');      // the page prints 2,004, not 2004
   E['sources.sheets'] = String(m.sources.sheets);
   E['sources.packets'] = String(m.sources.packets);
   E['sources.hand'] = String(m.sources.hand);
   for (const [id, c] of Object.entries(m.classes)) {
     E[`${id}.packets`] = String(c.packets);
     E[`${id}.services`] = String(c.services);
-    for (const k of ['fixed', 'tones', 'dated']) {
-      const n = sum(c.tiles[k]);
-      if (!n) continue;                                   // the tile says "none measured", no figure
-      E[`${id}.${k}.ok`] = String(c.tiles[k].ok || 0);
-      E[`${id}.${k}.total`] = String(n);
-      // The text-by-text line under a tile row (the row itself is all-or-nothing).
-      const tx = c.texts?.[k] ? sum(c.texts[k]) : 0;
-      if (tx) {
+    const sung = c.sung ? sum(c.sung) : 0;
+    if (sung) {
+      // The tile: the share of what is sung there, then its distinct texts.
+      E[`${id}.sung.pct`] = String(Math.round(100 * (c.sung.ok || 0) / sung));
+      E[`${id}.sung.ok`] = num(c.sung.ok || 0);
+      E[`${id}.sung.total`] = num(sung);
+      for (const k of ['fixed', 'tones', 'dated']) {
+        const tx = c.texts?.[k] ? sum(c.texts[k]) : 0;
+        if (!tx) continue;
         E[`${id}.texts.${k}.ok`] = String(c.texts[k].ok || 0);
         E[`${id}.texts.${k}.total`] = String(tx);
       }
-    }
-    // Every text weighed by how often it is sung.
-    if (c.sung && sum(c.sung)) {
-      E[`${id}.sung.ok`] = String(c.sung.ok || 0);
-      E[`${id}.sung.total`] = String(sum(c.sung));
+    } else {
+      // A record from before the sung counts: the all-or-nothing tile rows.
+      for (const k of ['fixed', 'tones', 'dated']) {
+        const n = sum(c.tiles[k]);
+        if (!n) continue;                                 // the tile says "none measured", no figure
+        E[`${id}.${k}.ok`] = String(c.tiles[k].ok || 0);
+        E[`${id}.${k}.total`] = String(n);
+      }
     }
     for (const r of c.toneRows) r.cells.forEach((s, i) => { E[`${id}.tone.${r.section}.${i + 1}`] = s; });
     // A fixed part shown every week (not occasional), and measured or sourced.
@@ -127,6 +133,43 @@ function modelFigures(m, today) {
   }
   E['changes.rows'] = String(m.changes.length);
   E['wording.rows'] = String(m.wording.length);
+
+  // The topline band (absent for a record without sung counts).
+  const all = {}, fam = {};
+  for (const c of Object.values(m.classes)) {
+    for (const [s, v] of Object.entries(c.sung || {})) {
+      all[s] = (all[s] || 0) + v;
+      fam[c.family] = fam[c.family] || {};
+      fam[c.family][s] = (fam[c.family][s] || 0) + v;
+    }
+  }
+  const n = sum(all);
+  if (n) {
+    E['topline.sung.pct'] = String(Math.round(100 * (all.ok || 0) / n));
+    E['topline.sung.ok'] = num(all.ok || 0);
+    E['topline.sung.total'] = num(n);
+    E['topline.sung.diff'] = num(all.diff || 0);
+    for (const [f, c] of Object.entries(fam)) if (sum(c)) E[`topline.${f}.pct`] = String(Math.round(100 * (c.ok || 0) / sum(c)));
+    const end = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 864e5).toISOString().slice(0, 10);
+    const week = m.upcoming.filter(u => u.date >= today && u.date <= end);
+    if (week.length) {
+      const parts = {};
+      for (const u of week) for (const p of u.parts) parts[p.state] = (parts[p.state] || 0) + 1;
+      E['topline.week.ok'] = String(parts.ok || 0);
+      E['topline.week.total'] = String(sum(parts));
+      E['topline.week.services'] = String(week.length);
+      for (const s of ['diff', 'recheck', 'part', 'none']) if (parts[s]) E[`topline.week.${s}`] = String(parts[s]);
+    }
+    E['topline.look'] = String(m.changes.length + m.wording.length);
+    E['topline.look.wording'] = String(m.wording.length);
+    E['topline.look.changes'] = String(m.changes.length);
+    const prog = m.progress || [];
+    const last = prog.length ? prog[prog.length - 1][1] : 0;
+    const cutoff = new Date(Date.parse(`${m.asOf}T12:00:00Z`) - 28 * 864e5).toISOString().slice(0, 10);
+    const before = prog.filter(([d]) => d <= cutoff).pop();
+    E['topline.recent'] = String(last - (before ? before[1] : 0));
+    E['topline.all'] = String(last);
+  }
   return E;
 }
 

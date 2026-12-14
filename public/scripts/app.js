@@ -2163,8 +2163,10 @@ function renderVariants(into, church, variants, chosen) {
     names.appendChild(b);
   });
   box.append(label, names);
-  const shown = chosen || variants[0];
-  if (shown && shown.blurb) {
+  // The first variant is the church's own texts: its label says all its blurb
+  // would, so only another variant, once chosen, describes itself.
+  const shown = chosen;
+  if (shown && shown !== variants[0] && shown.blurb) {
     const d = document.createElement('span');
     d.className = 'ps-variant-desc';
     d.textContent = shown.blurb;

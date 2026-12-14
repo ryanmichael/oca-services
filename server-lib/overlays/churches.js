@@ -34,7 +34,7 @@ const CHURCHES = [
     jurisdiction: 'oca',
     readiness: 'ready',
     translationId: 'oca',
-    text: "The OCA's own texts: the priest's prayers from St. Tikhon's Service Book, the hymns from the OCA's weekly service texts.",
+    text: "The OCA's own translations.",
     // One church, two ways to sing its Sunday hymns (Ryan, 2026-12-13: "one
     // category for OCA and then a sub selection"). The first variant is the
     // church's own translationId. Each variant must render words unlike every
@@ -45,13 +45,15 @@ const CHURCHES = [
         id: 'oca',
         name: 'OCA',
         translationId: 'oca',
-        text: "The OCA's own translation of the Sunday hymns of the eight tones.",
+        // Not shown on the sheet: the first variant is the church's own
+        // texts, and its label already says so (app.js renderVariants).
+        text: "The OCA's own translation of the Sunday hymns.",
       },
       {
         id: 'myrrhbearers',
         name: 'Holy Myrrh-bearers',
         translationId: 'myrrhbearers',
-        text: "The Sunday hymns of the eight tones (Saturday Vespers, Sunday Matins and the Beatitudes) as Holy Myrrh-bearers, Etna, California, translate them, used with their permission. Everything else is the OCA's.",
+        text: "Holy Myrrh-bearers' translation (Etna, California) at Saturday Vespers, Sunday Matins and the Beatitudes. Everything else is the OCA's.",
       },
     ],
   },
@@ -61,11 +63,11 @@ const CHURCHES = [
     jurisdiction: 'rocor',
     readiness: 'partial',
     translationId: 'rocor',
-    text: "The Russian Church Abroad's texts, as Holy Trinity Monastery, Jordanville, prints them.",
+    text: 'Texts as Holy Trinity Monastery, Jordanville, prints them.',
     // Checked against /api/translations/rocor/diff (liturgy + vespers) on
     // 2026-12-13. church-list.test.js INV-19c pins each differing key to a
     // phrase here, so new Jordanville texts fail the test until this is updated.
-    gap: 'So far from Jordanville: the Creed, the Lord\'s Prayer, the Beatitudes, the first two antiphons and the prayer before Communion at the Liturgy, and "Blessed is the man" at Vespers. Everything else is the OCA\'s for now.',
+    gap: 'From Jordanville so far: the Creed, Lord\'s Prayer, Beatitudes, first two antiphons, prayer before Communion, and "Blessed is the man" at Vespers. The rest is the OCA\'s for now.',
   },
   // ── Coming ──────────────────────────────────────────────────────────────
   // The `antiochian` translation id still resolves (the ?preview=demo link,

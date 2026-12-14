@@ -117,6 +117,23 @@ describe('Texts provenance', () => {
     await page.context().close();
   });
 
+  it('D1: with nothing chosen, every text request asks for the OCA\'s texts (NO_PARISH_TEXTS); the server default is untouched', async function () {
+    if (!chromium) return;
+    const page = await freshPage();
+    const days = [];
+    page.on('request', r => { if (r.url().includes('/api/days?')) days.push(r.url()); });
+    await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+    await serviceText(page);
+    const src = await printSrc(page);
+    const sent = [...days, ...page.asked, src];
+    assert.ok(days.length && page.asked.length);
+    for (const u of sent) assert.equal(params(u).get('translation'), 'oca', `the OCA's curated texts: ${u}`);
+    assert.equal(await page.evaluate(() => localStorage.getItem('translation')), null, 'and nothing is saved');
+    const api = await (await fetch(`${BASE}/api/translations`)).json();
+    assert.equal(api.default, process.env.LITURGY_TRANSLATION || null, 'the server\'s own default is not changed');
+    await page.context().close();
+  });
+
   it('INV-20: a parish with nothing else chosen sends only its id, so its own register applies', async function () {
     if (!chromium) return;
     const page = await freshPage({ translation: PARISH });
@@ -218,7 +235,8 @@ describe('Texts provenance', () => {
       for (const u of lit) {
         const q = params(u);
         if (saved !== translation) assert.notEqual(q.get('translation'), saved, `${saved}: the retired id is not sent: ${u}`);
-        if (translation) assert.equal(q.get('translation'), translation, `${saved}: ${u}`);
+        // Unset texts are asked for as NO_PARISH_TEXTS (D1).
+        assert.equal(q.get('translation'), translation || 'oca', `${saved}: ${u}`);
         assert.equal(q.get('style'), style, `${saved}: style ${u}`);
       }
       await page.context().close();

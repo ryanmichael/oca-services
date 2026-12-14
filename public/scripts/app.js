@@ -28,6 +28,19 @@ let activeTheme = (() => { try { return localStorage.getItem('theme') || 'day'; 
 // is hidden, so a 'choir' saved before then is ignored, or that reader would
 // be stuck in it with no way back. Flip CHOIR_MODE_OFFERED to bring it back.
 const CHOIR_MODE_OFFERED = false;
+
+// ─── Decisions (projects/texts-picker/PLAN.md D1–D3) ─────────────────────────
+// Each is one line, so a different answer is a one-line change.
+// D1: what a visitor with nothing chosen reads. The client asks for the OCA's
+//     curated texts; the server's own default (the base) does not change, so
+//     audits, scorecard and snapshots that call the API don't move.
+const NO_PARISH_TEXTS = 'oca';
+// D2: the first-visit welcome asks only once this many parishes are listed
+//     (2 since 2026-11-29: with one, it reads as that parish's app). INV-6.
+const WELCOME_MIN_PARISHES = 2;
+// D3: where a Coming request can be written. Empty: the capture line thanks
+//     the visitor and sends the count-only beacon, with no mailto row. INV-21.
+const REQUEST_INBOX = '';
 let activeMode    = (CHOIR_MODE_OFFERED && localStorage.getItem('mode')) || 'laity';
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
 // Saved choices from the retired Jurisdictions & translations screen
@@ -152,10 +165,16 @@ async function fetchDays(from, to) {
   return res.json();
 }
 
-/** Builds the &translation= suffix when an overlay is selected. */
+/** The texts in use: the visitor's choice (or a pin), else NO_PARISH_TEXTS. */
+function textsId() {
+  return activeTranslation || NO_PARISH_TEXTS;
+}
+
+/** Builds the &translation= suffix for the texts in use (D1: with nothing
+ *  chosen, NO_PARISH_TEXTS). */
 function translationParam() {
-  return (activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : '')
-    + previewParam();
+  const id = textsId();
+  return (id ? `&translation=${encodeURIComponent(id)}` : '') + previewParam();
 }
 
 /** A hidden-preview link (`?preview=<token>`) rides along on every API call
@@ -177,7 +196,7 @@ function pronounParam() {
  *  to mark the Settings toggle; never sent. */
 function effectivePronoun() {
   if (activePronoun) return activePronoun;
-  const t = (translationsCache?.translations || []).find(x => x.id === activeTranslation);
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
   return t && (t.defaultPronoun === 'tt' || t.defaultPronoun === 'yy') ? t.defaultPronoun : 'tt';
 }
 
@@ -1902,13 +1921,7 @@ function closeLiturgyVariantView() {
 // nothing chosen gets the same sheet once, as a welcome. Contract:
 // features/parish-switcher.md, test/contracts/parish-switcher.test.js.
 
-// The welcome asks only once there is a real choice to offer (user decision,
-// 2026-11-29). The header switcher works with any number.
-const WELCOME_MIN_PARISHES = 2;
-
-// Where a Coming request can be written (decision D3). Empty: the capture line
-// thanks the visitor and sends the count-only beacon, with no mailto row.
-const REQUEST_INBOX = '';
+// WELCOME_MIN_PARISHES and REQUEST_INBOX: see Decisions, at the top.
 
 const JURISDICTION_NAMES = {
   oca:        'Orthodox Church in America',
@@ -2070,7 +2083,7 @@ function renderParishOptions() {
 
   // The welcome marks nothing: the visitor hasn't answered yet.
   const welcoming = document.getElementById('parish-sheet').dataset.mode === 'welcome';
-  const current = welcoming ? null : activeTranslation;
+  const current = welcoming ? null : textsId();
 
   for (const t of listedParishes()) {
     const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
@@ -2260,16 +2273,16 @@ const NATIVITY_ON   = { new: 'Nativity on December 25', old: 'Nativity on Januar
 /** The register the texts bring with them: the parish's (or the chosen
  *  texts') `defaultPronoun`, else Thee / Thy. */
 function textsPronoun() {
-  const t = (translationsCache?.translations || []).find(x => x.id === activeTranslation);
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
   return t && (t.defaultPronoun === 'tt' || t.defaultPronoun === 'yy') ? t.defaultPronoun : 'tt';
 }
 
 /** The calendar the texts bring with them: the parish's, else the chosen
  *  church's, else the texts' manifest, else New. */
 function textsStyle() {
-  const t = (translationsCache?.translations || []).find(x => x.id === activeTranslation);
+  const t = (translationsCache?.translations || []).find(x => x.id === textsId());
   if (t && (t.style === 'new' || t.style === 'old')) return t.style;
-  const c = sheetChurches().find(x => x.translationId === activeTranslation);
+  const c = sheetChurches().find(x => x.translationId === textsId());
   return c && c.style === 'old' ? 'old' : 'new';
 }
 

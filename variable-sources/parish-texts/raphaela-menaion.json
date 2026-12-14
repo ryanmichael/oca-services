@@ -32168,6 +32168,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "October 25#lordICall#3",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 10,
+     "day": 25,
+     "title": "Martyrs Marcian and Martyrius, the Notaries of Constantinople"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 0
+    },
+    "expect": [
+     "9adf2b7b74fbb3ac48018f336ba0e86d7b068d7d67e02ebc33e63b89dbb3924f"
+    ]
+   },
+   "value": {
+    "tone": 1,
+    "text": "You were disciples and followers\nof the one who preached and confessed the consubstantial Trinity.\nYou were persecuted with him, blessed ones,\nfor the sake of the Trinity.\nYou preferred death by the sword to blasphemous heresy.\nSince God has adorned you with crowns of martyrdom\nand you have received boldness before Him,\npray that those who honor your memory may be delivered from misfortunes!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.92,
+    "baseId": 6041,
+    "baseSource": "oca-menaion"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "October 25#lordICall#0",
    "target": {
     "kind": "menaion",
@@ -32182,7 +32212,7 @@
      "order": 1
     },
     "expect": [
-     "31e95786aea45490990f21da5deec11b12b0c578356d3f2501221b874c898568"
+     "cee0cdf571c1cec0a42e5427c6c228c7fa4d3230c843d88c4c4191e803dd07ce"
     ]
    },
    "value": {
@@ -32191,7 +32221,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.92,
     "baseId": 6035,
     "baseSource": "oca-menaion"
    }
@@ -32212,7 +32242,7 @@
      "order": 2
     },
     "expect": [
-     "8c6e3847f49284e5d0827106ec5a36e7aca50e2f20ce645e3528efab5a05b41e"
+     "6df4d3c2328dd2d982b95f7ca309998efa9a1b11e1bbda28e2d31dba65934b2d"
     ]
    },
    "value": {
@@ -32221,7 +32251,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.87,
     "baseId": 6036,
     "baseSource": "oca-menaion"
    }
@@ -32242,7 +32272,7 @@
      "order": 3
     },
     "expect": [
-     "bd0b71a09cece40c00e036c3dbd57186ab6a4c6392be0c1da9e15544ad4106a1"
+     "20a525a95ef0d5f2e2836b0d070010bc130a4a41aa57f5207181655b636c48e9"
     ]
    },
    "value": {
@@ -32251,38 +32281,8 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.8,
     "baseId": 6037,
-    "baseSource": "oca-menaion"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "October 25#lordICall#3",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 10,
-     "day": 25,
-     "title": "Martyrs Marcian and Martyrius, the Notaries of Constantinople"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 0
-    },
-    "expect": [
-     "70628255ff38b69ada013fc2bb1fdcc353cf7a46915b145d9e8c4ed3f3edd4df"
-    ]
-   },
-   "value": {
-    "tone": 1,
-    "text": "You were disciples and followers\nof the one who preached and confessed the consubstantial Trinity.\nYou were persecuted with him, blessed ones,\nfor the sake of the Trinity.\nYou preferred death by the sword to blasphemous heresy.\nSince God has adorned you with crowns of martyrdom\nand you have received boldness before Him,\npray that those who honor your memory may be delivered from misfortunes!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 6041,
     "baseSource": "oca-menaion"
    }
   },
@@ -32302,7 +32302,7 @@
      "order": 0
     },
     "expect": [
-     "3e08fba95955626b9f9e63c3c1857a10ee0886f231200b2455ef1364b9a75b6f"
+     "1b0b43571b62eeecfce801ac7ce41999fd9c4020e25af0e6c18277e868aebc04"
     ]
    },
    "value": {
@@ -32311,7 +32311,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.84,
     "baseId": 6045,
     "baseSource": "oca-menaion"
    }

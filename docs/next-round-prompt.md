@@ -46,7 +46,8 @@ As of 2026-12-14: production = main = staging = e3d552e, CI green, tree clean
 apart from untracked choir-PDF folders and a stray `undefined/preview.png`
 (some script wrote to a path named "undefined"; find it before deleting).
 Year sweep (2026, run twice at e3d552e, identical): 1 high, 9 medium, 148 low
-(was 1/14/149 at c6b3062: D24 closed 5, D23 one fewer). The sweep covers 2026
+(was 1/14/149 at c6b3062: D24 closed 5, D23 one fewer). The new-year-lane
+merge then closed D20 12-31 and L40 01-01: 1/9/146 per the lane's own sweep. The sweep covers 2026
 only; 2027 dates are not audited. drift:check FAILS on the same 4 pre-existing
 warnings (listed below).
 Shipped since 12-13 evening, by other sessions: the texts picker (46fc2a6),
@@ -98,8 +99,10 @@ Medium:
   pointed at one family via variable-sources/translations/<stack>/.
 
 Low:
-- L40 x6: Great Feast Beatitudes render a placeholder:
-  01-01, 02-02, 03-25, 08-15, 09-08, 11-21. Open since before 09-19.
+- L40 x5: Great Feast Beatitudes render a placeholder:
+  02-02, 03-25, 08-15, 09-08, 11-21. Open since before 09-19. (01-01 wired
+  2026-12-14 as a `weekday` blend in FEAST_BEATITUDES_BLENDS, with 2 reserved
+  Circumcision slots — its canon has 2 troparia per ode, the order asks 4.)
   DO NOT simply delete the `if (!isSunday) return []` guard in beatitudes.js.
   The renderer RIGHT-ALIGNS troparia into 12 slots
   (`startSlot = totalSlots - tropList.length`), so a short list slides every
@@ -108,9 +111,10 @@ Low:
   corpus. The 9-20 blend (7b07e9e) is the worked example of doing this
   correctly: reserve unsourced slots with `missing:`, placed FIRST in their
   group so the Glory and Now-and-ever keep real text.
-  IN PROGRESS (12-14): lane `new-year-lane` takes 01-01 (deadline: the
-  2027-01-01 Liturgy, a Friday), and the others only where a cited source fills
-  them by the same mechanism.
+  01-01 OPEN RULINGS (the parish's packet settles them): a weekday 01-01 sings
+  8 troparia, not 12 (no source gives a weekday 01-01); Ode 3 of the
+  Circumcision canon holds 2 troparia where the order asks 4, so 2 slots are
+  reserved and silent.
 - L43 x1: 09-13 Founding of the Church Beatitudes. The Dedication canon (John
   the Monk, Tone 4) is not in the corpus. Same right-alignment hazard; do not
   wire a partial set.
@@ -131,10 +135,14 @@ Low:
   "fix" it. Our data types the feast "theotokos", but it is a feast of the Lord
   by title and the OCA daily text omits the post-Gospel block entirely. Needs
   an OCA Matins order to settle.
-- D20 x1: 12-31 Circumcision + St Basil LIC repeat. Correct order verified in
-  reference/scrape/2024-01-01.docx. Blocked on design: lic-repeat-patterns.json
-  indexes ONE commemoration and needs per-GROUP patterns. IN PROGRESS (12-14):
-  lane `new-year-lane`, due before the 12-31 evening.
+- D20: 12-31 FIXED (new-year-lane, merged 12-14). The cause was a mis-key, not
+  the pattern design: the Now-and-ever was stored as sticheron 6 and the Glory
+  was missing (migration 2026-12-14-jan01-lic-glory-now.sql). 01-01 is out of
+  D20's known gaps, so a recurrence reports high. STILL OPEN, same evening:
+  the 12-31 APOSTICHA is wrong against reference/scrape/2024-01-01.docx
+  (generic weekday verses; Glory and Now joined; the Circumcision's Now stored
+  as Aposticha order 4; rows 6809-6812 are troparia/kontakia filed as
+  Aposticha). Due before 2026-12-31.
 - D23 x128: translation mix within a service. The known 63%-non-OCA Menaion
   (project_translation_source_mix). A sourcing programme, not a bug list.
 
@@ -291,7 +299,7 @@ session is archived, then `git worktree remove`.
 | Lane | Where | Goal / done when | Owns (files) | DB | Model |
 |---|---|---|---|---|---|
 | services | main checkout, `staging` | Sat 12-19 Great Vespers + Sun 12-20 Liturgy (Sunday before the Nativity), then Nativity 12-24/25, then 12-27 and New Year: choir-week, packet review, corrections, live by Thu 12-17 and Tue 12-22; merges the code lane | `storage/oca.db`, `docs/choir-packets/`, parish overlays | direct (the only lane that commits oca.db) | Opus |
-| code-1 `new-year-lane` (RUNNING, started 12-14) | worktree `claude/new-year-d20-l40-*` | D20: 12-31 evening LIC repeats match reference/scrape/2024-01-01.docx (per-group patterns in lic-repeat-patterns.json). L40: 2027-01-01 Beatitudes show 12 correctly placed troparia, asserted by position and falsified. Year diff explained. Merged by ~12-29 | `variable-sources/lic-repeat-patterns.json` and its readers, `server-lib/sources/beatitudes.js`, `variable-sources/feast-canons/`, Beatitudes contract tests | `.sql` migrations only | Opus |
+| code-1 `new-year-lane` (MERGED 12-14) | worktree `claude/new-year-d20-l40-*` | D20: 12-31 evening LIC repeats match reference/scrape/2024-01-01.docx (per-group patterns in lic-repeat-patterns.json). L40: 2027-01-01 Beatitudes show 12 correctly placed troparia, asserted by position and falsified. Year diff explained. Merged by ~12-29 | `variable-sources/lic-repeat-patterns.json` and its readers, `server-lib/sources/beatitudes.js`, `variable-sources/feast-canons/`, Beatitudes contract tests | `.sql` migrations only | Opus |
 
 Read-only, main checkout (not a lane): `antiochian-research` (Sonnet), writing
 projects/antiochian-liturgy/RESEARCH-all-services.md. It takes no measurements;
@@ -306,8 +314,11 @@ reports done (`git merge --no-ff --no-commit <b> && scripts/db-merge.sh && git
 commit`, then `PREPUSH=full` once). Render 12-31 Vespers and 01-01 Liturgy for
 base AND Tyler after the merge. Prod only via `scripts/promote.sh`.
 
-**code-1**: started 12-14 from this list; its brief is in its session. Don't
-start a second copy.
+**code-1**: merged into staging 12-14 (D20 12-31 LIC, L40 01-01). Its
+worktree is closable once its session is archived. Left for the services lane
+or a new lane: the 12-31 Aposticha (see D20 above), and Tyler's 12-31
+Circumcision stichera, which render in OCA text because the Raphaela layer
+pairs none of them.
 
 Next code lanes, when free (each needs its own brief):
 - The 2027 Triodion leftovers, before ~02-14: the First Six Councils Sunday

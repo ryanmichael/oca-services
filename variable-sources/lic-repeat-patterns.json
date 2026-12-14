@@ -7,6 +7,14 @@
     "version": "1.0.0"
   },
 
+  "01-01": {
+    "feast": "The Circumcision of our Lord and Savior Jesus Christ; St. Basil the Great",
+    "totalSlots": 8,
+    "pattern": [1, 1, 2, 2, 3, 3, 4, 5],
+    "_note": "Two commemorations share the stichoi, both on ONE commemoration row: 2 Circumcision idiomela (Tone 8, numbered 1-2) then 3 of St. Basil (Tone 4, 'Called from on high', numbered 3-5). Each of the first three is doubled in place: stichoi 7, 5 and 3 are '(Repeat)'. The Glory (Basil, by Anatolius) and the Now-and-ever (Circumcision, = sticheron 1) are order 0 and -1, not numbered: migration 2026-12-14-jan01-lic-glory-now.sql. Before it, the Now was numbered 6, which is what D20 saw on 12-31.",
+    "_source": "OCA service texts reference/scrape/2024-01-01.docx, Lord I Call"
+  },
+
   "09-08": {
     "feast": "The Nativity of our Most Holy Lady the Theotokos and Ever-Virgin Mary",
     "totalSlots": 8,

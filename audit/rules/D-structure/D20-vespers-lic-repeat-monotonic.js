@@ -25,23 +25,19 @@
 
 const SECTION = 'Lord, I Have Cried';
 
-// Dates where the inversion is real and understood, but the fix belongs to the
-// CO-CELEBRATION path (two commemorations sharing the stichoi), which
-// lic-repeat-patterns.json cannot express — its patterns index into a single
-// commemoration's stichera. Reported at `low` so the backlog stays visible
-// without gating the push on a fix that needs its own design.
-const KNOWN_SOURCE_GAPS = {
-  // Verified against reference/scrape/2024-01-01.docx. OCA sings, from stichos 8:
-  //   Circumcision 1, Circumcision 1 (repeat), Circumcision 2, Circumcision 2
-  //   (repeat), Basil 1, Basil 1 (repeat), Basil 2, Basil 3.
-  // We render the Circumcision half correctly — the in-place doubling fallback
-  // handles it — then drop Basil's repeat and wrap slot 8 back to Circumcision 1.
-  // Fixing it needs a per-GROUP repeat pattern so each commemoration's share is
-  // filled independently. Opened 2026-09-07.
-  '01-01': 'Circumcision + St. Basil co-celebration — Basil\'s group loses its repeat and '
-         + 'slot 8 wraps to the feast\'s first sticheron. Needs per-group repeat patterns; '
-         + 'correct order recorded in reference/scrape/2024-01-01.docx.',
-};
+// Dates where the inversion is real and understood but not yet fixed, reported
+// at `low` so the backlog stays visible without gating the push. Empty.
+//
+// 01-01 (Circumcision + St Basil) sat here from 2026-09-07 to 2026-12-14 as a
+// "co-celebration" problem the single-commemoration patterns could not
+// express. It was a MIS-KEY instead: the Now-and-ever ("The Savior was
+// willing…", = sticheron 1) was stored as numbered sticheron 6, so the fill
+// sang it at stichos 1 after Basil's three, and no Glory row existed at all.
+// Migration 2026-12-14-jan01-lic-glory-now.sql re-keys it to order -1 and adds
+// the Glory; lic-repeat-patterns.json "01-01" authors the docx's 1,1,2,2,3,3,4,5.
+// Both commemorations' stichera live on one row set, so one pattern indexes
+// them all. A recurrence on 12-31 now reports at `high`.
+const KNOWN_SOURCE_GAPS = {};
 
 module.exports = {
   id:             'D20-vespers-lic-repeat-monotonic',

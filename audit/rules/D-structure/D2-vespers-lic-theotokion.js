@@ -29,16 +29,21 @@ module.exports = {
 
     // After Glory + doxastichon hymn we expect a Now-and-ever doxology + Theotokion.
     const tail = lic.slice(gloryIdx + 1);
-    const hasNow = tail.some(b =>
+    const nowIdx = tail.findIndex(b =>
       b.type === 'doxology' && /^Now and ever/i.test(b.text || '')
     );
-    // Sat-eve Great Vespers fills the LIC Now slot with the week's Dogmatikon
-    // (the Theotokion-Dogmatikon of the tone) rather than a plain Theotokion.
-    // Accept "Dogmatikon" as Theotokion-equivalent — it IS the resurrectional
-    // Theotokion for Saturday Vespers.
-    const hasTheotokion = tail.some(b =>
-      b.type === 'hymn' && /theotokion|dogmatikon/i.test(b.label || '')
-    );
+    const hasNow = nowIdx !== -1;
+    // The Now-and-ever must carry a hymn — asserted by POSITION (the block
+    // right after the "Now and ever" doxology), not by its label. Usually it
+    // is a Theotokion, or the week's Dogmatikon on Saturday evening; but on a
+    // co-celebrated feast it is the feast's own hymn: 01-01 sings "Now and
+    // ever… (for the Circumcision)" (reference/scrape/2024-01-01.docx). That
+    // hymn used to print under the spec's hard-coded label "Theotokion", which
+    // is all this rule's old /theotokion|dogmatikon/ label test ever read, so
+    // the position test is no weaker. Changed 2026-12-14 when the label began
+    // naming the feast.
+    const nowHymn = hasNow ? tail[nowIdx + 1] : null;
+    const hasTheotokion = !!(nowHymn && nowHymn.type === 'hymn' && String(nowHymn.text || '').trim());
     const issues = [];
     if (!hasNow)         issues.push({ message: 'LIC Glory present but no separate "Now and ever" doxology follows (Glory+Now collapsed).' });
     if (!hasTheotokion)  issues.push({ message: 'LIC Glory present but no Theotokion hymn at Now-and-ever.' });

@@ -1,7 +1,7 @@
 # Project: Texts picker
 
 **Goal:** One place, the parish sheet, chooses whose texts a visitor prays with. The app never offers a choice that doesn't change the words. Settings → Texts shows Church / Language / Calendar, each with where its value comes from.
-**Status:** planned · started 2026-12-13 · two code lanes (`lane/texts-server`, `lane/texts-client`), integrated on `staging`
+**Status:** done · started and shipped 2026-12-13 (LIVE `46fc2a6`) · two code lanes, merged and closed · knowledge in memory `project_texts_picker.md`
 
 ## Context boundary
 In scope: the parish sheet, Settings → Texts, `/api/translations` (additive `churches` + parish fields), `/api/interest`, manifest `listed` flags, client pronoun/style provenance.

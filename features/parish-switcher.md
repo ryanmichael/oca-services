@@ -74,8 +74,12 @@ retired on 2026-12-13 (`projects/texts-picker/`).
 Sheet sections, top to bottom (INV-21; design: `front-end/mockups/translation-picker/proposal.html`, Option 2):
 1. **Parishes**: every listed parish (name; jurisdiction · city).
 2. **Without a parish**: the `churches` whose texts we have (`ready`, or
-   `partial` with a "Partly ready" eyebrow and its `gap` as a second line), in
-   the server's order, each with its blurb. Choosing one leaves a parish.
+   `partial` with its `gap` as a second line), in the server's order, each
+   with its blurb. A Cinzel tag beside each name gives its calendar, from
+   `style` (the chosen variant's, if any), then "Partly ready" when partial:
+   "Old Calendar · Partly ready". The blurb never names the calendar. A
+   church with `variants` shows them under its row; the first (the church's
+   own texts) shows no blurb. Choosing one leaves a parish.
 3. **Coming**: the `coming` churches as italic words between middots. Choosing
    one saves nothing and asks for no texts: it opens a capture line in the
    sheet and sends one count-only `navigator.sendBeacon('/api/interest?church=<id>')`

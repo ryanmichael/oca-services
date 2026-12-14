@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // The church list as projects/texts-picker/PLAN.md's contract fixes it; used
 // only while the server sends none, so the real list passes through once it does.
 const CHURCHES_STUB = [
-  { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts. New Calendar.",
+  { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts.",
     variantsLabel: 'Sunday hymns', variants: [
       { id: 'oca', name: 'OCA', translationId: 'oca', style: 'new', blurb: "The OCA's own translation." },
       { id: 'myrrhbearers', name: 'Holy Myrrh-bearers', translationId: 'myrrhbearers', style: 'new', blurb: 'Sunday hymns from Holy Myrrh-bearers.' },
     ] },
-  { id: 'rocor', name: 'ROCOR', jurisdiction: 'rocor', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them. Old Calendar.', gap: 'Other texts OCA for now.' },
+  { id: 'rocor', name: 'ROCOR', jurisdiction: 'rocor', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them.', gap: 'Other texts OCA for now.' },
   { id: 'antiochian', name: 'Antiochian Archdiocese', jurisdiction: 'antiochian', readiness: 'coming', translationId: null, style: null },
 ];
 
@@ -89,6 +89,16 @@ test('the OCA is one row, and its Sunday-hymns variant is a sub-choice under it'
   const variantIds = oca.variants.slice(1).map(v => v.translationId);
   for (const t of variantIds) expect(rowTranslations, `${t} has its own row`).not.toContain(t);
   expect(new Set(rowTranslations).size).toBe(rowTranslations.length);
+
+  // Each row's tag names its calendar, then "Partly ready" if it is; the
+  // description never repeats the calendar.
+  // FALSIFIED BY: dropping the calendar from churchTag() in app.js.
+  for (const c of json.churches.filter(x => x.readiness !== 'coming' && x.translationId)) {
+    const row = page.locator(`#ps-without .ps-option[data-church="${c.id}"]`);
+    const cal = c.style === 'old' ? 'Old Calendar' : 'New Calendar';
+    await expect(row.locator('.ps-pr')).toHaveText(c.readiness === 'partial' ? `${cal} · Partly ready` : cal);
+    for (const d of await row.locator('.ps-option-desc').allTextContents()) expect(d).not.toMatch(/(New|Old) Calendar/);
+  }
 
   // The sub-choice sits right after its church's row.
   const box = page.locator(`#ps-without .ps-variants[data-variants-of="${oca.id}"]`);

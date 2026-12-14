@@ -11,8 +11,9 @@
 // only when its texts differ from the base (INV-19, test/contracts/
 // church-list.test.js). Every other non-parish manifest is `listed: false`.
 //
-// The copy is what a reader sees on the sheet. Write it that way: whose texts,
-// from which books. Never "overlay", "stack" or "layer".
+// The copy is what a reader sees on the sheet. Write it that way: what
+// choosing the church gives you, without repeating its name. Never "overlay",
+// "stack" or "layer", and never the calendar (the sheet's tag says it).
 //
 // readiness:
 //   ready    the texts are here.
@@ -21,9 +22,9 @@
 //            (GET /api/interest?church=<id>).
 //
 // `style` (the calendar) is not written here. It is read from the
-// translation's manifest chain, the same way a service request resolves it,
-// and the blurb's closing "New/Old Calendar." follows it, so the two cannot
-// disagree.
+// translation's manifest chain, the same way a service request resolves it.
+// The sheet prints it in the tag beside the church's name ("Old Calendar ·
+// Partly ready"), built from `style`, so the two cannot disagree.
 
 const { getOverlayStyle } = require('./style');
 
@@ -82,8 +83,6 @@ const CHURCHES = [
   { id: 'other',      name: 'Another church',                  jurisdiction: null },
 ];
 
-const CALENDAR_LINE = { new: 'New Calendar.', old: 'Old Calendar.' };
-
 /** The ordered church list, as served in GET /api/translations → `churches`.
  *  A church with `variants` is one row; its variants are a sub-choice, each
  *  with its own translationId. The church's translationId is its first. */
@@ -111,7 +110,7 @@ function getChurches() {
       readiness: c.readiness,
       translationId: c.translationId,
       style,
-      blurb: `${c.text} ${CALENDAR_LINE[style]}`,
+      blurb: c.text,
     };
     if (c.gap) out.gap = c.gap;
     if (c.variants) {

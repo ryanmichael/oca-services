@@ -180,7 +180,9 @@ describe('Church list', () => {
       }
       assert.ok(api.translations.some(t => t.id === c.translationId), `${c.id}: unknown translation ${c.translationId}`);
       assert.equal(c.style, resolveStyle({}, c.translationId), `${c.id}: style is not its translation's calendar`);
-      assert.match(c.blurb, c.style === 'old' ? /Old Calendar\.$/ : /New Calendar\.$/, `${c.id}: blurb names the wrong calendar`);
+      // The sheet's tag names the calendar from `style`; a blurb that names it
+      // too says it twice. FALSIFIED BY: appending "New Calendar." to the OCA's text.
+      assert.doesNotMatch(c.blurb, /\b(New|Old) Calendar\b/i, `${c.id}: blurb repeats the calendar the tag shows`);
       if (c.readiness === 'partial') assert.ok(c.gap && c.gap.length > 0, `${c.id}: partly ready without a gap`);
       else assert.equal(c.gap, undefined, `${c.id}: a ready church carries a gap`);
       if (c.variants !== undefined) {

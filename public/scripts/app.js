@@ -2124,11 +2124,19 @@ function renderParishOptions() {
       // Choosing the church keeps the variant already chosen, else its first.
       if (!mine) setTranslation(c.translationId);
       closeParishSheet();
-    }, { data: { church: c.id }, eyebrow: c.readiness === 'partial' ? 'Partly ready' : '', gap: c.readiness === 'partial' ? c.gap : '' });
+    }, { data: { church: c.id }, eyebrow: churchTag(c, mine), gap: c.readiness === 'partial' ? c.gap : '' });
     if (variants.length > 1) renderVariants(without, c, variants, mine || (active ? variants[0] : null));
   }
   document.getElementById('ps-without').hidden = !readable.length;
   renderComingNames(churches.filter(c => c.readiness === 'coming'));
+}
+
+/** The tag beside a church's name: its calendar, then "Partly ready" if it
+ *  is: "Old Calendar · Partly ready". The calendar is the chosen variant's
+ *  when there is one, else the church's; the blurb never repeats it. */
+function churchTag(church, variant) {
+  const cal = STYLE_NAMES[(variant || church).style] || '';
+  return [cal, church.readiness === 'partial' ? 'Partly ready' : ''].filter(Boolean).join(' · ');
 }
 
 /** A church's variants, under its row: "SUNDAY HYMNS  OCA · Holy

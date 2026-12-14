@@ -1906,8 +1906,9 @@ body.bk-size-larger { --bk-pew-scale: 1.4; }
 .ps-option:hover .ps-option-name { color: var(--rubric); }
 .ps-option:focus-visible { outline: 2px solid var(--rubric); outline-offset: -2px; }
 /* Sections under the parishes: "Without a parish" and "Coming" (INV-21).
-   Ready rows carry no mark; a partial row names itself in a Cinzel eyebrow
-   and states its gap; Coming churches are words, not rows. */
+   Each row's Cinzel tag names its calendar, and "Partly ready" after it
+   when partial (that row also states its gap); Coming churches are words,
+   not rows. */
 .ps-section[hidden] { display: none; }
 .ps-sec {
   font-family: 'Cinzel', serif; font-weight: 400; font-size: 10px; letter-spacing: .18em; text-transform: uppercase;

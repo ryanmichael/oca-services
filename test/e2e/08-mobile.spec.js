@@ -151,8 +151,8 @@ test('phone: the parish sheet rises from the bottom with its sections, and Setti
     const json = await res.json();
     if (!Array.isArray(json.churches)) {
       json.churches = [
-        { id: 'oca', name: 'Orthodox Church in America', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts. New Calendar." },
-        { id: 'rocor', name: 'ROCOR', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them. Old Calendar.', gap: 'Other texts OCA for now.' },
+        { id: 'oca', name: 'Orthodox Church in America', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts." },
+        { id: 'rocor', name: 'ROCOR', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them.', gap: 'Other texts OCA for now.' },
         { id: 'antiochian', name: 'Antiochian Archdiocese', readiness: 'coming', translationId: null, style: null },
         { id: 'goa', name: 'Greek Orthodox Archdiocese', readiness: 'coming', translationId: null, style: null },
       ];

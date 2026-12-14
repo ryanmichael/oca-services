@@ -23,6 +23,7 @@ const apiEducationModulesVespers = require('./api-education-modules-vespers');
 const apiTranslations     = require('./api-translations');
 const { handleParishLink, CANONICAL_ORIGIN } = require('../parishes/links');
 const apiTranslationsDiff = require('./api-translations-diff');
+const apiInterest         = require('./api-interest');
 const parishAdmin         = require('./parish-admin');
 const apiLiturgy          = require('./api-liturgy');
 const apiTypika           = require('./api-typika');
@@ -129,6 +130,7 @@ function dispatch(req, res, ctx) {
     if (pathname === '/api/pick-library')                         return parishAdmin.servePickLibrary(req, res, ctx);
     if (pathname.startsWith('/parish-admin/'))                    return parishAdmin(req, res, ctx);
     if (pathname === '/api/translations')                         return apiTranslations(req, res, ctx);
+    if (pathname === '/api/interest')                             return apiInterest(req, res, ctx);
     if (pathname.startsWith('/api/translations/') && pathname.endsWith('/diff'))
                                                                   return apiTranslationsDiff(req, res, ctx);
     if (pathname === '/api/liturgy')                              return apiLiturgy(req, res, ctx);

@@ -1,0 +1,231 @@
+'use strict';
+
+/**
+ * Feature contract: the church list (who a visitor can pray with).
+ * Spec: features/church-list.md
+ *
+ * Until 2026-12-13 the app listed 11 translation choices, and 8 of them did not
+ * change the words. These assert what each choice RENDERS, not what it is
+ * called: a church is offered only if its Liturgy reads differently from the
+ * base and from every other church we offer.
+ *
+ * Run: npm run test:contracts
+ */
+
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const zlib = require('node:zlib');
+const { spawn } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..', '..');
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3167); // distinct: see sibling contract tests for the port ledger
+const BASE = `http://localhost:${PORT}`;
+const TYLER = 'st-john-damascus-tyler';
+
+// A Sunday: Holy Myrrh-bearers differs from OCA only through the Sunday
+// Octoechos, which a weekday would never show.
+const SUNDAY = '2026-12-20';
+
+// The Antiochian ?preview=demo link (projects/antiochian-liturgy). Synthetic
+// propers in the same env bundle production uses; never the licensed texts.
+// A git-ignored local-sources/ file outranks the bundle (the main checkout
+// holds 2026-12-13's), so the probe takes a Sunday that has none.
+const DEMO_DATE = ['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'].find(d =>
+  !fs.existsSync(path.join(ROOT, 'local-sources', 'antiochian', 'liturgy', `${d}.json`)));
+const DEMO_SENTINEL = 'church-list contract: Antiochian demo troparion';
+const DEMO_BUNDLE = zlib.gzipSync(JSON.stringify({
+  [`antiochian/liturgy/${DEMO_DATE}`]: {
+    _source: 'synthetic', jurisdiction: 'antiochian',
+    sections: { Troparia: [{ id: 'cl-demo-trop', type: 'hymn', speaker: 'choir', text: DEMO_SENTINEL }] },
+  },
+})).toString('base64');
+
+/** Each key ROCOR's Jordanville texts change → the words its `gap` must use.
+ *  A key missing here fails INV-19c: write the new text into the gap first. */
+const ROCOR_GAP_PHRASES = {
+  'liturgy:typical-antiphon-1.verses':          'antiphons',
+  'liturgy:typical-antiphon-2.verses':          'antiphons',
+  'liturgy:beatitudes.verses':                  'Beatitudes',
+  'liturgy:creed':                              'Creed',
+  'liturgy:lords-prayer.text':                  "Lord's Prayer",
+  'liturgy:pre-communion.prayer-chrysostom':    'prayer before Communion',
+  'vespers:kathisma.blessedIsTheMan.verses':    '"Blessed is the man"',
+  'vespers:kathisma.blessedIsTheMan.gloryOnly': '"Blessed is the man"',
+  'vespers:kathisma.blessedIsTheMan.nowOnly':   '"Blessed is the man"',
+};
+
+let serverProcess;
+let api;  // GET /api/translations, fetched once
+
+async function getJson(p) {
+  const r = await fetch(BASE + p);
+  assert.equal(r.status, 200, `${p} → ${r.status}`);
+  return r.json();
+}
+
+/** The words of a rendered Liturgy, in order. */
+async function liturgyText(translation, date = SUNDAY, extra = '') {
+  const q = translation ? `&translation=${encodeURIComponent(translation)}` : '';
+  const d = await getJson(`/api/liturgy?date=${date}${q}${extra}`);
+  assert.ok(Array.isArray(d.blocks) && d.blocks.length > 50, `liturgy ${translation || 'base'} rendered no blocks`);
+  return d.blocks.map(b => b.text || '').join('\n');
+}
+
+async function waitForServer(maxMs = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    try { if ((await fetch(`${BASE}/api/translations`)).ok) return; } catch (_) {}
+    await new Promise(r => setTimeout(r, 300));
+  }
+  throw new Error(`server did not start on :${PORT}`);
+}
+
+before(async () => {
+  serverProcess = spawn('node', ['server.js'], {
+    cwd: ROOT,
+    env: {
+      ...process.env, PORT: String(PORT), LOG_LEVEL: 'silent',
+      JURISDICTION_PROPERS_GZ_B64: DEMO_BUNDLE, JURISDICTION_PREVIEW_TOKEN: 'demo',
+    },
+    stdio: 'pipe',
+  });
+  serverProcess.stdout.resume();
+  serverProcess.stderr.resume();
+  await waitForServer();
+  api = await getJson('/api/translations');
+});
+
+after(() => { if (serverProcess) serverProcess.kill(); });
+
+const offered = () => api.churches.filter(c => c.readiness === 'ready' || c.readiness === 'partial');
+
+describe('Church list', () => {
+
+  it('INV-19a: every ready/partial church renders a Liturgy unlike the base and unlike every other church', async () => {
+    // FALSIFIED BY: adding `hapgood` as a ready church (renders the base), or
+    // pointing the Myrrh-bearers church at `oca` (same text as OCA).
+    assert.ok(offered().length >= 1, 'no church is offered');
+    const seen = new Map([['the base (no translation)', await liturgyText(null)]]);
+    for (const c of offered()) {
+      const text = await liturgyText(c.translationId);
+      for (const [other, otherText] of seen) {
+        assert.notEqual(text, otherText,
+          `${c.id} (translation ${c.translationId}) renders the same ${SUNDAY} Liturgy as ${other}: ` +
+          `it changes no words, so it must not be offered`);
+      }
+      seen.set(`${c.id} (translation ${c.translationId})`, text);
+    }
+  });
+
+  it('INV-19b: every listed non-parish translation is a church, and every church translation is listed', () => {
+    // FALSIFIED BY: re-listing `hapgood` (removing its `"listed": false`).
+    const churchTranslations = new Set(offered().map(c => c.translationId));
+    const listedNonParish = api.translations.filter(t => t.listed !== false && t.kind !== 'parish');
+    for (const t of listedNonParish) {
+      assert.ok(churchTranslations.has(t.id),
+        `translation '${t.id}' is listed but no church offers it: add it to server-lib/overlays/churches.js ` +
+        `if its texts differ, otherwise set "listed": false in its manifest`);
+    }
+    const listed = new Set(listedNonParish.map(t => t.id));
+    for (const id of churchTranslations) {
+      assert.ok(listed.has(id), `a church offers translation '${id}', which is not a listed translation`);
+    }
+  });
+
+  it('INV-19c: ROCOR\'s gap names every text Jordanville changes', async () => {
+    // FALSIFIED BY: deleting "the Creed" from ROCOR's gap in churches.js.
+    const rocor = api.churches.find(c => c.id === 'rocor');
+    assert.ok(rocor, 'no rocor church');
+    if (rocor.readiness !== 'partial') return; // a ready ROCOR has no gap to keep honest
+    const keys = [];
+    for (const service of ['liturgy', 'vespers', 'matins']) {
+      const d = await getJson(`/api/translations/${rocor.translationId}/diff?service=${service}`);
+      for (const x of d.diffs) keys.push(`${service}:${x.path}`);
+    }
+    assert.ok(keys.length > 0, 'ROCOR changes no text: it is not even partly ready');
+    for (const k of keys) {
+      const phrase = ROCOR_GAP_PHRASES[k];
+      assert.ok(phrase, `Jordanville now changes ${k}: say so in ROCOR's gap, then map it in ROCOR_GAP_PHRASES`);
+      assert.ok(rocor.gap.includes(phrase), `ROCOR's gap does not mention ${phrase} (${k})`);
+    }
+  });
+
+  it('INV-19d: the list has the contract\'s shape and reader-facing copy', () => {
+    const { resolveStyle } = require('../../server-lib/overlays/style');
+    const ids = api.churches.map(c => c.id);
+    assert.equal(new Set(ids).size, ids.length, 'church ids repeat');
+    for (const c of api.churches) {
+      assert.ok(['ready', 'partial', 'coming'].includes(c.readiness), `${c.id}: readiness ${c.readiness}`);
+      assert.equal(typeof c.name, 'string');
+      assert.ok(c.name.length > 0, `${c.id}: no name`);
+      assert.equal(typeof c.blurb, 'string', `${c.id}: no blurb`);
+      for (const field of ['name', 'blurb', 'gap']) {
+        assert.doesNotMatch(c[field] || '', /\b(overlay|stack|layer)s?\b/i, `${c.id}.${field} uses build words`);
+      }
+      if (c.readiness === 'coming') {
+        assert.equal(c.translationId, null, `${c.id}: a Coming church has no translation`);
+        assert.equal(c.style, null, `${c.id}: a Coming church has no calendar`);
+        assert.equal(c.gap, undefined, `${c.id}: a Coming church has no gap`);
+        continue;
+      }
+      assert.ok(api.translations.some(t => t.id === c.translationId), `${c.id}: unknown translation ${c.translationId}`);
+      assert.equal(c.style, resolveStyle({}, c.translationId), `${c.id}: style is not its translation's calendar`);
+      assert.match(c.blurb, c.style === 'old' ? /Old Calendar\.$/ : /New Calendar\.$/, `${c.id}: blurb names the wrong calendar`);
+      if (c.readiness === 'partial') assert.ok(c.gap && c.gap.length > 0, `${c.id}: partly ready without a gap`);
+      else assert.equal(c.gap, undefined, `${c.id}: a ready church carries a gap`);
+    }
+  });
+
+  it('INV-19e: antiochian is hidden, and its ?preview=demo link still works', async () => {
+    // FALSIFIED BY: moving fixed-texts/translations/antiochian/ away (the id
+    // stops resolving, and the demo shows the OCA troparia).
+    const t = api.translations.find(x => x.id === 'antiochian');
+    assert.ok(t, 'the antiochian translation id no longer resolves');
+    assert.equal(t.listed, false, 'antiochian is still offered as a translation');
+    assert.ok(await liturgyText('antiochian', DEMO_DATE, '&preview=demo').then(s => s.includes(DEMO_SENTINEL)),
+      'the Antiochian ?preview=demo link no longer swaps in its propers');
+    assert.ok(!(await liturgyText('antiochian', DEMO_DATE)).includes(DEMO_SENTINEL),
+      'the demo propers show without the preview token');
+  });
+
+  it('INV-24: a parish entry carries its effective register and calendar (Tyler: tt, new)', () => {
+    // FALSIFIED BY: reading `style` off the parish's own manifest (Tyler has
+    // none: its calendar comes from `oca`).
+    const tyler = api.translations.find(t => t.id === TYLER);
+    assert.ok(tyler, 'Tyler is not served');
+    assert.equal(tyler.kind, 'parish');
+    assert.equal(tyler.defaultPronoun, 'tt');
+    assert.equal(tyler.style, 'new');
+    for (const t of api.translations.filter(x => x.kind !== 'parish')) {
+      assert.equal(t.defaultPronoun, undefined, `${t.id}: defaultPronoun on a non-parish entry`);
+    }
+  });
+
+  it('INV-24: a fixture parish at yy over rocor reads yy and old: nothing is hard-coded', () => {
+    // FALSIFIED BY: hard-coding defaultPronoun 'tt' in api-translations.js.
+    const { registerInMemoryOverlay, clearInMemoryOverlay } = require('../../server-lib/overlays/in-memory');
+    const { getOverlayRubrics } = require('../../server-lib/overlays/rubrics');
+    const { getTranslationManifests } = require('../../server-lib/overlays/manifest');
+    const handle = require('../../server-lib/routes/api-translations');
+    const id = 'test-fixture-parish-yy';
+    registerInMemoryOverlay(id, {
+      manifest: { name: 'Fixture Parish', kind: 'parish', jurisdiction: 'rocor', extends: ['rocor'],
+        rubrics: { defaultPronoun: 'yy' } },
+      data: {},
+    });
+    try {
+      let body = '';
+      const res = { setHeader() {}, writeHead() {}, end(s) { body = s; } };
+      handle({ url: '/api/translations' }, res, { getOverlayRubrics, getTranslationManifests });
+      const fixture = JSON.parse(body).translations.find(t => t.id === id);
+      assert.ok(fixture, 'the fixture parish is not listed');
+      assert.equal(fixture.defaultPronoun, 'yy', 'the parish register is not read from its rubrics');
+      assert.equal(fixture.style, 'old', 'the parish calendar is not read from its extends chain');
+    } finally {
+      clearInMemoryOverlay(id);
+    }
+  });
+});

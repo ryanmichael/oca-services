@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "description": "Written by scripts/verification-report.js --record. Do not edit. The verification report model as of `asOf`, read by the parish-admin Verification page (server-lib/verification/page.js), which cannot recompute it at request time. test/contracts/parish-verification-page.test.js fails when it no longer equals a fresh run for the commit: re-run `npm run report:verification:record` with a server up and commit it."
+  "description": "Written by scripts/verification-report.js --record. Do not edit. The verification report model as of `asOf`, read by the parish-admin Verification page (server-lib/verification/page.js), which cannot recompute it at request time. test/contracts/parish-verification-page.test.js fails if the page does not print these figures exactly, and WARNS (never fails) when they no longer equal a fresh run: to clear the warning, re-run `npm run report:verification:record` with a server up and commit it."
  },
  "model": {
   "parish": "st-john-damascus-tyler",
@@ -594,12 +594,12 @@
      {
       "section": "Hymn to the Theotokos",
       "pos": 229,
-      "state": "part",
+      "state": "recheck",
       "occasional": false,
       "dates": 49,
-      "texts": 10,
+      "texts": 11,
       "source": "Liturgy #2 set",
-      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). It Is Truly Meet, Zakkak (\"Thee version\"). (checked, 2026-11-26)",
+      "citation": "Choir set 'Liturgy 2 Greek Antiphons' (docs/choir-packets/2026-11-16/pdf/_unclassified/Liturgy 2 Greek Antiphons.pdf, 21 pp.), read visually 2026-11-26 into fixed-texts/seasonal-layers/greek-chant-royster-liturgy.json; sung 2026-11-29 to 2027-03-14 (choir blasts 2026-11-10 and 2026-11-16). It Is Truly Meet, Zakkak (\"Thee version\"). (checked, 2026-11-26) · no longer the text of Liturgy #2 set (checked 2026-11-26, recorded 2026-12-11)",
       "pick": false
      },
      {
@@ -729,7 +729,7 @@
       "state": "none",
       "occasional": false,
       "dates": 49,
-      "texts": 18,
+      "texts": 19,
       "source": "",
       "citation": "",
       "pick": false
@@ -783,7 +783,7 @@
      {
       "section": "Troparia",
       "kind": "saint",
-      "pos": 82,
+      "pos": 80,
       "counts": {
        "none": 28,
        "part": 3,
@@ -807,18 +807,18 @@
       "kind": "saint",
       "pos": 111,
       "counts": {
-       "none": 21
+       "none": 22
       },
-      "total": 21
+      "total": 22
      },
      {
       "section": "Communion Hymn",
       "kind": "saint",
       "pos": 275,
       "counts": {
-       "none": 21
+       "none": 22
       },
-      "total": 21
+      "total": 22
      },
      {
       "section": "Troparia",
@@ -869,8 +869,9 @@
     "tiles": {
      "fixed": {
       "ok": 6,
-      "part": 6,
-      "none": 8
+      "part": 5,
+      "none": 8,
+      "recheck": 1
      },
      "tones": {
       "none": 8
@@ -1720,13 +1721,13 @@
       "kind": "saint",
       "state": "none",
       "note": "",
-      "incipit": "Your soul was illumined with the grace of…"
+      "incipit": "Come, let us greatly rejoice in the Lord,…"
      },
      {
       "section": "Aposticha",
       "kind": "tone",
       "state": "part",
-      "note": "found on great-vespers-2026-07-11, wording not confirmed · sheet great-vespers-2026-08-01: “crown bearing stephen for thou didst follow thy master and… (47 words)” where we print “—”",
+      "note": "found on great-vespers-2026-07-11, wording not confirmed",
       "incipit": "We magnify Thee in songs of praise, O…"
      },
      {
@@ -1734,7 +1735,7 @@
       "kind": "saint",
       "state": "none",
       "note": "",
-      "incipit": "Wise Father Theodore, guide of Orthodoxy, teacher of…"
+      "incipit": "Thy Nativity became the commemoration of priests, and…"
      },
      {
       "section": "Troparia",
@@ -2000,7 +2001,18 @@
     "fixedNever": 13
    }
   },
-  "changes": [],
+  "changes": [
+   {
+    "date": "2026-11-26",
+    "cls": "sun-liturgy",
+    "section": "Hymn to the Theotokos",
+    "id": "",
+    "sheet": "Liturgy #2 set",
+    "checkedOn": "2026-11-26",
+    "now": "no longer the text of Liturgy #2 set (checked 2026-11-26, recorded 2026-12-11)",
+    "incipit": ""
+   }
+  ],
   "wording": [
    {
     "sheet": "daily-vespers-2026-09-02",

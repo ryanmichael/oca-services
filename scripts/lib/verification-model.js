@@ -478,7 +478,7 @@ async function buildModel(o) {
 /** The snapshot the parish-admin page reads: the model, and when it was taken. */
 function snapshotOf(model) {
   return {
-    _meta: { description: 'Written by scripts/verification-report.js --record. Do not edit. The verification report model as of `asOf`, read by the parish-admin Verification page (server-lib/verification/page.js), which cannot recompute it at request time. test/contracts/parish-verification-page.test.js fails when it no longer equals a fresh run for the commit: re-run `npm run report:verification:record` with a server up and commit it.' },
+    _meta: { description: 'Written by scripts/verification-report.js --record. Do not edit. The verification report model as of `asOf`, read by the parish-admin Verification page (server-lib/verification/page.js), which cannot recompute it at request time. test/contracts/parish-verification-page.test.js fails if the page does not print these figures exactly, and WARNS (never fails) when they no longer equal a fresh run: to clear the warning, re-run `npm run report:verification:record` with a server up and commit it.' },
     model,
   };
 }

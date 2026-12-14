@@ -182,7 +182,10 @@ test('desktop: past the head, the head folds to a running head; the text does no
   const sec = await page.evaluate(() => {
     const top = document.getElementById('p-body').getBoundingClientRect().top;
     const heads = [...document.querySelectorAll('#p-body .svc-head')];
-    const i = heads.findIndex(h => h.textContent.trim() === document.getElementById('run-sec').textContent.trim());
+    // The heading's own words, as syncRunningHead reads them: its hidden
+    // dev-mode .src-tag is part of textContent ("TROPARIAmenaion (OCA)").
+    const words = h => { const c = h.cloneNode(true); c.querySelectorAll('.src-tag').forEach(t => t.remove()); return c.textContent.trim(); };
+    const i = heads.findIndex(h => words(h) === document.getElementById('run-sec').textContent.trim());
     return { name: document.getElementById('run-sec').textContent.trim(), i,
       above: i >= 0 && heads[i].getBoundingClientRect().top <= top + 8,
       nextBelow: i === heads.length - 1 || heads[i + 1].getBoundingClientRect().top > top + 8 };

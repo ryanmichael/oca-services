@@ -29,7 +29,10 @@
 
 // MM-DD → what is missing before the date's Beatitudes can be wired.
 const KNOWN_SOURCE_GAPS = {
-  '01-01': 'Circumcision + St. Basil — feast-canon odes 3/6 not in variable-sources/feast-canons/.',
+  // 01-01 left this table 2026-12-14: FEAST_BEATITUDES_BLENDS '1-1' (weekday)
+  // reads both canons from menaion/january-01.json and reserves the two Ode 3
+  // Circumcision troparia the canon does not have. Contract:
+  // test/contracts/beatitudes-weekday-feast.test.js.
   '02-02': 'Meeting of the Lord — feast-canon odes 3/6 not in variable-sources/feast-canons/.',
   '03-25': 'Annunciation — feast-canon odes 3/6 present but not registered in FEAST_BEATITUDES_OVERRIDES; counts unverified against an OCA order.',
   '08-15': 'Dormition — canon carries irmos/irmos2 only, no troparia at all (same corpus hole as the 8-16 blend).',

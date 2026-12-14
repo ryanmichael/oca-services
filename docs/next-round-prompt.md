@@ -94,8 +94,10 @@ Medium:
   pointed at one family via variable-sources/translations/<stack>/.
 
 Low:
-- L40 x6: Great Feast Beatitudes render a placeholder:
-  01-01, 02-02, 03-25, 08-15, 09-08, 11-21. Open since before 09-19.
+- L40 x5: Great Feast Beatitudes render a placeholder:
+  02-02, 03-25, 08-15, 09-08, 11-21. Open since before 09-19. (01-01 wired
+  2026-12-14 as a `weekday` blend in FEAST_BEATITUDES_BLENDS, with 2 reserved
+  Circumcision slots — its canon has 2 troparia per ode, the order asks 4.)
   DO NOT simply delete the `if (!isSunday) return []` guard in beatitudes.js.
   The renderer RIGHT-ALIGNS troparia into 12 slots
   (`startSlot = totalSlots - tropList.length`), so a short list slides every
@@ -124,9 +126,6 @@ Low:
   "fix" it. Our data types the feast "theotokos", but it is a feast of the Lord
   by title and the OCA daily text omits the post-Gospel block entirely. Needs
   an OCA Matins order to settle.
-- D20 x1: 12-31 Circumcision + St Basil LIC repeat. Correct order verified in
-  reference/scrape/2024-01-01.docx. Blocked on design: lic-repeat-patterns.json
-  indexes ONE commemoration and needs per-GROUP patterns.
 - D23 x129: translation mix within a service. The known 63%-non-OCA Menaion
   (project_translation_source_mix). A sourcing programme, not a bug list.
 

@@ -164,6 +164,46 @@ const FEAST_BEATITUDES_BLENDS = {
     ],
   },
 
+  // 1-1: the Circumcision of the Lord + St. Basil the Great. A blend for ANY
+  // day of the week (`weekday: true`), not only a Sunday.
+  // reference/orders/2023-0101-order-services.txt (Sunday 2023-01-01) appoints
+  //     4 troparia of the Resurrection (the week's tone)
+  //     4 troparia from Ode 3 of the Canon of the Circumcision, Tone 2
+  //     4 troparia from Ode 6 of the Canon of St. Basil, Tone 2
+  // — twelve. On a weekday there is no Resurrection to sing, so the feast's
+  // eight stand alone, "on 8": they fill the last eight of the twelve slots,
+  // exactly as an Octoechos-only Sunday's eight do, and the first four
+  // Beatitudes are sung without troparia. No order in reference/ prints a
+  // weekday 01-01; the weekday shape is the Sunday order less the Octoechos.
+  //
+  // Source: variable-sources/menaion/january-01.json (St. Sergius Menaion),
+  // whose canon interleaves the two canons in every ode; the St. Basil
+  // entries carry `canon: secondCanon`. `canon` selects one canon's troparia
+  // before `take` counts them.
+  //  - Ode 6, St. Basil: four troparia + a Theotokion. The order asks for
+  //    four troparia, so `take: 4` ends on the fourth troparion and the
+  //    Theotokion is not sung (a feast of the Lord: Now-and-ever goes to the
+  //    fourth troparion, as the twelve-slot Sunday puts it there too).
+  //  - Ode 3, Circumcision: GAP. The canon (Stephen) has an irmos and TWO
+  //    troparia in every ode, in this file and in the Raphaela corpus
+  //    (reference/raphaela/corpus/txt/January 01.txt) alike, so "4 troparia"
+  //    is filled some way neither source prints (each sung twice? with the
+  //    irmos?). Two slots are held open, FIRST in the group as 8-16 and 9-20
+  //    do, so Basil's four keep the Glory and Now-and-ever. Do not pad by
+  //    repeating: which troparion repeats is the order's to say, as it is at
+  //    Lord I Call (lic-repeat-patterns.json).
+  '1-1': {
+    octoechosTroparia: 4,
+    weekday: true,
+    parts: [
+      { missing: 2, tone: 2, label: 'For the Circumcision', cue: 'Troparion of the Circumcision' },
+      { file: 'variable-sources/menaion/january-01.json',
+        at: 'matins.canon.ode3', canon: 'first', take: 2, tone: 2, label: 'For the Circumcision', cue: 'Troparion of the Circumcision' },
+      { file: 'variable-sources/menaion/january-01.json',
+        at: 'matins.canon.ode6', canon: 'secondCanon', take: 4, tone: 2, label: 'For St. Basil', cue: 'Troparion of St. Basil' },
+    ],
+  },
+
   // Sunday 11-22: the Sunday within the Entry of the Theotokos.
   // reference/orders/2026-1122-order-services.txt appoints 6 Resurrection (T8)
   // + 4 from Ode 1 of the FIRST Canon of the Feast (T4).
@@ -272,7 +312,14 @@ function loadBlendParts(parts, stack) {
       console.warn(`loadBlendParts: ${part.file} has no troparia at ${part.at}`);
       continue;
     }
-    const chosen = part.take ? ode.troparia.slice(0, part.take) : ode.troparia;
+    // `canon` picks one canon out of an ode that interleaves two (the Menaion
+    // day files mark the second canon's entries `canon: "secondCanon"`):
+    // 'first' keeps the unmarked entries, any other value the entries so marked.
+    const ofCanon = !part.canon ? ode.troparia
+      : ode.troparia.filter(t => (part.canon === 'first')
+          ? !(t && typeof t === 'object' && t.canon)
+          : (t && typeof t === 'object' && t.canon === part.canon));
+    const chosen = part.take ? ofCanon.slice(0, part.take) : ofCanon;
     for (const t of chosen) {
       let text = typeof t === 'string' ? t : t?.text;
       if (!text || !text.trim()) continue;
@@ -320,6 +367,19 @@ function buildBlendedBeatitudes(dateStr, tone, beatData, stack) {
     tone, 'octoechos', 'Beatitude', octoechosCue(false));
   out.push(...feast);
   return out;
+}
+
+/** A weekday feast's Beatitudes: the parts of a blend marked `weekday`, with no
+ *  Octoechos troparia in front. [] when the date has no such blend, or when
+ *  none of its parts could be read — the renderer then shows the plain
+ *  Beatitudes rather than a list made only of reserved slots. */
+function buildWeekdayFeastBeatitudes(dateStr, stack) {
+  if (!dateStr) return [];
+  const [, mm, dd] = dateStr.split('-').map(Number);
+  const blend = FEAST_BEATITUDES_BLENDS[`${mm}-${dd}`];
+  if (!blend?.weekday) return [];
+  const feast = loadBlendParts(blend.parts, stack);
+  return feast.some(t => t.text) ? feast : [];
 }
 
 /** Returns the feast-canon override for a given date (M-D), or an explicitly
@@ -377,7 +437,10 @@ function hasPopulatedOde(ode) {
  * no stack here.
  */
 function buildBeatitudesTroparia(isSunday, tone, srcs, dateStr, feastCanonName, stack) {
-  if (!isSunday) return []; // weekday beatitudes not yet implemented
+  // A weekday has no Octoechos Beatitudes. Only a feast whose blend is marked
+  // `weekday` sings troparia then — its own parts alone — and every other
+  // weekday keeps the plain Beatitudes (the renderer's placeholder path).
+  if (!isSunday) return buildWeekdayFeastBeatitudes(dateStr, stack);
 
   const tk = `tone${tone}`;
   const oct = srcs?.octoechos;

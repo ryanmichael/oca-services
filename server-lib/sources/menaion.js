@@ -359,8 +359,76 @@ function getMenaionPatron(commemorationId) {
   }
 }
 
+// ── A leavetaking sings its feast's stichera ────────────────────────────────
+//
+// The leavetaking of a Great Feast repeats the feast's own service, but four of
+// the fixed leavetakings (8-23, 9-12, 12-31, 3-26) hold no stichera rows of
+// their own. With nothing to find, Lord I Call fell through to the General
+// Menaion's generic `theotokos` set — "In a divine manner thou dost
+// preserve…", a Tone-6 Glory written for "(name of the event/Icon)" — where
+// OCA order 2026-0823 appoints "6 stichera of the Feast, Tone 1 / Glory…
+// Feast, Tone 1": the Dormition's own rows, on 8-15. Orders 2023-0326 and
+// 2023-1231 print the same shape ("N stichera of the Feast", "Glory… Feast").
+// Audit D24 caught the Glory tone (6 for 1) on 2026-08-22; backlog item P0-1
+// ("a leavetaking inherits NOTHING from its feast", 2026-08-22).
+//
+// Keyed by the leavetaking's month-day, so the lookup never parses a title.
+const LEAVETAKING_FEAST = {
+  '1-14':  [1, 6],   '2-9':   [2, 2],   '3-26':  [3, 25],
+  '8-13':  [8, 6],   '8-23':  [8, 15],  '9-12':  [9, 8],
+  '9-21':  [9, 14],  '11-25': [11, 21], '12-31': [12, 25],
+};
+const LEAVETAKING_TITLE = /^Leavetaking of /i;
+
+/**
+ * The feast's own stichera rows for a leavetaking principal that has none.
+ * Returns `{ id, title, stichera }` (the FEAST's commemoration and rows, with
+ * `dbSource` and the parish overrides of the feast's own month-day applied —
+ * the hymns are the same hymns), or null when `comm` is not a mapped
+ * leavetaking or the feast has no Lord-I-Call rows either.
+ */
+function getLeavetakingFeastStichera(month, day, comm, opts = {}) {
+  if (!comm || !LEAVETAKING_TITLE.test(comm.title || '')) return null;
+  const feast = LEAVETAKING_FEAST[`${month}-${day}`];
+  if (!feast) return null;
+  const [fm, fd] = feast;
+  let db;
+  try {
+    db = openDb();
+    if (!db) return null;
+    // The feast is the first commemoration of its day (lowest id = OCA's
+    // order) that has Lord-I-Call rows: 8-15 the Dormition (1642), 9-8 the
+    // Nativity of the Theotokos (1843, ahead of the Kursk-Root Icon, 1844).
+    const host = db.prepare(`
+      SELECT c.id, c.title FROM commemorations c
+      WHERE c.month = ? AND c.day = ?
+        AND EXISTS (SELECT 1 FROM stichera s
+                    WHERE s.commemoration_id = c.id AND s.section = 'lordICall')
+      ORDER BY c.id LIMIT 1
+    `).get(fm, fd);
+    if (!host) return null;
+    const rows = db.prepare(`
+      SELECT "order", section, tone, label, text, group_role, source AS dbSource
+      FROM stichera WHERE commemoration_id = ? ORDER BY section, "order"
+    `).all(host.id).map(s => ({
+      order: s.order, section: s.section, tone: s.tone, label: s.label, text: s.text,
+      groupRole: s.group_role, dbSource: s.dbSource,
+    }));
+    const deduped = deduplicateBySource(rows, s => `${s.section}:${s.order}`, 'dbSource');
+    const ovr = overridesFrom(opts, fm, fd);
+    return { id: host.id, title: host.title, stichera: applyToStichera(ovr, fm, fd, host, deduped) };
+  } catch (err) {
+    console.error('getLeavetakingFeastStichera error:', err.message);
+    return null;
+  } finally {
+    db?.close();
+  }
+}
+
 module.exports = {
   getMenaionPrimary,
+  getLeavetakingFeastStichera,
+  LEAVETAKING_FEAST,
   getSticheraDay,
   getMenaionRanked,
   getMenaionDayList,

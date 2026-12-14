@@ -170,7 +170,14 @@ function generatePentecostarionDay(dateStr, dow, tone, litKey) {
   }
 
   // Glory: feast doxastichon from DB; Now and ever: Dogmatikon from Octoechos.
-  const licGlory = { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone };
+  // `ownTone`: the doxastichon is sung in its OWN tone, which the DB row
+  // carries, not the week's. Without it the Myrrhbearers' "The myrrhbearing
+  // women reached Thy tomb" printed Tone 2 (the week's) where the OCA text and
+  // order 2026-0426 give Tone 6; Paralytic 3 for 5, Samaritan Woman 4 for 6
+  // (audit D24, 2026-12-13). The numbered stichera already take their row's
+  // tone (`hymn.tone ?? slot.tone` in lord-i-call.js); only the Glory didn't.
+  // Same flag the Lenten Sundays use (calendar/generators/lent.js).
+  const licGlory = { source: 'db', key: `${litKey}.vespers.lordICall.glory`, tone, ownTone: true };
 
   // "Now and ever": Dogmatikon of the tone
   const nowSlot = { source: 'octoechos', key: `${tk}.saturday.vespers.dogmatikon`, tone, label: 'Theotokion — Dogmatikon' };

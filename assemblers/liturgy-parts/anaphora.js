@@ -2,20 +2,23 @@
 
 const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
+const { provenanceOf } = require('../_shared/provenance');
 
 function _litMegalynarion(megalynarionSpec, isBasil, f) {
   const section = 'Hymn to the Theotokos';
   let text;
+  let prov = {};   // "It is truly meet" and St Basil's "All of creation" are fixed text
   if (typeof megalynarionSpec === 'object' && megalynarionSpec?.text) {
     // Feast-specific megalynarion (irmos of the 9th ode)
     text = megalynarionSpec.text;
+    prov = provenanceOf(megalynarionSpec);
   } else if (megalynarionSpec === 'basil-liturgy' || isBasil) {
     text = mustGet(f, 'megalynarion-basil', { scope: section });
   } else {
     text = mustGet(f, 'it-is-truly-meet', { scope: section });
   }
   if (!text) return [];
-  return [makeBlock('megalynarion', section, 'hymn', 'choir', text)];
+  return [makeBlock('megalynarion', section, 'hymn', 'choir', text, prov)];
 }
 
 function _litAnaphora(isBasil, f, megalynarionSpec) {

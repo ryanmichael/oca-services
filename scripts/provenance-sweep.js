@@ -41,12 +41,37 @@ const { familyOfText, LABEL, index } =
   require(path.join(ROOT, 'server-lib', 'sources', 'translation-provenance'));
 
 // Sections a congregation actually sings, and the `source` values that name a
-// liturgical book. A block outside both is fixed text, where 'OCA' genuinely is
-// the base and the default is correct.
-const SUNG_SECTIONS = new Set([
-  'Lord, I Have Cried', 'Aposticha', 'Litya', 'Lauds', 'Praises',
-]);
-const BOOK_SOURCES = new Set(['octoechos', 'menaion', 'triodion', 'pentecostarion']);
+// liturgical book, PER SERVICE. A block outside both is fixed text, where 'OCA'
+// genuinely is the base and the default is correct.
+//
+// Vespers: the stichera. Unchanged since the sweep was written.
+//
+// Liturgy (added 2026-12-13): the troparia, the kontakia and the Beatitude
+// troparia — the Liturgy's book hymns. Until then Liturgy blocks carried no
+// `source` at all, so every date scored "no-content" and the ratchet named
+// "vespers+liturgy" measured Vespers only. Its book list is wider than
+// Vespers' on purpose:
+//   feast           — a Great Feast's own troparia/kontakia (great-feast-
+//                     variants.json) and the feast-canon Beatitudes. Leaving
+//                     them out would score every Great Feast as no-content.
+//   general-menaion — never on these sections today; listed so it would count.
+//   unknown         — a variable slot whose spec entry named no book
+//                     (assemblers/_shared/provenance.js). Counted, never
+//                     skipped: an untraced hymn must sit in the denominator.
+// The Liturgy's prokeimena, alleluia verses, koinonika and readings carry
+// `source` too, but are not counted: the translation index does not hold them,
+// so they would read "unresolved" by construction rather than by finding.
+const SERVICE_SCOPE = {
+  vespers: {
+    sections: new Set(['Lord, I Have Cried', 'Aposticha', 'Litya', 'Lauds', 'Praises']),
+    books:    new Set(['octoechos', 'menaion', 'triodion', 'pentecostarion']),
+  },
+  liturgy: {
+    sections: new Set(['Troparia', 'Kontakia', 'Third Antiphon']),
+    books:    new Set(['octoechos', 'menaion', 'triodion', 'pentecostarion',
+                       'feast', 'general-menaion', 'unknown']),
+  },
+};
 
 // Books St John of Damascus is believed to sing from. INFERRED from provenance
 // labels across the year, NOT confirmed by the choir director — question 1 of
@@ -106,10 +131,11 @@ async function fetchService(httpBase, service, date, translation) {
 }
 
 /** Classify one rendered service. */
-function classify(j) {
+function classify(j, service) {
   const blocks = j.blocks || [];
+  const scope = SERVICE_SCOPE[service] || SERVICE_SCOPE.vespers;
   const sung = blocks.filter(b =>
-    b.type === 'hymn' && SUNG_SECTIONS.has(b.section || '') && BOOK_SOURCES.has(String(b.source || '')));
+    b.type === 'hymn' && scope.sections.has(b.section || '') && scope.books.has(String(b.source || '')));
 
   const fams = {}, labels = {}, unresolvedBySource = {};
   let defaulted = 0;
@@ -142,6 +168,9 @@ function classify(j) {
     conformance,
     offBooks: claimedLabels.filter(l => !PARISH_BOOKS.has(l)).sort(),
     generalMenaion: blocks.filter(b => /General/i.test(String(b.provenance || ''))).length,
+    // A variable text whose book nobody recorded — anywhere in the service,
+    // readings and propers included, not only the sung sections.
+    unknownSource: blocks.filter(b => b.source === 'unknown').length,
     anyProvenance: blocks.some(b => b.provenance),
     totalBlocks: blocks.length,
   };
@@ -154,6 +183,7 @@ function summarise(rows) {
     sung: 0, resolved: 0, unresolved: 0, defaulted: 0,
     pass: 0, fail: 0, noContent: 0,
     datesUnresolved: 0, datesGeneralMenaion: [], datesNoProvenance: 0,
+    unknownSource: 0, datesUnknownSource: [],
     byLabel: {}, byFamily: {}, unresolvedBySource: {}, offBookCombos: {},
   };
   for (const r of rendered) {
@@ -166,6 +196,8 @@ function summarise(rows) {
     if (c.unresolved) t.datesUnresolved++;
     if (c.generalMenaion) t.datesGeneralMenaion.push(r.date);
     if (!c.anyProvenance) t.datesNoProvenance++;
+    t.unknownSource += c.unknownSource;
+    if (c.unknownSource) t.datesUnknownSource.push(r.date);
     for (const [k, v] of Object.entries(c.labels))   t.byLabel[k]  = (t.byLabel[k] || 0) + v;
     for (const [k, v] of Object.entries(c.fams))     t.byFamily[k] = (t.byFamily[k] || 0) + v;
     for (const [k, v] of Object.entries(c.unresolvedBySource))
@@ -215,6 +247,8 @@ function renderReport(byService, args) {
     }
     L.push(`- dates with NO provenance on any block: **${t.datesNoProvenance}**` +
            (t.datesNoProvenance === t.rendered && t.rendered ? ' — *every date; this service cannot be reported to clergy*' : ''));
+    L.push(`- blocks whose book is recorded as \`unknown\`: **${t.unknownSource}**` +
+           (t.datesUnknownSource.length ? ` — ${t.datesUnknownSource.join(', ')}` : ''));
     L.push(`- dates using a General Menaion (generic) text: **${t.datesGeneralMenaion.length}**` +
            (t.datesGeneralMenaion.length ? ` — ${t.datesGeneralMenaion.join(', ')}` : ''));
     L.push('');
@@ -238,6 +272,7 @@ function baselineOf(byService) {
       datesUnresolved: t.datesUnresolved,
       datesNoProvenance: t.datesNoProvenance,
       datesGeneralMenaion: t.datesGeneralMenaion,
+      unknownSource: t.unknownSource,
     };
   }
   return out;
@@ -272,7 +307,7 @@ function baselineOf(byService) {
     for (const date of dates) {
       const j = await fetchService(args.http, service, date, args.translation);
       if (j._status) { rows.push({ date, skipped: j._status }); continue; }
-      rows.push({ date, c: classify(j) });
+      rows.push({ date, c: classify(j, service) });
     }
     allRows[service] = rows;
     byService[service] = summarise(rows);
@@ -339,6 +374,7 @@ function baselineOf(byService) {
       cmp('noContent', 'down');
       cmp('resolved', 'up');
       cmp('pass', 'up');
+      cmp('unknownSource', 'down');
       const addedGM = (c.datesGeneralMenaion || []).filter(d => !(b.datesGeneralMenaion || []).includes(d));
       if (addedGM.length) worse.push(`${svc}: new General-Menaion dates ${addedGM.join(', ')}`);
     }

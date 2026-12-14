@@ -66,6 +66,10 @@
     "_source": {
       "type": "string",
       "description": "Assembler-added: provenance tag for content awaiting OCA-translation replacement. Used by `audit:date` to surface tracked gaps. Always carries traceability per STYLE.md §5."
+    },
+    "sourceRef": {
+      "type": "string",
+      "description": "Assembler-added: where within `source` the text was read — a file or table key (`daily-propers.json`, `great-feast-variants.json#pascha`, `<stack>/seasonal-communion-hymns.json#key`), a parish variant (`parish-variant:…`, `seasonal-layer:…`) or `temple-patron`. Attribution only: unlike `_source` it is NOT a translation-gap signal. Set by the Divine Liturgy builder (server-lib/sources/liturgy-from-orthocal.js)."
     }
   },
 

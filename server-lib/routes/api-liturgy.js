@@ -12,6 +12,7 @@ const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
 const { jurisdictionOf, loadJurisdictionPropers,
         applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
+const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -211,6 +212,8 @@ function handle(req, res, ctx) {
                 tone: patron.troparion.tone,
                 rubric: `Troparion of the Patron of the Temple, ${overlayRubrics.temple.title}, Tone ${patron.troparion.tone}:`,
                 text: patron.troparion.text,
+                // The patron's own Menaion row (getMenaionPatron reads the DB).
+                source: 'menaion', sourceRef: 'temple-patron',
               };
               const d = new Date(date + 'T12:00:00Z');
               const isSundayLocal = d.getUTCDay() === 0;
@@ -239,6 +242,7 @@ function handle(req, res, ctx) {
                 tone: patron.kontakion.tone,
                 rubric: `Kontakion of the Patron of the Temple, ${overlayRubrics.temple.title}, Tone ${patron.kontakion.tone}:`,
                 text: patron.kontakion.text,
+                source: 'menaion', sourceRef: 'temple-patron',
               };
             }
             // Weekday patronal feast: the Sunday restructure below never runs,
@@ -400,6 +404,20 @@ function handle(req, res, ctx) {
             const applied = applyJurisdictionPropers(blocks, propers);
             blocks = applied.blocks;
             jurisdictionPropers = { jurisdiction: jur, header: propers.header || null, ...applied.report };
+          }
+        }
+
+        // Whose English is each block — the same rule the Vespers route
+        // applies (api-service.js): resolved from the stored text, falling
+        // back to 'OCA' only for text the corpus index does not hold. For a
+        // fixed prayer that IS the OCA base; for a book hymn it is a default,
+        // which scripts/provenance-sweep.js counts as `defaulted` rather than
+        // trusting. Resolved BEFORE the you/your pass, which would change the
+        // text and defeat the match.
+        for (const b of blocks) {
+          if (!b.provenance) {
+            const fam = b.text ? familyOfText(b.text) : 'unknown';
+            b.provenance = fam === 'unknown' ? 'OCA' : (TRANSLATION_LABEL[fam] || 'OCA');
           }
         }
 

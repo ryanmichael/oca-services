@@ -97,3 +97,54 @@ test('applyYouYour: no adverb artifact survives anywhere in the stored corpus', 
   assert.ok(checked > 10000, `only ${checked} rows swept — the check went vacuous`);
   assert.deepEqual(found, [], `adverb artifacts in rendered modern text:\n  ${found.join('\n  ')}`);
 });
+
+test('applyYouYour: every "thou …-est" verb loses the ending, adverbs and "who" kept', () => {
+  // The old list had no "drive" or "cry": "thou drivest" rendered "you driv",
+  // "thou criest" "you cri", and an adverb between them hid the verb entirely.
+  assert.equal(applyYouYour('thou drivest away the demons'), 'you drive away the demons');
+  assert.equal(applyYouYour('as thou criest'),               'as you cry');
+  assert.equal(applyYouYour('Thou ever prayest for us'),     'You ever pray for us');
+  assert.equal(applyYouYour('O thou who prayest for us'),    'O you who pray for us');
+  assert.equal(applyYouYour('that Thou diest'),              'that You die');
+  assert.equal(applyYouYour('that thou mightest save'),      'that you might save');
+  assert.equal(applyYouYour('Now Thou lettest Thy servant'), 'Now You let Your servant');
+  assert.equal(applyYouYour('thou becamest a vessel'),       'you became a vessel');
+  // Not verbs: "the priest", a superlative run.
+  assert.equal(applyYouYour('O Isidore, thou priest'),       'O Isidore, you priest');
+});
+
+test('applyYouYour: the second verb under one "didst" goes to the past too', () => {
+  // OCA's own text for every venerable: "thou didst take up the Cross and
+  // follow Christ". Before: "you took up the Cross and follow Christ".
+  assert.equal(applyYouYour('for thou didst take up the Cross and follow Christ'),
+    'for you took up the Cross and followed Christ');
+  assert.equal(applyYouYour('Thou didst rise from the east, but appear in the west'),
+    'You rose from the east, but appeared in the west');
+  assert.equal(applyYouYour('thou didst become sublime through thy humility,\nand fly on the wings'),
+    'you became sublime through your humility,\nand flew on the wings');
+  assert.equal(applyYouYour('Thou didst sanctify it and perfect it'), 'You sanctified it and perfected it');
+  assert.equal(applyYouYour('thou drivest away the demons and endest strife'), 'you drive away the demons and end strife');
+  assert.equal(applyYouYour('Now thou rejoicest and dancest with them'), 'Now you rejoice and dance with them');
+});
+
+test('applyYouYour: what "didst … and" must NOT turn', () => {
+  // A noun that is also a verb is spelled "and didst struggle" in the data.
+  assert.equal(applyYouYour('thou didst endure toil and labor'), 'you endured toil and labor');
+  // Negation governs both: "did not take … and follow".
+  assert.equal(applyYouYour('thou didst not take the gold and follow them'),
+    'you did not take the gold and follow them');
+  // An adjective pair, not a verb.
+  assert.equal(applyYouYour('Thou didst shine as a radiant and perfect pillar'),
+    'You shone as a radiant and perfect pillar');
+  // An infinitive governs it: "the grace … to expel evil spirits and save".
+  assert.equal(applyYouYour('thou didst receive the grace to expel evil spirits and save those'),
+    'you received the grace to expel evil spirits and save those');
+  // A participle clause: "having made … and become".
+  assert.equal(applyYouYour('thou didst achieve, and having made thy mind the ruler and become'),
+    'you achieved, and having made your mind the ruler and become');
+  // The prayer's imperative after an "as" clause.
+  assert.equal(applyYouYour('Save us, as Thou didst save the men of Nineveh,\nand make us partakers'),
+    'Save us, as You saved the men of Nineveh,\nand make us partakers');
+  // A superlative run, not a second verb.
+  assert.equal(applyYouYour('thou lovest the sweetest and purest'), 'you love the sweetest and purest');
+});

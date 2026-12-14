@@ -182,7 +182,9 @@ describe('Regression contract: Afterfeast must not bury a polyeleos saint (8-09 
   // was dropped from the Liturgy entirely by the includeLesserSaints default.
 
   const FEAST_TROPARION = /Thou wast [Tt]ransfigured on the Mount/;
-  const FEAST_KONTAKION = /On the Mountain Thou wast Transfigured/;
+  // Case-blind: the stored rows carry OCA's own text since 2026-12-13 ("On the
+  // mountain Thou wast transfigured"), where the yy-to-tt copy capitalised both.
+  const FEAST_KONTAKION = /On the mountain Thou wast transfigured/i;
 
   it('INV-9: Vespers sings the Feast troparion at "Now and ever", not the dismissal Theotokion', async () => {
     // Vespers is date-shifted: 8-08 civil evening carries 8-09 content.

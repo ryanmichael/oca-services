@@ -789,6 +789,12 @@ const GLUED_RE  = /[.,;:!?][A-Za-z]/;
 // that ends in quoted speech ("…if Thou wilt."1) — 14 more rows, 7 kontakia and
 // troparia incl. the Forefathers kontakion, until 2026-12-11. "?" joins the set.
 const FOOTNOTE_RE = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][,;:.!?]["\u201D\u2019]?[1-9](?=\s|$)/;
+// The same footnote glued straight onto a WORD, with no punctuation between:
+// "to know You, the Dayspring2 from on High" (the Nativity troparion, all 7
+// days of the feast, both registers), "A great exploit2 of faith". FOOTNOTE_RE
+// never saw these: 94 troparia rows until 2026-12-13. No hymn text puts a
+// digit against a letter, so any letter-then-digit is a scrape artifact.
+const FOOTNOTE_WORD_RE = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u1E00-\u1EFF][1-9]\d?(?![\dA-Za-z])/;
 function validateTextCosmetics() {
   const { openDb } = require('../cache/sqlite');
   const db = openDb();
@@ -819,6 +825,9 @@ function validateTextCosmetics() {
         }
         if (FOOTNOTE_RE.test(r.text)) {
           console.warn(`${tbl} ${r.id} has a scraped footnote marker after punctuation ("${r.text.match(FOOTNOTE_RE)[0]}"): "${r.text.slice(0, 60)}…". Fix: delete the digit.`);
+          warnings += 1;
+        } else if (FOOTNOTE_WORD_RE.test(r.text)) {
+          console.warn(`${tbl} ${r.id} has a scraped footnote marker glued to a word ("${r.text.match(FOOTNOTE_WORD_RE)[0]}"): "${r.text.slice(0, 60)}…". Fix: delete the digit.`);
           warnings += 1;
         }
       }

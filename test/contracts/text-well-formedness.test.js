@@ -46,7 +46,9 @@ const { DatabaseSync } = require('node:sqlite');
 const ROOT = path.join(__dirname, '..', '..');
 const { applyYouYour } = require(path.join(ROOT, 'server-lib', 'assemble', 'pronouns'));
 
-const db = new DatabaseSync(path.join(ROOT, 'storage', 'oca.db'), { readOnly: true });
+// OCA_DB_PATH (honoured by server-lib/cache/sqlite.js too) lets a run point at
+// a pre-fix copy, which is how each invariant here is falsified.
+const db = new DatabaseSync(process.env.OCA_DB_PATH || path.join(ROOT, 'storage', 'oca.db'), { readOnly: true });
 
 /** Every sung text we hold, from both tables. */
 function corpus() {
@@ -140,6 +142,20 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
     assert.deepEqual(bad, [], `objective-case "thou":\n  ${bad.join('\n  ')}`);
   });
 
+  it('INV-9: no oca.org footnote digit glued to a word', () => {
+    // "and to know You, the Dayspring2 from on High": the Nativity troparion
+    // printed a stray "2" on every service of the feast's 7 days, in both
+    // registers, until 2026-12-13 (86 of 108 renders Dec 24 - Jan 1). 94
+    // troparia rows carried one ("exploit2", "Trinity1", "Liubov1"), all
+    // footnotes. drift:check's FOOTNOTE_RE saw only a digit AFTER punctuation
+    // ("waters,1"), and drift:check is not a gate. No hymn puts a digit
+    // against a letter, so this is a wall.
+    const re = /[A-Za-zÀ-ɏͰ-ϿḀ-ỿ][1-9]\d?(?![\dA-Za-z])/;
+    const bad = ROWS.filter((r) => re.test(r.text))
+      .map((r) => `${where(r)}: …${r.text.match(re)[0]}…`);
+    assert.deepEqual(bad, [], `footnote digits glued to a word:\n  ${bad.join('\n  ')}`);
+  });
+
   // ── Baselined: a real backlog, so the gate ratchets rather than walls ───────
   //
   // A hymn whose text starts lower-case is either a page-break fragment (the
@@ -202,6 +218,46 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
   // Asserting ZERO now, so this is a wall and not a watermark. If an entry ever
   // has to come back, it belongs in this list with its date and its reason.
   const RUBRIC_IN_TEXT_BASELINE = new Set([]);
+
+  // Objective-case "thou" after an INFINITIVE or a PARTICIPLE, which INV-4's
+  // preceding-word test never looked at: "and to know Thou, the Dayspring from on
+  // High" (the Nativity troparion, 7 tt rows, repaired 2026-12-13 to OCA's own
+  // text) and "Knowing Thou, we sing Thy praises" (9 rows). All are yy-to-tt
+  // conversions of a "you" that was an object. 41 rows remain, and every one read
+  // is a real error ("to see Thou, the King", "making thou a vessel"). Repairing
+  // them is a re-derivation from source (or a better transform), not a regex, so
+  // they are listed. The list may SHRINK, never grow.
+  const OBJECT_THOU_BASELINE = new Set([
+    'stichera 8250', 'stichera 8343', 'stichera 8428', 'stichera 8546', 'stichera 8593',
+    'stichera 8669', 'stichera 8701', 'stichera 8979', 'stichera 9156', 'stichera 9165',
+    'stichera 9361', 'stichera 9543', 'stichera 9554', 'troparia 36847', 'troparia 36890',
+    'troparia 36893', 'troparia 36903', 'troparia 36927', 'troparia 36938', 'troparia 36953',
+    'troparia 36961', 'troparia 36974', 'troparia 36994', 'troparia 37277', 'troparia 37315',
+    'troparia 37391', 'troparia 37711', 'troparia 38506', 'troparia 38717', 'troparia 38738',
+    'troparia 39022', 'troparia 39030', 'troparia 39062', 'troparia 39131', 'troparia 39552',
+    'troparia 39721', 'troparia 40429', 'troparia 40687', 'troparia 40747', 'troparia 40808',
+    'troparia 40818',
+  ]);
+  // Same AFTER discriminator as INV-4: an object "thou" is followed by
+  // punctuation or a preposition/article, a subject one by its verb.
+  const OBJECT_THOU_RE = new RegExp(
+    '\\b(?:to\\s+[a-z]+|[A-Za-z]+ing)\\s+[Tt]hou\\s*(?=' +
+    '[,;:.!?]|as\\b|in\\b|with\\b|to\\b|for\\b|from\\b|by\\b|of\\b|on\\b|' +
+    'at\\b|the\\b|a\\b|an\\b|and\\b|O\\b|who\\b|that\\b|which\\b)');
+
+  it('INV-10: no NEW objective-case "thou" after an infinitive or participle', () => {
+    const added = ROWS.filter((r) => OBJECT_THOU_RE.test(r.text))
+      .filter((r) => !OBJECT_THOU_BASELINE.has(where(r)))
+      .map((r) => `${where(r)}: …${r.text.match(OBJECT_THOU_RE)[0]}…`);
+    assert.deepEqual(added, [], `objective-case "thou" (should be "thee"):\n  ${added.join('\n  ')}`);
+  });
+
+  it('INV-11: the objective-thou baseline carries no stale entry', () => {
+    const found = new Set(ROWS.filter((r) => OBJECT_THOU_RE.test(r.text)).map(where));
+    const stale = [...OBJECT_THOU_BASELINE].filter((k) => !found.has(k));
+    assert.deepEqual(stale, [],
+      `repaired — delete these from OBJECT_THOU_BASELINE:\n  ${stale.join('\n  ')}`);
+  });
 
   // Keyed on the CONDITIONAL constructions that actually mark a rubric, not on
   // bare phrases. Three false positives taught the difference: row 9141 reads

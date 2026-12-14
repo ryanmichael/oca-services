@@ -25,7 +25,10 @@
 //   2. curated: reference/raphaela/parish-pairs.json, for days where the corpus
 //      appoints DIFFERENT hymns from our base (11-22: Tone 1 "The virgins
 //      bearing lamps" where the OCA/St Sergius set is Tone 8). Each pair is
-//      backed by a packet the parish sang.
+//      backed by a packet the parish sang. A curated day may also name extra
+//      corpus files under `corpus`, for a movable feast the corpus files under
+//      a date RANGE ("October 11-17": the Sunday of the Holy Fathers of the 7th
+//      Council, curated onto 10-11). Their hymns reach curated pairs only.
 //
 // Usage: node scripts/menaion-ingest/raphaela-parish-build.js [--check]
 //   --check  exit 1 if the committed JSON differs from a fresh build.
@@ -68,9 +71,12 @@ const cleanText = (s) => {
   return t;
 };
 
-function corpusFor(month, day) {
+// `named` (optional) replaces the day's own file names: a curated day's
+// `corpus` list, for a movable feast the corpus files under a date RANGE.
+function corpusFor(month, day, named) {
   const base = `${MONTHS[month - 1]} ${String(day).padStart(2, '0')}`;
-  const files = [`${base}.txt`, `${base}b.txt`].filter((f) => fs.existsSync(path.join(CORPUS, f)));
+  const files = (named ? named.map((n) => `${n}.txt`) : [`${base}.txt`, `${base}b.txt`])
+    .filter((f) => fs.existsSync(path.join(CORPUS, f)));
   const hymns = { lordICall: [], litya: [], aposticha: [] };
   for (const f of files) {
     const txt = fs.readFileSync(path.join(CORPUS, f), 'utf8');
@@ -117,10 +123,22 @@ function build() {
     const stat = { day: k, files: files.join(', ') || '—', rows: d.rows.length, content: 0, curated: 0, unmatched: 0 };
     // A packet showed the parish singing the base text this day: no layer.
     if (curated[k]?.exclude) { stat.unmatched = d.rows.length; stat.files += ' (excluded: packet sings the base)'; report.push(stat); continue; }
-    if (!files.length) { stat.unmatched = d.rows.length; report.push(stat); continue; }
+    // A movable feast's propers sit in a corpus file named for a date RANGE
+    // ("October 11-17": the Sunday of the Fathers of the 7th Council), which no
+    // day's own name reaches. A curated day may name such files under `corpus`;
+    // their hymns are offered to that day's CURATED pairs only, so content
+    // pairing for every other row of the day sees exactly what it saw before.
+    const named = curated[k]?.corpus;
+    const extra = named ? corpusFor(d.month, d.day, named) : null;
+    if (named && extra.files.length !== named.length) {
+      report.push({ day: k, files: stat.files, problem: `curated corpus ${JSON.stringify(named)} not all present (found ${extra.files.join(', ') || 'none'})` });
+    }
+    if (extra?.files.length) stat.files += ` + ${extra.files.join(', ')} (curated)`;
+    if (!files.length && !extra?.files.length) { stat.unmatched = d.rows.length; report.push(stat); continue; }
     for (const sec of SECTIONS) {
       const rows = d.rows.filter((r) => r.section === sec);
       const cands = hymns[sec];
+      const curatedCands = extra ? [...cands, ...extra.hymns[sec]] : cands;
       const used = new Set(), done = new Set();
       const emit = (r, h, method, score) => {
         used.add(h.idx + '|' + h.file); done.add(r.id);
@@ -146,7 +164,7 @@ function build() {
         // November 22 file omits the Apostles, Connie prints them anyway).
         const h = p.text
           ? { file: 'packet', idx: p.baseId, text: p.text, tone: p.tone ?? null }
-          : cands.find((x) => x.file === p.file && x.idx === p.index);
+          : curatedCands.find((x) => x.file === p.file && x.idx === p.index);
         if (r && h) emit(r, h, 'curated', null);
         else report.push({ day: k, files: stat.files, problem: `curated pair ${JSON.stringify(p)} no longer resolves` });
       }

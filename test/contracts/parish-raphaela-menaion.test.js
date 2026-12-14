@@ -22,6 +22,12 @@
  *          left alone rather than overwritten.
  *   INV-5  The generated layer is current with oca.db and the corpus
  *          (raphaela-parish-build.js --check).
+ *   INV-6  Tyler 10-10 eve (10-11, Sunday of the Holy Fathers of the 7th
+ *          Council): the Fathers' Lord I Call, its Glory and the Aposticha
+ *          Glory are Raphaela's, as Connie's 10.10.26 packet sings them. The
+ *          corpus files this movable Sunday under "October 11-17", a name no
+ *          day reaches, so the layer had nothing for it until a curated day
+ *          named the file (2026-12-13). The base keeps OCA at every one.
  */
 
 const { describe, it, before, after } = require('node:test');
@@ -57,6 +63,18 @@ async function blocks(urlPath) {
 }
 const hymnsIn = (b, section) => b.filter((x) => x.section === section && x.type === 'hymn');
 const RAPHAELA = 'Myrrh-bearers (Raphaela)';
+// [block id, Tyler's opening (the 10.10.26 packet, pp.3-4, in the sheet's
+// order), the base's opening at the same slot (OCA)]. The OCA repeats #1 at
+// slot 2 and has no "You expelled"; the packet sings its six in the corpus
+// order, so slots 2-6 carry the sheet's hymns 2-6 by POSITION.
+const FATHERS_SLOTS = [
+  ['lic-hymn-v6', 'The seven honorable councils of the Fathers,\nheld at various times,', 'The seven honorable councils of the Fathers, held at various times,'],
+  ['lic-hymn-v5', 'The book of the law worthily honored the seventh day for Israel,', 'The seven honorable councils of the Fathers, held at various times,'],
+  ['lic-hymn-v4', 'You have enabled all men, O thrice-blessed Fathers,\nto come to the knowledge of the Trinity by Its works,', 'The book of the Law instructed the sons of Israel'],
+  ['lic-hymn-v3', 'It would have been enough for Elijah the Prophet', 'You have enabled all men, O thrice-blessed Fathers, to come to the knowledge of the Trinity as the Cause'],
+  ['lic-hymn-v2', 'In your wisdom, venerable Fathers,', 'It would have been enough for Elisha the Prophet'],
+  ['lic-hymn-v1', "You expelled the vicious heretics from the Savior's fold,", 'In your wisdom, O venerable Fathers,'],
+];
 
 before(async () => {
   serverProcess = spawn('node', ['server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) }, stdio: 'pipe' });
@@ -119,6 +137,50 @@ describe('Afterfeast Sunday, Great Vespers 2026-11-21 (content 11-22)', () => {
     assert.match(byId('lic-glory-hymn').text, /^Today let heaven greatly rejoice/);
     const base = await blocks('/api/service?date=2026-11-21');
     assert.match(base.find((x) => x.id === 'lic-hymn-v6').text, /^O most glorious wonder/);
+  });
+});
+
+describe('Holy Fathers of the 7th Council, Great Vespers 2026-10-10 (content 10-11)', () => {
+  // Positions, not labels: each slot is read by block id, and the base is read
+  // at the same ids. Slot ids count down: v6 is the first Fathers' sticheron.
+  const FATHERS_TYLER = FATHERS_SLOTS;
+  it('INV-6 Lord I Call: the packet\'s Raphaela text at each Fathers slot for Tyler; OCA for the base', async () => {
+    const t = await blocks(`/api/service?date=2026-10-10&${TYLER}`);
+    const base = await blocks('/api/service?date=2026-10-10');
+    const byId = (bs, id) => bs.find((x) => x.id === id);
+    for (const [id, tyler, oca] of FATHERS_TYLER) {
+      const b = byId(t, id);
+      assert.ok(b.text.startsWith(tyler), `Tyler ${id}: ${b.text.slice(0, 50)}`);
+      assert.equal(b.tone, 6, `Tyler ${id} tone`);
+      assert.ok(byId(base, id).text.startsWith(oca), `base ${id}: ${byId(base, id).text.slice(0, 50)}`);
+    }
+    // The two hymns carried inline from the sheet: the vocative O, "His", and
+    // no corpus page header leaking in as a last line.
+    const all = hymnsIn(t, 'Lord, I Have Cried').map((x) => x.text).join('\n');
+    assert.match(all, /You have enabled all men, O thrice-blessed Fathers,/);
+    assert.match(all, /upon the nakedness of His body,/);
+    assert.doesNotMatch(all, /page two|October 11-17/);
+    for (const [id] of FATHERS_TYLER) assert.equal(byId(t, id).provenance, RAPHAELA, `${id} provenance`);
+    // Six distinct hymns: the OCA's repeat of #1 must not survive at slot 2.
+    const six = FATHERS_TYLER.map(([id]) => byId(t, id).text);
+    assert.equal(new Set(six).size, 6, 'six distinct Fathers stichera');
+  });
+
+  it('INV-6 the Lord I Call Glory and the Aposticha Glory are Raphaela for Tyler; OCA for the base', async () => {
+    const t = await blocks(`/api/service?date=2026-10-10&${TYLER}`);
+    const base = await blocks('/api/service?date=2026-10-10');
+    const g = t.find((x) => x.id === 'lic-glory-hymn');
+    assert.match(g.text, /^Today let us praise the mystical trumpets of the Spirit,\nthe God-bearing Fathers,/);
+    assert.equal(g.provenance, RAPHAELA);
+    const ag = t.find((x) => x.id === 'apost-glory-hymn');
+    assert.match(ag.text, /^Come, all Orthodox Churches!\nLet us celebrate today/);
+    assert.match(ag.text, /There they refuted the heresy invented by Arius,/);
+    assert.equal(ag.tone, 4);
+    assert.equal(ag.provenance, RAPHAELA);
+    const bag = base.find((x) => x.id === 'apost-glory-hymn');
+    assert.match(bag.text, /^Come, all Orthodox Churches, let us celebrate today/);
+    assert.match(bag.text, /godless teaching of Arius/);
+    assert.equal(base.find((x) => x.id === 'lic-glory-hymn').provenance, 'OCA');
   });
 });
 

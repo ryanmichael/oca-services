@@ -150,5 +150,55 @@
     "text": "O Holy Father,\nwe remember today the great teachers and ascetics,\nbecause of your deeds and example.\nYour wondrous life confounded the enemy.\nYou conversed with angels!\nTogether with them, pray for the salvation of our souls!"
    }
   ]
+ },
+ "10-11": {
+  "_evidence": "docs/choir-packets/2026-10-07/pdf/great-vespers-2026-10-10.pdf, read VISUALLY (Great Vespers 10-10, content 10-11, the Sunday of the Holy Fathers of the 7th Council). pp.3-4 'Lord I Have Cried / Tone 6 (to the fathers)': six stichera — 'The seven honorable councils', 'The book of the law worthily honored the seventh day', 'You have enabled all men, O thrice-blessed Fathers', 'It would have been enough for Elijah the Prophet', 'In your wisdom, venerable Fathers', 'You expelled the vicious heretics' — the corpus 'October 11-17' set, in its order. p.5 'Glory... Today let us praise the mystical trumpets of the Spirit'. p.8 'Apostikha / Glory... (to the fathers) Tone 4 / Come, all Orthodox Churches!'. The Fathers' Sunday is movable, so the corpus files it under the range 'October 11-17', which no day's own file name reaches: hence `corpus`. Two hymns are carried inline from the sheet: #3 prints the vocative 'O thrice-blessed Fathers' where the corpus has none (Tyler takes the O, decided 2026-12-10), and #5 prints 'His body' where the corpus has 'his', and the corpus copy of #5 also carries its page header ('October 11-17: Lord I Call (continued) page two') as a last line. Singer's syllable marks (hon'rable, A-ri-an, wick-èd) are not text. Added 2026-12-13. Pairs are by POSITION, in the sheet's order: our base (OCA) repeats 'The seven honorable councils' at slot 2 (row 10840) and has no 'You expelled', so slots 2-6 take the sheet's hymns 2-6.",
+  "corpus": [
+   "October 11-17"
+  ],
+  "lordICall": [
+   {
+    "baseId": 10833,
+    "file": "October 11-17",
+    "index": 0
+   },
+   {
+    "baseId": 10840,
+    "file": "October 11-17",
+    "index": 1
+   },
+   {
+    "baseId": 10834,
+    "tone": 6,
+    "text": "You have enabled all men, O thrice-blessed Fathers,\nto come to the knowledge of the Trinity by Its works,\nfor by your mystical speech\nyou have appeared as champions of the Orthodox Word,\nproving that the Trinity is truly the Creator of the world!"
+   },
+   {
+    "baseId": 10835,
+    "file": "October 11-17",
+    "index": 3
+   },
+   {
+    "baseId": 10836,
+    "tone": 6,
+    "text": "In your wisdom, venerable Fathers,\nyou mended the garment of Christ rent by howling dogs;\nfor you could not bear looking upon the nakedness of His body,\nbut as Shem and Japheth of old,\nyou confounded those who would not respect their own father\nfoolishly following the teachings of Arius."
+   },
+   {
+    "baseId": 10837,
+    "file": "October 11-17",
+    "index": 5
+   },
+   {
+    "baseId": 10838,
+    "file": "October 11-17",
+    "index": 6
+   }
+  ],
+  "aposticha": [
+   {
+    "baseId": 10839,
+    "file": "October 11-17",
+    "index": 0
+   }
+  ]
  }
 }

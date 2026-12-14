@@ -16,6 +16,7 @@ When a feature ships, the `session-handoff` skill distills the folder into a dur
 - [Choir sheet music](choir-sheet-music/) — turn the choir's scanned music pages into MusicXML + per-voice practice tracks · started 2026-12-10 · status: planning
 - [Parallel lanes](parallel-lanes/) — let 3–4 Claude sessions work the repo at once without colliding on oca.db, ports, or the push gate · started 2026-12-12 · status: active
 - [Antiochian Liturgy](antiochian-liturgy/) — grow the one-date Antiochian Liturgy demo into every-Sunday use; licensed texts never enter git · started 2026-12-13 · status: parked
+- [Texts picker](texts-picker/) — one sheet chooses the texts; only real choices listed; Settings → Texts shows each value's source · started 2026-12-13 · status: planned
 
 ## Done
 

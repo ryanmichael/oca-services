@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parish and translation picker review</title>
+<meta name="claude:search" content="A product and design review of how a liturgical-texts web app lets people choose their parish, church and translation. It audits what each listed choice really changes, sets out product recommendations, and compares three implementation options with static mock-ups. Set like a printed service book: black and red ink on paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EF,#14110E);--sf:light-dark(#FBFAF6,#1A1612);--ink:light-dark(#1C1714,#ECE4D6);
+--red:light-dark(#A3261C,#E27461);--ink2:light-dark(#4A3A33,#BDAF9C);--rule:light-dark(#D3A49D,#5C3029);--bd:light-dark(#E9D3CD,#33261F);
+--same:light-dark(#EFE6E2,#2A211C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(34px,5vw,50px);line-height:1.05;margin:.2em 0 .35em}
+h2{font-weight:500;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 .5em}
+h3{font-weight:600;font-size:20px;margin:1.2em 0 .3em}
+.kick{font-family:Cinzel,serif;font-size:14px;letter-spacing:.08em;color:var(--red)}
+p{max-width:68ch;margin:.5em 0}
+.lede{font-size:20px;font-style:italic;color:var(--ink2);max-width:60ch}
+.top{background:var(--sf);border-bottom:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.do{border-top:1px solid var(--rule);margin-top:18px;padding-top:12px}
+.do li{margin:.35em 0}
+/* audit chart */
+.aud{background:var(--bg);border:1px solid var(--rule);padding:18px 18px 10px}
+.aud h3{margin:0 0 .2em;font-size:19px}
+.arow{display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd)}
+.arow:last-child{border:0}
+.nm{font-size:16px;line-height:1.2}.nm small{display:block;font-style:italic;color:var(--ink2);font-size:13.5px}
+.bar{height:24px;display:flex;align-items:center;padding:0 8px;font-size:13.5px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.real{background:var(--red);color:var(--sf)}
+.part{background:repeating-linear-gradient(135deg,var(--red) 0 6px,transparent 6px 11px);color:var(--ink);border:1px solid var(--red)}
+.part span{background:var(--sf);padding:0 4px}
+.same{background:var(--same);color:var(--ink2)}
+.cal{background:transparent;border:1px dashed var(--rule);color:var(--ink2)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:10px}
+.key i{display:inline-block;width:14px;height:12px;vertical-align:-1px;margin-right:5px}
+@media(max-width:480px){.arow{grid-template-columns:minmax(0,1fr)}.bar{height:20px}}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:15px}
+.nav a{color:var(--red);text-decoration:none;border-bottom:1px solid var(--rule)}
+.nav a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+/* lists */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.item{border-top:1px solid var(--rule);padding:12px 0 4px}
+.item b{font-weight:600}
+.item .t{font-family:Cinzel,serif;font-size:13px;color:var(--red);letter-spacing:.05em}
+.alt{background:var(--sf);border-block:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--bd)}
+th{font-weight:600;border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+.pri{display:inline-block;font-family:Cinzel,serif;font-size:12.5px;color:var(--red);border:1px solid var(--rule);padding:1px 6px;margin-right:6px}
+.dec{border:1px solid var(--red);padding:16px 20px;background:var(--sf)}
+.dec ol{padding-left:1.2em}.dec li{margin:.5em 0}
+code{font-size:.88em;overflow-wrap:anywhere}
+.small{font-size:14.5px;color:var(--ink2);font-style:italic}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top"><div class="in grid">
+  <div>
+    <div class="kick">Gladsome Light · product review · 13 December 2026</div>
+    <h1>Eleven translation choices, three that change the words</h1>
+    <p class="lede">The parish is now the product. The Jurisdictions &amp; translations screen still sells the cascade architecture, and most of what it offers renders the default text under another name.</p>
+    <div class="do">
+      <b>Recommended next step:</b> the UX consult's preferred option below. In short:
+      <ul>
+        <li>List only the choices that change what a person reads.</li>
+        <li>Show the rest as “Coming”, with a way to ask for them.</li>
+        <li>Fold calendar and Thee/You into one <i>Texts</i> model that says when the parish sets them.</li>
+      </ul>
+      Four decisions for you are at the <a href="#decide" style="color:var(--red)">end</a>.
+    </div>
+  </div>
+  <div class="aud" aria-label="What each listed choice changes">
+    <h3>What each listed choice actually changes</h3>
+    <div class="small" style="margin-bottom:8px">Production <code>/api/translations</code>, 13 Dec; text keys counted through each choice's chain</div>
+    <div id="aud"></div>
+    <div class="key"><span><i class="real"></i>Changes the texts</span><span><i class="part"></i>Partly</span><span><i class="same"></i>Same words as Default</span><span><i class="cal"></i>Calendar only</span></div>
+  </div>
+</div>
+<div class="in"><nav class="nav scroll" aria-label="Sections">
+  <a href="#today">Today’s surfaces</a><a href="#problems">Problems</a><a href="#recs">Recommendations</a><a href="#ux">Design options</a><a href="#mocks">Mock-ups</a><a href="#decide">Decisions</a><a href="#found">Found in passing</a>
+</nav></div>
+</header>
+
+<section class="band" id="today"><div class="in">
+  <h2>Three surfaces choose the texts today</h2>
+  <div class="cols">
+    <div class="item"><div class="t">Header switcher → parish sheet</div>
+      <p><b>“Where do you worship?”</b> lists every listed parish (one today: St. John of Damascus, Tyler) and <i>No parish: Standard OCA texts</i>. It opens as a first-visit welcome only once two or more parishes are listed. Its footer link goes to the screen below.</p></div>
+    <div class="item"><div class="t">Jurisdictions &amp; translations</div>
+      <p>Eight pills (All, OCA, ROCOR, Antiochian, GOA, Serbian, Georgian, Cross-jurisdictional) filter a stack of cards. <i>Default: OCA service text without any overlay</i> is always first. The other cards read “Jurisdiction default” or “Translation”, followed by the manifest's description. The screen ends with “More options in Settings →”.</p></div>
+    <div class="item"><div class="t">Settings</div>
+      <p><b>Pronouns</b> (Thee/Thy · You/Your), <b>Calendar</b> (Automatic · New · Old), and <b>Translation</b>, which names the texts in use and offers Change, back to the screen above.</p></div>
+  </div>
+  <p class="small">Code: <code>public/index.html</code> #parish-sheet, #view-service-text, #translation-group; <code>public/scripts/app.js</code> renderParishOptions, renderServiceTextView, syncTranslationSummary. Spec: <code>features/parish-switcher.md</code>.</p>
+</div></section>
+
+<section class="band alt" id="problems"><div class="in">
+  <h2>Six problems, in order of how much they cost us</h2>
+  <div class="cols" id="probs"></div>
+</div></section>
+
+<section class="band" id="recs"><div class="in">
+  <h2>Product recommendations</h2>
+  <p>The view of an experienced PM: <i>the parish is the product; the rest is for visitors who don't have one yet.</i> North star is active parish adoption across all canonical jurisdictions, so every choice we can't serve should collect demand instead of ending in a dead end.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Priority</th><th>Recommendation</th><th>Why</th></tr></thead>
+    <tbody id="recrows"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="ux"><div class="in">
+  <h2>Design options: the UX designer recommends one sheet and one Texts group</h2>
+  <p>A senior UX designer was given the facts above and the shipped parish-switcher spec. They proposed three ways to build it, smallest first.</p>
+  <div class="cols" style="margin-top:14px">
+    <div class="item"><div class="t">Option 1 · Honest list · S, 1–2 days</div>
+      <p>Keep all three surfaces. On the translations screen, replace the eight pills with <b>Ready / Partly ready / Coming</b> groups, merge Default and OCA, hide the choices that change nothing, and rewrite the copy. No invariant changes.</p>
+      <p class="small">Fixes P1, P4, P5 and most of P2. Leaves the tangled axes and the loop. Still two places that choose texts.</p></div>
+    <div class="item" style="border-top:2px solid var(--red)"><div class="t">Option 2 · One sheet, one Texts group · M, 4–6 days · recommended</div>
+      <p><b>The parish sheet becomes the only chooser.</b> It has three sections: <i>Parishes</i>, <i>Without a parish</i> (the real text sets, described by what you'll read) and <i>Coming</i> (church names that capture a request). The Jurisdictions &amp; translations screen is retired, pills and loop with it.</p>
+      <p><b>Settings → Texts</b> replaces Pronouns, Calendar and Translation with three rows. Each row names its value and where the value comes from:</p>
+      <ul>
+        <li><b>Church</b> is never a personal override; choosing one leaves the parish.</li>
+        <li><b>Language</b> can be overridden on your own device, with a reset.</li>
+        <li><b>Calendar</b> is set by the parish; you can change it only without one.</li>
+      </ul>
+      <p class="small">Fixes all six problems and removes a view instead of adding one.</p></div>
+    <div class="item"><div class="t">Option 3 · Church directory · L, 3–5 weeks</div>
+      <p>The sheet becomes a searchable directory of parishes, seeded from the Assembly of Bishops registry, with “This is my parish” claims and a server-side texts profile.</p>
+      <p class="small">Too early. It needs prod persistence that doesn't exist yet, plus a real form with spam control and registry upkeep. Hundreds of “Coming” rows would recreate P1 at scale.</p></div>
+  </div>
+
+  <h3>Option 2, shipped in two steps</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Step</th><th>What ships</th><th>Tests</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pri">Week 1</span>Data and honesty</td>
+        <td><ul style="margin:0;padding-left:1.1em">
+          <li>One ordered list, <code>server-lib/overlays/churches.js</code>: jurisdiction, name, readiness, translation id and plain blurb, served in <code>/api/translations</code>.</li>
+          <li>The <code>listed:false</code> sweep.</li>
+          <li><code>migrateRetiredTexts()</code> for saved choices: Serbian, Georgian and Julian → no translation + Old Calendar (what they really did); Antiochian, AOCANA and Hapgood → OCA; Jordanville → ROCOR.</li>
+          <li>The client sends no <code>pronoun=</code> until the visitor chooses one.</li>
+        </ul></td>
+        <td class="small">INV-19 honesty: no selectable row renders the same text as its parent. INV-20 provenance: with nothing chosen, requests carry no <code>pronoun=</code> or <code>style=</code> (assert the URL, not the label).</td></tr>
+      <tr><td><span class="pri">Week 2</span>Surfaces</td>
+        <td><ul style="margin:0;padding-left:1.1em">
+          <li>Sheet sections (<code>renderParishOptions</code>) and a Coming capture line inside the sheet.</li>
+          <li>The capture is a <code>mailto:</code> with the address also shown as text with Copy, plus a count-only <code>sendBeacon('/api/interest?church=…')</code> that writes one log line. No database write, since prod DB writes don't survive a deploy.</li>
+          <li>Settings → Texts (<code>syncTextsGroup</code>).</li>
+          <li>Delete <code>#view-service-text</code>, <code>renderServiceTextView</code>, <code>filteredTranslations</code> and <code>activeJurisdiction</code>.</li>
+        </ul></td>
+        <td class="small">INV-7 rewritten: Settings → Texts names church, language and calendar, each with its source; Change opens the sheet; there is no other chooser. New INV-21 (Coming saves nothing and sends one beacon) and INV-22 (retired ids migrate). e2e 05 and 06 updated. Packet, scorecard and audit suites unaffected: they call the API with explicit params.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Where the designer pushed back on the PM, and my read</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Point</th><th>Designer</th><th>My read</th></tr></thead>
+    <tbody>
+      <tr><td>R6 Default vs OCA</td><td>Make the curated <code>oca</code> set the no-parish default <i>in the app only</i>: the client sends <code>translation=oca</code>. The API default stays the base, so audits, scorecard and snapshots don't move.</td><td>Agree. This is the cheapest honest answer.</td></tr>
+      <tr><td>Holy Myrrh-bearers</td><td>It isn't a church. Label it “OCA, with Holy Myrrh-bearers Sunday hymns”.</td><td>Agree. The PM table above lists it under Ready with OCA; read it under this name.</td></tr>
+      <tr><td>R4 overrides</td><td>Take a position: Church never, Language yes, Calendar only without a parish.</td><td>Agree.</td></tr>
+      <tr><td>Register bug</td><td>Fix it before shipping “From your parish”, or that label is false.</td><td>Agree. It goes in week 1.</td></tr>
+      <tr><td>Welcome (INV-6)</td><td>Turn it on now. With church choices and Coming in the sheet, it no longer reads as Tyler's app.</td><td>Lean yes, but it's your call. It changes the first impression for every visitor.</td></tr>
+      <tr><td>Wording</td><td>Use “Partly ready”, not “Preview”, which the Antiochian demo link already uses.</td><td>Agree.</td></tr>
+      <tr><td>R7 counting</td><td>Log lines, not database counters.</td><td>Agree, until prod persistence is decided.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="mocks" style="padding-inline:0"><div class="in" style="padding-inline:max(5vw,16px)"><h2>Mock-ups of Option 2</h2><p class="small">Static frames by the designer, in the app's Day colours. Copy is real; nothing here is wired.</p></div>
+<div class="scroll">
+<style>
+.mk{--bg:#F6F4EF;--surface:#FBFAF6;--text:#1C1714;--rubric:#A3261C;--ink-2:#4A3A33;--rule:#D3A49D;--border:#E9D3CD;
+  --cz:'Cinzel',Georgia,serif;--gb:'EB Garamond',Georgia,'Times New Roman',serif;
+  background:var(--bg);color:var(--text);font-family:var(--gb);padding:28px 20px 40px;line-height:1.4}
+.mk *{box-sizing:border-box;margin:0;padding:0}
+.mk .board{max-width:1180px;margin:0 auto}
+.mk .bh{font-family:var(--cz);font-size:12px;letter-spacing:.18em;color:var(--rubric);text-transform:uppercase}
+.mk .bt{font-size:30px;font-weight:400;margin:6px 0 4px}
+.mk .bl{font-style:italic;color:var(--ink-2);font-size:17px;max-width:46em;margin-bottom:26px}
+.mk .row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+.mk .frame{flex:none}
+.mk .cap{font-family:var(--cz);font-size:11px;letter-spacing:.16em;color:var(--rubric);text-transform:uppercase;margin-bottom:4px}
+.mk .capd{font-style:italic;color:var(--ink-2);font-size:15px;margin-bottom:12px;max-width:34em}
+/* backdrop standing in for the app behind the dialog */
+.mk .stage{background:rgba(28,23,20,.38);padding:26px;display:flex;justify-content:center}
+.mk .card{width:560px;background:var(--bg);border:1px solid var(--rule);padding:30px 32px 22px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.mk .x{position:absolute;top:14px;right:16px;color:var(--ink-2);font-size:18px;line-height:1}
+.mk .eb{font-family:var(--cz);font-size:11px;letter-spacing:.18em;color:var(--rubric);text-align:center}
+.mk .ti{font-size:26px;text-align:center;margin:8px 0 4px;font-weight:400}
+.mk .de{font-style:italic;font-size:15px;color:var(--ink-2);text-align:center;margin-bottom:14px}
+.mk .sec{font-family:var(--cz);font-size:10px;letter-spacing:.18em;color:var(--ink-2);text-transform:uppercase;margin:18px 0 0;padding-bottom:6px}
+.mk .opts{border-top:1px solid var(--rule)}
+.mk .op{display:block;padding:12px 2px;border-bottom:1px solid var(--rule)}
+.mk .on{display:flex;align-items:baseline;gap:10px;font-size:18px}
+.mk .od{display:block;font-size:14px;font-style:italic;color:var(--ink-2);line-height:1.45;margin-top:1px}
+.mk .op.act .on{color:var(--rubric);font-weight:500}
+.mk .tick{margin-left:auto;color:var(--rubric);font-size:15px}
+.mk .pr{font-family:var(--cz);font-size:9px;letter-spacing:.16em;color:var(--ink-2);text-transform:uppercase;font-weight:400}
+.mk .coming{padding:12px 2px 14px;border-bottom:1px solid var(--rule);font-size:16px;font-style:italic;color:var(--ink-2);line-height:1.9}
+.mk .coming u{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.mk .coming b{font-weight:500;color:var(--rubric);text-decoration:underline;text-decoration-color:var(--rubric);text-underline-offset:3px}
+.mk .dot{padding:0 7px;font-style:normal}
+.mk .cnote{font-size:14px;font-style:italic;color:var(--ink-2);margin-top:2px;line-height:1.5}
+.mk .capt{margin:10px 0 2px;padding:12px 0 2px;border-top:1px solid var(--rule)}
+.mk .capt p{font-size:16px;line-height:1.5;margin-bottom:10px;font-style:normal;color:var(--text)}
+.mk .btns{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline}
+.mk .fill{font-family:var(--cz);font-size:10px;letter-spacing:.14em;color:var(--surface);background:var(--rubric);border:1.5px solid var(--rubric);padding:10px 22px}
+.mk .lk{font-size:15px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;color:var(--text);font-style:normal}
+.mk .addr{font-size:15px;font-style:italic;color:var(--ink-2)}
+.mk .foot{display:flex;justify-content:flex-end;margin-top:14px}
+/* settings */
+.mk .set{width:560px;background:var(--surface);border:1px solid var(--rule);padding:34px 40px 30px}
+.mk .st{font-family:var(--cz);font-size:9px;letter-spacing:.22em;color:var(--rubric);margin-bottom:30px}
+.mk .sl{font-family:var(--cz);font-size:9px;letter-spacing:.16em;color:var(--ink-2);text-transform:uppercase;margin-bottom:8px}
+.mk .sd{font-style:italic;font-size:15px;color:var(--ink-2);margin-bottom:12px;line-height:1.5}
+.mk .tr{display:grid;grid-template-columns:96px 1fr;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule);align-items:baseline}
+.mk .tr:last-child{border-bottom:1px solid var(--rule)}
+.mk .tk{font-family:var(--cz);font-size:10px;letter-spacing:.14em;color:var(--text);text-transform:uppercase}
+.mk .tv{font-size:17px}
+.mk .src{display:block;font-size:14px;font-style:italic;color:var(--ink-2);margin-top:4px}
+.mk .src .lk{font-size:14px}
+.mk .seg{display:inline-flex;border:1.5px solid var(--border)}
+.mk .sb{font-family:var(--cz);font-size:10px;letter-spacing:.1em;color:var(--ink-2);padding:9px 18px}
+.mk .sb+.sb{border-left:1.5px solid var(--border)}
+.mk .sb.a{background:var(--rubric);color:var(--surface)}
+.mk .muted{opacity:1}
+.mk .grp{margin-top:28px}
+/* phone */
+.mk .phone{width:375px;height:740px;border:1px solid var(--rule);background:var(--surface);position:relative;overflow:hidden}
+.mk .ph-hd{padding:10px 16px 0;border-bottom:1px solid var(--rule)}
+.mk .wm{font-family:var(--cz);font-weight:600;font-size:13px;letter-spacing:.2em}
+.mk .wm i{color:var(--rubric);font-style:normal}
+.mk .hp{font-size:15px;padding:4px 0 8px}
+.mk .hp em{color:var(--ink-2);font-size:14px}
+.mk .wk{padding:14px 16px;font-size:16px;color:var(--text)}
+.mk .wk div{padding:8px 0;border-bottom:1px solid var(--border)}
+.mk .ph-scrim{position:absolute;inset:0;background:rgba(28,23,20,.38)}
+.mk .bs{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow:hidden;background:var(--bg);border-top:1px solid var(--rule);padding:12px 16px 26px}
+.mk .grab{width:36px;height:3px;background:var(--rule);margin:0 auto 12px}
+.mk .bs .ti{font-size:23px}
+.mk .bs .op{padding:13px 2px}
+.mk .bs .on{font-size:17px}
+.mk .notes{margin-top:34px;border-top:1px solid var(--rule);padding-top:16px;font-size:15px;color:var(--ink-2);font-style:italic;max-width:60em;line-height:1.6}
+.mk .notes b{font-style:normal;font-weight:500;color:var(--text)}
+</style>
+
+<div class="mk"><div class="board">
+  <div class="bh">Gladsome Light · Parish &amp; texts · Option 2</div>
+  <h1 class="bt">One sheet chooses; Settings says where each value comes from</h1>
+  <p class="bl">The header switcher, Settings → Change and the first-visit welcome all open the same sheet. The Jurisdictions &amp; translations screen is retired. Ready rows carry no mark; a partial row names its gap; churches still to come are words, not buttons.</p>
+
+  <div class="row">
+    <!-- (a) Desktop sheet -->
+    <div class="frame">
+      <div class="cap">(a) The parish sheet · desktop</div>
+      <div class="capd">From the header switcher. A parish is chosen; everything else is reading without one.</div>
+      <div class="stage"><div class="card" role="dialog" aria-label="Your parish">
+        <span class="x" aria-hidden="true">✕</span>
+        <div class="eb">YOUR PARISH</div>
+        <h2 class="ti">Where do you worship?</h2>
+        <p class="de">Every service follows your parish: its texts, its hierarchs, its patron.</p>
+        <div class="opts">
+          <div class="op act"><span class="on">St. John of Damascus <span class="tick">✓</span></span>
+            <span class="od">Orthodox Church in America · Tyler, TX</span></div>
+        </div>
+
+        <div class="sec">Without a parish</div>
+        <div class="opts">
+          <div class="op"><span class="on">Orthodox Church in America</span>
+            <span class="od">The OCA’s own texts: the priest’s prayers from the St. Tikhon’s Service Book, the hymns from the OCA’s weekly service texts. New Calendar.</span></div>
+          <div class="op"><span class="on">ROCOR <span class="pr">Partly ready</span></span>
+            <span class="od">The Creed, the Lord’s Prayer, the Beatitudes and the antiphons as Jordanville prints them; other texts are the OCA’s for now. Old Calendar.</span></div>
+          <div class="op"><span class="on">OCA, with Holy Myrrh-bearers Sunday hymns</span>
+            <span class="od">The Sunday hymns of the Octoechos in the translation of Holy Myrrh-bearers Monastery, Etna, CA, used with permission; everything else the OCA’s.</span></div>
+        </div>
+
+        <div class="sec">Coming</div>
+        <div class="coming">
+          <u>Antiochian</u><span class="dot">·</span><u>Greek Orthodox</u><span class="dot">·</span><u>Serbian</u><span class="dot">·</span><u>Georgian</u><span class="dot">·</span><u>Romanian</u><span class="dot">·</span><u>Other</u>
+          <div class="cnote">Not here yet. Choose yours to tell us your parish is waiting.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- (b) Coming chosen: the old texts screen, folded into the sheet -->
+    <div class="frame">
+      <div class="cap">(b) The texts screen, folded into the sheet</div>
+      <div class="capd">From Settings → Change, the sheet opens at “Without a parish”. Choosing a church still to come saves nothing; it asks.</div>
+      <div class="stage"><div class="card">
+        <span class="x" aria-hidden="true">✕</span>
+        <div class="eb">YOUR PARISH</div>
+        <h2 class="ti">Where do you worship?</h2>
+        <div class="sec" style="margin-top:6px">Without a parish</div>
+        <div class="opts">
+          <div class="op act"><span class="on">Orthodox Church in America <span class="tick">✓</span></span>
+            <span class="od">The OCA’s own texts: the priest’s prayers from the St. Tikhon’s Service Book, the hymns from the OCA’s weekly service texts. New Calendar.</span></div>
+          <div class="op"><span class="on">ROCOR <span class="pr">Partly ready</span></span>
+            <span class="od">The Creed, the Lord’s Prayer, the Beatitudes and the antiphons as Jordanville prints them; other texts are the OCA’s for now. Old Calendar.</span></div>
+          <div class="op"><span class="on">OCA, with Holy Myrrh-bearers Sunday hymns</span>
+            <span class="od">The Sunday hymns of the Octoechos from Holy Myrrh-bearers Monastery, Etna, CA; everything else the OCA’s.</span></div>
+        </div>
+        <div class="sec">Coming</div>
+        <div class="coming">
+          <b aria-current="true">Antiochian</b><span class="dot">·</span><u>Greek Orthodox</u><span class="dot">·</span><u>Serbian</u><span class="dot">·</span><u>Georgian</u><span class="dot">·</span><u>Romanian</u><span class="dot">·</span><u>Other</u>
+          <div class="capt">
+            <p>Antiochian texts aren’t here yet. Tell us your parish, and we’ll write to you when they are.</p>
+            <div class="btns">
+              <span class="fill">WRITE TO US</span>
+              <span class="addr">parishes@ (owner to name)</span>
+              <span class="lk">Copy address</span>
+            </div>
+            <div class="cnote" style="margin-top:10px">Until then, the Orthodox Church in America’s texts are the nearest; your calendar is in Settings.</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:40px">
+    <!-- (c) Settings TEXTS -->
+    <div class="frame">
+      <div class="cap">(c) Settings · Texts</div>
+      <div class="capd">One group, three axes; each says where its value comes from. Here the visitor has chosen You / Your for home reading; the calendar belongs to the parish.</div>
+      <div class="set">
+        <div class="st">SETTINGS</div>
+        <div class="sl">Texts</div>
+        <div class="sd">Your parish sets these. You can change the language for yourself.</div>
+        <div>
+          <div class="tr"><span class="tk">Church</span>
+            <span class="tv">St. John of Damascus, Tyler, TX
+              <span class="src">your parish · <span class="lk">Change</span></span></span></div>
+          <div class="tr"><span class="tk">Language</span>
+            <span><span class="seg"><span class="sb">Thee / Thy</span><span class="sb a">You / Your</span></span>
+              <span class="src">Your choice · <span class="lk">Use your parish’s (Thee / Thy)</span></span></span></div>
+          <div class="tr"><span class="tk">Calendar</span>
+            <span class="tv">New Calendar
+              <span class="src">from your parish · Nativity on December 25</span></span></div>
+        </div>
+        <div class="grp">
+          <div class="sl">Reading light</div>
+          <span class="seg"><span class="sb">Automatic</span><span class="sb a">Day</span><span class="sb">Lamplight</span></span>
+        </div>
+        <div class="grp" style="border-top:1px solid var(--rule);padding-top:14px">
+          <div class="sl">Without a parish, the same group reads</div>
+          <div class="tr" style="border-top:0"><span class="tk">Calendar</span>
+            <span><span class="seg"><span class="sb a">New</span><span class="sb">Old</span></span>
+              <span class="src">From the Orthodox Church in America</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- (d) Phone bottom sheet -->
+    <div class="frame">
+      <div class="cap">(d) The parish sheet · phone</div>
+      <div class="capd">A bottom sheet over the week, as today. The same sections; it scrolls to Coming.</div>
+      <div class="phone">
+        <div class="ph-hd">
+          <div class="wm"><i>☩</i> GLADSOME LIGHT</div>
+          <div class="hp">St. John of Damascus <em>Tyler, TX</em> ⌄</div>
+        </div>
+        <div class="wk"><div>Sunday, December 13</div><div>Monday, December 14</div><div>Tuesday, December 15</div></div>
+        <div class="ph-scrim"></div>
+        <div class="bs">
+          <div class="grab"></div>
+          <div class="eb">YOUR PARISH</div>
+          <h2 class="ti">Where do you worship?</h2>
+          <p class="de" style="font-size:14px">Every service follows your parish: its texts, its hierarchs, its patron.</p>
+          <div class="opts">
+            <div class="op act"><span class="on">St. John of Damascus <span class="tick">✓</span></span>
+              <span class="od">Orthodox Church in America · Tyler, TX</span></div>
+          </div>
+          <div class="sec">Without a parish</div>
+          <div class="opts">
+            <div class="op"><span class="on">Orthodox Church in America</span>
+              <span class="od">The OCA’s own texts. New Calendar.</span></div>
+            <div class="op"><span class="on">ROCOR <span class="pr">Partly ready</span></span>
+              <span class="od">Creed, Lord’s Prayer, Beatitudes, antiphons from Jordanville; the rest OCA for now. Old Calendar.</span></div>
+            <div class="op"><span class="on">OCA, with Holy Myrrh-bearers Sunday hymns</span>
+              <span class="od">Sunday Octoechos from Etna, CA; the rest OCA.</span></div>
+          </div>
+          <div class="sec">Coming</div>
+          <div class="coming" style="font-size:15px;line-height:2">
+            <u>Antiochian</u><span class="dot">·</span><u>Greek</u><span class="dot">·</span><u>Serbian</u><span class="dot">·</span><u>Georgian</u><span class="dot">·</span><u>Other</u>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <b>Not shown, by design:</b> no pills, no “Default”, no “No parish” row, no “Other jurisdictions &amp; translations” link, no Julian, Hapgood, HTM-Boston, Jordanville, AOCANA, Serbian- or Georgian-as-calendar rows. Their saved ids are migrated on load (Serbian/Georgian/Julian → OCA + Old Calendar). <b>Readiness:</b> Ready is unmarked; “Partly ready” is a Cinzel eyebrow in iron-gall, with the gap stated in the description; Coming names are italic words between middots, and choosing one only asks. <b>Capture:</b> “Write to us” is a mailto with the church in the subject; it also sends one count-only beacon (no cookie, no id).
+  </div>
+</div></div>
+
+</div></section>
+
+<section class="band alt" id="decide"><div class="in"><h2>Four decisions for you</h2><div class="dec"><ol>
+<li><b>Go with Option 2, in two steps?</b> Week 1 can ship alone, and it fixes the dishonest list and the register bug.</li>
+<li><b>No-parish default:</b> should visitors without a parish get the curated OCA set (St. Tikhon's priest's prayers), sent by the app only, with the API default unchanged?</li>
+<li><b>Welcome:</b> should it ask every first visitor now (this changes INV-6), or wait for a second parish?</li>
+<li><b>Coming requests:</b> which inbox should the <code>mailto:</code> go to? And is a count-only log line, with no cookie or identifier, acceptable?</li>
+</ol></div></div></section>
+
+
+<section class="band" id="found"><div class="in">
+  <h2>Found in passing: the app overrides the parish's Thee/You default</h2>
+  <p><code>serviceUrl()</code> always sends <code>&amp;pronoun=</code>, with a default of <code>'tt'</code> from the visitor's own setting (<code>app.js:256, 274</code>). <code>resolvePronoun()</code> lets an explicit <code>?pronoun</code> win over the parish's <code>defaultPronoun</code> rubric (<code>server-lib/assemble/pronouns.js:197</code>). So no parish register default can take effect in the app. Nobody hears this today because Tyler is set to <code>tt</code>, which is also the app's default. It would become a real defect the day a parish chooses You/Your. It is also the clearest case for recommendation R4: each setting has to know whether the parish or the person set it.</p>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--rule)"><div class="in small">Research: static reading of <code>fixed-texts/translations/*/manifest.json</code> and their text files, <code>public/scripts/app.js</code>, <code>public/index.html</code>, and production <code>/api/translations</code>. No rendering diffs were run, because another session was running tests in the checkout. Key counts are leaf keys, so an array of litany petitions counts once.</div></footer>
+
+<script>{
+const A=[
+ ["Default","base texts","same","OCA base, no layers"],
+ ["OCA","jurisdiction","real","St. Tikhon's Sluzhebnik · ~55 keys + catechumens rubric"],
+ ["ROCOR","jurisdiction","part","Jordanville · ~18 keys + Old Calendar"],
+ ["Jordanville","translation","part","Same as ROCOR, listed twice"],
+ ["Holy Myrrh-bearers","cross-jurisdictional","real","Whole Sunday Octoechos"],
+ ["HTM Boston","cross-jurisdictional","same","~4 placeholder keys"],
+ ["Antiochian","jurisdiction","same","0 keys (real demo behind ?preview)"],
+ ["Antiochian (AOCANA)","translation","same","0 keys"],
+ ["Hapgood","cross-jurisdictional","same","0 keys"],
+ ["Serbian","jurisdiction","cal","Old Calendar, OCA text"],
+ ["Georgian","jurisdiction","cal","Old Calendar, OCA text"],
+ ["Julian Calendar","cross-jurisdictional","cal","Same as Settings → Calendar → Old"],
+ ["GOA","pill","cal","Pill with no choices under it"]];
+const W={real:100,part:45,same:100,cal:100};
+document.getElementById('aud').innerHTML=A.map(([n,k,c,d])=>`<div class="arow"><div class="nm">${n}<small>${k}</small></div><div class="bar ${c}" style="width:${W[c]}%">${c==='part'?`<span>${d}</span>`:d}</div></div>`).join('');
+
+const P=[
+ ["P1 · Honesty","Most choices promise another translation and deliver the same words. Someone from an Antiochian or Serbian parish picks their church, reads OCA text, and decides the app is wrong. That is the worst first impression for the market we most want to reach."],
+ ["P2 · Wrong mental model","The screen exposes the architecture: jurisdiction vs. tradition, “overlay”, “curated default stack”, “Layers St. Tikhon's Sluzhebnik over the OCA base”. People think <i>my church</i> or <i>my parish</i>, not <i>translation tradition</i>."],
+ ["P3 · Tangled axes","Calendar is chosen in four places: Settings, and the Julian, Serbian and Georgian cards. Thee/You sits in Settings, cut off from the parish that usually decides it."],
+ ["P4 · Default vs. OCA","“Default (OCA without any overlay)” and “OCA” sit side by side. With nothing chosen, the header says “Orthodox Church in America”, but the texts are the base, not the curated OCA stack. “No parish” promises “Standard OCA texts”, which is again the base."],
+ ["P5 · Dead ends, not demand","GOA, Serbian, Georgian and Antiochian visitors are the growth market. The screen gives them nothing to do and gives us no signal about who asked."],
+ ["P6 · A loop","Settings → Translation → Change → screen → “More options in Settings →” leads back where it started."]];
+document.getElementById('probs').innerHTML=P.map(([t,b])=>`<div class="item"><div class="t">${t}</div><p>${b}</p></div>`).join('');
+
+const R=[
+ ["Now","R2 · List only what's real","Hide choices that render the default text (Antiochian, AOCANA, Hapgood, HTM Boston). Merge Jordanville into ROCOR. Take Julian, Serbian and Georgian off the list, since calendar lives in one place. GOA's pill goes too. Mostly <code>listed:false</code> in manifests, plus removing pills.","Fixes P1 in a day, with no new UI."],
+ ["Now","R5 · Plain-language copy","Describe each choice by what you'll see. OCA: “The OCA's own texts. Priest's prayers from the St. Tikhon's Service Book; hymns from the OCA's weekly service texts.” Drop “overlay”, “stack” and “Jurisdiction default —”.","P2."],
+ ["Now","R6 · One OCA choice","Merge Default and OCA into one “Orthodox Church in America” entry. Owner's call: either make the curated <code>oca</code> stack the no-parish default, or keep the base and name it honestly.","P4. The header already claims OCA."],
+ ["Next","R1 · Parish first","Keep the header switcher and sheet as the main path. Add “My parish isn't listed” to the sheet. It feeds parish self-service, which is already built.","North star = parish adoption."],
+ ["Next","R3 · Readiness, not pills","Three groups. <b>Ready</b>: OCA, Holy Myrrh-bearers. <b>Partial</b>: ROCOR (“Liturgy prayers from Jordanville; other texts OCA”). <b>Coming</b>: Antiochian, Greek, Serbian, Georgian, Romanian, Bulgarian, Carpatho-Russian. Coming entries can't be selected; they collect requests.","P1, P5."],
+ ["Next","R4 · One Texts model, three axes","Church/tradition · Language (Thee/You) · Calendar (New/Old). Each row says where its value comes from (“from your parish”) and can be overridden only where that makes sense.","P3, P6, and the register bug below."],
+ ["Later","R7 · Count choices and requests","Privacy-light counters for picks and “Coming” requests, so the next jurisdiction is chosen by demand. The Antiochian demo already has texts waiting on a permission.","Prioritises the content roadmap."]];
+document.getElementById('recrows').innerHTML=R.map(([p,r,b,w])=>`<tr><td><span class="pri">${p}</span></td><td><b>${r}</b><br>${b}</td><td class="small">${w}</td></tr>`).join('');
+}</script>
+</body>
+</html>

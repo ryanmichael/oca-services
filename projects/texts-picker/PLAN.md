@@ -54,12 +54,13 @@ The split is by **file ownership**: no file is edited by both lanes. The two lan
 }
 ```
 - `readiness`: `"ready" | "partial" | "coming"`. `partial` must carry `gap`. `coming` has `translationId: null`.
+- *(Lane A, built 12-13, additive)* Every entry has a `blurb`, Coming ones too. The last Coming entry is `{ id: "other", name: "Another church", jurisdiction: null }`. A parish's `defaultPronoun` is its effective register, so it is always `"tt"`/`"yy"`, never null.
 - The final blurb wording is Lane A's, written as what a reader will see. Avoid "overlay", "stack" and "layer".
 - Retired from the pickers (`listed:false`, ids still resolve so saved choices and `?translation=` keep working): `antiochian`, `antiochian-aocana`, `hapgood`, `htm-boston`, `jordanville`, `julian`, `serbian`, `georgian`.
   **Keep the `antiochian` id resolving:** the `?preview=demo` shadow link uses it (`projects/antiochian-liturgy`).
 
 ### `GET /api/interest?church=<id>` (NEW)
-- Always **204**, no body, no cookie, nothing stored.
+- Always **204**, no body, no cookie, nothing stored. *(Lane A, 12-13)* Any method gets the same answer, since `navigator.sendBeacon` sends a POST.
 - When `<id>` is a `churches` entry with `readiness:"coming"`, it writes exactly one server log line: `[interest] church=<id>`.
 - Any other value logs nothing. The raw value never reaches a log.
 

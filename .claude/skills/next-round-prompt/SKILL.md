@@ -88,7 +88,9 @@ Four parts, in this order:
    *Orient first* (with the state-gathering commands, and "if they disagree, the
    repo wins") · *Known open items* · *Non-negotiables* · *What I want back*.
 3. **The lane list for the week** (Step 2b) — outside the fenced block, so the
-   user can start the parallel sessions straight from it.
+   user can start the parallel sessions straight from it. The fenced block's
+   *What I want back* ALSO asks the planning session to return its plan as
+   lanes (Step 2c), so a pasted prompt ends in sessions, not just a list.
 4. **"Why this prompt is shaped the way it is"** — the framing choices worth
    defending, so a future editor does not flatten them back out.
 
@@ -115,9 +117,12 @@ Close first: <merged-but-on-disk worktrees from lanes-status, or "none">
 How to assign:
 - **Owned files must not overlap** between lanes. Two items that both touch,
   say, `server-lib/assemble/for-date.js` go in ONE lane, or run one after the other.
-- **Services lane always:** the coming weekend's packet work, anything needing
-  the gitignored Raphaela corpus (the parish-layer rebuild), and direct parish-admin
-  writes. Work that must be live before the weekend's services also goes here, or
+- **Services lane always:** the coming weekend's packet work and direct
+  parish-admin writes (a code lane that needs a pick changed reports the exact
+  row; the services lane applies it at merge). A code lane CAN rebuild the
+  Raphaela parish layer: symlink the gitignored corpus read-only from the main
+  checkout (`ln -s <main>/reference/raphaela/corpus reference/raphaela/corpus`)
+  and unlink it before removing the worktree (done 12-13, `d6ee932`). Work that must be live before the weekend's services also goes here, or
   in a code lane merged by Thursday.
 - **Code lanes:** work that needs a DB change ships it as a `storage/migrations/*.sql`
   file (`storage/migrations/README.md`), never as `oca.db`.
@@ -129,9 +134,25 @@ How to assign:
 - Items **blocked on a source or a parish ruling** are not lanes. They stay as
   questions for the user (Step 1).
 
+### Step 2c — *What I want back* asks for lanes
+
 Ask for a **triaged plan, not edits**: each item bucketed (data-drift /
 structural / source-incomplete / needs-my-decision), with blast radius, what it
-is blocked on, and the fix path. Order by service-correctness risk, not ease.
+is blocked on, and the fix path. Order by service-correctness risk and deadline,
+not ease.
+
+Then ask for **that plan as lanes**, restating the Step 2b assignment rules
+inside the fenced block (the cold session can't see this skill): one services
+lane + at most three code lanes, a table with the same columns, a paste-ready
+brief per lane (task, files, done-when, how it is verified and falsified, "DB
+changes as storage/migrations/*.sql only"), starting from the lane list below
+the block and `scripts/lanes-status.sh`. End with: ask which lanes to start,
+then start each picked one as its own session (a worktree for code lanes).
+
+Why: the prompt used to stop at the plan, so a pasted prompt returned one list
+and the only lanes were the precomputed ones below the block, stale by
+mid-week. The precomputed list is the starting point; the planning session
+re-derives it from live state.
 
 ## Step 3 — What must survive every regeneration
 

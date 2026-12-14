@@ -15,8 +15,9 @@ horizon" below.
 
 **Keep it current.** The state snapshot, open items and lane list below were
 true at `c6b3062` (2026-12-13) and amended by hand the same evening through
-`7c478b6`: code-1 (2027 Triodion), D24 and Liturgy provenance are LIVE; L39 is
-a source gap; Theophany Eve is not a build; issues #3, #6 and #7 are closed.
+`d6ee932`: code-1 (2027 Triodion), D24, Liturgy provenance and Tyler's 10-11
+Holy Fathers Raphaela stichera are LIVE; L39 is a source gap; Theophany Eve is
+not a build; issues #3, #6 and #7 are closed.
 The year sweep was NOT re-run after those changes, so the next regeneration
 should run it. When items are closed or the SHA moves, update this file in the
 same commit. A stale planning prompt is worse than none, because it reads
@@ -45,7 +46,7 @@ parts to take.
 3. Reconcile what you find against the list below. If they disagree, the repo
    wins. Say so explicitly rather than planning against a stale list.
 
-As of 2026-12-13 (late): production = 7c478b6 (issue #7 fix), CI green, tree
+As of 2026-12-13 (late): production = d6ee932 (Tyler 10-11 Fathers), CI green, tree
 clean apart from untracked choir-PDF folders. Year sweep (run at c6b3062,
 before D24 closed 5 of its 6): 1 high, 14 medium, 149 low.
 drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
@@ -171,11 +172,13 @@ drift:check's 4 warnings (pre-existing):
   docs/choir-packets/ start at 2026-09-24, so the Exaltation weekend
   (9-12/13/14) has never been compared against our output. Check
   docs/choir-packets/index.json bindings before assuming the others are done.
-- Tyler's 10-11 Holy Fathers stichera are NOT in the Raphaela layer. The
-  10-10 packet (docs/choir-packets/2026-10-07) sings Mother Raphaela's
-  wording; we render base OCA. The layer build doesn't pair the corpus's
-  "October 11-17" file. Needed before the next Holy Fathers Vespers (and
-  Vespers isn't movable yet: project_holy_fathers_miskey_2026_10_08).
+- Tyler's 10-11 Holy Fathers stichera: FIXED and LIVE (d6ee932). A curated
+  day in reference/raphaela/parish-pairs.json may now name range-filed corpus
+  files ("October 11-17"); Tyler sings the packet's 6 LIC + Glory + Aposticha
+  Glory in its order, and the 10-08 slot-2 pick is deleted. STILL OPEN: the
+  Fathers are keyed to fixed 10-11, so 2027-10-10 gets them a week early and
+  2027-10-16 not at all (Vespers isn't movable:
+  project_holy_fathers_miskey_2026_10_08). Due before 2027-10-16.
 - Base rows authored from a Tyler packet can be parish wording under an OCA
   label: 10-25 Marcian & Martyrius was (fixed 7c478b6, issue #7). The
   provenance ratchet counts such rows as OCA; only the nightly rescrape check
@@ -240,20 +243,41 @@ These need a decision from me (keep, reframe or drop), not a lane:
 
 ## What I want back
 
-A triaged plan: each item bucketed (data-drift / structural / source-incomplete /
-needs-my-decision), with blast radius, what it is blocked on, and the fix path.
-Order by service-correctness risk and by DEADLINE (Theophany 01-05, the rest
-of the Triodion 02-14), not by ease. Call out anything that needs a source or a ruling from me;
-those I have to unblock. Then ask before starting.
+1. A triaged plan: each item bucketed (data-drift / structural /
+   source-incomplete / needs-my-decision), with blast radius, what it is
+   blocked on, and the fix path. Order by service-correctness risk and by
+   DEADLINE (the 2027 Triodion 02-14), not by ease. Call out anything that
+   needs a source or a ruling from me; those are questions, not lanes.
+2. That plan as LANES I can run in parallel (root CLAUDE.md, "Parallel Work"):
+   one services lane plus at most three code lanes, as a table
+   (Lane | Where | Goal / done when | Owns (files) | DB | Model) and, for each
+   lane, a paste-ready brief: the task, the files, what done looks like, how
+   it is verified and falsified, and "DB changes as storage/migrations/*.sql
+   only". Rules:
+   - No two lanes own the same file; items that share one go in one lane, or
+     one after the other.
+   - Only the services lane writes oca.db directly (migrations, parish-admin
+     picks, corrections_log). A code lane that needs a parish-admin change
+     reports the exact row for the services lane to apply at merge.
+   - The coming weekend's packet work is always the services lane's.
+   - Read-only research is a cheaper session in the main checkout, listed
+     under the table, not a lane.
+   - Items blocked on a source or a ruling are not lanes.
+   - Fewer lanes is fine; don't pad to three.
+   Start from the lane list below this prompt and scripts/lanes-status.sh:
+   carry forward lanes still valid, and close merged-but-open ones first.
+3. Then ask which lanes to start, and start each one I pick as its own session
+   (a worktree for code lanes) with its brief.
 ```
 
 ---
 
-## Lanes this week (true at `c6b3062`, 2026-12-13; status at `7c478b6`)
+## Lanes this week (true at `c6b3062`, 2026-12-13; status at `d6ee932`)
 
 Status 12-13 late: every lane is closed. code-1 DONE (merged, promoted). code-2
 STOPPED on a source gap, correctly (see L39 above). `wonderful-chaum-91b02a`,
-`antiochian-demo` and `zen-khayyam-197e99` closed. Branches are kept.
+`antiochian-demo`, `zen-khayyam-197e99` and `raphaela-fathers-1011` closed.
+Branches are kept.
 
 Optional: delete merged lane branches (`claude/feast-glory-labels-662d88`,
 `claude/label-display-649007` and the 12-13 lane branches).
@@ -297,11 +321,11 @@ Done 12-13 late (merged, promoted at 65f36f1, worktrees removed, sessions
 archived, branches kept): D24 (`claude/d24-lic-glory-tone-7e3f8e`), Liturgy
 provenance (`claude/liturgy-provenance-tags-7fef1a`), and the read-only
 Theophany Eve source hunt (no build: see above). Then, in the services lane:
-issue #7's OCA-text migration (7c478b6, promoted).
+issue #7's OCA-text migration (7c478b6, promoted), and the Raphaela lane for
+Tyler's 10-11 Holy Fathers (d6ee932, promoted).
 
-Next code lane, when one is free: the Raphaela layer for Tyler's 10-11 Holy
-Fathers stichera (see "Not audit-visible"), or the 1290 `defaulted` Liturgy
-provenance blocks.
+Next code lanes, when free: the Holy Fathers' Vespers made movable (2027-10-16),
+or the 1290 `defaulted` Liturgy provenance blocks.
 
 Questions for Ryan (not lanes):
 - L39: can you get Ode 3 of the Seventh Council Fathers' canon (Tone 8),
@@ -343,6 +367,12 @@ it is the same renderer.
 09-19, and now that the Nativity Eve Vesperal Liturgy exists, the prompt says
 to re-check rather than re-apply the old reasoning. The 7-22 Phocas question is
 parked for a ruling, so it is written as a question, not a task.
+
+**The prompt asks for lanes, not just a plan.** Until 12-13 it asked for a
+triaged plan and stopped, so a pasted prompt returned one list, and the only
+lanes were the ones written below the block when the file was regenerated,
+stale by mid-week. Asking for the plan as lanes, under the same no-overlap
+rules, makes the planning session end with parallel sessions ready to start.
 
 **Blocked items are questions, not lanes.** Theophany Eve has no texts in the
 repo; the lane list gives it a read-only source hunt and puts the build behind

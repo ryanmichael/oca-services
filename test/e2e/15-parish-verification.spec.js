@@ -4,17 +4,16 @@ const { test, expect } = require('@playwright/test');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
 
 // Parish-admin Verification page (2026-12-13): a parish's director or admin
 // sees how much of what the choir sings a director's sheet has confirmed.
 // Read-only, behind the same token/cookie as the rest of parish-admin.
 //
 // A parish-admin page needs a token, so this run issues one (10-minute expiry)
-// and deletes its row afterwards. The table ends as it began, but SQLite
-// rewrites pages, so `git status` shows storage/oca.db modified afterwards
-// with no row changed (pre-push's table diff sees nothing). In a code lane,
-// `git checkout storage/oca.db` with no server running. The figures are checked against the
+// and deletes its row afterwards. Both happen in the suite's COPY of the DB
+// (OCA_DB_PATH, set by playwright.config.js), never in the git-tracked
+// storage/oca.db: until 2026-12-13 this spec left that file modified, and the
+// dirty tree made scripts/promote.sh refuse. The figures are checked against the
 // committed snapshot the page reads; that the snapshot equals a fresh CLI run
 // is test/contracts/parish-verification-page.test.js's job.
 //
@@ -22,6 +21,7 @@ const { DatabaseSync } = require('node:sqlite');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { issueToken } = require(path.join(ROOT, 'server-lib', 'parishes', 'auth.js'));
+const { openDbWrite } = require(path.join(ROOT, 'server-lib', 'cache', 'sqlite.js'));
 const SLUG = 'st-john-damascus-tyler';
 const PAGE = `/parish-admin/${SLUG}/verification`;
 const snapshot = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'audit', 'verification', `${SLUG}.snapshot.json`), 'utf8')).model;
@@ -32,7 +32,7 @@ test.beforeAll(() => {
 });
 test.afterAll(() => {
   if (!raw) return;
-  const db = new DatabaseSync(path.join(ROOT, 'storage', 'oca.db'));
+  const db = openDbWrite();                                    // the suite's copy (OCA_DB_PATH)
   try {
     db.prepare('DELETE FROM parish_admin_tokens WHERE token_hash = ?').run(crypto.createHash('sha256').update(raw, 'utf8').digest('hex'));
   } finally { db.close(); }

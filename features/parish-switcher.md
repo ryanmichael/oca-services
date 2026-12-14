@@ -40,7 +40,8 @@ Change. Settings only names the texts in use.
 | `localStorage.pronoun`, `localStorage.style` | The visitor's own language (`tt`/`yy`) and calendar (`new`/`old`). **Unset until chosen**, and an unset value is never sent: no `pronoun=`/`style=` on any request, so the server applies the parish's `defaultPronoun` and calendar (INV-20). |
 | Retired saved ids | `migrateRetiredTexts()` runs before anything reads `localStorage.translation` (INV-22). A `?translation=` pin is never migrated: the ids still resolve on the server. |
 | `localStorage.welcomeUnderAutomation` | Test opt-in: the welcome is skipped under `navigator.webdriver` otherwise. |
-| `/api/translations` | Parish entries now carry `city` (from `parish_settings.city`). |
+| `/api/translations` | Parish entries now carry `city` (from `parish_settings.city`). `churches` (ordered; `readiness` ready/partial/coming, `translationId`, `blurb`, `gap`) feeds the sheet's second and third sections; contract in `projects/texts-picker/PLAN.md`, server spec `features/church-list.md`. |
+| `/api/interest?church=<id>` | Sent by `sendBeacon` (a POST) when a Coming church is chosen. 204, nothing stored. |
 | `/?parish=<id>` share tags | og:title "<parish name> · Gladsome Light", og:url `/p/<short>`; an unlisted id previews as the site. |
 | `/?date=…&svc=…&parish=<id>` share tags | og:title "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus" (city dropped), og:url keeps `&parish=`; a date without a service: "Services for <date> · <parish>". An unlisted id adds nothing. |
 | Retired host | `oca-services-production.up.railway.app` 301s (308 for non-GET) to `https://gladsomelight.org` + path; `/healthz` still answers there; staging's host is untouched. |
@@ -65,9 +66,21 @@ Change. Settings only names the texts in use.
 | Inside an iframe (parish-admin preview) | the pinned parish | no |
 | Browser automation without the opt-in | as above | no |
 
-Sheet options: every listed parish (name; jurisdiction · city), then **No
-parish**. "No parish" leaves a non-parish jurisdiction/translation in place and
-drops a parish back to the default texts. The welcome marks no option active.
+Sheet sections, top to bottom (INV-21; design: `front-end/mockups/translation-picker/proposal.html`, Option 2):
+1. **Parishes**: every listed parish (name; jurisdiction · city).
+2. **Without a parish**: the `churches` whose texts we have (`ready`, or
+   `partial` with a "Partly ready" eyebrow and its `gap` as a second line), in
+   the server's order, each with its blurb. Choosing one leaves a parish.
+3. **Coming**: the `coming` churches as italic words between middots. Choosing
+   one saves nothing and asks for no texts: it opens a capture line in the
+   sheet and sends one count-only `navigator.sendBeacon('/api/interest?church=<id>')`
+   (once per church per page load). When `REQUEST_INBOX` is set, the line adds
+   a "Write to us" `mailto:` (church in the subject) and the address as text
+   with Copy.
+There is no "No parish" row and no "Other jurisdictions & translations" link.
+With no `churches` in the response (an older server) the sheet shows Parishes
+only. Church names and blurbs come from the server; the client hard-codes none.
+The welcome marks no option active.
 
 ## Code surface
 
@@ -81,6 +94,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - `server-lib/_shared/share-meta.js` `homeShareInfo(query, parishes)`; `server-lib/routes/home.js` `listedParishes`; `server-lib/routes/index.js` `redirectRetiredHost`; `server-lib/routes/parish-admin.js` `parish_link`; `public/parish-admin.html` + `public/scripts/parish-admin.js` `renderParishLink`/`copyParishLink`.
 - `public/scripts/app.js` `WELCOME_MIN_PARISHES`, `syncTranslationSummary` (replaced `populateTranslationSelect`/`setJurisdiction`), footer `#pf-parish` in `syncHeaderParish`.
 - `public/scripts/app.js` `PARISH_LINK_BARE`, `urlParish`, `parishSuffix`, `syncUrlParish` (called from `syncHeaderParish` and popstate), `setUrlState`, `showPanikhidaPanel`; Share: `shareService`, `copyText`, `showShareStatus`; `public/index.html` `#btn-share` + `#share-status`; `.btn-share`/`.share-status` in `main.css`; `server-lib/_shared/share-meta.js` `parishShortName`; `server-lib/routes/home.js` passes `city`.
+- `public/scripts/app.js` `sheetChurches`, `renderParishOptions` (three sections), `renderComingNames`, `pickComing`, `sendInterest`, `fillCapture`, `REQUEST_INBOX`; `pronounParam`, `effectivePronoun`, `RETIRED_TEXTS`/`migrateRetiredTexts`; `public/index.html` `#ps-without`, `#ps-coming`, `#ps-capture`; `.ps-sec`, `.ps-pr`, `.ps-coming*`, `.ps-capture`, `.ps-write` in `main.css`.
 - `public/scripts/app.js` `parishPrintLine` + `printBooklet`; `public/booklet.html` (reads `parish`, escapes `title`/`sub`/`parish`); `public/scripts/booklet.js` `paginate(…, TITLE_PARISH)`; `.bk-parish` and `.print-header-parish` in `main.css`.
 
 ## Invariants
@@ -102,6 +116,7 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **INV-16** A visitor who chose another parish opens a shared service link in the shared parish, again after a reload; their saved choice is unchanged, and the plain site opens in their own parish.
 - **INV-17** A shared service link previews as "<service> · <date> · <parish short name>", og:url keeping `&parish=`; an unlisted id adds nothing and never reaches a tag.
 - **INV-18** The reader's Share sits in the head, level with and left of its neighbour (Print above phone width, the × on a phone), a 44px target; it hands the share sheet the address with its parish and a "<service> · <date> · <parish>" title, and without a share sheet copies the same link and says "Link copied".
+- **INV-21** The sheet reads Parishes, Without a parish, Coming, in that order inside the card. Choosing a Coming church saves nothing (`localStorage.translation` unchanged), sends no text request, leaves the header as it was, and sends exactly one `/api/interest?church=<id>` beacon; a second tap on it sends none. Without a `churches` field the sheet shows parishes only, with no error.
 - **INV-20** With nothing chosen, service, Panikhida, Baptism, choir-prep and print (booklet `src`) requests carry **no** `pronoun=` and no `style=`; a parish adds only `translation=<id>`, so its own `defaultPronoun` applies. After the visitor chooses a language or calendar every one of them carries it; Automatic (calendar) removes `style=` again. Asserted on request URLs (`test/contracts/texts-provenance.test.js`).
 - **INV-22** A saved `serbian`/`georgian`/`julian` becomes no translation + `style=old` (an explicit New/Old already saved is kept: it was what they saw). `antiochian`/`antiochian-aocana`/`hapgood`/`htm-boston` become `oca`; `jordanville` becomes `rocor`. A parish or live id is untouched, and a `?translation=<retired id>` link is sent as given and never saved.
 - **INV-9** Print with a parish active sends the parish to `/booklet`, whose page 1 (and only page 1) opens with the parish line above the title; with no parish there is no line; the booklet's query values print as text, never as HTML.

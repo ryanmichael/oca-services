@@ -1990,6 +1990,10 @@ function renderServiceTextView() {
 // 2026-11-29). The header switcher works with any number.
 const WELCOME_MIN_PARISHES = 2;
 
+// Where a Coming request can be written (decision D3). Empty: the capture line
+// thanks the visitor and sends the count-only beacon, with no mailto row.
+const REQUEST_INBOX = '';
+
 const JURISDICTION_NAMES = {
   oca:        'Orthodox Church in America',
   rocor:      'ROCOR',
@@ -2019,6 +2023,9 @@ function versionLabel(id) {
   const t = (translationsCache?.translations || []).find(x => x.id === id);
   if (!t) return translationsCache ? { name: id, place: '', isParish: false } : null;
   if (t.kind === 'parish') return { name: parishDisplayName(t), place: t.city || '', isParish: true };
+  // A church chosen in the sheet is named as the sheet names it.
+  const church = sheetChurches().find(c => c.translationId === id);
+  if (church) return { name: church.name, place: '', isParish: false };
   if (t.kind === 'jurisdiction') {
     return { name: JURISDICTION_NAMES[t.jurisdiction] || t.name.replace(/\s*\(default\)$/, ''), place: '', isParish: false };
   }
@@ -2061,9 +2068,8 @@ function initParishSwitcher() {
   document.getElementById('ps-close').addEventListener('click', () => closeParishSheet());
   document.getElementById('ps-scrim').addEventListener('click', () => closeParishSheet());
   document.getElementById('ps-skip').addEventListener('click', () => closeParishSheet());
-  document.getElementById('ps-more').addEventListener('click', () => {
-    closeParishSheet(/*restoreFocus=*/false);
-    openServiceTextView();
+  document.getElementById('ps-copy').addEventListener('click', e => {
+    copyText(REQUEST_INBOX).then(ok => { e.target.textContent = ok ? 'Copied' : 'Copy address'; });
   });
   syncHeaderParish();
   loadTranslations().then(syncHeaderParish);
@@ -2075,6 +2081,7 @@ function openParishSheet(mode = 'switch') {
   sheet.dataset.mode = mode;
   document.getElementById('ps-eyebrow').textContent = mode === 'welcome' ? 'WELCOME' : 'YOUR PARISH';
   document.getElementById('ps-skip').hidden = mode !== 'welcome';
+  comingPicked = '';
   renderParishOptions();
   sheet.hidden = false;
   loadTranslations().then(() => { if (!sheet.hidden) renderParishOptions(); });
@@ -2091,22 +2098,42 @@ function closeParishSheet(restoreFocus = true) {
   if (restoreFocus) document.getElementById('header-parish').focus();
 }
 
+/** The church list from /api/translations (Lane A's `churches`), or [] when
+ *  the server doesn't send one: the sheet then shows parishes only. */
+function sheetChurches() {
+  const list = translationsCache?.churches;
+  return Array.isArray(list) ? list.filter(c => c && c.id && c.name) : [];
+}
+
 function renderParishOptions() {
   const list = document.getElementById('ps-options');
+  const without = document.getElementById('ps-without-options');
   list.innerHTML = '';
-  const mk = (name, desc, active, onPick) => {
+  without.innerHTML = '';
+  const mk = (into, name, desc, active, onPick, extra = {}) => {
     const b = document.createElement('button');
     b.className = 'ps-option' + (active ? ' active' : '');
     if (active) b.setAttribute('aria-current', 'true');
+    for (const [k, v] of Object.entries(extra.data || {})) b.dataset[k] = v;
     const n = document.createElement('span');
     n.className = 'ps-option-name';
     n.textContent = name;
-    const d = document.createElement('span');
-    d.className = 'ps-option-desc';
-    d.textContent = desc;
-    b.append(n, d);
+    if (extra.eyebrow) {
+      const e = document.createElement('span');
+      e.className = 'ps-pr';
+      e.textContent = extra.eyebrow;
+      n.append(' ', e);
+    }
+    b.appendChild(n);
+    for (const line of [desc, extra.gap]) {
+      if (!line) continue;
+      const d = document.createElement('span');
+      d.className = 'ps-option-desc';
+      d.textContent = line;
+      b.appendChild(d);
+    }
     b.addEventListener('click', onPick);
-    list.appendChild(b);
+    into.appendChild(b);
   };
 
   if (!translationsCache) {
@@ -2114,29 +2141,102 @@ function renderParishOptions() {
     loading.className = 'ps-option-desc';
     loading.textContent = 'Loading…';
     list.appendChild(loading);
+    document.getElementById('ps-without').hidden = true;
+    document.getElementById('ps-coming').hidden = true;
     return;
   }
 
-  const parishes = listedParishes();
-  for (const t of parishes) {
-    const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
-    mk(parishDisplayName(t), where, t.id === activeTranslation, () => {
-      setTranslation(t.id);
-      closeParishSheet();
-    });
-  }
-
-  // "No parish" keeps a jurisdiction or translation the visitor already chose
-  // elsewhere; leaving a parish drops back to the default texts.
-  const current = (translationsCache.translations || []).find(x => x.id === activeTranslation);
-  const onParish = current?.kind === 'parish';
-  const keepLabel = !activeTranslation || onParish ? 'Standard OCA texts' : `${versionLabel(activeTranslation).name} texts`;
   // The welcome marks nothing: the visitor hasn't answered yet.
   const welcoming = document.getElementById('parish-sheet').dataset.mode === 'welcome';
-  mk('No parish', keepLabel, !onParish && !welcoming, () => {
-    if (onParish) setTranslation('');
-    closeParishSheet();
+  const current = welcoming ? null : activeTranslation;
+
+  for (const t of listedParishes()) {
+    const where = [JURISDICTION_NAMES[t.jurisdiction], t.city].filter(Boolean).join(' · ');
+    mk(list, parishDisplayName(t), where, t.id === current, () => {
+      setTranslation(t.id);
+      closeParishSheet();
+    }, { data: { parish: t.id } });
+  }
+
+  // Without a parish: the churches whose texts we have. Choosing one is the
+  // visitor's texts (it leaves a parish); a partial one names its gap.
+  const churches = sheetChurches();
+  const readable = churches.filter(c => (c.readiness === 'ready' || c.readiness === 'partial') && c.translationId);
+  for (const c of readable) {
+    mk(without, c.name, c.blurb || '', c.translationId === current, () => {
+      setTranslation(c.translationId);
+      closeParishSheet();
+    }, { data: { church: c.id }, eyebrow: c.readiness === 'partial' ? 'Partly ready' : '', gap: c.readiness === 'partial' ? c.gap : '' });
+  }
+  document.getElementById('ps-without').hidden = !readable.length;
+  renderComingNames(churches.filter(c => c.readiness === 'coming'));
+}
+
+// Coming: churches we can't serve yet. Choosing one saves nothing and asks
+// nothing of the server's texts; it records one count-only request (INV-21).
+let comingPicked = '';            // the church id whose capture line is open
+const interestSent = new Set();   // one beacon per church per page load
+
+function renderComingNames(coming) {
+  const names = document.getElementById('ps-coming-names');
+  names.innerHTML = '';
+  coming.forEach((c, i) => {
+    if (i) {
+      const dot = document.createElement('span');
+      dot.className = 'ps-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.textContent = '·';
+      names.appendChild(dot);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ps-coming-name';
+    b.dataset.church = c.id;
+    b.textContent = c.name;
+    b.setAttribute('aria-pressed', String(c.id === comingPicked));
+    b.addEventListener('click', () => pickComing(c));
+    names.appendChild(b);
   });
+  document.getElementById('ps-coming').hidden = !coming.length;
+  const picked = coming.find(c => c.id === comingPicked);
+  document.getElementById('ps-coming-note').hidden = !!picked;
+  document.getElementById('ps-capture').hidden = !picked;
+  if (picked) fillCapture(picked);
+}
+
+function pickComing(c) {
+  comingPicked = c.id;
+  if (!interestSent.has(c.id)) {
+    interestSent.add(c.id);
+    sendInterest(c.id);
+  }
+  renderComingNames(sheetChurches().filter(x => x.readiness === 'coming'));
+  document.getElementById('ps-capture').scrollIntoView({ block: 'nearest' });
+}
+
+/** Count-only: the server logs one line for a Coming id and stores nothing.
+ *  sendBeacon survives the sheet closing; it POSTs, which the route accepts. */
+function sendInterest(id) {
+  const url = `/api/interest?church=${encodeURIComponent(id)}`;
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon(url)) return;
+  } catch (e) { /* fall through */ }
+  fetch(url, { method: 'GET', keepalive: true, credentials: 'omit' }).catch(() => {});
+}
+
+function fillCapture(c) {
+  const thanks = REQUEST_INBOX
+    ? "Tell us your parish, and we'll write to you when they are."
+    : "Thank you: we've noted that your parish is waiting.";
+  document.getElementById('ps-capture-text').textContent = `${c.blurb || ''} ${thanks}`.trim();
+  const row = document.getElementById('ps-write-row');
+  row.hidden = !REQUEST_INBOX;
+  if (REQUEST_INBOX) {
+    const subject = `${c.name}: texts for Gladsome Light`;
+    document.getElementById('ps-write').href = `mailto:${REQUEST_INBOX}?subject=${encodeURIComponent(subject)}`;
+    document.getElementById('ps-addr').textContent = REQUEST_INBOX;
+    document.getElementById('ps-copy').textContent = 'Copy address';
+  }
 }
 
 /** Asks once, on a first visit that arrives with nothing chosen. Never in the

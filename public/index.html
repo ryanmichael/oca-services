@@ -214,9 +214,31 @@
     <div class="ps-eyebrow" id="ps-eyebrow">YOUR PARISH</div>
     <h2 class="ps-title" id="ps-title">Where do you worship?</h2>
     <p class="ps-desc">Every service follows your parish: its texts, its hierarchs, its patron.</p>
-    <div class="ps-options" id="ps-options"></div>
+    <!-- Three sections, from /api/translations: the listed parishes; the
+         churches whose texts we have, for reading without a parish; and the
+         churches still to come, which only ask (INV-21). -->
+    <div class="ps-options" id="ps-options" data-section="parishes"></div>
+    <section class="ps-section" id="ps-without" data-section="without" aria-labelledby="ps-without-head" hidden>
+      <h3 class="ps-sec" id="ps-without-head">Without a parish</h3>
+      <div class="ps-options" id="ps-without-options"></div>
+    </section>
+    <section class="ps-section" id="ps-coming" data-section="coming" aria-labelledby="ps-coming-head" hidden>
+      <h3 class="ps-sec" id="ps-coming-head">Coming</h3>
+      <div class="ps-coming">
+        <div class="ps-coming-names" id="ps-coming-names"></div>
+        <p class="ps-note" id="ps-coming-note">Not here yet. Choose yours to tell us your parish is waiting.</p>
+        <div class="ps-capture" id="ps-capture" hidden>
+          <p class="ps-capture-text" id="ps-capture-text" aria-live="polite"></p>
+          <div class="ps-write-row" id="ps-write-row" hidden>
+            <a class="ps-write" id="ps-write" href="#">Write to us</a>
+            <span class="ps-addr" id="ps-addr"></span>
+            <button type="button" class="ps-link" id="ps-copy">Copy address</button>
+          </div>
+          <p class="ps-note">Until then, choose the nearest texts above; the calendar is in Settings.</p>
+        </div>
+      </div>
+    </section>
     <div class="ps-foot">
-      <button class="ps-link" id="ps-more">Other jurisdictions &amp; translations</button>
       <button class="ps-link" id="ps-skip" hidden>Skip</button>
     </div>
   </div>

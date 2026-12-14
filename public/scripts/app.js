@@ -12,7 +12,14 @@ let days = [];
 let activeRow = null;
 let activeDate = null;
 let activeSvcType = null;
-let activePronoun = localStorage.getItem('pronoun') || 'tt';  // 'tt' or 'yy'
+// The language register the visitor chose: 'tt' (Thee / Thy), 'yy' (You /
+// Your), or '' = not chosen. Unset sends no `pronoun=`, so the server follows
+// the parish's own `defaultPronoun` (else Thee / Thy). Sending a default here
+// used to override every parish's register (features/parish-switcher.md INV-20).
+let activePronoun = (() => {
+  try { const p = localStorage.getItem('pronoun'); return p === 'tt' || p === 'yy' ? p : ''; }
+  catch (e) { return ''; }
+})();
 // Reading light: 'day' (the default), 'lamp', or 'auto' (follow the device's
 // dark mode). The inline script in index.html applies it before first paint;
 // with nothing saved it pins Day, so a dark-mode device still opens in Day.
@@ -23,6 +30,35 @@ let activeTheme = (() => { try { return localStorage.getItem('theme') || 'day'; 
 const CHOIR_MODE_OFFERED = false;
 let activeMode    = (CHOIR_MODE_OFFERED && localStorage.getItem('mode')) || 'laity';
 let activeEducation = localStorage.getItem('education') || 'off'; // 'on' or 'off'
+// Saved choices from the retired Jurisdictions & translations screen
+// (features/parish-switcher.md INV-22). The ids still resolve on the server,
+// so a `?translation=` link keeps working; only the SAVED choice moves to what
+// it really rendered. Calendar-only entries become no texts + Old Calendar.
+const RETIRED_TEXTS = {
+  serbian:             { translation: '',      style: 'old' },
+  georgian:            { translation: '',      style: 'old' },
+  julian:              { translation: '',      style: 'old' },
+  antiochian:          { translation: 'oca' },
+  'antiochian-aocana': { translation: 'oca' },
+  hapgood:             { translation: 'oca' },
+  'htm-boston':        { translation: 'oca' },
+  jordanville:         { translation: 'rocor' },
+};
+
+/** Moves a saved retired id to its successor, once, before anything reads it.
+ *  A calendar-only choice keeps an explicit New/Old the visitor already set,
+ *  since that override was what they saw. */
+function migrateRetiredTexts() {
+  try {
+    const saved = localStorage.getItem('translation');
+    const to = saved && Object.prototype.hasOwnProperty.call(RETIRED_TEXTS, saved) ? RETIRED_TEXTS[saved] : null;
+    if (!to) return;
+    if (to.translation) localStorage.setItem('translation', to.translation);
+    else localStorage.removeItem('translation');
+    if (to.style && !localStorage.getItem('style')) localStorage.setItem('style', to.style);
+  } catch (e) { /* no storage: nothing saved to move */ }
+}
+
 // Translation source order: URL `?translation=` param wins (used by the
 // parish-admin preview iframe so it can pin a specific parish without
 // touching this tab's localStorage), then localStorage, then default.
@@ -52,6 +88,7 @@ const LINKED_PARISH = (() => {
   } catch (e) { /* private mode: still applies for this visit, below */ }
   return linked;
 })();
+migrateRetiredTexts();
 let activeTranslation = INITIAL_PARAMS.get('translation') || LINKED_PARISH
   || localStorage.getItem('translation') || '';
 let activeJurisdiction = localStorage.getItem('jurisdiction') || 'all';  // filter for the translation picker
@@ -124,6 +161,21 @@ function translationParam() {
 function previewParam() {
   const p = INITIAL_PARAMS.get('preview');
   return p ? `&preview=${encodeURIComponent(p)}` : '';
+}
+
+/** Builds the &pronoun= suffix only once the visitor has chosen a register.
+ *  Unset, the server reads the parish's `defaultPronoun` (INV-20). */
+function pronounParam() {
+  return activePronoun ? `&pronoun=${activePronoun}` : '';
+}
+
+/** The register the texts are in: the visitor's choice, else the parish's
+ *  (or jurisdiction's) default from /api/translations, else Thee / Thy. Used
+ *  to mark the Settings toggle; never sent. */
+function effectivePronoun() {
+  if (activePronoun) return activePronoun;
+  const t = (translationsCache?.translations || []).find(x => x.id === activeTranslation);
+  return t && (t.defaultPronoun === 'tt' || t.defaultPronoun === 'yy') ? t.defaultPronoun : 'tt';
 }
 
 /** Builds the &style= suffix when the user has explicitly overridden style.
@@ -253,7 +305,7 @@ function updateMetaRow(translationId, svcType, date) {
 
 /** The API path for one service. Shared by fetchService() and the booklet
  *  link, so the service-type → endpoint map has exactly one home. */
-function serviceUrl(date, svcType, pronoun = 'tt') {
+function serviceUrl(date, svcType) {
   // The Liturgy's service types carry their own endpoints in the registry.
   const endpoint = LITURGY_TYPE_BY_KEY[svcType]?.endpoint
                  ?? (  svcType === 'presanctified'     ? '/api/presanctified'
@@ -271,14 +323,15 @@ function serviceUrl(date, svcType, pronoun = 'tt') {
                  : svcType === 'burialVespers'     ? '/api/service'
                  : '/api/service');
   const joiner = endpoint.includes('?') ? '&' : '?';
-  return `${endpoint}${joiner}date=${date}&pronoun=${pronoun}${translationParam()}${styleParam()}`;
+  return `${endpoint}${joiner}date=${date}${pronounParam()}${translationParam()}${styleParam()}`;
 }
 
-async function fetchService(date, svcType, pronoun = 'tt') {
-  const res = await fetch(serviceUrl(date, svcType, pronoun));
+async function fetchService(date, svcType) {
+  const url = serviceUrl(date, svcType);
+  const res = await fetch(url);
   if (!res.ok) {
     if (res.status === 404) return null;
-    throw new Error(`${endpoint} failed: ${res.status}`);
+    throw new Error(`${url.split('?')[0]} failed: ${res.status}`);
   }
   return res.json();
 }
@@ -624,7 +677,7 @@ async function loadPanelContent(date, svcType) {
       return await loadChoirContent(date);
     }
 
-    const data = await fetchService(date, svcType, activePronoun);
+    const data = await fetchService(date, svcType);
     if (!data) {
       document.getElementById('p-body').innerHTML =
         '<div class="panel-loading">Service not available for this date.</div>';
@@ -687,7 +740,7 @@ async function loadPanelContent(date, svcType) {
 
 async function loadChoirContent(date) {
   try {
-    choirData = await fetchChoirPrep(date, activePronoun);
+    choirData = await fetchChoirPrep(date);
     if (!choirData || !choirData.services || choirData.services.length === 0) {
       document.getElementById('p-body').innerHTML =
         '<div class="panel-loading">No services available for this date.</div>';
@@ -875,18 +928,6 @@ function updateDetailLabel() {
   }
   document.getElementById('p-detail-label-m').textContent = mobile.join(' \u2022 ');
   document.getElementById('pd-comms-head').hidden = !count;
-}
-
-// ─── Pronoun toggle ───────────────────────────────────────────────────────────
-
-function initPronounRadio() {
-  document.querySelectorAll('input[name="pron"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      activePronoun = radio.value;
-      updateDetailLabel();
-      if (activeSvcType) loadPanelContent(activeDate, activeSvcType);
-    });
-  });
 }
 
 // ─── Dev-mode toggle ─────────────────────────────────────────────────────────
@@ -1415,7 +1456,6 @@ async function init() {
   });
 
   document.getElementById('p-detail-toggle').addEventListener('click', togglePanelDetail);
-  initPronounRadio();
   initDevMode();
 
   // Settings
@@ -1662,7 +1702,7 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
   document.body.classList.add('panel-open');
 
   try {
-    const res = await fetch(`/api/panikhida?${q.toString()}&pronoun=${activePronoun}${translationParam()}`);
+    const res = await fetch(`/api/panikhida?${q.toString()}${pronounParam()}${translationParam()}${styleParam()}`);
     if (!res.ok) throw new Error(`/api/panikhida failed: ${res.status}`);
     const data = await res.json();
     const label = data.liturgicalLabel ? data.liturgicalLabel[0].toUpperCase() + data.liturgicalLabel.slice(1) : '';
@@ -1781,7 +1821,7 @@ async function showBaptismPanel(opts, replace = false, skipHistory = false) {
   document.body.classList.add('panel-open');
 
   try {
-    const res = await fetch(`/api/baptism?${q.toString()}&pronoun=${activePronoun}${translationParam()}`);
+    const res = await fetch(`/api/baptism?${q.toString()}${pronounParam()}${translationParam()}${styleParam()}`);
     if (!res.ok) throw new Error(`/api/baptism failed: ${res.status}`);
     const data = await res.json();
     const label = data.liturgicalLabel || '';
@@ -2149,7 +2189,7 @@ function syncSettingsUI() {
   });
   // Pronoun toggle
   document.querySelectorAll('#pronoun-toggle .seg-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.pron === activePronoun);
+    btn.classList.toggle('active', btn.dataset.pron === effectivePronoun());
   });
   // Reading light
   document.querySelectorAll('#theme-toggle .seg-btn').forEach(btn => {
@@ -2313,9 +2353,14 @@ function syncThemeColor() {
   meta.content = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FBFAF6';
 }
 
+/** 'tt' | 'yy' saves the visitor's register; '' forgets it, so the parish's
+ *  own register applies again and requests carry no `pronoun=`. */
 function setPronoun(pron) {
-  activePronoun = pron;
-  localStorage.setItem('pronoun', pron);
+  activePronoun = pron === 'tt' || pron === 'yy' ? pron : '';
+  try {
+    if (activePronoun) localStorage.setItem('pronoun', activePronoun);
+    else localStorage.removeItem('pronoun');
+  } catch (e) { /* this visit only */ }
   syncSettingsUI();
   updateDetailLabel();
   if (activeSvcType) {
@@ -2351,8 +2396,8 @@ function initSettingsToggles() {
 
 // ─── Choir mode helpers ──────────────────────────────────────────────────────
 
-async function fetchChoirPrep(date, pronoun = 'tt') {
-  const res = await fetch(`/api/choir-prep?date=${date}&pronoun=${pronoun}${translationParam()}${styleParam()}`);
+async function fetchChoirPrep(date) {
+  const res = await fetch(`/api/choir-prep?date=${date}${pronounParam()}${translationParam()}${styleParam()}`);
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`/api/choir-prep failed: ${res.status}`);
@@ -2417,14 +2462,16 @@ function printBooklet() {
 
   // Form services (Panikhida, Baptism) have no date: their source is the
   // form's own query, remembered from the last render.
-  const tail = `pronoun=${activePronoun}${translationParam()}`;
-  const formSrc = activeSvcType === 'panikhida' ? `/api/panikhida?${panikhidaQuery(pkLast)}&${tail}`
-                : activeSvcType === 'baptism'   ? `/api/baptism?${baptismQuery(bpLast)}&${tail}`
+  // Only what the visitor chose rides along (INV-20): the same tail as the
+  // reader's own request.
+  const tail = `${pronounParam()}${translationParam()}${styleParam()}`;
+  const formSrc = activeSvcType === 'panikhida' ? `/api/panikhida?${panikhidaQuery(pkLast)}${tail}`
+                : activeSvcType === 'baptism'   ? `/api/baptism?${baptismQuery(bpLast)}${tail}`
                 : null;
   if (!formSrc && (!activeDate || !activeSvcType)) { alert('No service loaded.'); return; }
 
   const params = new URLSearchParams({
-    src: formSrc || serviceUrl(activeDate, activeSvcType, activePronoun),
+    src: formSrc || serviceUrl(activeDate, activeSvcType),
     title: svc,
     sub: date + (saintName ? ' | ' + saintName : ''),
   });

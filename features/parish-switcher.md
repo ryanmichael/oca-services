@@ -37,6 +37,8 @@ Change. Settings only names the texts in use.
 | Reader **Share** (`#btn-share`) | In the reader head's action row: left of Print at a desk, left of the × on a phone. Shares the address (with its parish) through `navigator.share`; without a share sheet it copies the link and shows "Link copied". Share title: "Divine Liturgy · Sunday, December 6, 2026 · St. John of Damascus". |
 | `?translation=<id>` | Unchanged: a non-persisting pin (the parish-admin preview iframe). |
 | `localStorage.parishAsked` | Set by any pick or any exit from the welcome. |
+| `localStorage.pronoun`, `localStorage.style` | The visitor's own language (`tt`/`yy`) and calendar (`new`/`old`). **Unset until chosen**, and an unset value is never sent: no `pronoun=`/`style=` on any request, so the server applies the parish's `defaultPronoun` and calendar (INV-20). |
+| Retired saved ids | `migrateRetiredTexts()` runs before anything reads `localStorage.translation` (INV-22). A `?translation=` pin is never migrated: the ids still resolve on the server. |
 | `localStorage.welcomeUnderAutomation` | Test opt-in: the welcome is skipped under `navigator.webdriver` otherwise. |
 | `/api/translations` | Parish entries now carry `city` (from `parish_settings.city`). |
 | `/?parish=<id>` share tags | og:title "<parish name> · Gladsome Light", og:url `/p/<short>`; an unlisted id previews as the site. |
@@ -100,6 +102,8 @@ drops a parish back to the default texts. The welcome marks no option active.
 - **INV-16** A visitor who chose another parish opens a shared service link in the shared parish, again after a reload; their saved choice is unchanged, and the plain site opens in their own parish.
 - **INV-17** A shared service link previews as "<service> · <date> · <parish short name>", og:url keeping `&parish=`; an unlisted id adds nothing and never reaches a tag.
 - **INV-18** The reader's Share sits in the head, level with and left of its neighbour (Print above phone width, the × on a phone), a 44px target; it hands the share sheet the address with its parish and a "<service> · <date> · <parish>" title, and without a share sheet copies the same link and says "Link copied".
+- **INV-20** With nothing chosen, service, Panikhida, Baptism, choir-prep and print (booklet `src`) requests carry **no** `pronoun=` and no `style=`; a parish adds only `translation=<id>`, so its own `defaultPronoun` applies. After the visitor chooses a language or calendar every one of them carries it; Automatic (calendar) removes `style=` again. Asserted on request URLs (`test/contracts/texts-provenance.test.js`).
+- **INV-22** A saved `serbian`/`georgian`/`julian` becomes no translation + `style=old` (an explicit New/Old already saved is kept: it was what they saw). `antiochian`/`antiochian-aocana`/`hapgood`/`htm-boston` become `oca`; `jordanville` becomes `rocor`. A parish or live id is untouched, and a `?translation=<retired id>` link is sent as given and never saved.
 - **INV-9** Print with a parish active sends the parish to `/booklet`, whose page 1 (and only page 1) opens with the parish line above the title; with no parish there is no line; the booklet's query values print as text, never as HTML.
 
 ## Edge cases

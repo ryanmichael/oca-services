@@ -43,5 +43,12 @@
       "text": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!",
       "_provenance": "Same verse (Ps. 32:1) as forefathersSundayProper; Connie's 12-13 sheet p.10. Re-check against her 12-19/20 packet when it arrives. Label inherits from the base."
     }
+  },
+  "sundayAfterNativityProper": {
+    "_provenance": "Sunday after the Nativity (added 2026-12-13, before Connie's 12-26/27 packet). The prokeimenon refrain is the same verse (Ps. 67:35) as Connie's patronal 12-04 sheet, docs/choir-packets/2026-11-30/pdf/liturgy-2026-12-04.pdf p.3 ('God is wondrous in His saints, the God of Israel.'); the koinonikon is the same verse (Ps. 32:1) as her 12-13 sheet p.10. Re-check both against her 12-26/27 packet when it arrives. Tone, alleluia and megalynarion inherit from the base.",
+    "prokeimenon": {
+      "refrain": "God is wondrous in His saints, the God of Israel."
+    },
+    "communionHymn": "Rejoice in the Lord, O you righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
   }
 }

@@ -431,5 +431,21 @@
       "label": "Holy Fathers",
       "text": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
     }
+  },
+  "sundayAfterNativityProper": {
+    "_meta": "Liturgy propers for the movable Sunday after the Nativity, the Holy Righteous David, Joseph and James (orthocal feast \"Sunday after Nativity\", the Sunday between Dec 26 and 31). Unlike the Forefathers, these ATTACH as the second set: the orders print \"Prokeimenon: Resurrection … and Righteous Ones, Tone 4: God is wonderful in His saints\", \"Alleluia: Resurrection … and Righteous Ones, Tone 4\", \"Instead of 'It is truly meet…': 'Magnify, O my soul…' and 'I behold a strange…'\" and \"Praise the Lord from the heavens…\" AND \"Rejoice in the Lord, O you righteous…\" (2024-1229, 2025-1228, 2026-1227; 2023-1231, the Leavetaking, takes the Feast's prokeimenon instead). Texts verbatim from the OCA DLMT texts reference/scrape/2025-12-28.docx and 2024-12-29.docx (identical), except the koinonikon, which takes the base's thee/thy wording of the same verse, as forefathersSundayProper does. A second prokeimenon prints refrain only (the texts give no verse). Added 2026-12-13.",
+    "label": "Righteous Ones",
+    "prokeimenon": {
+      "tone": 4,
+      "refrain": "God is wonderful in His saints, the God of Israel!"
+    },
+    "alleluia": {
+      "tone": 4,
+      "verses": [
+        "Remember, O Lord, David and all his meekness!"
+      ]
+    },
+    "megalynarion": "Magnify, O my soul, the most pure Virgin Theotokos, more honorable and more glorious than the heavenly hosts.\nI behold a strange, most glorious mystery: heaven—the cave; the cherubic throne—the Virgin; the manger—the place where Christ lay: the uncontainable God, Whom we magnify in song.",
+    "communionHymn": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
   }
 }

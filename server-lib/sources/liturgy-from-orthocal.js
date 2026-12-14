@@ -70,6 +70,7 @@ const {
   FOUNDING_CHURCH_PROPER,
   FOREFATHERS_SUNDAY_PROPER,
   SUNDAY_BEFORE_NATIVITY_PROPER,
+  SUNDAY_AFTER_NATIVITY_PROPER,
   GENERAL_MENAION_PROPERS,
 } = require('./propers');
 const { movableEntry } = require('./movable-commemorations');
@@ -586,8 +587,19 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   //   Kontakion of the Resurrection / Glory… St. Herman / Now… the Feast
   // `includeLesserSaints` is false by default, which dropped the feast row
   // entirely — but a feast window is not a lesser saint.
+  //
+  // A registered movable Sunday can name window rows FEAST_CYCLE_TITLE misses
+  // (`feastWindowTitle`): the Nativity's 12-26 and 12-27 rows are "Second /
+  // Third Day of the Nativity of our Lord", not "Afterfeast of …", so on the
+  // Sunday after the Nativity in 2026 (12-27) and 2027 (12-26) the Feast's
+  // troparion and kontakion were never sung (orders 2023-1231 … 2026-1227:
+  // "Resurrection / Feast / Righteous Ones; Glory… Righteous Ones / Now and
+  // ever… Feast").
+  const earlyMovable = movableEntry(menaionPrincipal?.title);
+  const isWindowRow = (title) => FEAST_CYCLE_TITLE.test(title || '')
+    || !!earlyMovable?.feastWindowTitle?.test(title || '');
   const feastCycleComm = (ranked?.notable || []).find(
-    c => c.id !== menaionPrincipal?.id && FEAST_CYCLE_TITLE.test(c.title || ''));
+    c => c.id !== menaionPrincipal?.id && isWindowRow(c.title));
   const feastCycleTrop = feastCycleComm?.troparia?.find(t => t.type === 'troparion');
   const feastCycleKont = feastCycleComm?.troparia?.find(t => t.type === 'kontakion');
 
@@ -681,6 +693,19 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // just suppressed is read straight after the Sunday-Before pericope, under
   // the one announcement ("read as one"). It is a continuation of the primary,
   // not a second reading — the Founding / saint reading keeps `.secondary`.
+  // A movable Sunday that displaces the day's saints displaces their readings
+  // too. Orthocal lists St Stephen's Acts 6:8-7:5,47-60 and Matthew 21:33-42
+  // beside the Sunday after the Nativity on 2026-12-27; the 2026-1227 order
+  // reads only "Galatians 1:11-19 / Matthew 2:13-23". A Theotokos reading is
+  // not a displaced saint's: orthocal pairs the Synaxis' Hebrews 2:11-18 with
+  // the Sunday on 2027-12-26 (no OCA order in hand for a Sunday 12-26).
+  if (movablePrincipal?.displacesSaints) {
+    const displaced = r => !!r?.description
+      && !/theotokos|nativity|before|after|fathers/i.test(r.description);
+    if (displaced(epistleR2)) epistleR2 = null;
+    if (displaced(gospelR2))  gospelR2  = null;
+  }
+
   let epistleCont = null, gospelCont = null;
   if (sundayBeforeElevation) {
     const cycle = all => all.find(r => r !== all[0] && !r.description) || null;
@@ -789,7 +814,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // Nativity order inside the Forefeast prints "Resurrection / Fathers /
     // Forefeast" (2024-1222, 2025-1221, 2026-1220); we sang the Forefeast
     // second. Held back here and pushed after the Menaion loop below.
-    const windowAfterPrincipal = !!movablePrincipal?.displacesSaints;
+    // (`windowTroparionLast` on the registry entry; the Sunday after the
+    // Nativity also displaces the saints but sings the Feast second.)
+    const windowAfterPrincipal = !!movablePrincipal?.windowTroparionLast;
     let heldWindowTrop = null;
     if (feastCycleTrop && !includeLesserSaints) {
       (windowAfterPrincipal ? (t => { heldWindowTrop = t; }) : (t => troparia.push(t)))({
@@ -870,7 +897,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   } else if (!feastOnly) {
     // Start with resurrectional kontakion (Sundays)
     const kontakionRaw = srcs.octoechos?.[tk]?.saturday?.vespers?.kontakion;
-    if (isSunday && kontakionRaw) {
+    // `noResurrectionKontakion`: the Sunday after the Nativity sings only
+    // "Glory… Righteous Ones / Now and ever… Feast" — every order in hand
+    // (2023-1231, 2024-1229, 2025-1228, 2026-1227) and the OCA texts of
+    // 2024-12-29 and 2025-12-28 print no Resurrection kontakion.
+    if (isSunday && kontakionRaw && !movablePrincipal?.noResurrectionKontakion) {
       const kText = typeof kontakionRaw === 'object' ? kontakionRaw.text : kontakionRaw;
       const kTone = typeof kontakionRaw === 'object' ? (kontakionRaw.tone ?? tone) : tone;
       if (kText) kontakia.push({ tone: kTone, rubric: `Kontakion of the Resurrection, Tone ${kTone}:`, text: kText,
@@ -936,7 +967,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         // Sunday restructure reads it as an ordinary kontakion, sings it ahead
         // of the Glory, and leaves "Now and ever…" to the Theotokion — which
         // is what the 2026-08-30 order prints for the Beheading.
-        ...(windowClaimsNowAndEver(feastCycleComm.title) ? { feastCycle: true } : {}),
+        ...((windowClaimsNowAndEver(feastCycleComm.title)
+             || movablePrincipal?.feastWindowTitle?.test(feastCycleComm.title || ''))
+          ? { feastCycle: true } : {}),
       });
     }
   }
@@ -1037,7 +1070,24 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       && AFTERFEAST_WINDOW_TITLE.test(afterfeastWindowComm?.title || ''))
       ? (AFTERFEAST_SUNDAY_FEASTS.find(([re]) => re.test(afterfeastWindowComm.title))?.[1] ?? null)
       : null;
-  const afterfeastSundayFeast = afterfeastSundayKey ? GREAT_FEAST_VARIANTS[afterfeastSundayKey] : null;
+  // The Sunday after the Nativity (Dec 26-31) carries the Righteous Ones' set
+  // the same way: second prokeimenon, alleluia and koinonikon, and the
+  // Nativity's "Magnify, O my soul… I behold a strange…" for "It is truly
+  // meet" (daily-propers.json sundayAfterNativityProper; orders 2024-1229,
+  // 2025-1228, 2026-1227). Its 12-26 and 12-27 window rows are not titled
+  // "Afterfeast of …", and the Nativity is deliberately not in
+  // AFTERFEAST_SUNDAY_FEASTS: on this Sunday the second set is the Righteous
+  // Ones', not the Feast's. Before 2026-12-13 we sang the Sunday pair alone
+  // and "It is truly meet".
+  const sundayAfterNativity = isSunday && !feast && !pentOverride && !afterfeastSundayKey
+    && (orthocalData.feasts || []).some(t => /^sunday after (the )?nativity\s*$/i.test(t || ''));
+  const afterfeastSundayFeast = afterfeastSundayKey ? GREAT_FEAST_VARIANTS[afterfeastSundayKey]
+    : sundayAfterNativity
+      ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.sundayAfterNativityProper
+         || SUNDAY_AFTER_NATIVITY_PROPER || null)
+      : null;
+  // Provenance of that second set: the Great-Feast variants, or daily-propers.
+  const afterfeastSource = sundayAfterNativity ? 'daily-propers' : 'feast';
   const afterfeastLabel = afterfeastSundayFeast?.label || null;
 
   // Great Feast / Pentecostarion Sunday prokeimenon/alleluia override (highest priority)
@@ -1146,7 +1196,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // koinonikon blocks below already give it.
   if (afterfeastSundayFeast?.prokeimenon && prokeimenon && !prokeimenon.secondary) {
     const fp = afterfeastSundayFeast.prokeimenon;
-    prokeimenon = { ...prokeimenon, secondary: { tone: fp.tone, label: afterfeastLabel, refrain: fp.refrain, source: 'feast' } };
+    prokeimenon = { ...prokeimenon, secondary: { tone: fp.tone, label: afterfeastLabel, refrain: fp.refrain, source: afterfeastSource } };
   }
   // Safety: if we suppressed the weekday cascade but no General Menaion entry
   // exists for this saint's category (Forerunner, Theotokos icons, generic
@@ -1220,7 +1270,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   } else if (afterfeastSundayFeast?.megalynarion) {
     // Entry / Meeting / Nativity of the Theotokos / Annunciation afterfeast
     // Sundays (Transfiguration and Dormition are covered window-wide above).
-    megalynarion = { text: afterfeastSundayFeast.megalynarion, source: 'feast' };
+    megalynarion = { text: afterfeastSundayFeast.megalynarion, source: afterfeastSource };
   } else if (isPaschalPeriod) {
     megalynarion = { text: LITURGY_DEFAULTS.paschalMegalynarion, source: 'liturgy-defaults' };
   } else if (isBasil) {
@@ -1262,7 +1312,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Exaltation (the feast day itself sings both).
   if (afterfeastSundayFeast?.alleluia && alleluia && !alleluia.secondary) {
     const fa = afterfeastSundayFeast.alleluia;
-    alleluia = { ...alleluia, secondary: { tone: fa.tone, label: afterfeastLabel, verses: (fa.verses || []).slice(0, 1), source: 'feast' } };
+    alleluia = { ...alleluia, secondary: { tone: fa.tone, label: afterfeastLabel, verses: (fa.verses || []).slice(0, 1), source: afterfeastSource } };
   }
   // Safety fallback (parallel to prokeimenon): weekday daily alleluia when no
   // saint-category propers exist for this rank.
@@ -1344,7 +1394,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // salvation…" for the Theotokos feasts) after "Praise the Lord…". Prescribed
   // by the order, so it renders past a parish's optional-verse toggle.
   if (afterfeastSundayFeast?.communionHymn && !communionHymn.secondary) {
-    communionHymn = { ...communionHymn, secondary: { label: afterfeastLabel, text: afterfeastSundayFeast.communionHymn, prescribed: true, source: 'feast' } };
+    communionHymn = { ...communionHymn, secondary: { label: afterfeastLabel, text: afterfeastSundayFeast.communionHymn, prescribed: true, source: afterfeastSource } };
   }
   // 9-13 Founding of the Church: "I have loved the beauty of Thy house…"
   // alongside the day's koinonikon.

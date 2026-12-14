@@ -1257,7 +1257,13 @@ const KNOWN_LABEL_MISKEYS = new Set([
   2469, // 12-4  Alexander Hotovitzky         ← "(St. Barbara)" x2 -> 2470
   2574, // 12-21 Forefeast of the Nativity    ← "(St. Juliana)" x2 -> 2577
   2593, // 12-26 Second Day of the Nativity   ← "(Synaxis of the Theotokos)" -> 2594
-  2601, // 12-27 Righteous David/Joseph/James ← "(St. Stephen)" x2 -> 2606
+  // (2601, 12-27 Righteous Ones ← "(St. Stephen)": FIXED by migration
+  //  2026-12-13-sunday-after-nativity.sql, which moved the 2024-12-27 weekday
+  //  set whole onto St Stephen, 2606.)
+  2606, // 12-27 St Stephen ← "(Ven. Theodore)" aposticha Glory + 3 LIC rows ->
+         //       2607 Theodore Graptus (the rule names 2608, Theodore of
+         //       Constantinople: the wrong Theodore). Kept whole on 2606 so the
+         //       weekday 12-27 merge keeps the 2024-12-27 text's order.
 ]);
 
 function validateSticheraLabelSubject() {

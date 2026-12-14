@@ -75,6 +75,7 @@ const SUNDAY_AFTER_ELEVATION_PROPER  = DAILY_PROPERS.sundayAfterElevationProper;
 const FOUNDING_CHURCH_PROPER   = DAILY_PROPERS.foundingChurchResurrectionProper;
 const FOREFATHERS_SUNDAY_PROPER = DAILY_PROPERS.forefathersSundayProper;
 const SUNDAY_BEFORE_NATIVITY_PROPER = DAILY_PROPERS.sundayBeforeNativityProper;
+const SUNDAY_AFTER_NATIVITY_PROPER = DAILY_PROPERS.sundayAfterNativityProper;
 
 // ─── Data file validation ─────────────────────────────────────────────────────
 // Light schema checks on the JSON data files. Throws on missing/mistyped fields
@@ -113,5 +114,6 @@ module.exports = {
   FOUNDING_CHURCH_PROPER,
   FOREFATHERS_SUNDAY_PROPER,
   SUNDAY_BEFORE_NATIVITY_PROPER,
+  SUNDAY_AFTER_NATIVITY_PROPER,
   GENERAL_MENAION_PROPERS,
 };

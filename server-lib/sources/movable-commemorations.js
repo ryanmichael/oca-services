@@ -109,6 +109,9 @@ const MOVABLE_COMMEMORATIONS = [
     displacesSaints: true,
     forefeastFrom: 20,
     licNowFromOwnRow: true,
+    // Liturgy troparia: "Resurrection / Fathers / Forefeast" (2024-1222,
+    // 2025-1221, 2026-1220) — the window's troparion after the Sunday's own.
+    windowTroparionLast: true,
     // Great Vespers' three Old Testament lessons, the same in every order in
     // hand (2022-1218 … 2026-1220) and in orthocal for 2025-2027. Before
     // 2026-12-11 the Sunday sang none: the lessons are attached by FIXED
@@ -119,6 +122,60 @@ const MOVABLE_COMMEMORATIONS = [
       { order: 2, book: 'Deuteronomy', pericope: '1:8-11, 15-17' },
       { order: 3, book: 'Deuteronomy', pericope: '10:14-21' },
     ],
+  },
+  // The Sunday after the Nativity, the Holy Righteous David the King, Joseph
+  // the Betrothed and James the Brother of the Lord: "the Sunday between
+  // December 26 and 31" (2023 → 12-31, 2024 → 12-29, 2025 → 12-28, 2026 →
+  // 12-27, 2027 → 12-26). Orthocal names the "Sunday after Nativity" on each
+  // of those Sundays (data/orthocal 2025-12-28, 2026-12-27, 2027-12-26,
+  // 2028-12-31). Its row sits on 12-27, but until 2026-12-13 that row held the
+  // 2024-12-27 WEEKDAY set (St Stephen + Ven. Theodore), and the Sunday's own
+  // set was keyed onto the Afterfeast of 12-28 and 12-29: Sunday 2026-12-27
+  // sang Stephen under the Righteous Ones' name, while every weekday 12-28 and
+  // 12-29 sang the Righteous Ones' Glory. Migration
+  // 2026-12-13-sunday-after-nativity.sql puts the rows right.
+  //
+  // `displacesSaints`: every order in hand sings only the Feast and the
+  // Righteous Ones beside the Resurrection — 2023-1231 (Melania left out),
+  // 2024-1229 (the Innocents), 2025-1228 (the 20,000 Martyrs), 2026-1227
+  // (St Stephen not named): "3 Resurrection, 4 Feast T2, 3 Righteous T1,
+  // Glory… Righteous T6". The 4 Feast stichera are this row's own, so the
+  // day's Afterfeast row is displaced with the saints.
+  //
+  // Now and ever… at Lord I Call is the Dogmatikon, the default: the OCA texts
+  // of 2024-12-29 and 2025-12-28 print it, and so does the 2026-1227 order.
+  // (The 2023-2025 orders print "Now and ever… Feast, Tone 2", against their
+  // own year's text; no Feast "Now" row exists to sing.)
+  //
+  // Not modelled:
+  //   - A Sunday 12-26 (2027, then 2032) is also the Synaxis of the
+  //     Theotokos. No OCA order or text in reference/ covers it (the archive
+  //     starts in 2022; the last Sunday 12-26 was 2021). The Righteous Ones
+  //     take the Sunday as on any other day of the window; orthocal agrees
+  //     (2027-12-26 reads Galatians 1:11-19 and Matthew 2:13-23).
+  //   - When Nativity is a Sunday (next: 2033) the window has no Sunday. The
+  //     Typikon then keeps the Righteous Ones on Monday 12-26; no source in
+  //     reference/ says so, so the row is simply not sung that year.
+  {
+    title: 'Commemoration of the Holy Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord',
+    fixed: [12, 27],
+    window: { month: 12, from: 26, to: 31 },
+    weekday: 'sunday',
+    displacesSaints: true,
+    // The Nativity's window rows on 12-26 and 12-27 are "Second / Third Day of
+    // the Nativity of our Lord", which the "Afterfeast of …" title test
+    // misses. On this Sunday they are the Feast: Liturgy troparia
+    // "Resurrection / Feast / Righteous Ones", kontakia "Glory… Righteous Ones /
+    // Now and ever… Feast" (orders 2023-1231 … 2026-1227).
+    feastWindowTitle: /^(?:(?:Second|Third) Day|Afterfeast|Leavetaking) of the Nativity of our Lord\b/,
+    // No Resurrection kontakion: every order and both OCA texts (2024-12-29,
+    // 2025-12-28) print only the Righteous Ones' and the Feast's.
+    noResurrectionKontakion: true,
+    // Lord I Call: "3 stichera of the Resurrection, 4 … of the Feast, 3 … of
+    // the Righteous Ones" in every order in hand (2023-1231, 2024-1229,
+    // 2025-1228, 2026-1227). The order file states it when present; this
+    // carries it to the years not yet fetched.
+    resurrectionStichera: 3,
   },
 ];
 

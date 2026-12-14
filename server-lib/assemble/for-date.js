@@ -19,7 +19,21 @@ const { pickPrincipalByOrthocalOrder,
         FEAST_CYCLE_TITLE,
         windowClaimsNowAndEver,
         feastWindowCoCommemorations }             = require('../sources/menaion-principal');
-const { movableEntry }                       = require('../sources/movable-commemorations');
+const { movableEntry, entriesFallingOn }     = require('../sources/movable-commemorations');
+
+// The order's Resurrection count at Lord I Call, or — for a year whose order is
+// not in reference/orders/ yet — the count a registered movable Sunday states
+// (`resurrectionStichera`). Without it 2027-12-26, the Sunday after the
+// Nativity, sang 4 Resurrection + 6 where every order in hand appoints 3 + 7,
+// and St James lost his sticheron.
+function appointedResurrectionCount(sundayIso) {
+  const fromOrder = orderResurrectionCount(sundayIso);
+  if (fromOrder != null) return fromOrder;
+  const d = new Date(`${sundayIso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return entriesFallingOn(d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCDay())
+    .find(e => e.resurrectionStichera)?.resurrectionStichera ?? null;
+}
 const { getGeneralMenaionTexts }                  = require('../sources/general-menaion');
 const { buildDbSource }                           = require('../sources/db-source');
 const { PENTECOSTARION_SUNDAY_OVERRIDES, DAY_PATRONS, GREAT_FEAST_VARIANTS, MENAION_APOSTICHA_VERSES } = require('../sources/propers');
@@ -304,8 +318,14 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // The row already carries the right text and tone; it was simply being
       // dropped because it is not the principal. Only fires when the two differ,
       // so ordinary afterfeast days (feast IS principal) are untouched.
+      // A registered movable Sunday can name window rows the "Afterfeast of …"
+      // test misses (`feastWindowTitle`): the Nativity's "Third Day of the
+      // Nativity" on Sunday 2026-12-27 (order 2026-1227, Great Vespers alone:
+      // "Resurrectional / Glory… Righteous Ones / Now and ever… Feast").
+      const movableWindow = movableEntry(primary.title)?.feastWindowTitle;
       const feastCycleComm = (ranked?.notable || []).find(
-        c => c.id !== primary.id && FEAST_CYCLE_TITLE.test(c.title || ''));
+        c => c.id !== primary.id && (FEAST_CYCLE_TITLE.test(c.title || '')
+          || !!movableWindow?.test(c.title || '')));
       const feastCycleTrop = feastCycleComm?.troparia?.find(t => t.type === 'troparion');
 
       // ...but only a GREAT Feast's window claims "Now and ever…". A lesser
@@ -319,7 +339,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // The Saints' troparion is not sung here at all; it appears at Matins and
       // the Liturgy, where more than one saint hymn is printed.
       const windowTakesNow = feastCycleTrop
-        && windowClaimsNowAndEver(feastCycleComm.title);
+        && (windowClaimsNowAndEver(feastCycleComm.title)
+            || !!movableWindow?.test(feastCycleComm.title || ''));
       const windowTakesGlory = feastCycleTrop && !windowTakesNow;
 
       if (windowTakesNow) {
@@ -424,7 +445,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // the Resurrection took 4. The trim still decides WHICH seven.
       const orderMenaionCount = (isSundayGreatVespers
         && (calendarEntry.vespers?.lordICall?.totalStichera || 0) === 10)
-        ? (n => (n == null ? null : 10 - n))(orderResurrectionCount(date))
+        ? (n => (n == null ? null : 10 - n))(appointedResurrectionCount(date))
         : null;
       // A weekday inside a Great Feast's window whose own Menaion service is
       // declared (menaion-aposticha-verses.json `ownWeekdayService`) sings it
@@ -502,7 +523,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // running licNoLeadingRepeat still gets its 9 rather than a doubled
           // first sticheron — Tone 1 publishes only 6 distinct.
           const appointedRes = (calendarEntry.dayOfWeek === 'sunday' && totalStichera === 10)
-            ? orderResurrectionCount(date)
+            ? appointedResurrectionCount(date)
             : null;
           if (appointedRes != null) {
             const appointedMenaion = Math.max(0, totalStichera - appointedRes);

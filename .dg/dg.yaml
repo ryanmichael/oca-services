@@ -1,0 +1,92 @@
+name: Gladsome Light
+format_version: 3
+id_prefix: GL
+description: Gladsome Light (oca-services) — daily Orthodox service texts. Agents take code bugs only (label agent-ok); services-lane work stays out of dg.
+default_board: product
+statuses:
+  - backlog
+  - ready
+  - claimed
+  - review
+  - verification
+  - done
+git:
+  mode: manual
+  auto_commit: false
+  target_branch: staging
+  branch_per_issue: true
+  landing:
+    mode: immediate
+    gate_commands: []
+    command_timeout_minutes: 20
+    max_land_attempts: 5
+    max_rework_attempts: 2
+    resolvers: {}
+    conflict_runner: off
+agents:
+  claim_ttl_minutes: 60
+  default_actor: claude
+  supported:
+    - cursor
+    - claude
+    - codex
+    - pi
+  ai_ticket_creation: backlog
+  telemetry:
+    mode: local
+  options:
+    cursor:
+      skip_permissions: false
+    claude:
+      skip_permissions: false
+    codex:
+      skip_permissions: false
+    pi:
+      skip_permissions: false
+  pickup:
+    enabled: true
+    yolo: false
+    runner:
+      kind: claude
+    max_concurrency: 2
+    labels:
+      - agent-ok
+    context_budget: 12000
+    retry:
+      on_limit: true
+      fallback_delay_minutes: 60
+    worktrees:
+      enabled: true
+    occupancy:
+      mode: none
+      unplanned: serialize
+      conflict: write_write
+      shared_paths:
+        - storage/oca.db
+        - audit/*-baseline.json
+        - package-lock.json
+      on_drift: warn
+      drift_interval_seconds: 45
+  planner:
+    enabled: false
+    runner:
+      kind: claude
+    max_tickets_per_call: 25
+    max_runs_per_hour: 6
+    max_tickets_per_run: 25
+    auto_plan: off
+    auto_apply: none
+    auto_apply_edge_confidence: 0.95
+    timeout_minutes: 15
+    use_history: true
+  verification:
+    enabled: true
+    max_concurrency: 1
+    default_actor: claude
+    runner:
+      kind: claude
+    action_mode: safe_fixes
+    completion: auto
+    different_agent: warn
+    merge_on_done: false
+    rebase_before: false

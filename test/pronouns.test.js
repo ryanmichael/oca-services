@@ -113,6 +113,29 @@ test('applyYouYour: every "thou …-est" verb loses the ending, adverbs and "who
   assert.equal(applyYouYour('O Isidore, thou priest'),       'O Isidore, you priest');
 });
 
+test('applyYouYour: every -est form in the corpus converts to a whole word', () => {
+  // The 2026-12-14 whole-year render found "You love righteousness and hat
+  // iniquity" (Ps 44, an Alleluia verse), "the land whereon you liest" (Gen
+  // 28:13) and "Pay me that you owest" (Mt 18:28). A scan of every -est form
+  // after "thou"/"and" in the corpus and a year of renders found 16 more broken
+  // bases. Each pair is the form and its modern base.
+  const cases = {
+    hatest: 'hate', liest: 'lie', owest: 'owe', approvest: 'approve',
+    blasphemest: 'blaspheme', causest: 'cause', loosest: 'loose',
+    persecutest: 'persecute', stonest: 'stone', cuttest: 'cut', emittest: 'emit',
+    sittest: 'sit', fleddest: 'fled', forgavest: 'forgave', rannest: 'ran',
+    spakest: 'spoke', spokest: 'spoke', swarest: 'swore',
+  };
+  for (const [form, base] of Object.entries(cases)) {
+    assert.equal(applyYouYour(`that thou ${form}`), `that you ${base}`, form);
+  }
+  assert.equal(applyYouYour('Thou lovest righteousness and hatest iniquity'),
+    'You love righteousness and hate iniquity');
+  // A superlative after "and" stays one.
+  assert.equal(applyYouYour('thou knowest the first and greatest'),
+    'you know the first and greatest');
+});
+
 test('applyYouYour: the second verb under one "didst" goes to the past too', () => {
   // OCA's own text for every venerable: "thou didst take up the Cross and
   // follow Christ". Before: "you took up the Cross and follow Christ".

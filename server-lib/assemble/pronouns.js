@@ -72,17 +72,23 @@ function verbToPast(verb) {
 // One function turns any of them back into the modern base, instead of a list
 // that grew one verb at a time: the old list had no "drive", "dance" or
 // "rebuke", so "thou drivest" rendered "you driv" and "thou criest" "you cri".
-const E_STEMS = /^(?:interced|rejoic|com|becom|overcom|illumin|preserv|believ|receiv|lov|giv|forgiv|mak|tak|hid|rid|liv|serv|sav|prais|rais|deserv|observ|creat|abid|guid|provid|rul|mov|prov|desir|inspir|requir|acquir|admir|restor|assur|ensur|endur|cur|pur|declar|prepar|compar|shar|spar|car|dar|bar|nam|blam|sham|tam|fram|shin|din|refin|defin|combin|confin|entwin|unit|invit|writ|smit|driv|danc|gaz|exud|purg|rous|wip|rebuk|inclin|dispens|dispers|distribut|contemplat|demonstrat|radiat|celebrat|consecrat|illuminat|mediat|venerat|elevat|liberat|chang|judg|plac|escap|clos|us|refus|accus|excus|oppos|impos|suppos|compos|expos|despis|cloth|breath|sooth|bath)$/;
+const E_STEMS = /^(?:interced|rejoic|com|becom|overcom|illumin|preserv|believ|receiv|lov|giv|forgiv|mak|tak|hid|rid|liv|serv|sav|prais|rais|deserv|observ|creat|abid|guid|provid|rul|mov|prov|desir|inspir|requir|acquir|admir|restor|assur|ensur|endur|cur|pur|declar|prepar|compar|shar|spar|car|dar|bar|nam|blam|sham|tam|fram|shin|din|refin|defin|combin|confin|entwin|unit|invit|writ|smit|driv|danc|gaz|exud|purg|rous|wip|rebuk|inclin|dispens|dispers|distribut|contemplat|demonstrat|radiat|celebrat|consecrat|illuminat|mediat|venerat|elevat|liberat|chang|judg|plac|escap|clos|us|refus|accus|excus|oppos|impos|suppos|compos|expos|despis|cloth|breath|sooth|bath|approv|blasphem|caus|hat|loos|persecut|ston)$/;
+// Irregular and short forms. "liest"/"owest" are under isVerbEst's length floor
+// and rendered "you liest", "you owest" (Gen 28:13, Mt 18:28); the past forms
+// below lost their stem ("you forgav", "you rann", "you spak").
 const PAST_EST = { becamest:'became', camest:'came', madest:'made', gavest:'gave',
   tookest:'took', sangest:'sang', knewest:'knew', broughtest:'brought',
   taughtest:'taught', drewest:'drew', leddest:'led', diest:'die', goest:'go',
   seest:'see', doest:'do', mayest:'may', mightest:'might', canst:'can',
-  wouldest:'would', shouldest:'should', couldest:'could' };
+  wouldest:'would', shouldest:'should', couldest:'could',
+  liest:'lie', owest:'owe', forgavest:'forgave', fleddest:'fled', rannest:'ran',
+  spakest:'spoke', spokest:'spoke', swarest:'swore' };
 // A doubled consonant before -est is the spelling of a short stressed syllable
 // ("settest", "dispellest"), not part of the stem.
-const DOUBLED_EST = /^(?:sett|lett|conferr|dispell|compell|expell|repell|propell|forgett|begett|bidd|ridd|regrett|submitt|admitt|committ|permitt|preferr|referr|transferr|deferr|occurr|incurr|recurr|ledd)$/;
-// -est words that are not verbs: "the priest", "earnest", "made manifest".
-const NON_VERB_EST = /^(?:rest|best|west|lest|nest|test|jest|vest|zest|guest|quest|chest|crest|feast|east|least|beast|breast|priest|earnest|honest|modest|manifest|harvest|interest|contest|request|tempest|behest|conquest|forest|midst|blest)$/i;
+const DOUBLED_EST = /^(?:sett|lett|conferr|dispell|compell|expell|repell|propell|forgett|begett|bidd|ridd|regrett|submitt|admitt|committ|permitt|preferr|referr|transferr|deferr|occurr|incurr|recurr|ledd|cutt|emitt|sitt)$/;
+// -est words that are not verbs: "the priest", "earnest", "made manifest",
+// and a superlative after "and" ("the first and greatest").
+const NON_VERB_EST = /^(?:rest|best|west|lest|nest|test|jest|vest|zest|guest|quest|chest|crest|feast|east|least|beast|breast|priest|earnest|honest|modest|manifest|harvest|interest|contest|request|tempest|behest|conquest|forest|midst|blest|greatest)$/i;
 function isVerbEst(form) {
   if (PAST_EST[form.toLowerCase()]) return true;      // diest, goest: short but verbs
   return !NON_VERB_EST.test(form) && form.length > 5;

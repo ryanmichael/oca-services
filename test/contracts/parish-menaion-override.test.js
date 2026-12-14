@@ -75,8 +75,21 @@ const licHymns = bs => bs.filter(b => b.section === 'Lord, I Have Cried' && b.ty
 
 describe('Parish Menaion override', () => {
   it('INV-1: the parish renders its own sticheron and its own kontakion', async () => {
+    // Tyler sings the Fathers' six stichera in the order of Connie's 10.10.26
+    // packet (pp.3-4): "You expelled the vicious heretics" is the SIXTH, last
+    // before the Glory (h[9]), not the OCA repeat's slot 2. Since 2026-12-13
+    // the Raphaela parish layer carries all six by position; Tyler's earlier
+    // pick fathers-council-lic-sixth/expelled-heretics (slot 2) is retired.
     const h = licHymns(await vespers(EVE, TYLER));
-    assert.match(h[5].text, /^You expelled the vicious heretics from the Savior's fold/);
+    const heads = h.slice(4, 10).map(x => x.text.split('\n')[0]);
+    assert.deepEqual(heads, [
+      'The seven honorable councils of the Fathers,',
+      'The book of the law worthily honored the seventh day for Israel,',
+      'You have enabled all men, O thrice-blessed Fathers,',
+      'It would have been enough for Elijah the Prophet',
+      'In your wisdom, venerable Fathers,',
+      "You expelled the vicious heretics from the Savior's fold,",
+    ]);
 
     const k = (await liturgy(SUN, TYLER)).filter(b => b.section === 'Kontakia' && b.type === 'hymn');
     assert.ok(
@@ -108,11 +121,24 @@ describe('Parish Menaion override', () => {
     assert.match(rubric.text, /Tone 8:?$/, `announcement must say Tone 8, got: ${rubric.text}`);
   });
 
-  it('INV-4: targeting is positional — the identical sticheron at slot 5 is NOT replaced', async () => {
+  it('INV-4: targeting is positional — byte-identical base slots are addressed one by one', async () => {
+    // The base fills slots 1 and 2 with the SAME text (the OCA repeat).
+    const base = licHymns(await vespers(EVE));
+    assert.equal(base[4].text, base[5].text, 'precondition: the base repeats #1 at slot 2');
+    // Tyler: each of the two identical rows takes its own packet hymn.
     const h = licHymns(await vespers(EVE, TYLER));
-    assert.match(h[4].text, /^The seven honorable councils of the Fathers/,
-      'slot 5 keeps the base text even though it is byte-identical to the replaced slot');
-    assert.notEqual(h[4].text, h[5].text, 'and the two slots now differ');
+    assert.match(h[4].text, /^The seven honorable councils of the Fathers/);
+    assert.match(h[5].text, /^The book of the law worthily honored the seventh day/);
+    // The library variant itself, applied to those two real rows: only the
+    // slot it names (order 2) changes, though both rows pass its sha guard.
+    const library = loadVariantLibrary();
+    const [o] = collectMenaionOverrides(library,
+      [{ variant_key: 'fathers-council-lic-sixth', variant_id: 'expelled-heretics' }], resolveVariant);
+    const comm = { title: o.target.commemoration.title };
+    const rows = [1, 2].map(order => ({ section: 'lordICall', order, tone: 6, text: base[4].text }));
+    const out = applyToStichera([o], 10, 11, comm, rows);
+    assert.equal(out[0].text, base[4].text, 'slot 1 keeps the base text');
+    assert.match(out[1].text, /^You expelled the vicious heretics/, 'slot 2 takes the variant');
   });
 
   it('INV-5: the sha guard detaches when the base text changes', () => {

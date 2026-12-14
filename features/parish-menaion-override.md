@@ -19,6 +19,16 @@ Fathers: Tyler sings a **Tone 8** kontakion where the OCA order appoints Tone
 6, and a **distinct sixth** Lord-I-Call sticheron where the OCA text repeats
 the first.
 
+**2026-12-13: Tyler's sticheron pick is retired.** The 10.10.26 packet (pp.3-4)
+and the Raphaela corpus both print "You expelled the vicious heretics" as the
+SIXTH Fathers' sticheron, while the pick put it at slot 2 (the OCA repeat). The
+Raphaela parish layer (`reference/raphaela/parish-pairs.json` "10-11") now
+carries all six by position, in the sheet's order. An explicit pick outranks the
+layer, so Tyler's `fathers-council-lic-sixth` pick is deleted (by the services
+lane, at merge). The library file stays for any other parish. The kontakion pick
+is unchanged. INV-1 and INV-4 now read the packet order for Tyler, and drive the
+library variant against the two real byte-identical rows at the applier level.
+
 ## How it works
 
 A parish picks a menaion variant exactly as it picks a fixed-text one: a

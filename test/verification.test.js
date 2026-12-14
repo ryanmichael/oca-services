@@ -126,7 +126,7 @@ test('evidence: malformed entries are rejected; "pick" is not "checked"', () => 
 
 test('evidence files in audit/verification/ are well formed', () => {
   const dir = path.join(__dirname, '..', 'audit', 'verification');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && !f.endsWith('.ledger.json'));
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && !/\.(ledger|snapshot)\.json$/.test(f));
   assert.ok(files.length >= 1);
   for (const f of files) {
     const ev = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));

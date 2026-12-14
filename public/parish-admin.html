@@ -25,6 +25,8 @@
       letter-spacing: .1em; color: var(--muted); text-decoration: none;
     }
     .header-back:hover { color: var(--rubric); }
+    .header-nav { margin-left: auto; display: flex; gap: 20px; }
+    .header-nav .header-back { margin-left: 0; }
 
     .pa-page { max-width: 1400px; margin: 0 auto; padding: 28px 32px 32px; }
 
@@ -188,7 +190,10 @@
     <span class="header-cross">✛</span>
     <span class="header-title">PARISH SETTINGS</span>
   </a>
-  <a class="header-back" href="/">← BACK TO SERVICES</a>
+  <nav class="header-nav">
+    <a class="header-back" id="pa-verification-link" href="/">VERIFICATION</a>
+    <a class="header-back" href="/">← BACK TO SERVICES</a>
+  </nav>
 </header>
 
 <div class="pa-page">

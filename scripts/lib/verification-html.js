@@ -11,6 +11,12 @@
  *   ▨ changed since checked (a recorded text is no longer the one checked)
  *
  * Every string that came from a render or an evidence file is escaped.
+ *
+ * renderBody() is shared: the CLI's standalone report (renderHtml) and the
+ * parish-admin Verification page (server-lib/verification/page.js) both draw
+ * it. Every figure carries `data-fig="<key>"` (a mark adds `data-state`, a
+ * listed text `data-fig-row`), so a test can read the page's figures by value
+ * and compare them with the model's (test/contracts/parish-verification-page).
  */
 
 const { STATE_LABEL, CLASSES } = require('./verification');
@@ -20,8 +26,10 @@ const KIND_TAG = { tone: 'tone', saint: 'saint', season: 'season', feast: 'feast
 const KIND_LABEL = { saint: 'saint of the day', season: 'Lent / Paschal season', feast: 'feast propers', tone: 'tone cycle' };
 const fmtDate = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
 
-const mark = (s, tip) =>
-  `<span class="m m-${s}" tabindex="0" data-tip="${esc(tip || STATE_LABEL[s])}" aria-label="${esc(tip || STATE_LABEL[s])}"></span>`;
+const mark = (s, tip, fig) =>
+  `<span class="m m-${s}"${fig ? ` data-fig="${esc(fig)}" data-state="${s}"` : ''} tabindex="0" data-tip="${esc(tip || STATE_LABEL[s])}" aria-label="${esc(tip || STATE_LABEL[s])}"></span>`;
+// A figure the page shows, readable by value: <b data-fig="key">12</b>.
+const fig = (key, v, tag = 'b') => `<${tag} data-fig="${esc(key)}">${v}</${tag}>`;
 
 function segbar(counts, total, wide) {
   const segs = ['ok', 'diff', 'recheck', 'part'].filter(k => counts[k])
@@ -31,29 +39,29 @@ function segbar(counts, total, wide) {
   return `<span class="bar${wide ? ' wide' : ''}" role="img" aria-label="${counts.ok || 0} of ${total} checked">${segs}${track}</span>`;
 }
 const total = (c) => Object.values(c).reduce((a, b) => a + b, 0);
-const meter = (c, n, unit) =>
-  `<div class="meter">${segbar(c, n)}<span class="fig"><b>${c.ok || 0}</b> of ${n}<span class="unit"> ${esc(unit)}</span></span></div>`;
+const meter = (c, n, unit, key) =>
+  `<div class="meter">${segbar(c, n)}<span class="fig">${key ? fig(`${key}.ok`, c.ok || 0) : `<b>${c.ok || 0}</b>`} of ${key ? fig(`${key}.total`, n, 'span') : n}<span class="unit"> ${esc(unit)}</span></span></div>`;
 
 function tile(c) {
   const t = c.tiles;
-  const row = (label, counts, unit, none) => {
+  const row = (label, counts, unit, none, key) => {
     const n = total(counts);
     if (!n) return `<div class="tm"><div class="tl"><span>${label}</span><span class="unit">${none}</span></div></div>`;
-    return `<div class="tm"><div class="tl"><span>${label}</span><span class="fig"><b>${counts.ok || 0}</b> of ${n}` +
+    return `<div class="tm"><div class="tl"><span>${label}</span><span class="fig">${fig(`${c.id}.${key}.ok`, counts.ok || 0)} of ${fig(`${c.id}.${key}.total`, n, 'span')}` +
       `<span class="unit"> ${unit}</span></span></div>${segbar(counts, n, true)}</div>`;
   };
-  return `<section class="tile"><h4>${esc(c.label)}</h4><p class="held">${c.packets} packets of ${c.services} services</p>` +
-    row('Fixed parts', t.fixed, 'sections', 'none measured') +
-    row('Tone cycle', t.tones, 'tones', 'no tone cycle') +
-    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured') + '</section>';
+  return `<section class="tile"><h4>${esc(c.label)}</h4><p class="held">${fig(`${c.id}.packets`, c.packets, 'span')} packets of ${fig(`${c.id}.services`, c.services, 'span')} services</p>` +
+    row('Fixed parts', t.fixed, 'sections', 'none measured', 'fixed') +
+    row('Tone cycle', t.tones, 'tones', 'no tone cycle', 'tones') +
+    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured', 'dated') + '</section>';
 }
 
 function toneGrid(c) {
   if (!c.toneRows.length) return '';
   const head = '<tr><th>Section</th>' + [1, 2, 3, 4, 5, 6, 7, 8].map(t => `<th class="c">${t}</th>`).join('') + '</tr>';
   const rows = c.toneRows.map(r => `<tr><td class="lab">${esc(r.section)}</td>` +
-    r.cells.map((s, i) => `<td class="c">${mark(s, `${r.section}, Tone ${i + 1}: ${STATE_LABEL[s]}`)}</td>`).join('') + '</tr>').join('');
-  return `<div><h3>${esc(c.label)}</h3><table class="tg"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+    r.cells.map((s, i) => `<td class="c">${mark(s, `${r.section}, Tone ${i + 1}: ${STATE_LABEL[s]}`, `${c.id}.tone.${r.section}.${i + 1}`)}</td>`).join('') + '</tr>').join('');
+  return `<div><h3>${esc(c.label)}</h3><div class="scroll"><table class="tg"><thead>${head}</thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 function fixedTable(title, classes) {
@@ -73,12 +81,12 @@ function fixedTable(title, classes) {
       src = src || r.source; cit = cit || r.citation;
       const label = r.pick ? 'Parish pick, not compared with a sheet' : STATE_LABEL[r.state] +
         (r.state === 'recheck' || /reset/.test(r.citation) ? ` — ${r.citation.split(' · ').filter(x => !/\(checked|\(abridged|\(pick/.test(x)).join('; ')}` : '');
-      return `<td class="c">${mark(r.state, `${sec}: ${label}`)}</td>`;
+      return `<td class="c">${mark(r.state, `${sec}: ${label}`, `${c.id}.fixed.${sec}`)}</td>`;
     }).join('');
     const chip = src ? `<span class="chip" tabindex="0" data-tip="${esc(cit || src)}">${esc(src)}</span>` : '';
     return `<tr><td>${esc(sec)}</td>${tds}<td>${chip}</td></tr>`;
   }).join('');
-  return `<h3>${esc(title)}</h3><table class="fx"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  return `<h3>${esc(title)}</h3><div class="scroll"><table class="fx"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function spark(points, w = 560, h = 120) {
@@ -110,26 +118,26 @@ function spark(points, w = 560, h = 120) {
     hits + ticks + '</svg>';
 }
 
-function renderHtml(m) {
+/**
+ * The report's sections, for the standalone report and the parish-admin page.
+ *   opts.today   the upcoming list starts here (default: the model's asOf)
+ *   opts.footer  false drops the closing note (the page writes its own)
+ *   opts.upcomingEmpty  what to say when no upcoming service remains
+ */
+function renderBody(m, opts = {}) {
   const C = m.classes;
-  const asOf = fmtDate(m.asOf, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const today = opts.today || m.asOf;
   const P = [];
-  P.push(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Verification — ${esc(m.parish)}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<style>${CSS}</style></head><body><main>`);
-  P.push(`<p class="eyebrow">Verification completeness</p><h1>${esc(m.parishName || m.parish)}</h1>`);
-  P.push(`<p class="sub">As of ${esc(asOf)} · ${m.sources.sheets} dated sheets from ${m.sources.packets} choir emails · ${m.sources.hand} hand-entered sources</p>`);
   P.push('<div class="legend">' + ['ok', 'diff', 'recheck', 'part', 'none', 'na'].map(s => `<span>${mark(s)} ${STATE_LABEL[s]}</span>`).join('') + '</div>');
 
   // 1. the next two weeks
+  const upcoming = m.upcoming.filter(u => u.date >= today);
   P.push('<h2>The next two weeks</h2><p class="lede">Changing parts no sheet has confirmed word for word. Cinnabar marks a text whose wording differs from the sheet or that changed after it was checked; read those against the sheet first. Hover a mark for the words.</p>');
-  if (!m.upcoming.length) P.push('<p class="clear">No services in the window.</p>');
+  if (!upcoming.length) P.push(`<p class="clear">${esc(opts.upcomingEmpty || 'No services in the window.')}</p>`);
   else {
-    P.push('<table class="up"><thead><tr><th>Date</th><th>Service</th><th>Changing parts checked</th><th>Read before the service</th></tr></thead><tbody>');
-    const weekEnd = new Date(Date.parse(`${m.asOf}T12:00:00Z`) + 6 * 864e5).toISOString().slice(0, 10);
-    for (const u of m.upcoming) {
+    P.push('<div class="scroll"><table class="up"><thead><tr><th>Date</th><th>Service</th><th>Changing parts checked</th><th>Read before the service</th></tr></thead><tbody>');
+    const weekEnd = new Date(Date.parse(`${today}T12:00:00Z`) + 6 * 864e5).toISOString().slice(0, 10);
+    for (const u of upcoming) {
       const c = {}; u.parts.forEach(p => { c[p.state] = (c[p.state] || 0) + 1; });
       const todo = u.parts.filter(p => p.state !== 'ok');
       const list = todo.length
@@ -139,22 +147,22 @@ function renderHtml(m) {
       P.push(`<tr${u.date <= weekEnd ? ' class="next"' : ''}><td><span class="day">${fmtDate(u.date, { weekday: 'short' })}</span>` +
         `<span class="date">${fmtDate(u.date, { month: 'short', day: 'numeric' })}</span></td>` +
         `<td><span class="svc">${esc(name)}</span><span class="pk${u.packet ? ' yes' : ''}">${u.packet ? 'packet received' : 'no packet yet'}</span></td>` +
-        `<td>${meter(c, u.parts.length, '')}</td><td>${list}</td></tr>`);
+        `<td>${meter(c, u.parts.length, '', `upcoming.${u.cls}.${u.date}`)}</td><td>${list}</td></tr>`);
     }
-    P.push('</tbody></table>');
+    P.push('</tbody></table></div>');
   }
 
   // 1b. changed since checked — a warning, never a gate
   P.push('<h2>Changed since checked</h2><p class="lede">Texts recorded as checked whose words have since changed in our render. Not an error by itself — read the new text against its source.</p>');
   if (!(m.changes || []).length) P.push('<p class="clear">Nothing has changed since it was checked.</p>');
   else {
-    P.push('<table><thead><tr><th>Checked</th><th>Service</th><th>Section</th><th>Against</th><th>Now</th></tr></thead><tbody>');
+    P.push('<div class="scroll"><table><thead><tr><th>Checked</th><th>Service</th><th>Section</th><th>Against</th><th>Now</th></tr></thead><tbody>');
     for (const c of m.changes) {
-      P.push(`<tr><td>${mark('recheck')} ${esc(fmtDate(c.date, { month: 'short', day: 'numeric' }))}</td><td>${esc(CLASSES[c.cls]?.short || '')}</td>` +
+      P.push(`<tr data-fig-row="changes"><td>${mark('recheck')} ${esc(fmtDate(c.date, { month: 'short', day: 'numeric' }))}</td><td>${esc(CLASSES[c.cls]?.short || '')}</td>` +
         `<td>${esc(c.section)}</td><td><span class="unit">${esc(c.sheet)}</span></td><td>${esc(c.now)}` +
         `${c.incipit ? `<span class="inc">“${esc(c.incipit)}…”</span>` : ''}</td></tr>`);
     }
-    P.push('</tbody></table>');
+    P.push('</tbody></table></div>');
   }
 
   // 2. tiles
@@ -174,37 +182,55 @@ function renderHtml(m) {
 
   // 5. saint / season / feast
   P.push('<h2>Saint, season and feast texts</h2><p class="lede">These come round once a year, on their date or in their season, so a sheet confirms that day for the following years too.</p>');
-  P.push('<table><thead><tr><th>Service</th><th>Section</th><th>Kind</th><th>Dates confirmed</th></tr></thead><tbody>');
+  P.push('<div class="scroll"><table class="dt"><thead><tr><th>Service</th><th>Section</th><th>Kind</th><th>Dates confirmed</th></tr></thead><tbody>');
   for (const c of Object.values(C)) {
     c.datedRows.forEach((r, i) => {
       P.push(`<tr${i === 0 ? ' class="grp"' : ''}><td>${i === 0 ? esc(c.label) : ''}</td><td>${esc(r.section)}</td>` +
-        `<td><span class="unit">${esc(KIND_LABEL[r.kind] || r.kind)}</span></td><td>${meter(r.counts, r.total, c.unit)}</td></tr>`);
+        `<td><span class="unit">${esc(KIND_LABEL[r.kind] || r.kind)}</span></td><td>${meter(r.counts, r.total, c.unit, `${c.id}.dated.${r.section}|${r.kind}`)}</td></tr>`);
     });
   }
-  P.push('</tbody></table>');
+  P.push('</tbody></table></div>');
 
   // 6. word differences the sheets show
   P.push('<h2>Where a sheet shows different words</h2><p class="lede">Texts the sheet carries almost letter for letter, but with these words different. Some are the scanner misreading the page; the rest are wording to bring in line with the director’s sheet.</p>');
   if (!(m.wording || []).length) P.push('<p class="clear">No word differences on the sheets read so far.</p>');
   else {
-    P.push('<table class="wd"><thead><tr><th>Sheet</th><th>Section</th><th>The sheet has</th><th>We print</th></tr></thead><tbody>');
+    P.push('<div class="scroll"><table class="wd"><thead><tr><th>Sheet</th><th>Section</th><th>The sheet has</th><th>We print</th></tr></thead><tbody>');
     for (const w of m.wording) {
       const hs = w.hunks.slice(0, 4);
-      P.push(`<tr><td><span class="unit">${esc(w.sheet)}</span></td><td>${esc(w.section)} <span class="k">${esc(KIND_TAG[w.kind])}</span>` +
+      P.push(`<tr data-fig-row="wording"><td><span class="unit">${esc(w.sheet)}</span></td><td>${esc(w.section)} <span class="k">${esc(KIND_TAG[w.kind])}</span>` +
         `<span class="inc">“${esc(w.incipit)}…”</span></td>` +
         `<td>${hs.map(h => `<span class="w">${esc(h.sheet.join(' ') || '—')}</span>`).join('')}</td>` +
         `<td>${hs.map(h => `<span class="w rub">${esc(h.ours.join(' ') || '—')}</span>`).join('')}` +
         `${w.hunks.length > 4 ? `<span class="unit"> and ${w.hunks.length - 4} more</span>` : ''}</td></tr>`);
     }
-    P.push('</tbody></table>');
+    P.push('</tbody></table></div>');
   }
+  if (opts.footer === false) return P.join('\n');
 
   const dropped = Object.entries(m.dropped).filter(([, n]) => n).map(([c, n]) => `${n} ${CLASSES[c].label} dates that rendered as another service`).join('; ');
   P.push(`<p class="foot">Out of scope: litany responses (too short to measure) and reader parts (never on a choir sheet).` +
     `${dropped ? ` Left out: ${esc(dropped)}.` : ''} Checked means choir-packet-diff matched the text on a weekly sheet, or a hand entry in audit/verification/${esc(m.parish)}.json cites its source. Hover or tab to any mark for its detail.</p>`);
-  P.push(`</main><div id="tip" role="tooltip"></div><script>${JS}</script></body></html>`);
   return P.join('\n');
 }
+
+/** The standalone report the CLI writes (audit/reports/verification-<parish>.html). */
+function renderHtml(m) {
+  const asOf = fmtDate(m.asOf, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Verification — ${esc(m.parish)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>${CSS}</style></head><body><main>
+<p class="eyebrow">Verification completeness</p><h1>${esc(m.parishName || m.parish)}</h1>
+<p class="sub">As of ${esc(asOf)} · ${sourcesLine(m)}</p>
+${renderBody(m)}
+</main><div id="tip" role="tooltip"></div><script>${JS}</script></body></html>`;
+}
+
+/** "N dated sheets from N choir emails · N hand-entered sources", each figure readable. */
+const sourcesLine = (m) => `${fig('sources.sheets', m.sources.sheets, 'span')} dated sheets from ${fig('sources.packets', m.sources.packets, 'span')} choir emails · ` +
+  `${fig('sources.hand', m.sources.hand, 'span')} hand-entered sources`;
 
 const CSS = `:root{--bg:#F6F4EF;--surface:#FBFAF6;--text:#1C1714;--rubric:#A3261C;--ink-2:#4A3A33;--rule:#D3A49D;--border:#E9D3CD;--track:#EFE7E3}
 *{box-sizing:border-box}
@@ -264,6 +290,7 @@ tr.next{background:#F8EFEC}
 .tg td.c{text-align:center;padding:6px 4px;width:44px}.tg th.c{text-align:center;padding:6px 4px}
 .tg .m{width:22px;height:22px}.tg .m-na{width:14px;height:2px}.tg td.lab{white-space:nowrap}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cols>*{min-width:0}
 .fx td.c,.fx th.c{text-align:center;width:84px}.fx td:first-child,.fx td:last-child{white-space:nowrap}
 .chip{font-size:13px;color:var(--ink-2);font-style:italic;border-bottom:1px dotted var(--rule);cursor:help}
 .spark{width:100%;max-width:560px;height:auto;display:block}
@@ -276,6 +303,7 @@ tr.next{background:#F8EFEC}
 #tip{position:fixed;pointer-events:none;background:var(--text);color:var(--surface);font-size:14px;padding:5px 9px;border-radius:3px;opacity:0;transition:opacity .08s;z-index:9;max-width:360px}
 [data-tip]:focus{outline:2px solid var(--rubric);outline-offset:2px}
 .foot{margin-top:40px;font-size:14px;color:var(--ink-2);font-style:italic}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:820px){.tiles{grid-template-columns:1fr 1fr}.tile:nth-child(3){border-left:0}.cols{grid-template-columns:1fr}main{padding:24px 16px}}
 @media print{body{background:#fff}main{max-width:none;padding:0}#tip{display:none}tr.next{background:none}}`;
 
@@ -287,4 +315,4 @@ tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+'px';tip.style.opacity=1}
 document.addEventListener('pointerover',show);document.addEventListener('focusin',show);
 document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))tip.style.opacity=0});`;
 
-module.exports = { renderHtml, esc };
+module.exports = { renderHtml, renderBody, sourcesLine, esc, fmtDate, CSS, JS };

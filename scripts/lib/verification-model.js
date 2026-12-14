@@ -392,8 +392,28 @@ async function buildModel(o) {
       const a = V.aggregate(st);
       if (a !== 'na') perDate.set(day.date, a);
     }
+    // Text-level progress. The tiles above are all-or-nothing (a tone is its
+    // weakest section, a date its weakest part), so a tone with most of its
+    // texts confirmed still reads 0. `texts` counts each distinct text once
+    // (by folded-text key, within fixed / tone / saint-feast); `sung` counts
+    // every time a text is sung over the year, so a part sung every week
+    // outweighs one sung once.
+    const textStates = { fixed: new Map(), tones: new Map(), dated: new Map() };
+    const sungStates = [];
+    for (const day of days) {
+      for (const b of day.blocks) {
+        if (b.state === 'na') continue;
+        const g = b.kind === 'fixed' ? 'fixed' : b.kind === 'tone' ? 'tones' : 'dated';
+        if (!textStates[g].has(b.key)) textStates[g].set(b.key, []);
+        textStates[g].get(b.key).push(b.state);
+        sungStates.push(b.state);
+      }
+    }
+    const texts = Object.fromEntries(Object.entries(textStates)
+      .map(([g, m]) => [g, count([...m.values()].map(V.aggregate).filter(s => s !== 'na'))]));
     model.classes[cls] = { ...V.CLASSES[cls], id: cls, services: n, packets: [...packetDates.keys()].filter(k => k.startsWith(cls + '|')).length,
-      fixedRows, toneRows, datedRows, tiles: { fixed: fixedCount, tones: tonesCount, dated: count([...perDate.values()]) } };
+      fixedRows, toneRows, datedRows, tiles: { fixed: fixedCount, tones: tonesCount, dated: count([...perDate.values()]) },
+      texts, sung: count(sungStates) };
 
     // Upcoming: the next two weeks (the year's end does not cut it short)
     for (const day of year[cls]) {

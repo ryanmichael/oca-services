@@ -12,8 +12,10 @@
  *     something the CLI no longer says;
  *   - the page draws a figure other than the model's.
  * INV-1 (a GATE) catches the second, BY VALUE: every figure the page prints —
- * tile counts, each tone cell, each fixed-part mark, each saint/feast meter,
- * each upcoming service, the changed/wording lists — equals the snapshot
+ * tile counts and the text-by-text line under each, the everything-sung bar,
+ * each tone cell, each fixed-part mark, each saint/feast meter, each upcoming
+ * service and its fixed parts not yet checked, the changed/wording lists —
+ * equals the snapshot
  * model's, read independently of the page's code.
  *
  * INV-5 (a WARNING, never a failure; Ryan, 2026-12-13) reports the first: it
@@ -28,6 +30,9 @@
  * While the Clergy Commune) → the fresh-vs-snapshot check reported
  * "changes.rows: snapshot 0 · CLI 1" (now INV-5's warning); restored → quiet.
  * A page whose tone grid dropped its figures fails INV-1 on every tone cell.
+ * FALSIFIED 2026-12-13 (text-level figures): the texts line printed ok + 1 and
+ * the upcoming fixed-parts count printed n − 1 → INV-1 failed on 18 figures
+ * (11 texts.*.ok, 7 upcoming.*.fixed); restored → passes.
  *
  * Run: npm run test:contracts
  */
@@ -94,6 +99,17 @@ function modelFigures(m, today) {
       if (!n) continue;                                   // the tile says "none measured", no figure
       E[`${id}.${k}.ok`] = String(c.tiles[k].ok || 0);
       E[`${id}.${k}.total`] = String(n);
+      // The text-by-text line under a tile row (the row itself is all-or-nothing).
+      const tx = c.texts?.[k] ? sum(c.texts[k]) : 0;
+      if (tx) {
+        E[`${id}.texts.${k}.ok`] = String(c.texts[k].ok || 0);
+        E[`${id}.texts.${k}.total`] = String(tx);
+      }
+    }
+    // Every text weighed by how often it is sung.
+    if (c.sung && sum(c.sung)) {
+      E[`${id}.sung.ok`] = String(c.sung.ok || 0);
+      E[`${id}.sung.total`] = String(sum(c.sung));
     }
     for (const r of c.toneRows) r.cells.forEach((s, i) => { E[`${id}.tone.${r.section}.${i + 1}`] = s; });
     // A fixed part shown every week (not occasional), and measured or sourced.
@@ -107,6 +123,7 @@ function modelFigures(m, today) {
     if (u.date < today) continue;
     E[`upcoming.${u.cls}.${u.date}.ok`] = String(u.parts.filter(p => p.state === 'ok').length);
     E[`upcoming.${u.cls}.${u.date}.total`] = String(u.parts.length);
+    if ((u.fixedTodo || []).length) E[`upcoming.${u.cls}.${u.date}.fixed`] = String(u.fixedTodo.length);
   }
   E['changes.rows'] = String(m.changes.length);
   E['wording.rows'] = String(m.wording.length);

@@ -44,16 +44,25 @@ const meter = (c, n, unit, key) =>
 
 function tile(c) {
   const t = c.tiles;
+  // Under an all-or-nothing row: the same part of the service counted text by text.
+  const textsLine = (key) => {
+    const counts = c.texts?.[key];
+    const n = counts ? total(counts) : 0;
+    return n ? `<p class="tx">${fig(`${c.id}.texts.${key}.ok`, counts.ok || 0, 'span')} of ${fig(`${c.id}.texts.${key}.total`, n, 'span')} texts</p>` : '';
+  };
   const row = (label, counts, unit, none, key) => {
     const n = total(counts);
     if (!n) return `<div class="tm"><div class="tl"><span>${label}</span><span class="unit">${none}</span></div></div>`;
     return `<div class="tm"><div class="tl"><span>${label}</span><span class="fig">${fig(`${c.id}.${key}.ok`, counts.ok || 0)} of ${fig(`${c.id}.${key}.total`, n, 'span')}` +
-      `<span class="unit"> ${unit}</span></span></div>${segbar(counts, n, true)}</div>`;
+      `<span class="unit"> ${unit}</span></span></div>${segbar(counts, n, true)}${key === 'sung' ? '' : textsLine(key)}</div>`;
   };
+  const sung = c.sung && total(c.sung)
+    ? row('Everything sung', c.sung, 'times sung', '', 'sung').replace('class="tm"', 'class="tm all"')
+    : '';
   return `<section class="tile"><h4>${esc(c.label)}</h4><p class="held">${fig(`${c.id}.packets`, c.packets, 'span')} packets of ${fig(`${c.id}.services`, c.services, 'span')} services</p>` +
     row('Fixed parts', t.fixed, 'sections', 'none measured', 'fixed') +
     row('Tone cycle', t.tones, 'tones', 'no tone cycle', 'tones') +
-    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured', 'dated') + '</section>';
+    row('Saint &amp; feast texts', t.dated, c.id === 'feast-liturgy' ? 'feasts' : 'dates', 'none measured', 'dated') + sung + '</section>';
 }
 
 function toneGrid(c) {
@@ -132,7 +141,7 @@ function renderBody(m, opts = {}) {
 
   // 1. the next two weeks
   const upcoming = m.upcoming.filter(u => u.date >= today);
-  P.push('<h2>The next two weeks</h2><p class="lede">Changing parts no sheet has confirmed word for word. Cinnabar marks a text whose wording differs from the sheet or that changed after it was checked; read those against the sheet first. Hover a mark for the words.</p>');
+  P.push('<h2>The next two weeks</h2><p class="lede">Changing parts no sheet has confirmed word for word. Cinnabar marks a text whose wording differs from the sheet or that changed after it was checked; read those against the sheet first. Hover a mark for the words. Fixed parts not yet checked against the choir book are listed beneath; they are the same every week.</p>');
   if (!upcoming.length) P.push(`<p class="clear">${esc(opts.upcomingEmpty || 'No services in the window.')}</p>`);
   else {
     P.push('<div class="scroll"><table class="up"><thead><tr><th>Date</th><th>Service</th><th>Changing parts checked</th><th>Read before the service</th></tr></thead><tbody>');
@@ -140,9 +149,19 @@ function renderBody(m, opts = {}) {
     for (const u of upcoming) {
       const c = {}; u.parts.forEach(p => { c[p.state] = (c[p.state] || 0) + 1; });
       const todo = u.parts.filter(p => p.state !== 'ok');
-      const list = todo.length
+      // Fixed parts no source has confirmed: the same every week, so one quiet
+      // line under the week's propers (as the pre-service prompt does). A fixed
+      // text in a section that also has changing parts is named by its words.
+      const fx = u.fixedTodo || [];
+      const changing = new Set(u.parts.map(p => p.section));
+      const fxName = (f) => changing.has(f.section) && f.incipit ? `${f.section} (“${f.incipit}”)` : f.section;
+      const fixedLine = fx.length
+        ? `<div class="fxtodo"><span class="k">Fixed parts, not yet checked: ${fig(`upcoming.${u.cls}.${u.date}.fixed`, fx.length, 'span')}</span>` +
+          `<ul class="todo">${fx.map(f => `<li>${mark(f.state, `${fxName(f)} (fixed, every week): ${STATE_LABEL[f.state]}`)} ${esc(fxName(f))}</li>`).join('')}</ul></div>`
+        : '';
+      const list = (todo.length
         ? `<ul class="todo">${todo.map(p => `<li>${mark(p.state, `${p.section} (${KIND_LABEL[p.kind] || p.kind}): ${STATE_LABEL[p.state]}${p.note ? ` — ${p.note}` : ''}`)} ${esc(p.section)} <span class="k">${KIND_TAG[p.kind]}</span></li>`).join('')}</ul>`
-        : '<span class="clear">Nothing outstanding</span>';
+        : '<span class="clear">No changing part outstanding</span>') + fixedLine;
       const name = CLASSES[u.cls].short + (u.cls === 'feast-liturgy' && u.label ? ` · ${u.label}` : '');
       P.push(`<tr${u.date <= weekEnd ? ' class="next"' : ''}><td><span class="day">${fmtDate(u.date, { weekday: 'short' })}</span>` +
         `<span class="date">${fmtDate(u.date, { month: 'short', day: 'numeric' })}</span></td>` +
@@ -166,7 +185,7 @@ function renderBody(m, opts = {}) {
   }
 
   // 2. tiles
-  P.push('<h2>Where each service stands</h2><p class="lede">Each bar is a share of what the choir sings in that service over the year.</p>');
+  P.push('<h2>Where each service stands</h2><p class="lede">Each bar is a share of what the choir sings in that service over the year. A tone or a date counts only when every part of it is checked; the line beneath counts the same texts one by one. The last bar weighs every text by how often it is sung.</p>');
   P.push('<div class="tiles">' + Object.values(C).map(tile).join('') + '</div>');
 
   // 3. tones + progress
@@ -276,6 +295,9 @@ tr.grp td{border-top:1px solid var(--rule)}
 .todo{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .todo li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .todo .k{color:var(--ink-2);font-style:italic;font-size:14px}
+.fxtodo{margin-top:6px;font-size:14px}.fxtodo .k{display:block;margin-bottom:2px}.fxtodo .todo li{font-size:14px;white-space:normal}
+.tx{margin:4px 0 0;font-size:14px;color:var(--ink-2);font-style:italic;text-align:right}.tx span{font-style:normal;color:var(--text)}
+.tm.all{margin-top:16px;padding-top:10px;border-top:1px solid var(--border)}
 .clear{color:var(--ink-2);font-style:italic}
 .inc{display:block;font-size:14px;color:var(--ink-2);font-style:italic}
 .k{color:var(--ink-2);font-style:italic;font-size:14px}

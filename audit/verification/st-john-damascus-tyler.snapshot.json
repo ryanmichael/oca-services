@@ -237,6 +237,27 @@
       "part": 18,
       "diff": 1
      }
+    },
+    "texts": {
+     "fixed": {
+      "none": 18
+     },
+     "tones": {
+      "none": 60,
+      "diff": 22,
+      "ok": 32
+     },
+     "dated": {
+      "none": 361,
+      "part": 1,
+      "diff": 56,
+      "ok": 10
+     }
+    },
+    "sung": {
+     "none": 1673,
+     "diff": 175,
+     "ok": 156
     }
    },
    "wed-daily-vespers": {
@@ -415,6 +436,26 @@
       "none": 38,
       "part": 11
      }
+    },
+    "texts": {
+     "fixed": {
+      "none": 10
+     },
+     "tones": {
+      "none": 64,
+      "diff": 15,
+      "ok": 3
+     },
+     "dated": {
+      "none": 252,
+      "ok": 7,
+      "diff": 22
+     }
+    },
+    "sung": {
+     "none": 695,
+     "diff": 92,
+     "ok": 27
     }
    },
    "sun-liturgy": {
@@ -881,6 +922,28 @@
       "part": 8,
       "diff": 1
      }
+    },
+    "texts": {
+     "fixed": {
+      "ok": 51,
+      "none": 47,
+      "diff": 2,
+      "recheck": 1
+     },
+     "tones": {
+      "diff": 3,
+      "none": 24
+     },
+     "dated": {
+      "none": 145,
+      "diff": 11
+     }
+    },
+    "sung": {
+     "ok": 1714,
+     "none": 899,
+     "diff": 42,
+     "recheck": 1
     }
    },
    "feast-liturgy": {
@@ -1213,6 +1276,23 @@
       "none": 9,
       "part": 4
      }
+    },
+    "texts": {
+     "fixed": {
+      "ok": 19,
+      "none": 30,
+      "diff": 2
+     },
+     "tones": {},
+     "dated": {
+      "none": 66,
+      "part": 4
+     }
+    },
+    "sung": {
+     "ok": 163,
+     "none": 219,
+     "diff": 6
     }
    }
   },

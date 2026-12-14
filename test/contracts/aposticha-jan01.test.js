@@ -1,0 +1,151 @@
+/**
+ * Feature contract: 12-31 evening (Vespers of 01-01) sings the Aposticha of the
+ * book — St. Basil's three under a hierarch's verses, then a SEPARATE Glory and
+ * Now and ever
+ *
+ * reference/scrape/2024-01-01.docx (OCA service texts), Aposticha:
+ *   St. Basil T1 (Byzas)          "O most blessed Basil, thou didst serve…"
+ *   V. My mouth shall speak wisdom… (Ps. 48:3)
+ *   St. Basil T1 (Basil the Monk) "O Holy Father Basil, thou didst acquire…"
+ *   V. The mouth of the righteous utters wisdom… (Ps. 36:31)
+ *   St. Basil T2 (John the Monk)  "O Basil, thou dost reveal noble truths…"
+ *   Glory… St. Basil T6            "O most blessed Basil, thou wast filled…"
+ *   now and ever… Circumcision T8  "The God of all goodness did not disdain…"
+ *
+ * Until 2026-12-14 this rendered the weekday Ps. 122 verses ("To Thee I lift up
+ * mine eyes…"), then St. Basil's Glory under one collapsed "Glory… now and
+ * ever", and the Circumcision's hymn was never sung: a Great Feast's Glory
+ * always claimed the Now, and the Now itself was stored as numbered sticheron 4.
+ * Fixed by migration 2026-12-14-jan01-aposticha-now-and-strays.sql, the
+ * circumcision `apostichaVerses` in great-feast-variants.json, and for-date.js
+ * keeping a Great Feast's Glory and Now apart when the day has its own Now row.
+ *
+ * Asserts the POSITION: the whole Aposticha as a sequence of (type, text) pairs,
+ * in Vespers and in the Vigil, base and Tyler. Incipits come from the docx (base)
+ * and the Raphaela text (Tyler), not from the DB.
+ *
+ * FALSIFIED BY (2026-12-14), each run and watched fail, then restored:
+ *  - the pre-migration DB (the Now at order 4): INV-1 and INV-2 fail, Glory
+ *    and Now collapse and the Circumcision's hymn is gone;
+ *  - deleting circumcision.apostichaVerses: INV-1 fails at both verses (Ps. 122);
+ *  - `gloryClaimsNow = isGreatFeast || …` restored in for-date.js: INV-1, INV-2.
+ *
+ * Run: npm run test:contracts
+ */
+
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..', '..');
+const { offsetPort } = require('../_shared/port-offset.js');
+const PORT = offsetPort(3199);
+let serverProcess;
+
+function get(urlPath) {
+  return new Promise((resolve, reject) => {
+    http.get(`http://localhost:${PORT}${urlPath}`, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; });
+      res.on('end', () => {
+        let json = null;
+        try { json = JSON.parse(data); } catch (_) {}
+        resolve({ status: res.statusCode, body: data, json });
+      });
+    }).on('error', reject);
+  });
+}
+
+async function waitForServer(maxMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    try { await get('/'); return; } catch (_) { await new Promise(r => setTimeout(r, 300)); }
+  }
+  throw new Error(`Server did not start within ${maxMs}ms`);
+}
+
+before(async () => {
+  serverProcess = spawn('node', ['server.js'], {
+    cwd: ROOT, env: { ...process.env, PORT: String(PORT) }, stdio: 'pipe',
+  });
+  serverProcess.stderr.on('data', (d) => {
+    const msg = d.toString();
+    if (msg.includes('Error') && !msg.includes('EADDRINUSE')) console.error('[server stderr]', msg);
+  });
+  await waitForServer();
+});
+after(() => { if (serverProcess) serverProcess.kill(); });
+
+const V1 = 'V. My mouth shall speak wisdom, and the meditation of my heart shall be understanding.';
+const V2 = 'V. The mouth of the righteous utters wisdom, and his tongue speaks justice.';
+const GLORY_ONLY = /^Glory to the Father, and to the Son, and to the Holy Spirit[.;,]?$/;
+const NOW_ONLY = /^Now and ever,? and unto ages of ages\. Amen\.?$/;
+
+// The whole section, in order: [type, matcher].
+const expected = (t) => [
+  ['hymn', t.a1], ['verse', V1], ['hymn', t.a2], ['verse', V2], ['hymn', t.a3],
+  ['doxology', GLORY_ONLY], ['hymn', t.glory],
+  ['doxology', NOW_ONLY], ['hymn', t.now],
+];
+const BASE = {
+  a1: /^O most blessed Basil, thou didst serve Christ’s Church like a busy honeybee/,
+  a2: /^O Holy Father Basil, thou didst acquire the virtues of all the saints/,
+  a3: /^O Basil, thou dost reveal noble truths/,
+  glory: /^O most blessed Basil, thou wast filled with heavenly grace/,
+  now: /^The God of all goodness did not disdain to be circumcised\./,
+};
+const TYLER = {
+  a1: /^Most blessed Basil, you served Christ's Church like a busy honeybee/,
+  a2: /^Holy Father Basil, you acquired the virtues of all the saints/,
+  a3: /^Basil, you revealed noble truths/,
+  glory: /^Most blessed Basil, you were filled with heavenly grace/,
+  now: /^The God of all goodness did not disdain to be circumcised!/,
+};
+const TYLER_Q = '&translation=st-john-damascus-tyler';
+const CASES = [
+  ['Vespers base',  `/api/service?date=2026-12-31`, BASE],
+  ['Vespers Tyler', `/api/service?date=2026-12-31${TYLER_Q}`, TYLER],
+  ['Vigil base',    `/api/vigil?date=2026-12-31`, BASE],
+  ['Vigil Tyler',   `/api/vigil?date=2026-12-31${TYLER_Q}`, TYLER],
+];
+
+const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+
+async function aposticha(url) {
+  const { json } = await get(url);
+  assert.ok(json?.blocks, `no blocks for ${url}`);
+  return json.blocks.filter(b => b.section === 'Aposticha');
+}
+
+describe('12-31 evening: Aposticha for the Circumcision + St. Basil', () => {
+  it('INV-1: the section is, in order, A1 V A2 V A3 Glory hymn Now hymn — by text', async () => {
+    for (const [name, url, T] of CASES) {
+      const sec = await aposticha(url);
+      const want = expected(T);
+      assert.equal(sec.length, want.length,
+        `${name}: ${sec.length} Aposticha blocks, want ${want.length} ` +
+        `(${sec.map(b => b.type).join(',')})`);
+      want.forEach(([type, m], i) => {
+        assert.equal(sec[i].type, type, `${name}: block ${i + 1} is a ${sec[i].type}, want ${type}`);
+        const text = norm(sec[i].text);
+        if (m instanceof RegExp) assert.match(text, m, `${name}: block ${i + 1} has the wrong text`);
+        else assert.equal(text, m, `${name}: block ${i + 1} has the wrong text`);
+      });
+    }
+  });
+
+  it('INV-2: Glory = St. Basil Tone 6, Now = the Circumcision Tone 8, never collapsed', async () => {
+    for (const [name, url] of CASES) {
+      const sec = await aposticha(url);
+      assert.ok(!sec.some(b => b.type === 'doxology' && /now and ever/i.test(b.text || '') && /^Glory/i.test(b.text || '')),
+        `${name}: Glory and Now collapsed into one "Glory… now and ever"`);
+      const hymns = sec.filter(b => b.type === 'hymn');
+      const [glory, now] = hymns.slice(-2);
+      assert.equal(glory.tone, 6, `${name}: the Glory is Tone 6`);
+      assert.equal(now.tone, 8, `${name}: the Now is Tone 8`);
+      assert.doesNotMatch(now.label || '', /theotokion/i, `${name}: the Now is the Circumcision's, not a Theotokion`);
+    }
+  });
+});

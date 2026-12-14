@@ -992,7 +992,19 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         // and each entry cites its oracles. Widening this globally would reshape
         // the Glory/Now of every Menaion-glory day in the year, which is exactly
         // what the 11-08 evidence does NOT license.
-        const gloryClaimsNow = isGreatFeast
+        //
+        // A Great Feast whose day carries its OWN "Now and ever" row (order -1)
+        // is the exception, the same rule the Litya below applies
+        // (`lityaGloryClaimsNow = !lityaNow && greatFeast`): 01-01 sings
+        // "Glory… St. Basil, Tone 6 / now and ever… Circumcision, Tone 8"
+        // (reference/scrape/2024-01-01.docx), which rendered collapsed under one
+        // "Glory… now and ever" with the Circumcision's hymn never sung. Checked
+        // 2026-12-14: no other Great Feast day holds an Aposticha order -1 row.
+        const greatFeastOwnNow = isGreatFeast
+          ? sticheraData?.[0]?.stichera.find(
+              s => s.section === 'aposticha' && s.order === -1 && s.groupRole !== 'stavrotheotokion')
+          : null;
+        const gloryClaimsNow = (isGreatFeast && !greatFeastOwnNow)
           || MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.apostichaGloryClaimsNow === true;
 
         if (apostGlory && !triodionOwnsGlory) {
@@ -1013,7 +1025,13 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           //   aposticha theotokion follows the tone of the saint's
           //   doxastichon. Re-key into tone-of-glory + sung-eve so Wed/Fri
           //   eves still get a stavrotheotokion when applicable.
-          if (isSaturdayInjection && !isGreatFeast) {
+          if (greatFeastOwnNow) {
+            // The feast's own Now (above), on whatever day of the week it falls.
+            // Label stays structural; aposticha.js lets an explicit "(for X)"
+            // row label name it ("For the Circumcision").
+            apost.now = { source: 'menaion', provenance: provOf(greatFeastOwnNow.dbSource) || menaionProvenance, key: `auto.${date}.aposticha.now`, tone: greatFeastOwnNow.tone, label: 'Theotokion' };
+            autoSlot.aposticha.now = { text: greatFeastOwnNow.text, tone: greatFeastOwnNow.tone, label: greatFeastOwnNow.label };
+          } else if (isSaturdayInjection && !isGreatFeast) {
             // A Stavrotheotokion (Theotokion at the Cross) belongs to Wed/Fri, the
             // days that commemorate the Crucifixion — never to a Sunday, whose
             // Theotokion is resurrectional. Many Menaion order=-1 rows carry the

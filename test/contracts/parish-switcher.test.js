@@ -348,23 +348,62 @@ describe('Parish switcher', () => {
     await deep.context().close();
   });
 
-  it('INV-7: Settings names the texts in use and opens the one screen that chooses them, which lists no parishes', async function () {
+  it('INV-7: Settings → Texts names church, language and calendar, each with its source; Change opens the sheet; there is no other chooser', async function () {
     if (!chromium) return;
+    const read = page => page.evaluate(() => {
+      const box = el => el.getBoundingClientRect();
+      const groups = [...document.querySelectorAll('#view-settings .settings-group')].filter(g => box(g).height > 0);
+      const rows = [...document.querySelectorAll('#texts-group .texts-row')];
+      const shown = el => !!el && box(el).height > 0;
+      return {
+        firstGroup: groups[0]?.id,
+        rows: rows.map(r => r.dataset.row),
+        stacked: rows.every((r, i) => !i || box(rows[i - 1]).bottom <= box(r).top + 1),
+        sources: rows.map(r => r.querySelector('.texts-src').textContent.trim()),
+        church: document.getElementById('church-value').textContent,
+        churchSrc: document.getElementById('church-src').textContent,
+        calendarToggle: shown(document.getElementById('style-toggle')),
+        calendarFixed: shown(document.getElementById('calendar-value')),
+        languageToggle: shown(document.getElementById('pronoun-toggle')),
+        otherChoosers: document.querySelectorAll('#view-service-text, #st-options, .seg-btn-pill, #view-settings select, #translation-change, #ps-more').length,
+        translationButtons: [...document.querySelectorAll('[data-translation-id]')].length,
+      };
+    });
+
     const page = await freshPage(DESK, { translation: PARISH });
+    await stubTranslations(page);
     await page.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
     await weekReady(page);
     await page.click('#settings-btn');
-    await page.waitForFunction(() => /your parish/.test(document.getElementById('translation-current').textContent));
-    assert.equal((await page.textContent('#translation-current')).trim(), 'St. John of Damascus, Tyler, TX (your parish)');
-    assert.equal(await page.locator('#view-settings select, #view-settings #jurisdiction-row').count(), 0,
-      'no second translation picker in Settings');
-    await page.click('#translation-change');
-    await page.waitForSelector('#view-service-text.visible #st-options .pd-option');
+    await page.waitForFunction(() => /St\. John/.test(document.getElementById('church-value').textContent));
+    const r = await read(page);
+    assert.equal(r.firstGroup, 'texts-group', 'Texts heads Settings');
+    assert.deepEqual(r.rows, ['church', 'language', 'calendar']);
+    assert.ok(r.stacked, 'one row under another');
+    assert.ok(r.sources.every(t => t.length > 0), `every row says where its value comes from: ${r.sources}`);
+    assert.equal(r.church, 'St. John of Damascus, Tyler, TX');
+    assert.equal(r.churchSrc, 'your parish');
+    assert.ok(r.languageToggle, 'the language can be set for yourself');
+    assert.ok(r.calendarFixed && !r.calendarToggle, 'with a parish the calendar is the parish\'s: shown, not offered');
+    assert.equal(r.otherChoosers, 0, 'the Jurisdictions & translations screen and its pills are gone');
+    assert.equal(r.translationButtons, 0, 'no translation picker anywhere');
+    await page.click('#church-change');
+    await page.waitForSelector('#parish-sheet:not([hidden]) #ps-options .ps-option');
     assert.ok(!(await page.evaluate(() => document.getElementById('view-settings').classList.contains('visible'))), 'Settings closes');
-    const names = await page.$$eval('#st-options .pd-option-name', els => els.map(e => e.textContent));
-    assert.ok(names.length > 1, `translations listed, got ${names}`);
-    assert.ok(!names.some(n => /St\. John of Damascus/.test(n)), 'parishes are chosen in the header sheet, not here');
     await page.context().close();
+
+    // Without a parish the calendar is the visitor's to set.
+    const none = await freshPage(DESK);
+    await stubTranslations(none);
+    await none.goto(`${BASE}/?date=2026-11-29`, { waitUntil: 'domcontentloaded' });
+    await weekReady(none);
+    await none.click('#settings-btn');
+    await none.waitForFunction(() => document.getElementById('church-src').textContent.length > 0);
+    const n = await read(none);
+    assert.ok(n.calendarToggle && !n.calendarFixed, 'no parish: New / Old offered');
+    assert.notEqual(n.churchSrc, 'your parish');
+    assert.ok(n.sources.every(t => t.length > 0));
+    await none.context().close();
   });
 
   it('INV-10: a parish link previews as the parish; og:url is the short link', async function () {

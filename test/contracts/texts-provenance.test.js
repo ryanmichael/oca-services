@@ -131,7 +131,7 @@ describe('Texts provenance', () => {
     await page.context().close();
   });
 
-  it('INV-20: a chosen language and calendar are sent everywhere, print included; Automatic drops the calendar again', async function () {
+  it('INV-20: a chosen language and calendar are sent everywhere, print included; Calendar → Reset drops the calendar again', async function () {
     if (!chromium) return;
     const page = await freshPage({ pronoun: 'yy', style: 'old' });
     await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
@@ -146,16 +146,47 @@ describe('Texts provenance', () => {
     assert.equal(params(src).get('pronoun'), 'yy', `print sends what the reader showed: ${src}`);
     assert.equal(params(src).get('style'), 'old');
 
-    // Back in the app, Settings → Calendar → Automatic forgets the calendar.
+    // Back in the app, Settings → Calendar → Reset forgets the calendar.
     await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
     await serviceText(page);
     page.asked.length = 0;
     await page.click('#settings-btn');
     const reload = page.waitForRequest(r => r.url().includes('/api/liturgy?'), { timeout: 15000 });
-    await page.click('#style-toggle .seg-btn[data-style=""]');
+    await page.click('#style-reset');
     const after = (await reload).url();
-    assert.ok(!params(after).has('style'), `Automatic sends no style=: ${after}`);
+    assert.ok(!params(after).has('style'), `Reset sends no style=: ${after}`);
     assert.equal(await page.evaluate(() => localStorage.getItem('style')), null);
+    await page.context().close();
+  });
+
+  it('INV-20: Settings → Language → Reset forgets the chosen register; requests carry no pronoun= again', async function () {
+    if (!chromium) return;
+    const page = await freshPage({ translation: PARISH, pronoun: 'yy' });
+    await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+    await serviceText(page);
+    assert.ok(page.asked.filter(u => u.includes('/api/liturgy?')).every(u => params(u).get('pronoun') === 'yy'));
+    await page.click('#settings-btn');
+    await page.waitForSelector('#pronoun-reset-wrap:not([hidden])');
+    const reload = page.waitForRequest(r => r.url().includes('/api/liturgy?'), { timeout: 15000 });
+    await page.click('#pronoun-reset');
+    const after = (await reload).url();
+    assert.ok(!params(after).has('pronoun'), `Reset sends no pronoun=: ${after}`);
+    assert.equal(params(after).get('translation'), PARISH);
+    assert.equal(await page.evaluate(() => localStorage.getItem('pronoun')), null);
+    assert.ok(await page.isHidden('#pronoun-reset-wrap'), 'nothing left to reset');
+    await page.context().close();
+  });
+
+  it('INV-20: with a parish the calendar is the parish\'s: a saved calendar is not sent', async function () {
+    if (!chromium) return;
+    const page = await freshPage({ translation: PARISH, style: 'old' });
+    const days = [];
+    page.on('request', r => { if (r.url().includes('/api/days?')) days.push(r.url()); });
+    await page.goto(`${BASE}/?date=2026-12-06&svc=liturgy`, { waitUntil: 'domcontentloaded' });
+    await serviceText(page);
+    const sent = [...days, ...page.asked];
+    assert.ok(sent.length > 1);
+    for (const u of sent) assert.ok(!params(u).has('style'), `the parish's calendar, not the saved one: ${u}`);
     await page.context().close();
   });
 

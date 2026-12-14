@@ -17,10 +17,14 @@ test('settings: View mode is not offered', async ({ page }) => {
   await openSettings(page);
   await expect(page.locator('#mode-toggle')).toBeHidden();
   expect(await page.locator('#view-settings').innerText()).not.toMatch(/view mode|choir/i);   // visible text only
-  // The settings that remain, in order.
+  // The settings that remain, in order: Texts (church, language, calendar)
+  // replaced Pronouns, Calendar and Translation (features/parish-switcher.md INV-7).
   const labels = await page.locator('#view-settings .settings-group:visible .settings-label').allInnerTexts();
   expect(labels.map(l => l.trim().toUpperCase()))
-    .toEqual(['PRONOUNS', 'READING LIGHT', 'EXPLANATIONS', 'CALENDAR', 'TRANSLATION']);
+    .toEqual(['TEXTS', 'READING LIGHT', 'EXPLANATIONS']);
+  // Texts holds the three axes, one row each, in this order.
+  const rows = await page.locator('#texts-group .texts-row').evaluateAll(els => els.map(e => e.dataset.row));
+  expect(rows).toEqual(['church', 'language', 'calendar']);
 });
 
 test('settings: every description is a single sentence', async ({ page }) => {

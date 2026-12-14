@@ -8,8 +8,11 @@ const { test, expect } = require('@playwright/test');
 // The church list as projects/texts-picker/PLAN.md's contract fixes it; used
 // only while the server sends none, so the real list passes through once it does.
 const CHURCHES_STUB = [
-  { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts. New Calendar." },
-  { id: 'oca-myrrhbearers', name: 'OCA, with Holy Myrrh-bearers Sunday hymns', jurisdiction: 'oca', readiness: 'ready', translationId: 'myrrhbearers', style: 'new', blurb: 'Sunday hymns from Holy Myrrh-bearers. New Calendar.' },
+  { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new', blurb: "The OCA's own texts. New Calendar.",
+    variantsLabel: 'Sunday hymns', variants: [
+      { id: 'oca', name: 'OCA', translationId: 'oca', style: 'new', blurb: "The OCA's own translation." },
+      { id: 'myrrhbearers', name: 'Holy Myrrh-bearers', translationId: 'myrrhbearers', style: 'new', blurb: 'Sunday hymns from Holy Myrrh-bearers.' },
+    ] },
   { id: 'rocor', name: 'ROCOR', jurisdiction: 'rocor', readiness: 'partial', translationId: 'rocor', style: 'old', blurb: 'As Jordanville prints them. Old Calendar.', gap: 'Other texts OCA for now.' },
   { id: 'antiochian', name: 'Antiochian Archdiocese', jurisdiction: 'antiochian', readiness: 'coming', translationId: null, style: null },
 ];
@@ -58,4 +61,55 @@ test('choosing a church in the parish sheet re-renders the open service in its t
   await expect(page.locator('#parish-sheet')).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('translation'))).toBe(entry.translationId);
   await expect(page.locator('#hp-name')).toHaveText(entry.name);
+});
+
+// One church, one row; its variants are a sub-choice under it (Ryan,
+// 2026-12-13). FALSIFIED BY: adding Myrrh-bearers back to churches.js as its
+// own church (two rows for the OCA), or a variant click that saves nothing.
+test('the OCA is one row, and its Sunday-hymns variant is a sub-choice under it', async ({ page }) => {
+  await withChurches(page);
+  await page.goto('/');
+  // An open service is what re-renders (and so requests) in the new texts.
+  const firstRow = page.locator('.svc-row:not(.dimmed)').first();
+  await expect(firstRow).toBeVisible({ timeout: 15_000 });
+  await firstRow.click();
+  await expect(page.locator('#p-body .rubric, #p-body .prayer').first()).toBeVisible({ timeout: 15_000 });
+  const json = await page.evaluate(() => translationsCache);
+  const oca = json.churches.find(c => Array.isArray(c.variants) && c.variants.length > 1);
+  expect(oca, 'a church with variants').toBeTruthy();
+  const other = oca.variants[1];
+
+  await page.locator('#settings-btn').click();
+  await page.locator('#church-change').click();
+  await expect(page.locator('#parish-sheet')).toBeVisible();
+
+  // No variant's texts has a row of its own: each translation is one row at most.
+  const rowTranslations = await page.$$eval('#ps-without .ps-option', (rows, list) =>
+    rows.map(r => list.find(c => c.id === r.dataset.church)?.translationId), json.churches);
+  const variantIds = oca.variants.slice(1).map(v => v.translationId);
+  for (const t of variantIds) expect(rowTranslations, `${t} has its own row`).not.toContain(t);
+  expect(new Set(rowTranslations).size).toBe(rowTranslations.length);
+
+  // The sub-choice sits right after its church's row.
+  const box = page.locator(`#ps-without .ps-variants[data-variants-of="${oca.id}"]`);
+  await expect(box).toBeVisible();
+  expect(await box.evaluate(el => el.previousElementSibling?.dataset.church)).toBe(oca.id);
+
+  const req = page.waitForRequest(r => new URL(r.url()).searchParams.get('translation') === other.translationId, { timeout: 10_000 });
+  await box.locator(`.ps-variant[data-variant="${other.id}"]`).click();
+  await req;
+  await expect(page.locator('#parish-sheet')).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('translation'))).toBe(other.translationId);
+  await expect(page.locator('#hp-name')).toHaveText(oca.name);
+
+  // Reopened: the church's row is current and the variant is pressed.
+  await page.locator('#settings-btn').click();
+  await expect(page.locator('#church-value')).toContainText(other.name);
+  await page.locator('#church-change').click();
+  await expect(page.locator(`#ps-without .ps-option[data-church="${oca.id}"]`)).toHaveAttribute('aria-current', 'true');
+  await expect(box.locator(`.ps-variant[data-variant="${other.id}"]`)).toHaveAttribute('aria-pressed', 'true');
+
+  // Choosing the church's row again keeps the variant.
+  await page.locator(`#ps-without .ps-option[data-church="${oca.id}"]`).click();
+  expect(await page.evaluate(() => localStorage.getItem('translation'))).toBe(other.translationId);
 });

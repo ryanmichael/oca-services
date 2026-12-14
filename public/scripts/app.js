@@ -1953,8 +1953,13 @@ function versionLabel(id) {
   if (!t) return translationsCache ? { name: id, place: '', isParish: false } : null;
   if (t.kind === 'parish') return { name: parishDisplayName(t), place: t.city || '', isParish: true };
   // A church chosen in the sheet is named as the sheet names it.
-  const church = sheetChurches().find(c => c.translationId === id);
-  if (church) return { name: church.name, place: '', isParish: false };
+  const hit = churchFor(id);
+  if (hit) {
+    // "Holy Myrrh-bearers Sunday hymns": only a non-default variant is named.
+    const variant = hit.variant && !hit.isDefault
+      ? `${hit.variant.name} ${hit.church.variantsLabel || ''}`.trim() : '';
+    return { name: hit.church.name, place: '', isParish: false, variant };
+  }
   if (t.kind === 'jurisdiction') {
     return { name: JURISDICTION_NAMES[t.jurisdiction] || t.name.replace(/\s*\(default\)$/, ''), place: '', isParish: false };
   }
@@ -2040,6 +2045,20 @@ function sheetChurches() {
   return Array.isArray(list) ? list.filter(c => c && c.id && c.name) : [];
 }
 
+/** The sheet church whose texts a translation id is, and which of its
+ *  variants (a church's first variant is the church itself). { church,
+ *  variant } or null. */
+function churchFor(id) {
+  if (!id) return null;
+  for (const c of sheetChurches()) {
+    const vs = Array.isArray(c.variants) ? c.variants : [];
+    const v = vs.find(x => x.translationId === id);
+    if (v) return { church: c, variant: v, isDefault: v === vs[0] };
+    if (c.translationId === id) return { church: c, variant: null, isDefault: true };
+  }
+  return null;
+}
+
 function renderParishOptions() {
   const list = document.getElementById('ps-options');
   const without = document.getElementById('ps-without-options');
@@ -2098,13 +2117,60 @@ function renderParishOptions() {
   const churches = sheetChurches();
   const readable = churches.filter(c => (c.readiness === 'ready' || c.readiness === 'partial') && c.translationId);
   for (const c of readable) {
-    mk(without, c.name, c.blurb || '', c.translationId === current, () => {
-      setTranslation(c.translationId);
+    const variants = Array.isArray(c.variants) ? c.variants : [];
+    const mine = variants.find(v => v.translationId === current);
+    const active = c.translationId === current || !!mine;
+    mk(without, c.name, c.blurb || '', active, () => {
+      // Choosing the church keeps the variant already chosen, else its first.
+      if (!mine) setTranslation(c.translationId);
       closeParishSheet();
     }, { data: { church: c.id }, eyebrow: c.readiness === 'partial' ? 'Partly ready' : '', gap: c.readiness === 'partial' ? c.gap : '' });
+    if (variants.length > 1) renderVariants(without, c, variants, mine || (active ? variants[0] : null));
   }
   document.getElementById('ps-without').hidden = !readable.length;
   renderComingNames(churches.filter(c => c.readiness === 'coming'));
+}
+
+/** A church's variants, under its row: "SUNDAY HYMNS  OCA · Holy
+ *  Myrrh-bearers", words not a control with fills (Two Inks). The chosen
+ *  one is rubric and aria-pressed; its blurb follows. Choosing one is the
+ *  visitor's texts, the same as choosing a row. */
+function renderVariants(into, church, variants, chosen) {
+  const box = document.createElement('div');
+  box.className = 'ps-variants';
+  box.dataset.variantsOf = church.id;
+  const label = document.createElement('span');
+  label.className = 'ps-variants-label';
+  label.id = `ps-variants-${church.id}`;
+  label.textContent = church.variantsLabel || 'Texts';
+  const names = document.createElement('span');
+  names.className = 'ps-variant-names';
+  names.setAttribute('role', 'group');
+  names.setAttribute('aria-labelledby', label.id);
+  variants.forEach((v, i) => {
+    if (i) names.append(' \u00b7 ');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ps-variant' + (v === chosen ? ' active' : '');
+    b.dataset.variant = v.id;
+    b.dataset.translation = v.translationId;
+    b.setAttribute('aria-pressed', v === chosen ? 'true' : 'false');
+    b.textContent = v.name;
+    b.addEventListener('click', () => {
+      setTranslation(v.translationId);
+      closeParishSheet();
+    });
+    names.appendChild(b);
+  });
+  box.append(label, names);
+  const shown = chosen || variants[0];
+  if (shown && shown.blurb) {
+    const d = document.createElement('span');
+    d.className = 'ps-variant-desc';
+    d.textContent = shown.blurb;
+    box.appendChild(d);
+  }
+  into.appendChild(box);
 }
 
 // Coming: churches we can't serve yet. Choosing one saves nothing and asks
@@ -2282,8 +2348,9 @@ function textsPronoun() {
 function textsStyle() {
   const t = (translationsCache?.translations || []).find(x => x.id === textsId());
   if (t && (t.style === 'new' || t.style === 'old')) return t.style;
-  const c = sheetChurches().find(x => x.translationId === textsId());
-  return c && c.style === 'old' ? 'old' : 'new';
+  const hit = churchFor(textsId());
+  const style = hit && (hit.variant ? hit.variant.style : hit.church.style);
+  return style === 'old' ? 'old' : 'new';
 }
 
 function effectiveStyle() {
@@ -2303,7 +2370,8 @@ function syncTextsGroup() {
     : 'Choose a church, or set the language and calendar for yourself.';
 
   // Church
-  value.textContent = label.isParish && label.place ? `${label.name}, ${label.place}` : label.name;
+  value.textContent = label.isParish && label.place ? `${label.name}, ${label.place}`
+    : label.variant ? `${label.name}, ${label.variant}` : label.name;
   document.getElementById('church-src').textContent =
     parish ? 'your parish' : activeTranslation ? 'your choice' : 'not chosen yet';
 

@@ -28,7 +28,8 @@ in particular the Antiochian `?preview=demo` link
 | Surface | What |
 |---|---|
 | `server-lib/overlays/churches.js` | The list and its copy. `getChurches()`, `findComingChurch(id)`. |
-| `GET /api/translations` → `churches` | `[{ id, name, jurisdiction, readiness, translationId, style, blurb, gap? }]`, in display order. |
+| `GET /api/translations` → `churches` | `[{ id, name, jurisdiction, readiness, translationId, style, blurb, gap?, variantsLabel?, variants? }]`, in display order. |
+| `variants` | One church, more than one way to pray its texts: `[{ id, name, translationId, style, blurb }]`, shown as a sub-choice under the church's ONE row (`variantsLabel`, e.g. "Sunday hymns"). The first variant is the church's own `translationId`. Each variant must change the words (INV-19a). Since 2026-12-13 the OCA's are `oca` and `myrrhbearers` (Ryan: "one category for OCA and then a sub selection"); Myrrh-bearers is no longer a church of its own. |
 | `readiness` | `ready` · `partial` (carries `gap`: what is here and what stands in) · `coming` (`translationId: null`, `style: null`). |
 | `style` | The calendar, `new` / `old`, read from the translation's manifest chain (`getOverlayStyle`, falling back to `new` like `resolveStyle`). The blurb's closing "New/Old Calendar." follows it. |
 | `GET /api/translations` → parish entries | Also carry `defaultPronoun` (`tt`/`yy`) and `style` (`new`/`old`): the EFFECTIVE values a service request gets when it names neither, from `resolvePronoun({}, getOverlayRubrics(id))` and `resolveStyle({}, id)`. Never read off the parish's own manifest: Tyler's rubrics omit `defaultPronoun` (it equals the registry default) and its calendar comes from `oca`. |
@@ -76,6 +77,9 @@ Each was broken on purpose, the test seen to fail, then restored:
 |---|---|
 | `hapgood` manifest re-listed | INV-19b |
 | `hapgood` added to `churches` as ready | INV-19a (renders the base) |
+| Myrrh-bearers variant pointed at `oca` | INV-19a + INV-19b (verified 2026-12-13) |
+| Myrrh-bearers listed as the OCA's first variant | INV-19d (verified 2026-12-13) |
+| Myrrh-bearers re-added as its own church | e2e 05 "the OCA is one row" |
 | `myrrhbearers` church pointed at `oca` | INV-19a (same text as OCA) |
 | "the Creed" removed from ROCOR's `gap` | INV-19c |
 | `antiochian/` moved away | INV-19e (id no longer resolves) |

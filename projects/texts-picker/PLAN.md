@@ -46,7 +46,6 @@ The split is by **file ownership**: no file is edited by both lanes. The two lan
   ],
   "churches": [                    // NEW. Ordered: what the sheet's "Without a parish" + "Coming" sections show, top to bottom
     { "id": "oca",               "name": "Orthodox Church in America",               "jurisdiction": "oca",   "readiness": "ready",   "translationId": "oca",          "style": "new", "blurb": "The OCA's own texts. Priest's prayers from the St. Tikhon's Service Book; hymns from the OCA's weekly service texts." },
-    { "id": "oca-myrrhbearers",  "name": "OCA, with Holy Myrrh-bearers Sunday hymns", "jurisdiction": "oca",   "readiness": "ready",   "translationId": "myrrhbearers", "style": "new", "blurb": "…" },
     { "id": "rocor",             "name": "ROCOR",                                     "jurisdiction": "rocor", "readiness": "partial", "translationId": "rocor",        "style": "old", "blurb": "…", "gap": "Liturgy prayers from Jordanville; other texts OCA for now." },
     { "id": "antiochian",        "name": "Antiochian Archdiocese",                    "jurisdiction": "antiochian", "readiness": "coming", "translationId": null, "style": null }
     // …goa (“Greek Orthodox Archdiocese”), serbian, georgian, romanian, bulgarian; order and wording are Lane A's call
@@ -95,6 +94,9 @@ Stub `/api/translations` with a `churches` array in the contract/e2e tests; the 
    - Tyler's text is unchanged byte for byte (`/api/liturgy?date=2026-12-20&translation=st-john-damascus-tyler` before and after).
 5. Production only through `scripts/promote.sh`.
 6. Close out: remove both worktrees, archive the lane sessions, then update memory (`project_parish_switcher`, `project_translation_cascade`, `feedback_version_picker_axes`).
+
+## Change after ship (2026-12-13)
+Ryan: "one category for OCA and then a sub selection option to choose the variant". The `oca-myrrhbearers` church is gone; the `oca` church carries `variantsLabel: "Sunday hymns"` and `variants: [oca, myrrhbearers]`, shown under its one row. Spec: `features/church-list.md` → `variants`.
 
 ## Decisions: all four defaults CONFIRMED by Ryan, 2026-12-13
 - **D1** No-parish visitors get the curated OCA set (`NO_PARISH_TEXTS='oca'`, client only). **Decided: yes.**

@@ -102,14 +102,21 @@ after(() => { if (serverProcess) serverProcess.kill(); });
 
 const offered = () => api.churches.filter(c => c.readiness === 'ready' || c.readiness === 'partial');
 
+/** Every choice a visitor can make without a parish: a church, or, for a
+ *  church with variants, each of its variants (the church itself is its
+ *  first variant, so it is not counted twice). */
+const choices = () => offered().flatMap(c => Array.isArray(c.variants) && c.variants.length
+  ? c.variants.map(v => ({ id: `${c.id}/${v.id}`, translationId: v.translationId }))
+  : [{ id: c.id, translationId: c.translationId }]);
+
 describe('Church list', () => {
 
-  it('INV-19a: every ready/partial church renders a Liturgy unlike the base and unlike every other church', async () => {
+  it('INV-19a: every choice (church or variant) renders a Liturgy unlike the base and unlike every other choice', async () => {
     // FALSIFIED BY: adding `hapgood` as a ready church (renders the base), or
-    // pointing the Myrrh-bearers church at `oca` (same text as OCA).
+    // pointing the Myrrh-bearers variant at `oca` (same text as OCA).
     assert.ok(offered().length >= 1, 'no church is offered');
     const seen = new Map([['the base (no translation)', await liturgyText(null)]]);
-    for (const c of offered()) {
+    for (const c of choices()) {
       const text = await liturgyText(c.translationId);
       for (const [other, otherText] of seen) {
         assert.notEqual(text, otherText,
@@ -122,7 +129,7 @@ describe('Church list', () => {
 
   it('INV-19b: every listed non-parish translation is a church, and every church translation is listed', () => {
     // FALSIFIED BY: re-listing `hapgood` (removing its `"listed": false`).
-    const churchTranslations = new Set(offered().map(c => c.translationId));
+    const churchTranslations = new Set(choices().map(c => c.translationId));
     const listedNonParish = api.translations.filter(t => t.listed !== false && t.kind !== 'parish');
     for (const t of listedNonParish) {
       assert.ok(churchTranslations.has(t.id),
@@ -176,6 +183,23 @@ describe('Church list', () => {
       assert.match(c.blurb, c.style === 'old' ? /Old Calendar\.$/ : /New Calendar\.$/, `${c.id}: blurb names the wrong calendar`);
       if (c.readiness === 'partial') assert.ok(c.gap && c.gap.length > 0, `${c.id}: partly ready without a gap`);
       else assert.equal(c.gap, undefined, `${c.id}: a ready church carries a gap`);
+      if (c.variants !== undefined) {
+        // FALSIFIED BY: listing Myrrh-bearers first (the church's own
+        // translationId would no longer be its first variant's).
+        assert.ok(Array.isArray(c.variants) && c.variants.length >= 2, `${c.id}: variants needs at least two`);
+        assert.equal(typeof c.variantsLabel, 'string', `${c.id}: variants without a label`);
+        assert.equal(c.variants[0].translationId, c.translationId, `${c.id}: its first variant is not its own texts`);
+        const vids = c.variants.map(v => v.id);
+        assert.equal(new Set(vids).size, vids.length, `${c.id}: variant ids repeat`);
+        for (const v of c.variants) {
+          for (const field of ['name', 'blurb']) {
+            assert.ok(typeof v[field] === 'string' && v[field].length > 0, `${c.id}/${v.id}: no ${field}`);
+            assert.doesNotMatch(v[field], /\b(overlay|stack|layer)s?\b/i, `${c.id}/${v.id}.${field} uses build words`);
+          }
+          assert.ok(api.translations.some(t => t.id === v.translationId), `${c.id}/${v.id}: unknown translation ${v.translationId}`);
+          assert.equal(v.style, resolveStyle({}, v.translationId), `${c.id}/${v.id}: style is not its translation's calendar`);
+        }
+      }
     }
   });
 

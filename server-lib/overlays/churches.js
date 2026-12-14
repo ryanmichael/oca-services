@@ -35,14 +35,25 @@ const CHURCHES = [
     readiness: 'ready',
     translationId: 'oca',
     text: "The OCA's own texts: the priest's prayers from St. Tikhon's Service Book, the hymns from the OCA's weekly service texts.",
-  },
-  {
-    id: 'oca-myrrhbearers',
-    name: 'OCA, with Holy Myrrh-bearers Sunday hymns',
-    jurisdiction: 'oca',
-    readiness: 'ready',
-    translationId: 'myrrhbearers',
-    text: "The OCA's texts, with the Sunday hymns of the eight tones (Saturday evening, Sunday Matins and the Liturgy's Beatitudes) in the translation of Holy Myrrh-bearers, Etna, California, used with their permission.",
+    // One church, two ways to sing its Sunday hymns (Ryan, 2026-12-13: "one
+    // category for OCA and then a sub selection"). The first variant is the
+    // church's own translationId. Each variant must render words unlike every
+    // other choice (INV-19a), or it is no choice.
+    variantsLabel: 'Sunday hymns',
+    variants: [
+      {
+        id: 'oca',
+        name: 'OCA',
+        translationId: 'oca',
+        text: "The OCA's own translation of the Sunday hymns of the eight tones.",
+      },
+      {
+        id: 'myrrhbearers',
+        name: 'Holy Myrrh-bearers',
+        translationId: 'myrrhbearers',
+        text: "The Sunday hymns of the eight tones (Saturday Vespers, Sunday Matins and the Beatitudes) as Holy Myrrh-bearers, Etna, California, translate them, used with their permission. Everything else is the OCA's.",
+      },
+    ],
   },
   {
     id: 'rocor',
@@ -71,7 +82,9 @@ const CHURCHES = [
 
 const CALENDAR_LINE = { new: 'New Calendar.', old: 'Old Calendar.' };
 
-/** The ordered church list, as served in GET /api/translations → `churches`. */
+/** The ordered church list, as served in GET /api/translations → `churches`.
+ *  A church with `variants` is one row; its variants are a sub-choice, each
+ *  with its own translationId. The church's translationId is its first. */
 function getChurches() {
   return CHURCHES.map(c => {
     if (!c.readiness || c.readiness === 'coming') {
@@ -99,6 +112,16 @@ function getChurches() {
       blurb: `${c.text} ${CALENDAR_LINE[style]}`,
     };
     if (c.gap) out.gap = c.gap;
+    if (c.variants) {
+      out.variantsLabel = c.variantsLabel;
+      out.variants = c.variants.map(v => ({
+        id: v.id,
+        name: v.name,
+        translationId: v.translationId,
+        style: getOverlayStyle(v.translationId) || 'new',
+        blurb: v.text,
+      }));
+    }
     return out;
   });
 }

@@ -1916,6 +1916,18 @@ body.bk-size-larger { --bk-pew-scale: 1.4; }
 .ps-pr { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
 .ps-option.active .ps-pr { color: var(--ink-2); }
 .ps-option-desc + .ps-option-desc { margin-top: 4px; }
+/* A church's variants sit under its row, inside the same rule: a Cinzel
+   label, the names as words (the chosen one rubric), and its blurb. No
+   fills, no control chrome (Two Inks). */
+.ps-option:has(+ .ps-variants) { border-bottom: 0; padding-bottom: 6px; }
+.ps-variants { padding: 0 2px 12px; border-bottom: 1px solid var(--rule); font-family: 'EB Garamond', serif; }
+.ps-variants-label { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin-right: 10px; }
+.ps-variant-names { font-size: 16px; color: var(--ink-2); }
+.ps-variant { background: none; border: 0; padding: 2px 0; font: inherit; color: var(--text); cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.ps-variant:hover { color: var(--rubric); }
+.ps-variant.active { color: var(--rubric); font-weight: 500; text-decoration-color: var(--rubric); }
+.ps-variant:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+.ps-variant-desc { display: block; margin-top: 4px; font-size: 14px; font-style: italic; color: var(--ink-2); }
 .ps-coming { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 2px 12px; }
 .ps-coming-names { font-family: 'EB Garamond', serif; font-size: 16px; font-style: italic; color: var(--ink-2); line-height: 1.9; }
 .ps-coming-name {

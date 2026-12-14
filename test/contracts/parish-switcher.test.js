@@ -62,9 +62,11 @@ async function freshPage(opts, { welcome = false, translation = null } = {}) {
  *  once it does, the real list passes through untouched. */
 const CHURCHES_STUB = [
   { id: 'oca', name: 'Orthodox Church in America', jurisdiction: 'oca', readiness: 'ready', translationId: 'oca', style: 'new',
-    blurb: "The OCA's own texts. New Calendar." },
-  { id: 'oca-myrrhbearers', name: 'OCA, with Holy Myrrh-bearers Sunday hymns', jurisdiction: 'oca', readiness: 'ready',
-    translationId: 'myrrhbearers', style: 'new', blurb: "The OCA's texts, with the Sunday hymns from Holy Myrrh-bearers. New Calendar." },
+    blurb: "The OCA's own texts. New Calendar.",
+    variantsLabel: 'Sunday hymns', variants: [
+      { id: 'oca', name: 'OCA', translationId: 'oca', style: 'new', blurb: "The OCA's own translation." },
+      { id: 'myrrhbearers', name: 'Holy Myrrh-bearers', translationId: 'myrrhbearers', style: 'new', blurb: 'Sunday hymns from Holy Myrrh-bearers.' },
+    ] },
   { id: 'rocor', name: 'ROCOR', jurisdiction: 'rocor', readiness: 'partial', translationId: 'rocor', style: 'old',
     blurb: 'Texts as Jordanville prints them. Old Calendar.', gap: 'Liturgy prayers from Jordanville; other texts OCA for now.' },
   { id: 'antiochian', name: 'Antiochian Archdiocese', jurisdiction: 'antiochian', readiness: 'coming', translationId: null, style: null },

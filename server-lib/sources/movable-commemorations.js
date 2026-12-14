@@ -27,6 +27,29 @@
 // Troparion of the Forefathers" and "Glory… now and ever… Kontakion of the
 // Forefathers": its troparion and kontakion always hold "Now and ever…".
 const MOVABLE_COMMEMORATIONS = [
+  // The Holy Fathers of the Seventh Ecumenical Council: "the Sunday between
+  // October 11 and 17" (2025 → 10-12, 2026 → 10-11, 2027 → 10-17, 2028 →
+  // 10-15). Orthocal (data/orthocal) and the OCA's own calendar
+  // (oca.org/saints/lives 2023-10-15, 2027-10-17, 2028-10-15; read
+  // 2026-12-13) both keep that window. Its row sits on 10-11, so before
+  // 2026-12-13 the Saturday-evening Great Vespers sang the Fathers only when
+  // the Sunday WAS 10-11: in 2027 the eve of the real Sunday (10-16) had none,
+  // and Sunday evening 10-10 (Daily Vespers for Monday 10-11) had all of them.
+  // The Liturgy already found the Sunday's propers through orthocal.
+  //
+  // No `displacesSaints` and no Glory flags: every order in hand
+  // (2022-1016, 2024-1013, 2025-1012, 2026-1011) prints "4 Resurrection +
+  // 6 Fathers, Glory… Fathers / Aposticha Glory… Fathers", the shape the
+  // fixed-date service already took on 2026-10-11 with Philip and Theophanes
+  // beside it. The odd one out, 2023-1008 (headed "First Six Councils" with
+  // the Seventh's texts, on a Sunday before the window), contradicts the
+  // OCA's own 2023 calendar, which lists the Fathers on 10-15.
+  {
+    title: 'Commemoration of the Holy Fathers of the Seventh Ecumenical Council',
+    fixed: [10, 11],
+    window: { month: 10, from: 11, to: 17 },
+    weekday: 'sunday',
+  },
   {
     title: 'Sunday of the Forefathers',
     fixed: [12, 13],
@@ -151,7 +174,10 @@ function relocateCommemorations(rows, mo, dy, weekday, fetchByTitle) {
   for (const a of r.add) {
     if (out.some(c => c.title === a.title)) continue;
     const row = fetchByTitle(a.title, a.fixed);
-    if (row) added.push(row);
+    // `storedOn`: the month-day the row lives on. A parish override (a
+    // variant pick, the Raphaela layer) names its commemoration by that
+    // month-day, so it follows the row only if the reader looks it up there.
+    if (row) added.push({ ...row, storedOn: [...a.fixed] });
   }
   return [...added, ...out];
 }

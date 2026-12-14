@@ -69,12 +69,10 @@ async function liturgy(date, extra = '') {
 }
 
 // Saturday evening before the Sunday of the Holy Fathers of the 7th Council.
-// The commemoration is movable (Sunday nearest Oct 11), which is precisely why
-// it was mis-keyed; 2027-10-09 is a different fixed date, so a fix that merely
-// hard-coded Oct 11 would fail there.
+// The commemoration is movable (the Sunday between Oct 11 and 17), which is
+// precisely why it was mis-keyed.
 const FATHERS_EVE     = '2026-10-10';
 const FATHERS_SUNDAY  = '2026-10-11';
-const FATHERS_EVE_27  = '2027-10-09';
 const TYLER = '&parish=st-john-damascus-tyler&translation=st-john-damascus-tyler';
 // "the toggle is off" is stated EXPLICITLY, not borrowed from whatever the
 // parish currently has stored. Tyler held includeSecondKoinonikon=0 when these
@@ -167,11 +165,8 @@ describe('Holy Fathers of an Ecumenical Council — Sunday propers', () => {
     assert.equal(hymns.length, 1, 'includeSecondKoinonikon still governs the optional verse');
   });
 
-  // The LITURGY side is movable-aware: it detects the Fathers from orthocal's
-  // feast list, so it resolves in any year. The VESPERS side is not — the
-  // commemoration is stored as a fixed 10-11 row, so its stichera only reach a
-  // Sunday that actually falls on 10-11. See the "Known gap" section of the
-  // spec; 2025-10-11 and 2027-10-16 both render 0 stichera of the Fathers.
+  // The Liturgy's propers come from orthocal's feast list, so they resolved in
+  // any year even while the Vespers did not (closed 2026-12-13, INV-8..12).
   it('INV-7: the Liturgy resolves the Fathers in years when the Sunday is NOT 10-11', async () => {
     for (const d of ['2025-10-12', '2027-10-17']) {
       const bs = await liturgy(d);
@@ -185,5 +180,88 @@ describe('Holy Fathers of an Ecumenical Council — Sunday propers', () => {
       );
     }
   });
+
+  // ── The Vespers follows the Sunday (2026-12-13) ────────────────────────────
+  // The Fathers' row is stored on 10-11. Until 2026-12-13 every fixed-date
+  // reader served it on 10-11 in any year: 2027-10-16, the eve of the real
+  // Sunday (10-17), sang no Fathers, and Sunday evening 2027-10-10 (Daily
+  // Vespers of Monday 10-11) sang all of them. The weekday registry
+  // (server-lib/sources/movable-commemorations.js) now moves the row onto the
+  // Sunday in 10-11..17. Every year below is a different weekday for 10-11,
+  // and includes both ends of the window (2026 → 10-11, 2027 → 10-17).
+  // Orders: reference/orders/2022-1016, 2024-1013, 2025-1012, 2026-1011.
+  //   Saturday eve  → Sunday
+  const EVES = [
+    ['2025-10-11', '2025-10-12'],
+    ['2026-10-10', '2026-10-11'],
+    ['2027-10-16', '2027-10-17'],
+    ['2028-10-14', '2028-10-15'],
+    ['2029-10-13', '2029-10-14'],
+  ];
+  // The Saturday a week earlier, and the civil evening before a WEEKDAY 10-11
+  // (2027: Sunday evening; 2028: Tuesday evening).
+  const NOT_EVES = ['2025-10-04', '2027-10-09', '2027-10-10', '2028-10-07', '2028-10-10', '2029-10-06'];
+  const FATHERS_TEXT = /seven honorable councils|mystical trumpets of the Spirit|Come, all Orthodox Churches|established the Holy Fathers as luminaries|thrice-blessed Fathers|expelled the vicious heretics/i;
+
+  it('INV-8: the eve of the Sunday in 10-11..17 sings the Fathers at Lord I Call, by position', async () => {
+    for (const [eve] of EVES) {
+      const hymns = licHymns(await vespers(eve));
+      assert.equal(hymns.length, 12, `${eve}: 4 + 6 + Glory + Now`);
+      const fathers = hymns.slice(4, 10);
+      assert.ok(fathers.every(h => h.tone === 6), `${eve}: slots 5-10 are the Fathers' Tone 6`);
+      assert.match(fathers[0].text, /^The seven honorable councils/, `${eve}: slot 5`);
+      assert.match(fathers[5].text, /^In your wisdom, O venerable Fathers/, `${eve}: slot 10`);
+      assert.match(hymns[10].text, /^Today let us praise the mystical trumpets of the Spirit/, `${eve}: the Glory`);
+      assert.ok(!hymns.slice(0, 4).some(h => FATHERS_TEXT.test(h.text)), `${eve}: slots 1-4 stay Resurrection`);
+    }
+  });
+
+  it('INV-9: the same eves keep the Fathers at the Aposticha Glory and the dismissal troparion', async () => {
+    for (const [eve] of EVES) {
+      const bs = await vespers(eve);
+      const ap = aposticha(bs).filter(b => b.type === 'hymn');
+      assert.match(ap[ap.length - 2].text, /^Come, all Orthodox Churches/, `${eve}: Aposticha Glory`);
+      const tr = bs.filter(b => b.section === 'Troparia' && b.type === 'hymn');
+      assert.equal(tr.length, 3, `${eve}: Resurrection / Fathers / Theotokion`);
+      assert.match(tr[1].text, /established the Holy Fathers as luminaries/i, `${eve}: Glory… the Fathers' troparion`);
+    }
+  });
+
+  it('INV-10: no other evening sings the Fathers — the week before, and a weekday 10-11', async () => {
+    for (const d of NOT_EVES) {
+      const hit = (await vespers(d)).find(b => b.type === 'hymn' && FATHERS_TEXT.test(b.text || ''));
+      assert.ok(!hit, `${d}: no Fathers' hymn, found ${hit && hit.section}: ${hit && hit.text.slice(0, 50)}`);
+    }
+  });
+
+  it('INV-11: the Liturgy troparion and kontakion follow the Sunday too', async () => {
+    // Every order prints "Troparion of the Resurrection / Troparion of the
+    // Fathers / … Glory… Kontakion of the Fathers"; the day's own saint is not
+    // sung (2022 Longinus, 2024 Carpus, 2025 Probus). Hosea sang on 2027-10-17,
+    // and Monday 2027-10-11 sang the Fathers.
+    const t17 = (await liturgy('2027-10-17')).filter(b => /Troparia|Kontakia/.test(b.section) && b.type === 'hymn');
+    assert.ok(t17.some(h => /established the Holy Fathers as luminaries/i.test(h.text)), '2027-10-17: Fathers troparion');
+    assert.ok(t17.some(h => /^The Son, Who shone forth ineffably from the Father/.test(h.text)), '2027-10-17: Fathers kontakion');
+    assert.ok(!t17.some(h => /Hosea/.test(h.text)), '2027-10-17: no Hosea');
+    const t11 = (await liturgy('2027-10-11')).filter(b => /Troparia|Kontakia/.test(b.section) && b.type === 'hymn');
+    assert.ok(!t11.some(h => FATHERS_TEXT.test(h.text) || /^The Son, Who shone forth ineffably/.test(h.text)),
+      '2027-10-11 (Monday): no Fathers');
+  });
+
+  it('INV-12: Tyler’s parish text for the Fathers follows them to 2027-10-17', async () => {
+    // Tyler's Raphaela layer (reference/raphaela/parish-pairs.json "10-11") and
+    // its kontakion pick (fathers-council-kontakion) name the Fathers by their
+    // STORED month-day, 10-11. Both must reach the Sunday they move to.
+    for (const [eve, sunday] of [['2026-10-10', '2026-10-11'], ['2027-10-16', '2027-10-17']]) {
+      const f = licHymns(await vespers(eve, TYLER)).slice(4, 10);
+      assert.match(f[1].text, /^The book of the law worthily honored the seventh day/, `${eve}: Tyler slot 6 (packet #2)`);
+      assert.match(f[5].text, /^You expelled the vicious heretics/, `${eve}: Tyler slot 10 (packet #6)`);
+      const ap = aposticha(await vespers(eve, TYLER)).filter(b => b.type === 'hymn');
+      assert.match(ap[ap.length - 2].text, /^Come, all Orthodox Churches!/, `${eve}: Tyler Aposticha Glory (Raphaela)`);
+      const k = (await liturgy(sunday, TYLER)).filter(b => b.section === 'Kontakia' && b.type === 'hymn');
+      assert.ok(k.some(h => /^The apostles' preaching and the fathers' doctrines/.test(h.text)), `${sunday}: Tyler kontakion pick`);
+    }
+  });
+
 
 });

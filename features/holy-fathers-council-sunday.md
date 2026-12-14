@@ -44,20 +44,30 @@ asymmetry was the bug: on 2026-10-11 Tyler rendered the Fathers' second Gospel
 and dropped their second communion verse, while the choir packet for that
 Sunday carried the music for it.
 
-## Known gap — Vespers is not yet movable (open, 2026-10-08)
+## Vespers follows the Sunday (closed 2026-12-13)
 
-INV-1…INV-5 are verified on **2026-10-10/11**, the year the Sunday of the
-Fathers actually falls on Oct 11. They do not yet hold in other years.
+Until 2026-12-13 the Vespers resolved the Fathers from their **fixed 10-11
+row** in `commemorations`, so their stichera reached only a Sunday that fell on
+10-11: `2025-10-11` and `2027-10-16` Great Vespers rendered **0** stichera of
+the Fathers, and the evening before a weekday 10-11 (2027-10-10, a Sunday
+evening) sang all of them. The Liturgy's propers came from orthocal and were
+already right; its troparion and kontakion were not (2027-10-17 sang Hosea's,
+Monday 2027-10-11 the Fathers').
 
-The Liturgy resolves the commemoration from orthocal's feast list, so it is
-movable-correct in any year (INV-7 pins 2025-10-12 and 2027-10-17). Vespers
-resolves it from the `commemorations` table, where the Fathers is stored as a
-**fixed 10-11 row** — so its stichera only reach a Sunday that falls on 10-11.
-Measured 2026-10-08: `2025-10-11` and `2027-10-16` Great Vespers each render
-**0** stichera of the Fathers.
+The fix is a row in the weekday registry
+`server-lib/sources/movable-commemorations.js` (the one the Forefathers and the
+Sunday before the Nativity use): window **Oct 11-17, Sunday**, the window both
+orthocal and the OCA calendar keep (oca.org lists the Fathers on 2023-10-15,
+2027-10-17, 2028-10-15; the 2023-1008 order is the lone exception). It moves
+the row onto the Sunday for Vespers and Liturgy alike. Still missing: the
+three Old Testament lessons (Gen. 14:14-20, Deut. 1:8-11,15-17,
+Deut. 10:14-21) every order prints, which no year renders.
 
-Closing this means giving a movable commemoration a movable key — the same
-layer that would let the Fathers' three Old Testament lessons (Gen. 14:14-20,
-Deut. 1:8-11,15-17, Deut. 10:14-21) attach, which `attachPolyeleosParemias`
-cannot do today because it reads `variable-sources/menaion/<month>-<day>.json`
-by fixed date. Both are queued together.
+Parish text addressed to the Fathers by month-day follows them: a relocated
+row carries `storedOn: [10, 11]`, and `getMenaionRanked` looks up the parish's
+picks and Raphaela layer by that month-day (`menaion-overrides.js`
+`overridesFrom(..., serviceDay)`). Tyler's `parish-pairs.json` "10-11" and the
+`fathers-council-kontakion` pick are unchanged and apply on 2027-10-16/17.
+
+INV-8…INV-12 pin it for 2025-2029, with the Sunday at both ends of the window,
+and its absence the Saturday before and on a weekday 10-11.

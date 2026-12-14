@@ -161,6 +161,19 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
     assert.deepEqual(bad, [], `footnote digits glued to a word:\n  ${bad.join('\n  ')}`);
   });
 
+  it('INV-9b: no footnote digit standing alone between words', () => {
+    // INV-9's other half. "Thou didst keep the commandments of the Master
+    // vigilantly, 1 together with thy wife and children" (Ven. Xenophon,
+    // kontakion) and "the Heavenly Jerusalem, 1 / rejoicing with the Angels"
+    // (Bl. Nicholas of Pskov) kept a spaced footnote mark until 2026-12-14. A
+    // hymn's own numbers are spelled out; the digits that stay ("Tone 8 in
+    // Greek usage") follow a word that takes a number.
+    const re = /\b(?!(?:[Tt]one|[Pp]salms?|[Oo]de|[Kk]athisma|[Cc]hapter|[Vv]erses?|[Gg]las|[Pp]lagal|[Pp]age|[Nn]o)\b)[A-Za-z]+[,;:]?[ \t]+[1-9]\d?(?=[ \t]*\n|[ \t]+[a-z])/;
+    const bad = ROWS.filter((r) => re.test(r.text))
+      .map((r) => `${where(r)}: …${r.text.match(re)[0]}…`);
+    assert.deepEqual(bad, [], `footnote digits standing between words:\n  ${bad.join('\n  ')}`);
+  });
+
   // ── Baselined: a real backlog, so the gate ratchets rather than walls ───────
   //
   // A hymn whose text starts lower-case is either a page-break fragment (the

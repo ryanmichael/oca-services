@@ -250,6 +250,27 @@ const YOU_YOUR_RULES = [
   [/\bShouldst\b/g, 'Should'], [/\bshouldst\b/g, 'should'],
   [/\bWouldst\b/g,  'Would'],  [/\bwouldst\b/g,  'would'],
   [/\bCouldst\b/g,  'Could'],  [/\bcouldst\b/g,  'could'],
+  // Before 2026-12-14 none of these had a rule, so the modern register sang
+  // "You shalt sprinkle me with hyssop" (Ps 50, every Matins), "you wert my
+  // hope" (Ps 60) and "how canst you wrap in swaddling-bands". Each is the
+  // second person singular and nothing else, so the bare word converts.
+  [/\bShalt\b/g,    'Shall'],  [/\bshalt\b/g,    'shall'],
+  [/\bWert\b/g,     'Were'],   [/\bwert\b/g,     'were'],
+  [/\bCanst\b/g,    'Can'],    [/\bcanst\b/g,    'can'],
+  [/\bMayst\b/g,    'May'],    [/\bmayst\b/g,    'may'],
+  [/\bMightst\b/g,  'Might'],  [/\bmightst\b/g,  'might'],
+  // The past tense in -dst: "if thou desiredst sacrifice" (Ps 50), "thou
+  // liftedst me up" (Ps 60), "whereas thou saidst, Return" (Ps 89). The -est
+  // rule above never saw them (they end -dst, not -est), so they rendered
+  // "you desiredst". Dropping the -st leaves the past: desired, said, heard.
+  // "midst"/"amidst" are the only other English words with this ending, and
+  // KJV's "layedst" (Lk 19:21) is the one whose past is spelled otherwise.
+  [/\b([A-Za-z]+)dst\b/g, (m, stem) => {
+    const lower = m.toLowerCase();
+    if (lower === 'midst' || lower === 'amidst') return m;
+    if (lower === 'layedst') return m[0] === 'L' ? 'Laid' : 'laid';
+    return stem + 'd';
+  }],
   // -est verbs requiring -e restoration on the stem
   [/\bGavest\b/g,   'Gave'],   [/\bgavest\b/g,   'gave'],
   [/\bGivest\b/g,   'Give'],   [/\bgivest\b/g,   'give'],

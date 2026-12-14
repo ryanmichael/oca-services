@@ -171,3 +171,27 @@ test('applyYouYour: what "didst … and" must NOT turn', () => {
   // A superlative run, not a second verb.
   assert.equal(applyYouYour('thou lovest the sweetest and purest'), 'you love the sweetest and purest');
 });
+
+test('applyYouYour: -dst pasts and shalt/wert/canst convert', () => {
+  // Before 2026-12-14 the modern register sang "if you desiredst sacrifice"
+  // and "You shalt sprinkle me with hyssop" in Ps 50 at every Matins (704
+  // renders a year), "you wert my hope" (Ps 60), "whereas you saidst" (Ps 89).
+  const cases = [
+    ['For if thou desiredst sacrifice, I would have given it', 'For if you desired sacrifice, I would have given it'],
+    ['whereas thou saidst, Return, ye sons of men?', 'whereas you said, Return, you sons of men?'],
+    ['thou liftedst me up on a rock', 'you lifted me up on a rock'],
+    ['thou driedst up mighty rivers', 'you dried up mighty rivers'],
+    ['thou girdedst thyself, and walkedst whither thou wouldest', 'you girded yourself, and walked whither you would'],
+    ['thou takest up that thou layedst not down', 'you take up that you laid not down'],
+    ['Thou shalt sprinkle me with hyssop', 'You shall sprinkle me with hyssop'],
+    ['Then shalt thou be pleased', 'Then shall you be pleased'],
+    ['because thou wert my hope', 'because you were my hope'],
+    ['When Thou wert lifted as a lamb', 'When You were lifted as a lamb'],
+    ['how canst thou wrap in swaddling-bands', 'how can you wrap in swaddling-bands'],
+    ['thou who heardst the prayer', 'you who heard the prayer'],
+    // Not a verb: the only other English words that end -dst.
+    ['in the midst of thy feast', 'in the midst of your feast'],
+    ['amidst the stones', 'amidst the stones'],
+  ];
+  for (const [tt, yy] of cases) assert.equal(applyYouYour(tt), yy, tt);
+});

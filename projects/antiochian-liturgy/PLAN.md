@@ -19,6 +19,7 @@ An Antiochian parish opens Gladsome Light on any Sunday and gets its own Divine 
 - [ ] Only after permission: serve the texts from a deployed server, either the env var with a real secret token or a store that is not git.
 
 ## Open questions
+Researched 2026-12-14 for all services: [RESEARCH-all-services.md](RESEARCH-all-services.md) has the findings, a phased plan, and the questions only Ryan or the Archdiocese can answer.
 - Licence: will HTM allow display (Ryan, via the Archdiocese)?
 - Which parish or parishes is this for, and do they use AOCANA texts verbatim?
 - Is Matins or Vespers wanted, or the Liturgy only?

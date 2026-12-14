@@ -14,13 +14,9 @@ not moved since 2026-06-06); its items still worth deciding are under "Longer
 horizon" below.
 
 **Keep it current.** The state snapshot, open items and lane list below were
-true at `c6b3062` (2026-12-13) and amended by hand the same evening through
-`d6ee932`: code-1 (2027 Triodion), D24, Liturgy provenance and Tyler's 10-11
-Holy Fathers Raphaela stichera are LIVE; L39 is a source gap; Theophany Eve is
-not a build; issues #3, #6 and #7 are closed.
-The year sweep was NOT re-run after those changes, so the next regeneration
-should run it. When items are closed or the SHA moves, update this file in the
-same commit. A stale planning prompt is worse than none, because it reads
+true at `e3d552e` (2026-12-14), re-derived from a full 365-date sweep run twice
+(identical findings). When items are closed or the SHA moves, update this file
+in the same commit. A stale planning prompt is worse than none, because it reads
 authoritative.
 
 ---
@@ -33,8 +29,8 @@ parts to take.
 ## Orient first (do not trust memory alone)
 
 1. Read MEMORY.md, then project_session_handoff_2026_12_12_lanes.md (how work
-   flows now) and project_session_handoff_2026_12_13_evening.md (the last
-   work merged and promoted).
+   flows now), project_session_handoff_2026_12_13_evening.md, and the 12-13
+   texts-picker and 12-14 parish-sheet handoffs (the last work promoted).
 2. Establish real state before planning. Memory reflects when it was written:
      git log --oneline -15 ; git status --short
      git rev-parse origin/main origin/staging HEAD
@@ -46,11 +42,19 @@ parts to take.
 3. Reconcile what you find against the list below. If they disagree, the repo
    wins. Say so explicitly rather than planning against a stale list.
 
-As of 2026-12-13 (late): production = d6ee932 (Tyler 10-11 Fathers), CI green, tree
-clean apart from untracked choir-PDF folders. Year sweep (run at c6b3062,
-before D24 closed 5 of its 6): 1 high, 14 medium, 149 low.
-drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
-12-13 merges.
+As of 2026-12-14: production = main = staging = e3d552e, CI green, tree clean
+apart from untracked choir-PDF folders and a stray `undefined/preview.png`
+(some script wrote to a path named "undefined"; find it before deleting).
+Year sweep (2026, run twice at e3d552e, identical): 1 high, 9 medium, 148 low
+(was 1/14/149 at c6b3062: D24 closed 5, D23 one fewer). The sweep covers 2026
+only; 2027 dates are not audited. drift:check FAILS on the same 4 pre-existing
+warnings (listed below).
+Shipped since 12-13 evening, by other sessions: the texts picker (46fc2a6),
+the Sunday after the Nativity follows its Sunday (fc4c238), the Nativity
+troparion in OCA's text (85a3048), thee/thy grammar left by the yy->tt
+conversion (e83d786, 712 rows), the -est/-dst pronoun converters (97e6071,
+e3d552e), the Verification page's topline (9768693), parish-sheet copy
+(5bc501b, dc1333f).
 
 ## The one HIGH: a SOURCE GAP, not a bug. Do not "fix" the code.
 
@@ -78,7 +82,7 @@ drift:check FAILS on 4 pre-existing warnings (listed below), unchanged by the
 ## Known open items, by severity
 
 Medium:
-- D24: FIXED and LIVE (65f36f1, 12-13), 6 -> 1. The pentecostarion and
+- D24 x1: 06-06 only. FIXED and LIVE (65f36f1, 12-13), 6 -> 1. The pentecostarion and
   pre-Lent generators stamped the week's tone over the Glory's own (ownTone);
   a leavetaking with no rows now sings its feast's; 09-26 is a cited order
   erratum (ORDER_ERRATA). 18 Saturday evenings changed across 2026-27.
@@ -104,6 +108,9 @@ Low:
   corpus. The 9-20 blend (7b07e9e) is the worked example of doing this
   correctly: reserve unsourced slots with `missing:`, placed FIRST in their
   group so the Glory and Now-and-ever keep real text.
+  IN PROGRESS (12-14): lane `new-year-lane` takes 01-01 (deadline: the
+  2027-01-01 Liturgy, a Friday), and the others only where a cited source fills
+  them by the same mechanism.
 - L43 x1: 09-13 Founding of the Church Beatitudes. The Dedication canon (John
   the Monk, Tone 4) is not in the corpus. Same right-alignment hazard; do not
   wire a partial set.
@@ -126,8 +133,9 @@ Low:
   an OCA Matins order to settle.
 - D20 x1: 12-31 Circumcision + St Basil LIC repeat. Correct order verified in
   reference/scrape/2024-01-01.docx. Blocked on design: lic-repeat-patterns.json
-  indexes ONE commemoration and needs per-GROUP patterns.
-- D23 x129: translation mix within a service. The known 63%-non-OCA Menaion
+  indexes ONE commemoration and needs per-GROUP patterns. IN PROGRESS (12-14):
+  lane `new-year-lane`, due before the 12-31 evening.
+- D23 x128: translation mix within a service. The known 63%-non-OCA Menaion
   (project_translation_source_mix). A sourcing programme, not a bug list.
 
 drift:check's 4 warnings (pre-existing):
@@ -160,12 +168,6 @@ drift:check's 4 warnings (pre-existing):
   should be comm 1470), and we sing 3 Octoechos + 3 Menaion where the ocanwa
   parish sings 6. PARKED for a ruling: what does Tyler sing? Not a code task
   until answered.
-- `npm run report:verification:prompt` is BROKEN in the main checkout: it
-  shells out to `sqlite3 -readonly`, which fails with error 14 ("unable to open
-  database file") on the WAL-mode oca.db, both when the -wal/-shm sidecars are
-  absent (after db-merge's TRUNCATE checkpoint) and while a server holds the
-  DB, which is exactly when the report needs it. node:sqlite readOnly opens
-  the same file fine. choir-week step 4b depends on this report.
 - Six untracked raw choir-PDF folders under docs/ ("9-12 and 9-13 and 9-14",
   "9-19 and 9-20", "9-26 and 9-27 and 10.1", "11-7 Great Vespers",
   "11-8 Hierarchical liturgy", "11-12 Daily Vespers"). Filed packets under
@@ -175,19 +177,27 @@ drift:check's 4 warnings (pre-existing):
 - Tyler's 10-11 Holy Fathers stichera: FIXED and LIVE (d6ee932). A curated
   day in reference/raphaela/parish-pairs.json may now name range-filed corpus
   files ("October 11-17"); Tyler sings the packet's 6 LIC + Glory + Aposticha
-  Glory in its order, and the 10-08 slot-2 pick is deleted. STILL OPEN: the
-  Fathers are keyed to fixed 10-11, so 2027-10-10 gets them a week early and
-  2027-10-16 not at all (Vespers isn't movable:
-  project_holy_fathers_miskey_2026_10_08). Due before 2027-10-16.
+  Glory in its order, and the 10-08 slot-2 pick is deleted. The Fathers'
+  Vespers AND Liturgy now follow their Sunday (0df2e89, LIVE: 2027-10-16 has
+  them, 2027-10-10 does not). STILL OPEN: the First Six Councils Sunday
+  (comm 1450, stored 07-19) is not movable: one registry entry in
+  movable-commemorations.js, but 07-19 shares Seraphim, only 4 LIC + 1
+  Aposticha are held, and Tyler's "July 12-19" corpus file isn't curated.
 - Base rows authored from a Tyler packet can be parish wording under an OCA
   label: 10-25 Marcian & Martyrius was (fixed 7c478b6, issue #7). The
   provenance ratchet counts such rows as OCA; only the nightly rescrape check
   sees them. Before authoring base text from a packet, find OCA's own file for
   that saint (try the year the saint fell on a Sunday).
-- Antiochian Liturgy demo: PARKED for a future sprint
-  (projects/antiochian-liturgy/). Its licensed HTM texts are still served on
-  production at ?preview=demo until Ryan deletes the two JURISDICTION_* Railway
-  variables on production and staging.
+- Antiochian Liturgy demo: PARKED (projects/antiochian-liturgy/). A read-only
+  research session (12-14, `antiochian-research`) is scoping an Antiochian
+  version of ALL services: sources, licence, structural differences,
+  architecture; its output is projects/antiochian-liturgy/RESEARCH-all-services.md.
+  Read that before planning Antiochian work. Its licensed HTM texts are still
+  served on production at ?preview=demo until Ryan deletes the two
+  JURISDICTION_* Railway variables on production and staging.
+- Myrrh-bearers credit: "used with their permission" was dropped from the
+  parish sheet (5bc501b). If the permission requires a visible credit, restore
+  it (churches.js `myrrhbearers`) or add a credits line. Ryan's call.
 - Liturgy provenance: LIVE (65f36f1, 12-13). The ratchet now measures
   Liturgy: 463/1753 named, M2 285 pass / 45 fail / 0 no-content. 1290 blocks
   are `defaulted` (OCA assumed, not matched): the next provenance work.
@@ -272,71 +282,53 @@ These need a decision from me (keep, reframe or drop), not a lane:
 
 ---
 
-## Lanes this week (true at `c6b3062`, 2026-12-13; status at `d6ee932`)
+## Lanes this week (true at `e3d552e`, 2026-12-14)
 
-Status 12-13 late: every lane is closed. code-1 DONE (merged, promoted). code-2
-STOPPED on a source gap, correctly (see L39 above). `wonderful-chaum-91b02a`,
-`antiochian-demo`, `zen-khayyam-197e99` and `raphaela-fathers-1011` closed.
-Branches are kept.
-
-Optional: delete merged lane branches (`claude/feast-glory-labels-662d88`,
-`claude/label-display-649007` and the 12-13 lane branches).
+Close first: `reverent-ardinghelli-f56373` [`claude/brave-booth-5b7d19`] is
+merged (6c4eeef), clean and idle. It belongs to another session: confirm that
+session is archived, then `git worktree remove`.
 
 | Lane | Where | Goal / done when | Owns (files) | DB | Model |
 |---|---|---|---|---|---|
-| services | main checkout, `staging` | 12-19/20 Holy Fathers weekend, then Nativity 12-24/25: choir-week, packet review, corrections, all live by Thursday 12-17 and 12-22; merges the code lanes | `storage/oca.db`, `docs/choir-packets/`, parish overlays, `scripts/verification-report.js` | direct (the only lane that commits oca.db) | Opus |
-| code-1 (DONE) | worktree | 2027 Triodion: no 2026 movable commemoration renders on a 2027 fixed date; 2027-03-21, 04-11, 04-24 Liturgies correct; a detector for the `commemorations` table that can fail | `storage/migrations/*-triodion-*.sql`, `scripts/movable-projection-scan.js` (or a sibling), new contract test | `.sql` migrations only | Opus |
-| code-2 (BLOCKED: source) | worktree | L39: only once the Seventh Council Fathers' Ode 3 text (Tone 8) is in reference/: the October Holy Fathers Beatitudes carry it in places 7-10 on 2026-10-11 and 2027-10-17; INV-2 updated; L39 = 0 in the full sweep | `server-lib/sources/liturgy-from-orthocal.js`, a new Tone 8 canon file, `beatitudes-fathers-canon.test.js` | none expected | Opus |
+| services | main checkout, `staging` | Sat 12-19 Great Vespers + Sun 12-20 Liturgy (Sunday before the Nativity), then Nativity 12-24/25, then 12-27 and New Year: choir-week, packet review, corrections, live by Thu 12-17 and Tue 12-22; merges the code lane | `storage/oca.db`, `docs/choir-packets/`, parish overlays | direct (the only lane that commits oca.db) | Opus |
+| code-1 `new-year-lane` (RUNNING, started 12-14) | worktree `claude/new-year-d20-l40-*` | D20: 12-31 evening LIC repeats match reference/scrape/2024-01-01.docx (per-group patterns in lic-repeat-patterns.json). L40: 2027-01-01 Beatitudes show 12 correctly placed troparia, asserted by position and falsified. Year diff explained. Merged by ~12-29 | `variable-sources/lic-repeat-patterns.json` and its readers, `server-lib/sources/beatitudes.js`, `variable-sources/feast-canons/`, Beatitudes contract tests | `.sql` migrations only | Opus |
 
-**services**: This week is Holy Fathers (Sat 12-19 Great Vespers, Sun 12-20
-Liturgy), then Nativity (12-24 Royal Hours + Vesperal Liturgy, 12-25 Liturgy).
-First fix `report:verification:prompt`, which fails with sqlite error 14 (open
-the DB via node:sqlite readOnly instead of the `sqlite3 -readonly` CLI). Then
-run choir-week, choir-packet-review, and corrections. Merge any code lane
-when it reports done, with `git merge --no-ff --no-commit <b> &&
-scripts/db-merge.sh && git commit`, then `PREPUSH=full` once. Prod only via
-`scripts/promote.sh`. (code-1 is already merged and live at 377e14e.)
+Read-only, main checkout (not a lane): `antiochian-research` (Sonnet), writing
+projects/antiochian-liturgy/RESEARCH-all-services.md. It takes no measurements;
+the services lane reviews and commits its document.
 
-**code-1**: ~40 movable 2026 commemorations sit on FIXED dates in
-`commemorations` and leak into 2027 (03-21 Orthodoxy gets 4th-Saturday propers,
-04-11 Climacus gets Holy Saturday's, 04-24 Lazarus Saturday prints St Savva).
-Read project_triodion_year_specific_rows first. List them with evidence, move
-or delete each as a guarded storage/migrations/*.sql (never oca.db), and add a
-detector that fails on a movable commemoration keyed to a fixed date. Render
-every 2027 Triodion Sunday and Saturday before and after. Done by 2027-02-01,
-ahead of the Triodion. The P&P/Prodigal/Forgiveness LIC tone split has NO
-source: report it, don't invent it.
+**services**: No choir blast had arrived by Mon 12-14 midday
+(`from:cjruss63@gmail.com`). `npm run report:verification:prompt` works again:
+for 12-19/20 it lists 13 never-checked parts (the Fathers' LIC and Aposticha,
+both troparia, both kontakia, the prokeimenon, the communion hymn). When the
+blast comes: choir-week, choir-packet-review, corrections. Merge code-1 when it
+reports done (`git merge --no-ff --no-commit <b> && scripts/db-merge.sh && git
+commit`, then `PREPUSH=full` once). Render 12-31 Vespers and 01-01 Liturgy for
+base AND Tyler after the merge. Prod only via `scripts/promote.sh`.
 
-**code-2**: BLOCKED until someone puts Ode 3 of the Seventh Council Fathers'
-canon (Tone 8: 3 troparia plus the Theotokion, thee/thy) into reference/.
-Candidate sources: the Lambertsen October Menaion, St John of Kronstadt Press,
-or Connie's book. Then: add a Tone 8 canon file that replaces the Octoechos
-Glory and Theotokion (as July's does), pass it only on the October Sunday in
-liturgy-from-orthocal.js, and change INV-2 in beatitudes-fathers-canon.test.js
-to assert places 7-10 are the Tone 8 Fathers troparia. Falsify it. The
-renderer right-aligns into 12 slots: replace, never append. Full source search:
-code-2-L39-source-gap.md in the shared side-session notes folder.
+**code-1**: started 12-14 from this list; its brief is in its session. Don't
+start a second copy.
 
-Done 12-13 late (merged, promoted at 65f36f1, worktrees removed, sessions
-archived, branches kept): D24 (`claude/d24-lic-glory-tone-7e3f8e`), Liturgy
-provenance (`claude/liturgy-provenance-tags-7fef1a`), and the read-only
-Theophany Eve source hunt (no build: see above). Then, in the services lane:
-issue #7's OCA-text migration (7c478b6, promoted), and the Raphaela lane for
-Tyler's 10-11 Holy Fathers (d6ee932, promoted).
-
-Next code lanes, when free: the Holy Fathers' Vespers made movable (2027-10-16),
-or the 1290 `defaulted` Liturgy provenance blocks.
+Next code lanes, when free (each needs its own brief):
+- The 2027 Triodion leftovers, before ~02-14: the First Six Councils Sunday
+  (comm 1450) movable (render the whole year before and after); the
+  P&P/Prodigal/Forgiveness LIC tones and the Lazarus Liturgy propers have NO
+  source: report them, don't invent them.
+- The 1290 `defaulted` Liturgy provenance blocks.
 
 Questions for Ryan (not lanes):
 - L39: can you get Ode 3 of the Seventh Council Fathers' canon (Tone 8),
   e.g. from the Lambertsen October Menaion or Connie's book? Needed by
   2027-10-17.
 - 7-22 Phocas/Magdalene: what does Tyler sing at Lord, I Have Cried?
+- D19 01-05: author vespers.otReadings for 01-06, or exempt the date?
+- Myrrh-bearers: does their permission require a visible credit?
 - Refresh the CLAUDE_CODE_OAUTH_TOKEN repo secret; top up API credits for the
   weekly LLM judge (or turn it off).
 - Delete JURISDICTION_PROPERS_GZ_B64 and JURISDICTION_PREVIEW_TOKEN on
   Railway, production and staging (the Antiochian demo's licensed texts).
-- Keep, reframe or drop each "Longer horizon" item.
+- Keep, reframe or drop each "Longer horizon" item; the Antiochian research
+  feeds the first two.
 - M30 needs an OCA Matins order for 02-02.
 
 ---
@@ -352,9 +344,11 @@ exact defect 90501fa removed. It is also outside the 214-date sample that
 pre-push and CI audit, which is why the orient step insists on the 365-date
 sweep.
 
-**Deadlines order the work, not ease.** Theophany Eve (01-05) and the 2027
-Triodion (02-14) are not audit findings at all, so a plan sorted by severity
-would put them last. Both are listed with their dates so they cannot be.
+**Deadlines order the work, not ease.** D20 and L40 are LOW findings, yet they
+were the first code lane on 12-14 because the New Year's services are two weeks
+out. The 2027 Triodion (02-14) is not an audit finding at all, so a plan sorted
+by severity would put it last. Both are listed with their dates so they
+cannot be.
 
 **The "do not fix" items are framed as warnings, not tasks.** L40, L43 and M30
 all look like quick wins and all produce a confidently wrong *service* if taken

@@ -32,7 +32,7 @@ const IRREGULAR_PAST = {
   strike:'struck', sting:'stung', cling:'clung', fling:'flung', swing:'swung',
   wring:'wrung', hang:'hung', dig:'dug', light:'lit', sell:'sold', tell:'told',
   foretell:'foretold', dwell:'dwelt', tread:'trod', build:'built', shoot:'shot',
-  weave:'wove', gird:'girded', rid:'rid', undertake:'undertook', wreak:'wrought',
+  weave:'wove', overtake:'overtook', bid:'bade', forbid:'forbade', gird:'girded', rid:'rid', undertake:'undertook', wreak:'wrought',
 };
 
 // Words that can follow "didst" without being its main verb — leave these for
@@ -52,7 +52,7 @@ const NON_VERB_AFTER_DIDST = new Set(['thou','thee','you','ye','not','the','a','
 // adverb through verbToPast and rendered "You evered instruct" — 13 stored rows
 // served exactly that to any parish on the modern register.
 const BARE_ADVERBS = ['ever','also','alone','never','indeed','now','then','thus',
-  'so','still','again','likewise','already','only','first'];
+  'so','still','again','likewise','already','only','first','even','often','always'];
 
 function verbToPast(verb) {
   const v = verb.toLowerCase();
@@ -66,6 +66,99 @@ function verbToPast(verb) {
   if (/^[bcdfghjklmnpqrstvwxz]*[aeiou][bdgklmnprt]$/.test(v) && !/^(?:then|in|on|up|an|rid)$/.test(v)) return v + v.slice(-1) + 'ed';
   if (/(?:fer|mit|pel|cur|bel|cel|trol|rol)$/.test(v) && !/^(?:offer|suffer|differ|enter|visit|limit|edit|inherit|exhibit|prohibit|merit|profit|benefit|vomit|cancel|travel|level|model|label|chapel|gospel|counsel|marvel)$/.test(v)) return v + v.slice(-1) + 'ed';
   return v + 'ed';                                            // descend→descended
+}
+
+// ── "-est" verbs: second-person present (and the few archaic past) forms ─────
+// One function turns any of them back into the modern base, instead of a list
+// that grew one verb at a time: the old list had no "drive", "dance" or
+// "rebuke", so "thou drivest" rendered "you driv" and "thou criest" "you cri".
+const E_STEMS = /^(?:interced|rejoic|com|becom|overcom|illumin|preserv|believ|receiv|lov|giv|forgiv|mak|tak|hid|rid|liv|serv|sav|prais|rais|deserv|observ|creat|abid|guid|provid|rul|mov|prov|desir|inspir|requir|acquir|admir|restor|assur|ensur|endur|cur|pur|declar|prepar|compar|shar|spar|car|dar|bar|nam|blam|sham|tam|fram|shin|din|refin|defin|combin|confin|entwin|unit|invit|writ|smit|driv|danc|gaz|exud|purg|rous|wip|rebuk|inclin|dispens|dispers|distribut|contemplat|demonstrat|radiat|celebrat|consecrat|illuminat|mediat|venerat|elevat|liberat|chang|judg|plac|escap|clos|us|refus|accus|excus|oppos|impos|suppos|compos|expos|despis|cloth|breath|sooth|bath)$/;
+const PAST_EST = { becamest:'became', camest:'came', madest:'made', gavest:'gave',
+  tookest:'took', sangest:'sang', knewest:'knew', broughtest:'brought',
+  taughtest:'taught', drewest:'drew', leddest:'led', diest:'die', goest:'go',
+  seest:'see', doest:'do', mayest:'may', mightest:'might', canst:'can',
+  wouldest:'would', shouldest:'should', couldest:'could' };
+// A doubled consonant before -est is the spelling of a short stressed syllable
+// ("settest", "dispellest"), not part of the stem.
+const DOUBLED_EST = /^(?:sett|lett|conferr|dispell|compell|expell|repell|propell|forgett|begett|bidd|ridd|regrett|submitt|admitt|committ|permitt|preferr|referr|transferr|deferr|occurr|incurr|recurr|ledd)$/;
+// -est words that are not verbs: "the priest", "earnest", "made manifest".
+const NON_VERB_EST = /^(?:rest|best|west|lest|nest|test|jest|vest|zest|guest|quest|chest|crest|feast|east|least|beast|breast|priest|earnest|honest|modest|manifest|harvest|interest|contest|request|tempest|behest|conquest|forest|midst|blest)$/i;
+function isVerbEst(form) {
+  if (PAST_EST[form.toLowerCase()]) return true;      // diest, goest: short but verbs
+  return !NON_VERB_EST.test(form) && form.length > 5;
+}
+function estToBase(form) {
+  const f = form.toLowerCase();
+  if (PAST_EST[f]) return PAST_EST[f];
+  const s = f.slice(0, -3);
+  if (DOUBLED_EST.test(s)) return s.slice(0, -1);
+  if (/i$/.test(s)) return s.slice(0, -1) + 'y';      // criest → cry, glorifiest → glorify
+  if (/u$/.test(s)) return s + 'e';                    // subduest → subdue
+  return E_STEMS.test(s) ? s + 'e' : s;
+}
+const EST_ADVERBS = 'always|also|now|ever|not|truly|alone|still|thus|then|once|again|even|indeed|never|already|first|forever|too|so|today|often|together|[a-z]+ly';
+
+// ── Coordination: the second verb of "thou didst X … and Y" ──────────────────
+// Liturgical English lets one "didst" govern two verbs: "for thou didst take up
+// the Cross and follow Christ" (OCA's own text for every venerable). The
+// didst rule turns the first into the past and left the second bare: "you took
+// up the Cross and follow Christ". A bare verb after "and", in a clause a
+// "thou … didst" governs, goes to the past too — but only a verb on this list.
+// Words that are as often nouns ("struggle", "offer", "love", "light",
+// "fight", "labor", "delight") are left off on purpose: "thou didst endure
+// toil and labor" must not become "labored". Stored text spells those out
+// as "and didst struggle", which the didst rule already reads.
+const COORD_VERBS = new Set(('follow become come give take make bring seek teach send behold flee ' +
+  'forsake partake overcome overthrow withdraw foretell slay write speak choose begin receive reveal ' +
+  'preserve reach enter establish settle gather tend endure obtain proclaim confirm appear abolish ' +
+  'quench suffer remain despise reject flourish provide glorify transform distribute hasten contend ' +
+  'subdue restore live serve strengthen instruct adorn acquire attain heal save raise trample ' +
+  'enlighten destroy illumine drive stand keep lay shine dwell perfect revile anoint place gain ' +
+  'fly draw confess finish check alleviate institute cause silence present humble leave go win ' +
+  'bear grow spring grind weave tread shoot inherit expound divide walk strip vanquish drown ' +
+  'imitate sound show find say build lead free please bid wear deny cleanse direct protect ' +
+  'entrust renounce scorn spurn convert baptize sanctify ordain crown preach').split(' '));
+// Also adjectives: "a radiant and perfect pillar". As verbs they take an object
+// ("and perfect thy whole life", "and perfect it"), so they move only then.
+const COORD_ADJ = /^(?:perfect|humble|present|free|direct|sound|still|clean|open|clear|warm|calm|right|full)$/;
+const COORD_OBJECT = /^\s+(?:thy|thine|thyself|his|her|its|their|our|my|it|him|them|us|me|the|a|an|all|every|this|these|those)\b/;
+// An infinitive between "didst" and "and" governs the second verb instead:
+// "didst receive the grace … to expel evil spirits and save those",
+// "receiving the power to work miracles and heal diseases". "To" before a
+// noun ("didst speak to one dead … and transform") is no infinitive.
+const INFINITIVE_EXTRA = new Set(['work','expel','be','do','see','cure','help','pray','fight','labor','struggle','heal','die','suffer','dwell']);
+const hasInfinitive = (s) => [...s.matchAll(/\bto\s+([a-z]+)/g)].some(m => COORD_VERBS.has(m[1]) || INFINITIVE_EXTRA.has(m[1]));
+const CLAUSE_SUBJECT = /\b(?:we|they|he|she|who|which|that|whom|whose|I|ye|you|those|these|God|Christ|He|She|They|We|was|were|is|are|hath|has|have|had|having|art|wast|hast|dost|doth)\b/;
+function coordinate(text) {
+  return text.split(/([.;:!?]+)/).map((clause, i) => {
+    if (i % 2 === 1 || !/\b[Tt]hou\b/.test(clause)) return clause;
+    return clause.replace(/(\b(and|but)\s+(?:(?!(?:fly|apply|multiply|rely|reply|supply|ally)\b)(?:[a-z]+ly|also|then)\s+)?)([a-z]+)\b/g, (all, pre, conj, w, off) => {
+      const before = clause.slice(0, off);
+      const g = [...before.matchAll(new RegExp(`\\b[Tt]hou(?:\\s+who)?((?:\\s+(?:${EST_ADVERBS}))*)\\s+(didst|[a-z]+est)\\b`, 'g'))].pop();
+      if (!g) return all;
+      const between = before.slice(g.index + g[0].length);
+      if (CLAUSE_SUBJECT.test(between)) return all;
+      // "did not take … and follow" keeps both bare; "but" turns its verb
+      // ("didst not care for thy body, but valiantly give thyself up").
+      if (conj === 'and' && /^\s+not\b/.test(between)) return all;
+      const after = clause.slice(off + all.length);
+      // "Save us … as Thou didst save the men of Nineveh, and make us partakers":
+      // the "as" clause ends at the comma and the prayer's imperative goes on.
+      if (/\b(?:as|when|since|because|if)\s*$/i.test(before.slice(0, g.index)) && /,\s*$/.test(before)
+          && /^\s+(?:us|me|my|our)\b/.test(after)) return all;
+      if (g[2] === 'didst') {
+        if (!COORD_VERBS.has(w) || hasInfinitive(between)) return all;
+        if (COORD_ADJ.test(w) && !COORD_OBJECT.test(after)) return all;
+        return pre + verbToPast(w);
+      }
+      // "thou drivest away … and endest", "thou rejoicest and dancest": a second
+      // -est verb. A superlative run after the verb ("… the sweetest and
+      // purest") is not, so the word before "and" must be the verb itself.
+      if (conj === 'and' && /est$/.test(w) && isVerbEst(w) && isVerbEst(g[2])
+          && (!/est\s+$/.test(before) || /^\s*$/.test(between))) return pre + estToBase(w);
+      return all;
+    });
+  }).join('');
 }
 
 const YOU_YOUR_RULES = [
@@ -117,12 +210,15 @@ const YOU_YOUR_RULES = [
   [/\bthine\b(?=\s*(?:[,.;:!?)\/]|$))/g, 'yours'],
   // Generic "thou <verb>est" → "you <verb>": the subject pronoun pins the
   // -est as a verb ending, not a superlative ("thou standest" vs "the greatest").
-  // Stems that need their silent e back are listed; the rest just drop -est.
-  [/\b([Tt]hou)\s+([A-Za-z]+?)est\b/g, (m, thou, stem) => {
-    const lower = stem.toLowerCase();
-    const E_STEMS = /^(?:interced|rejoic|com|becom|overcom|illumin|preserv|believ|receiv|lov|giv|forgiv|mak|tak|hid|rid|liv|serv|sav|prais|rais|deserv|observ|creat|abid|guid|provid|rul|mov|prov|desir|inspir|requir|acquir|admir|restor|adorn|assur|ensur|endur|cur|pur|declar|prepar|compar|shar|spar|car|dar|bar|nam|blam|sham|tam|fram|shin|din|refin|defin|combin|confin|entwin|unit|invit|writ|smit|delight)$/;
-    const base = /^delight$/.test(lower) ? lower : E_STEMS.test(lower) ? lower + 'e' : lower;
-    return `${thou === 'Thou' ? 'You' : 'you'} ${stem.charAt(0) === stem.charAt(0).toUpperCase() && stem !== lower ? base.charAt(0).toUpperCase() + base.slice(1) : base}`;
+  // An adverb may stand between ("thou ever prayest", "thou always
+  // protectest"), and the relative keeps the person ("thou who wipest away"):
+  // before 2026-12-13 neither was read, and both rendered half-converted —
+  // "You ever prayest", "you who wipest" — on the modern register.
+  [new RegExp(`\\b([Tt]hou)((?:\\s+who)?)((?:\\s+(?:${EST_ADVERBS}))*)\\s+([A-Za-z]+est)\\b`, 'g'), (m, thou, who, advs, form) => {
+    if (!isVerbEst(form)) return m;
+    const base = estToBase(form);
+    const out = form.charAt(0) !== form.charAt(0).toLowerCase() ? base.charAt(0).toUpperCase() + base.slice(1) : base;
+    return `${thou === 'Thou' ? 'You' : 'you'}${who}${advs} ${out}`;
   }],
   // Pronouns
   [/\bThou\b/g,    'You'],     [/\bthou\b/g,    'you'],
@@ -186,6 +282,7 @@ const YOU_YOUR_RULES = [
 ];
 
 function applyYouYour(text) {
+  text = coordinate(text);
   for (const [re, rep] of YOU_YOUR_RULES) text = text.replace(re, rep);
   return text;
 }
@@ -200,4 +297,4 @@ function resolvePronoun(q, overlayRubrics) {
   return (d === 'tt' || d === 'yy') ? d : 'tt';
 }
 
-module.exports = { YOU_YOUR_RULES, applyYouYour, resolvePronoun };
+module.exports = { YOU_YOUR_RULES, applyYouYour, resolvePronoun, COORD_VERBS, estToBase, isVerbEst };

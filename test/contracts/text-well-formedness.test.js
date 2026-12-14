@@ -69,7 +69,12 @@ const where = (r) => `${r.tbl} ${r.id}`;
 const TRUNCATED_STEMS = ['persuad', 'denounc', 'acquir', 'increas', 'prov', 'caus',
   'cleans', 'rebuk', 'consum', 'escap', 'convers', 'conceiv', 'advanc', 'plac',
   'judg', 'sacrific', 'rever', 'repos', 'pledg', 'exchang', 'nurtur', 'announc',
-  'mov', 'cal', 'fil', 'kil', 'sham', 'wip', 'dar', 'tam', 'chok'];
+  'mov', 'cal', 'fil', 'kil', 'sham', 'wip', 'dar', 'tam', 'chok',
+  // 2026-12-13: 31 more rows, the same transform both ways — a lost "e"
+  // ("didst aspir", "didst urg") and one added where the verb has none
+  // ("didst blesse", "didst possesse", "didst crosse").
+  'aspir', 'combin', 'impal', 'persever', 'presid', 'repuls', 'urg',
+  'blesse', 'confesse', 'possesse', 'suppresse', 'crosse', 'passe'];
 
 // An adverb that applyYouYour ran through verbToPast. Whole words only.
 const CONJUGATED_ADVERBS = ['evered', 'alsoed', 'aloned', 'nevered', 'thused',
@@ -223,20 +228,17 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
   // preceding-word test never looked at: "and to know Thou, the Dayspring from on
   // High" (the Nativity troparion, 7 tt rows, repaired 2026-12-13 to OCA's own
   // text) and "Knowing Thou, we sing Thy praises" (9 rows). All are yy-to-tt
-  // conversions of a "you" that was an object. 41 rows remain, and every one read
-  // is a real error ("to see Thou, the King", "making thou a vessel"). Repairing
-  // them is a re-derivation from source (or a better transform), not a regex, so
-  // they are listed. The list may SHRINK, never grow.
+  // conversions of a "you" that was an object.
+  // PAID DOWN 2026-12-13, 41 -> 2, by migration
+  // 2026-12-13-tt-grammar-thou-thee-verb-agreement.sql: 23 rows took OCA's own
+  // thee/thy text (the Theophany, Transfiguration and Seraphim kontakia, and
+  // Isidore, Vladimir, Matthew, Juliana), the rest the case alone. The two left
+  // address SEVERAL saints, where "you" is plural and the thee/ye choice is the
+  // open plural-address ruling (memory: project_plural_thou_mt_mary_octoechos).
+  // The list may SHRINK, never grow.
   const OBJECT_THOU_BASELINE = new Set([
-    'stichera 8250', 'stichera 8343', 'stichera 8428', 'stichera 8546', 'stichera 8593',
-    'stichera 8669', 'stichera 8701', 'stichera 8979', 'stichera 9156', 'stichera 9165',
-    'stichera 9361', 'stichera 9543', 'stichera 9554', 'troparia 36847', 'troparia 36890',
-    'troparia 36893', 'troparia 36903', 'troparia 36927', 'troparia 36938', 'troparia 36953',
-    'troparia 36961', 'troparia 36974', 'troparia 36994', 'troparia 37277', 'troparia 37315',
-    'troparia 37391', 'troparia 37711', 'troparia 38506', 'troparia 38717', 'troparia 38738',
-    'troparia 39022', 'troparia 39030', 'troparia 39062', 'troparia 39131', 'troparia 39552',
-    'troparia 39721', 'troparia 40429', 'troparia 40687', 'troparia 40747', 'troparia 40808',
-    'troparia 40818',
+    'stichera 8593',   // Sts Cyril and Methodius: "to reveal thou to the Slavs"
+    'troparia 39131',  // Sts Peter and Fevronia: "blessing thou, as ye were…"
   ]);
   // Same AFTER discriminator as INV-4: an object "thou" is followed by
   // punctuation or a preposition/article, a subject one by its verb.
@@ -257,6 +259,165 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
     const stale = [...OBJECT_THOU_BASELINE].filter((k) => !found.has(k));
     assert.deepEqual(stale, [],
       `repaired — delete these from OBJECT_THOU_BASELINE:\n  ${stale.join('\n  ')}`);
+  });
+
+  // ── The verb after "thou" (2026-12-13) ─────────────────────────────────────
+  // yy-to-tt swapped the pronoun and left the verb: "thou always protect",
+  // "thou drive away", "Thou laid down thy life", "thou didst take up the
+  // Cross and followed Christ". 712 rows were repaired by migration
+  // 2026-12-13-tt-grammar-thou-thee-verb-agreement.sql. These checks keep the
+  // class from coming back through the next conversion.
+
+  // An object "thou" after a SUBJECT and its verb: "we glorify thou, O Lord",
+  // "all honor thou". 56 rows on 2026-12-13, 0 since — a wall. An auxiliary
+  // before "thou" makes it the subject of an inversion ("who art thou"), so the
+  // auxiliaries are excluded; the AFTER set is INV-4's.
+  const OBJECT_AFTER_VERB_RE = new RegExp(
+    '\\b(?:[Ww]e|[Tt]hey|I|[Hh]e|[Ss]he|[Ww]ho|[Aa]ll)\\s+(?:(?:[a-z]+ly|always|all|now|ever|also)\\s+)*' +
+    '(?!art\\b|wast\\b|hast\\b|didst\\b|dost\\b|shalt\\b|wilt\\b|canst\\b)[a-z]+\\s+[Tt]hou\\s*(?=' +
+    '[,;:.!?]|as\\b|in\\b|with\\b|to\\b|for\\b|from\\b|by\\b|of\\b|on\\b|at\\b|the\\b|a\\b|an\\b|' +
+    'and\\b|O\\b|who\\b|that\\b|which\\b|worthy\\b|like\\b|their\\b)');
+
+  it('INV-12: no objective-case "thou" after a subject and its verb', () => {
+    const bad = ROWS.filter((r) => OBJECT_AFTER_VERB_RE.test(r.text))
+      .map((r) => `${where(r)}: …${r.text.match(OBJECT_AFTER_VERB_RE)[0]}…`);
+    assert.deepEqual(bad, [], `objective-case "thou" (should be "thee"):\n  ${bad.join('\n  ')}`);
+  });
+
+  // "thou" followed by a verb that does not agree with it: a bare present
+  // ("thou always protect" for "protectest") or a past without "didst"
+  // ("Thou laid down" for "didst lay down"). The lookbehind spares the
+  // constructions where the bare verb is right: an imperative ("do thou
+  // pray", "be thou"), an inversion after an auxiliary ("Dost thou love"), and
+  // the subjunctive after if/though/lest/till/ere.
+  const AGREE_BASE = ('pour pray intercede protect behold shine possess stand gush order guide make ' +
+    'live teach gladden drive sing rejoice dispense cry abide radiate delight bear illumine nourish ' +
+    'offer appear confer obtain remain share minister dispel contemplate chant sweeten wear ' +
+    'distribute dance gaze receive join rouse glorify shower demonstrate preach serve shelter send ' +
+    'instruct reap purge bestow exude enrich rebuke seek disperse help wash grant give dwell keep ' +
+    'know see love hear call lead save heal grow flow bless adorn beseech entreat ask enlighten ' +
+    'have are were was is does').split(' ');
+  const AGREE_PAST = ('slew laid overthrew foretold taught wove gave trod became shot wrote sought ' +
+    'overtook overcame partook sprang bore bade found forsook kept drank lit fled led fought won saw ' +
+    'knew took came went shone stood held left made brought built sent grew threw drew chose rose ' +
+    'spoke told struck heard said began ran sat fell').split(' ');
+  const AGREE_ADV = 'always|also|now|ever|not|truly|alone|still|thus|then|once|again|even|indeed|' +
+    'never|already|first|forever|too|so|today|often|thyself|[a-z]+ly';
+  // Participial adjectives, not verbs: "thou blessed one".
+  const AGREE_ADJ_ED = '(?:blessed|sacred|beloved|learned|wretched|aged|naked|wicked|indeed)\\b';
+  const VERB_AGREEMENT_RE = new RegExp(
+    '(?<!\\b(?:[Dd]o|[Bb]e|[Ll]et|O|[Aa]rt|[Ww]ast|[Hh]ast|[Dd]idst|[Dd]ost|[Cc]anst|[Ww]ilt|[Ss]halt|' +
+    '[Mm]ayest|[Tt]hough|[Ii]f|[Ll]est|[Tt]ill|[Uu]ntil|[Ee]re)\\s+)\\b[Tt]hou\\s+' +
+    `(?:(?:${AGREE_ADV})\\s+)*(?!${AGREE_ADJ_ED})(?:${AGREE_BASE.join('|')}|${AGREE_PAST.join('|')}|[a-z]+ed)\\b`);
+  // Read and found correct: each matches the pattern and is good English.
+  const VERB_AGREEMENT_FALSE_POSITIVES = new Map([
+    ['stichera 7835',  'subjunctive: "asks that through him Thou grant forgiveness"'],
+    ['stichera 10297', 'subjunctive: "entreateth Thee, O Lord, that Thou grant peace"'],
+    ['stichera 8801',  'vocative: "O Theotokos, thou honored habitation"'],
+    ['stichera 9824',  'vocative: "thou unblemished ewe-lamb"'],
+    ['stichera 10414', 'vocative: "Rejoice, our only hope, thou help of men"'],
+  ]);
+  // Real disagreements awaiting a ruling, not a regex. All but one address
+  // SEVERAL saints ("thou laid down thy souls" — plural "you" turned singular),
+  // which waits on the plural-address decision (thee/thou vs ye); the other is
+  // the parish's own booklet text. The list may SHRINK, never grow.
+  const VERB_AGREEMENT_BASELINE = new Set([
+    'stichera 8458',   // plural: "Thou ever stand before the throne"
+    'stichera 8694',   // plural: Manuel, Sabel and Ismael, "Thou reasonably shamed"
+    'stichera 9232',   // tyler-booklet: "thou earnestly sought repentance"
+    'troparia 37594',  // plural: "thou overthrew", "thou continually send down"
+    'troparia 40260',  // plural: "together thou shine forth"
+    'troparia 40300',  // plural: "Thou gloriously drank of the cup"
+    'troparia 40756',  // plural: "Thou laid down thy souls"
+    'troparia 40760',  // plural: "Thou laid down thy souls"
+  ]);
+  const agreementHits = () => ROWS.filter((r) => VERB_AGREEMENT_RE.test(r.text))
+    .filter((r) => !VERB_AGREEMENT_FALSE_POSITIVES.has(where(r)));
+
+  it('INV-13: no NEW verb that disagrees with "thou"', () => {
+    // 293 rows on 2026-12-13 before the repair.
+    const added = agreementHits().filter((r) => !VERB_AGREEMENT_BASELINE.has(where(r)))
+      .map((r) => `${where(r)}: …${r.text.match(VERB_AGREEMENT_RE)[0]}…`);
+    assert.deepEqual(added, [], `verb does not agree with "thou":\n  ${added.join('\n  ')}`);
+  });
+
+  it('INV-14: the verb-agreement lists carry no stale entry', () => {
+    const found = new Set(ROWS.filter((r) => VERB_AGREEMENT_RE.test(r.text)).map(where));
+    const stale = [...VERB_AGREEMENT_BASELINE, ...VERB_AGREEMENT_FALSE_POSITIVES.keys()]
+      .filter((k) => !found.has(k));
+    assert.deepEqual(stale, [], `no longer matched — delete these:\n  ${stale.join('\n  ')}`);
+  });
+
+  // One "didst" governing two verbs, the second left in the past: "thou didst
+  // take up the Cross and followed Christ" (x50). OCA's own text is "and follow
+  // Christ". The second verb must be bare (or carry its own "didst"); a new
+  // clause subject or auxiliary in between ends the government.
+  const COORD_PAST = ('slew laid overthrew foretold taught wove gave trod became sought overtook ' +
+    'overcame partook sprang bore bade forsook kept drank fled fought won saw knew took came went ' +
+    'shone stood held brought built sent grew threw drew chose rose spoke told struck heard began ran ' +
+    'fell followed received reached revealed endured gathered preserved proclaimed confirmed appeared ' +
+    'delighted perfected obtained offered quenched suffered showed established finished remained ' +
+    'despised rejected abolished silenced presented flourished provided glorified transformed humbled ' +
+    'distributed hastened contended subdued restored directed tended granted lived served strengthened ' +
+    'instructed adorned acquired attained loved healed saved raised trampled enlightened destroyed ' +
+    'labored entered settled struggled').split(' ');
+  const COORD_RE = new RegExp(
+    '\\b[Tt]hou\\s+(?:(?:[a-z]+ly|now|ever|always|also|even|still|indeed)\\s+)*didst\\s([^.;!?:]*?)' +
+    `\\b(?:and|but)\\s+(?:(?:[a-z]+ly|also|then)\\s+)?(?:${COORD_PAST.join('|')})\\b(?!\\s+(?:thee|by|with)\\b)`, 'g');
+  const COORD_NEW_CLAUSE = /\b(?:we|they|he|she|it|who|which|that|whom|whose|God|Christ|was|were|is|are|hast|hath|has|had|wast|art|didst)\b/;
+  const coordHits = () => ROWS.filter((r) =>
+    [...r.text.matchAll(COORD_RE)].some((m) => !COORD_NEW_CLAUSE.test(m[1])));
+  // Published texts (oca-menaion, stSergius) printed as their source has them,
+  // and plural rows waiting on the plural-address ruling. May SHRINK, never grow.
+  const COORD_BASELINE = new Set([
+    'stichera 7034',   // oca-menaion: "didst protect thy flock … and confirmed"
+    'stichera 7074',   // oca-menaion: "didst mortify thy flesh … and received"
+    'stichera 7241',   // oca-menaion: "didst ever offer the Sacrifice … and enlightened"
+    'stichera 7979',   // oca-menaion: "didst celebrate the mysteries … and became"
+    'stichera 8751',   // stSergius:   "didst acquire thy reward … and loved"
+    'stichera 8942',   // stSergius:   "didst strangle Pyres … and endured"
+    'stichera 9910',   // oca-menaion: "didst mortify thy flesh … and received"
+    'stichera 9534',   // plural (raphaela): "didst forsake … and hastened"
+    'troparia 40260',  // plural: "didst contest together, and obtained"
+    'troparia 40300',  // plural: "didst celebrate the mysteries … and became"
+  ]);
+
+  it('INV-15: no NEW past-tense verb coordinated under "didst"', () => {
+    // 236 rows on 2026-12-13 before the repair.
+    const added = coordHits().filter((r) => !COORD_BASELINE.has(where(r)))
+      .map((r) => `${where(r)}: …${[...r.text.matchAll(COORD_RE)][0][0].slice(-90)}…`);
+    assert.deepEqual(added, [], `"didst X … and <past>" (should be bare):\n  ${added.join('\n  ')}`);
+  });
+
+  it('INV-16: the coordination baseline carries no stale entry', () => {
+    const found = new Set(coordHits().map(where));
+    const stale = [...COORD_BASELINE].filter((k) => !found.has(k));
+    assert.deepEqual(stale, [], `repaired — delete these from COORD_BASELINE:\n  ${stale.join('\n  ')}`);
+  });
+
+  it('INV-17: no past-tense form after "didst"', () => {
+    // "thou didst commanded", "didst endured": the -ed belongs to the bare
+    // verb's place. Words that end in -ed and are bare verbs are spared.
+    const re = /\bdidst\s+(?:(?:[a-z]+ly|ever|also|now|even|still|thus|then|again|first|indeed|truly|alone|always|often|never|not)\s+)*(?!(?:need|feed|heed|speed|proceed|exceed|succeed|shed|wed|bleed|breed|indeed|seed)\b)[a-z]+ed\b/i;
+    const bad = ROWS.filter((r) => re.test(r.text)).map((r) => `${where(r)}: ${r.text.match(re)[0]}`);
+    assert.deepEqual(bad, [], `past tense after "didst":\n  ${bad.join('\n  ')}`);
+  });
+
+  it('INV-18: no "-est" verb left after "you" in the modern rendering', () => {
+    // applyYouYour turns "thou drivest" into "you drive". A form it does not
+    // know, or a tt row whose -est belongs to another subject ("we who honor
+    // thee mayest be delivered"), leaves "you mayest", "you driv" — the stored
+    // tt looks fine and only the yy parish hears it.
+    const SUPERLATIVE = /^(?:highest|greatest|purest|holiest|brightest|truest|sweetest|dearest|nearest|fairest|lowest|deepest|utmost|uttermost)$/i;
+    const { isVerbEst } = require(path.join(ROOT, 'server-lib', 'assemble', 'pronouns'));
+    const re = /\b[Yy]ou\s+((?:[a-z]+ly\s+|ever\s+|now\s+|also\s+|always\s+)*)([a-z]+est)\b/g;
+    const bad = [];
+    for (const r of ROWS) {
+      for (const m of applyYouYour(r.text).matchAll(re)) {
+        if (isVerbEst(m[2]) && !SUPERLATIVE.test(m[2])) bad.push(`${where(r)}: ${m[0]}`);
+      }
+    }
+    assert.deepEqual(bad, [], `"-est" verb after "you":\n  ${bad.join('\n  ')}`);
   });
 
   // Keyed on the CONDITIONAL constructions that actually mark a rubric, not on

@@ -1012,7 +1012,7 @@
      "order": 0
     },
     "expect": [
-     "5bf4248b952f449b16d66346e6e833670b7e39bacc95a704377b50c8f34c2d3f"
+     "161c3b20d4815a124ce9f30a8590f7ae5cde6fe55b4e8672f97974a6583f935f"
     ]
    },
    "value": {
@@ -1222,7 +1222,7 @@
      "order": 1
     },
     "expect": [
-     "4dd12def27cefc977a6d02044575395c8ee8e3a741c19efb1731145764e5e663"
+     "5eecabad05cc924f772532d6382ebf6b5c40a437bddbfff0efa90e5a65c77dfc"
     ]
    },
    "value": {
@@ -1522,7 +1522,7 @@
      "order": 1
     },
     "expect": [
-     "0673ecc0ae8f13f0c70229bfec1bbb1f6f5a58660dcd24bbe5470912ce8079f7"
+     "68dd69a120e529620d3a5ca1539d2b7a55e6791b6919d0e099c76e6a6260ad69"
     ]
    },
    "value": {
@@ -1531,7 +1531,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.83,
+    "score": 0.79,
     "baseId": 6886,
     "baseSource": "oca-menaion"
    }
@@ -1912,7 +1912,7 @@
      "order": 6
     },
     "expect": [
-     "d9c00c6113b9fe185c95b5db3e773ee8b4896a0d4582d38a63df9cccb181703c"
+     "84a264e975599db2c49cf90373366898b7b23a0e38f9d587e727097c299ef9fc"
     ]
    },
    "value": {
@@ -1921,7 +1921,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.84,
     "baseId": 8282,
     "baseSource": "raphaela"
    }
@@ -2002,7 +2002,7 @@
      "order": 0
     },
     "expect": [
-     "581b6158159b2d5d6efaac63df7af361300874922717e357f18ed57ae7eae89a"
+     "5263350804f51b44249db3656172892df0e640b16944ed44f7a7342452d666bf"
     ]
    },
    "value": {
@@ -2092,7 +2092,7 @@
      "order": 0
     },
     "expect": [
-     "941b8aae8546bbd6c91ce45a64b575f5b3c67d0f642bc7a63d78af7949c2fafb"
+     "862a86ec8eb5e5ecc424de2f8cc0c6048d61200feccd4a17c4bc44665e299178"
     ]
    },
    "value": {
@@ -2692,7 +2692,7 @@
      "order": 6
     },
     "expect": [
-     "c938f4ec164a75a4a662165e87e6f229315760d964d73fa295fb2ce9af31474f"
+     "c9d8355df32d1aef4e213da1e852e995dc302a896c6f82b6501dc050f1fcdc62"
     ]
    },
    "value": {
@@ -2782,7 +2782,7 @@
      "order": -1
     },
     "expect": [
-     "73a369641e4fdfb64eb27e2d73a020fb4cf598c6874e77dbf1fb5f5ec1ff4614"
+     "db3c0b61d08adfef2f41730e87fa5b3f17ad55fa81451fa80149281c08a7d7e4"
     ]
    },
    "value": {
@@ -2948,36 +2948,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "January 20#aposticha#0",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 1,
-     "day": 20,
-     "title": "Venerable Euthymius the Great"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "aposticha",
-     "order": 1
-    },
-    "expect": [
-     "e56659b13ba29ff3f73fd25791ef47a465bfde0a1802a9fe03cf46c9d3a64c2b"
-    ]
-   },
-   "value": {
-    "tone": 5,
-    "text": "Rejoice, venerable Father,\nfor you are the cause of good courage for the Church!\nBy your birth all the assaults of heretics\nwere repelled by the providence of God!\nTherefore He named you Euthymius, or good courage.\nYou filled the ranks of heavenly beings with joy by the brilliance of your life!\nNow as you make your dwelling with them, filled with light,\nand enjoy the most blessed and divine radiance,\nentreat Christ that He may grant our souls great mercy."
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8305,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "January 20#aposticha#1",
    "target": {
     "kind": "menaion",
@@ -3008,6 +2978,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "January 20#aposticha#0",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 1,
+     "day": 20,
+     "title": "Venerable Euthymius the Great"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "aposticha",
+     "order": 1
+    },
+    "expect": [
+     "e1727a0d4c47eb271ddbf3be1e3f9db8d4098805581ffb839d849a846974fd57"
+    ]
+   },
+   "value": {
+    "tone": 5,
+    "text": "Rejoice, venerable Father,\nfor you are the cause of good courage for the Church!\nBy your birth all the assaults of heretics\nwere repelled by the providence of God!\nTherefore He named you Euthymius, or good courage.\nYou filled the ranks of heavenly beings with joy by the brilliance of your life!\nNow as you make your dwelling with them, filled with light,\nand enjoy the most blessed and divine radiance,\nentreat Christ that He may grant our souls great mercy."
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.94,
+    "baseId": 8305,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "January 20#aposticha#2",
    "target": {
     "kind": "menaion",
@@ -3022,7 +3022,7 @@
      "order": 3
     },
     "expect": [
-     "a2bf6fdedf08eb3861426a45851008eae3fd3b887ed0aa6995648d7b1f6c57c5"
+     "122e02ecfed62108c7934229723c3542a23e23de6092702ae614958f50c2ce77"
     ]
    },
    "value": {
@@ -3031,7 +3031,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.89,
+    "score": 0.84,
     "baseId": 8307,
     "baseSource": "raphaela"
    }
@@ -3232,7 +3232,7 @@
      "order": 4
     },
     "expect": [
-     "b1e56e877a1b08910fcffcdd70203d14693d26046723c40954970c31b3f2267e"
+     "6ae117a4566e61544db2d20a3a4cc7250ff892b927355949007d03225280c9be"
     ]
    },
    "value": {
@@ -3278,36 +3278,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "January 22#lordICall#4",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 1,
-     "day": 22,
-     "title": "Apostle Timothy of the Seventy"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 0
-    },
-    "expect": [
-     "166df49118fb9200bca1cd26b4914c821a51e7b81ae3cedded1b147c756a387d"
-    ]
-   },
-   "value": {
-    "tone": 8,
-    "text": "You were forechosen by God to be the disciple of the wise Paul,\nlearning divine things.\nYou lived in goodness and preserved the faith in purity\neven to the shedding of your blood!\nYou were shown to be a faithful bishop, apostle Timothy.\nYou denounced the idolators,\nand wounded by clubs and stones,\nyou received the crown of martyrdom!\nTherefore, most blessed one,\npray for us who celebrate your most honored memory with faith!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.83,
-    "baseId": 8316,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "January 22#lordICall#2",
    "target": {
     "kind": "menaion",
@@ -3333,6 +3303,36 @@
     "method": "content",
     "score": 0.79,
     "baseId": 8312,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "January 22#lordICall#4",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 1,
+     "day": 22,
+     "title": "Apostle Timothy of the Seventy"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 0
+    },
+    "expect": [
+     "b2692d782c36da5f1d79507feba6fbafdf65a5575b7a765f7462eb96f36f655f"
+    ]
+   },
+   "value": {
+    "tone": 8,
+    "text": "You were forechosen by God to be the disciple of the wise Paul,\nlearning divine things.\nYou lived in goodness and preserved the faith in purity\neven to the shedding of your blood!\nYou were shown to be a faithful bishop, apostle Timothy.\nYou denounced the idolators,\nand wounded by clubs and stones,\nyou received the crown of martyrdom!\nTherefore, most blessed one,\npray for us who celebrate your most honored memory with faith!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.78,
+    "baseId": 8316,
     "baseSource": "raphaela"
    }
   },
@@ -3472,7 +3472,7 @@
      "order": 1
     },
     "expect": [
-     "4b259e4333b9dc6c127ad40725aecf985d1b21b102d2c2f88ed440b1f395d356"
+     "c8db9a9de8a12671b5ea15f3a2c6a4154c2bc891d848c3eaf5a84921015ae447"
     ]
    },
    "value": {
@@ -3502,7 +3502,7 @@
      "order": 3
     },
     "expect": [
-     "7a71680c75f4777db00cbe701aeabc92c0ea4fed68d36d4a744f225674459c80"
+     "47f2977b8fd35bd1c0ce5e708803acba3149476ed9450ed109e711f6b9359105"
     ]
    },
    "value": {
@@ -3892,7 +3892,7 @@
      "order": 1
     },
     "expect": [
-     "621e9bca3e98a01adac5026fb545a33e095996ed4cff230d19cb940bb3882118"
+     "a28cf5e3d417cb7a7519b24402c284313f3e62d5a6df603fc99c680dc8011343"
     ]
    },
    "value": {
@@ -3922,7 +3922,7 @@
      "order": 3
     },
     "expect": [
-     "a1726edd2f968001726faac1723bf6eda7b7b68dae336b2f9ad5dce0ab6779d1"
+     "f37d089c167749adf2dbffba7e4593141b95d473c29e04776de3530d1bcb7c2e"
     ]
    },
    "value": {
@@ -3952,7 +3952,7 @@
      "order": 0
     },
     "expect": [
-     "3bfdc1ed18e3b8bf53b8f283bf76bbbc5fb3417a88ea15fe0a7244d306ed7804"
+     "d68686c266646c95f96ded57991ebf09d42c6afa76568596cfcc583a774fd268"
     ]
    },
    "value": {
@@ -3961,7 +3961,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.97,
+    "score": 0.9,
     "baseId": 8335,
     "baseSource": "raphaela"
    }
@@ -4072,7 +4072,7 @@
      "order": 1
     },
     "expect": [
-     "12805216f1a081496a250e754fdabd3e30262602160b9e722016f935b94c50d7"
+     "82fa970ebdae6a25e5e2484360b751cfa725fab201422f766fd7d8b5172ef0f0"
     ]
    },
    "value": {
@@ -4102,7 +4102,7 @@
      "order": 0
     },
     "expect": [
-     "d67f8489e9998e86ef01de3c330cbe83654b773effc0402d3013c47f81596c3e"
+     "031ed8f3c1ffb7bd67e7fca3c376f105d3dc12a9e1115b0f9286a4bd78d3b2fb"
     ]
    },
    "value": {
@@ -4111,7 +4111,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.89,
     "baseId": 8343,
     "baseSource": "raphaela"
    }
@@ -4508,36 +4508,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "January 31#lordICall#0",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 1,
-     "day": 31,
-     "title": "Holy Wonderworkers and Unmercenaries Cyrus and John, and those with them"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 1
-    },
-    "expect": [
-     "7348525c61bae1347f7ee8fdee55dd2fea753641c0d30fd766181ed5fdc14635"
-    ]
-   },
-   "value": {
-    "tone": 1,
-    "text": "You brightly illumine the whole universe\nwith the radiance of your miracles\nlike brilliant lamps made worthy of heaven by grace,\nset there like stars, Cyrus and John\nbecause of the virtues of your perfect lives!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8345,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "January 31#lordICall#1",
    "target": {
     "kind": "menaion",
@@ -4593,6 +4563,36 @@
     "method": "content",
     "score": 1,
     "baseId": 8350,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "January 31#lordICall#0",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 1,
+     "day": 31,
+     "title": "Holy Wonderworkers and Unmercenaries Cyrus and John, and those with them"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 1
+    },
+    "expect": [
+     "a8e4a4f0852af3394a2a88e4771f7b55af3d8349ec28dff0e509f8bc5e761b4e"
+    ]
+   },
+   "value": {
+    "tone": 1,
+    "text": "You brightly illumine the whole universe\nwith the radiance of your miracles\nlike brilliant lamps made worthy of heaven by grace,\nset there like stars, Cyrus and John\nbecause of the virtues of your perfect lives!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.9,
+    "baseId": 8345,
     "baseSource": "raphaela"
    }
   },
@@ -5662,7 +5662,7 @@
      "order": 5
     },
     "expect": [
-     "9b3eccecb6657a11ee56b8e397d053cebd62ead60caadb442e3932395ecd12c2"
+     "8ab5b0599419f6b231404c7998713cbdc11f60856b6b2df9d6932b081118eabc"
     ]
    },
    "value": {
@@ -5692,7 +5692,7 @@
      "order": 3
     },
     "expect": [
-     "7bb57ca4859a2d5c26456e534bbaf25182d81ccae685e88a6e0b53ab1c705a46"
+     "a65f0c6f20c173fd03ccf6a04cd0e6366591532537dfe1621a72ed987b644308"
     ]
    },
    "value": {
@@ -5842,7 +5842,7 @@
      "order": 2
     },
     "expect": [
-     "dc7ba15d203ee0262071a9de6e47e04f47326eb98be694870257982015fb1406"
+     "4508c172fdc2f4671fa5bba28d0b8c0452d273a8162c12c09c088ec61f838b78"
     ]
    },
    "value": {
@@ -6022,7 +6022,7 @@
      "order": 3
     },
     "expect": [
-     "35c4545c68cfd16638facce9311d537c6e50253e763023e0428159923cb87b16"
+     "c54dbf0e6cf1ab4a64c67855b2b1f21f2b4bdcce7508fab01cf8d2528eac3e2e"
     ]
    },
    "value": {
@@ -6031,7 +6031,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.78,
+    "score": 0.75,
     "baseId": 8435,
     "baseSource": "raphaela"
    }
@@ -6352,7 +6352,7 @@
      "order": 3
     },
     "expect": [
-     "80892f55a11270f8d698df6f28cfb6e6d10f6e93a83ae5041766715e2918bf24"
+     "570a41b0e5e3d6f871ebd995c9e618de4660bf78faf5cadceda43adc97d7c491"
     ]
    },
    "value": {
@@ -6382,7 +6382,7 @@
      "order": 0
     },
     "expect": [
-     "3b7563083ec1d60cb94efa4be0723fa523c28525fc9f1b5f58f6b7931e406581"
+     "0ba5ccc2a0cec4d60b697bdffc5168ba1ed4bd6815610d8a371b23e7675c2cbd"
     ]
    },
    "value": {
@@ -6391,7 +6391,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.9,
+    "score": 0.87,
     "baseId": 8455,
     "baseSource": "raphaela"
    }
@@ -6758,36 +6758,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "February 22#lordICall#0",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 2,
-     "day": 22,
-     "title": "Sunday of Cheesefare: Expulsion of Adam from Paradise"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 1
-    },
-    "expect": [
-     "70b7002244b4c48dbef180f8f963f91c12319e272bfe42cf3a5911d155a8497e"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "Putting off the garments of mortality, glorious martyrs,\nthrough varied kinds of torture,\nyou clothed yourselves in the divine vesture of incorruption\nand now you dwell in the heavens!\nYou ever stand before the throne of God,\ndivinely blessed and all-radiant ones.\nTherefore we celebrate your most splendid memory with faith,\nand we kiss the shrine of your relics with reverence."
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8458,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "February 22#lordICall#1",
    "target": {
     "kind": "menaion",
@@ -6843,6 +6813,36 @@
     "method": "content",
     "score": 1,
     "baseId": 8460,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "February 22#lordICall#0",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 2,
+     "day": 22,
+     "title": "Sunday of Cheesefare: Expulsion of Adam from Paradise"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 1
+    },
+    "expect": [
+     "20903854ace6feff63f1b022468580c13dc4f74d2c74d223711b37252e3870a0"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "Putting off the garments of mortality, glorious martyrs,\nthrough varied kinds of torture,\nyou clothed yourselves in the divine vesture of incorruption\nand now you dwell in the heavens!\nYou ever stand before the throne of God,\ndivinely blessed and all-radiant ones.\nTherefore we celebrate your most splendid memory with faith,\nand we kiss the shrine of your relics with reverence."
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.93,
+    "baseId": 8458,
     "baseSource": "raphaela"
    }
   },
@@ -8182,7 +8182,7 @@
      "order": 2
     },
     "expect": [
-     "703da17834fe43dd0311a12acbb5a3b45a07d01e1d7ab8673b37badfce7d2157"
+     "3531075124f0fa5f5eb37b98262cc0a2f16a3ae7fbb498561dc8b69ef844359b"
     ]
    },
    "value": {
@@ -8212,7 +8212,7 @@
      "order": 3
     },
     "expect": [
-     "12915508b3f6aedf121c0ff660ae54c0369c907e5b0b8f6594b4d5993d50af0b"
+     "0951d24e40cb8eaab2563a74151722dd04a91496e3f524844880bb0f41a6248c"
     ]
    },
    "value": {
@@ -8221,7 +8221,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.92,
     "baseId": 8476,
     "baseSource": "raphaela"
    }
@@ -10808,6 +10808,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "April 13#lordICall#0",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 4,
+     "day": 13,
+     "title": "Icon of the Mother of God of Mt. Athos, “Sweet Kissing”"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 1
+    },
+    "expect": [
+     "9847d477f2e9f14fe2406b032db5772e07fb664d00c4ca8ecbafcb2992aa9870"
+    ]
+   },
+   "value": {
+    "tone": 1,
+    "text": "You lived on earth, yet united yourself to the bodiless ones.\ntogether with them you minister without ceasing to the Trinity.\nDivinely blessed Artemon, since you live as a heavenly man,\nyou teach mortals the divine wonders of heaven!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 1,
+    "baseId": 8498,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "April 13#lordICall#2",
    "target": {
     "kind": "menaion",
@@ -10838,36 +10868,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "April 13#lordICall#0",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 4,
-     "day": 13,
-     "title": "Icon of the Mother of God of Mt. Athos, “Sweet Kissing”"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 1
-    },
-    "expect": [
-     "39074c5e72c9c7dbdf5f41f0e23752516fb998f9704c34c52ec9d97e77e5a9b3"
-    ]
-   },
-   "value": {
-    "tone": 1,
-    "text": "You lived on earth, yet united yourself to the bodiless ones.\ntogether with them you minister without ceasing to the Trinity.\nDivinely blessed Artemon, since you live as a heavenly man,\nyou teach mortals the divine wonders of heaven!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.95,
-    "baseId": 8498,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "April 13#lordICall#1",
    "target": {
     "kind": "menaion",
@@ -10882,7 +10882,7 @@
      "order": 2
     },
     "expect": [
-     "a16e49680b367b826f4364385d92f69b25e2a5d983dfa6db6ca62a00c378b420"
+     "02735fda534f04d4e9cdd9c9274c429d570ac1cff566387272464233b0d0ba56"
     ]
    },
    "value": {
@@ -10891,7 +10891,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.88,
+    "score": 0.76,
     "baseId": 8499,
     "baseSource": "raphaela"
    }
@@ -11632,7 +11632,7 @@
      "order": 1
     },
     "expect": [
-     "7c1378c4338d136d5e149129aae9f0821df46818a405713d07b238934b0f615c"
+     "bfde96bc5dd65293f1561612bb20ab6be89a882f8fc08bcb981ca3b75fb31b1e"
     ]
    },
    "value": {
@@ -11872,7 +11872,7 @@
      "order": 3
     },
     "expect": [
-     "e155d65948713a328ff0c915a2a1865261856156cd2b25a6cb295b6c00aadfc2"
+     "32c061d2d7bc267bdba08a03724d1e9a12adf61cf4fe1aa31e06013f1f9fcf80"
     ]
    },
    "value": {
@@ -11881,7 +11881,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.85,
     "baseId": 8528,
     "baseSource": "raphaela"
    }
@@ -11902,7 +11902,7 @@
      "order": 1
     },
     "expect": [
-     "ce606019b7d9b076527b2215fb926edac0db6f2b46b3d4c2f7a182fcb74f902e"
+     "fb94aad647c0ebaf1f134f11252b19dd6f18970e16950244df313bca06d91a51"
     ]
    },
    "value": {
@@ -11911,7 +11911,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.89,
+    "score": 0.82,
     "baseId": 8526,
     "baseSource": "raphaela"
    }
@@ -12352,7 +12352,7 @@
      "order": 2
     },
     "expect": [
-     "3f5e9f88339a930d9f601556fe38c14dfb5a165d6185283895dfe5a64ccb3fca"
+     "66476d6edb6a1c8381bd61190b7f3ee46b4c8fd13d17dae965852ce0f5fdb252"
     ]
    },
    "value": {
@@ -12363,36 +12363,6 @@
     "method": "content",
     "score": 1,
     "baseId": 8545,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "May 02#lordICall#2",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 5,
-     "day": 2,
-     "title": "Saint Matrona of Moscow"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 3
-    },
-    "expect": [
-     "e4e068bc9e4ca1a5c3099f69d078b43047c0da1c96ebc7ffd0829047600e535b"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "As a reteller of the mysteries of God\nand a divine bishop,\nyou patiently endured tribulations and persecutions,\nattacks and lengthy exiles, blessed one,\nfor the sake of the faith of Christ.\nYou clearly proclaimed Christ to be consubstantial, equally everlasting,\nand equal in his activity\nwith the primal and equally unoriginate Father.\nTherefore, He Himself has openly adorned you\nwith all-radiant teachings,\nshowing you to the world as brilliant light!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8546,
     "baseSource": "raphaela"
    }
   },
@@ -12423,6 +12393,36 @@
     "method": "content",
     "score": 1,
     "baseId": 8548,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "May 02#lordICall#2",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 5,
+     "day": 2,
+     "title": "Saint Matrona of Moscow"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 3
+    },
+    "expect": [
+     "efa4e7440f28b9cee16ebcc8b32e0038a2337ebc273224a03fae6149b7a1a561"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "As a reteller of the mysteries of God\nand a divine bishop,\nyou patiently endured tribulations and persecutions,\nattacks and lengthy exiles, blessed one,\nfor the sake of the faith of Christ.\nYou clearly proclaimed Christ to be consubstantial, equally everlasting,\nand equal in his activity\nwith the primal and equally unoriginate Father.\nTherefore, He Himself has openly adorned you\nwith all-radiant teachings,\nshowing you to the world as brilliant light!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.94,
+    "baseId": 8546,
     "baseSource": "raphaela"
    }
   },
@@ -12592,7 +12592,7 @@
      "order": 3
     },
     "expect": [
-     "6b8b0fc6d7fde070b1bfc79a4cf9897d58d48402da8968f189670d37cf2280b4"
+     "38592db7b896f5fbf2adf50a84e92a106850998590ff5fd2849d085095afd947"
     ]
    },
    "value": {
@@ -13072,7 +13072,7 @@
      "order": 0
     },
     "expect": [
-     "bd0552fdc3e74304a8f864544df227a1b05a77712fdc3a969bb208ecc8832b20"
+     "927c53095a10ab43dbccc2c8dfe0469ec196c882685541f8ad9de8fc1095cc7b"
     ]
    },
    "value": {
@@ -13081,7 +13081,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.94,
     "baseId": 8569,
     "baseSource": "raphaela"
    }
@@ -13132,7 +13132,7 @@
      "order": 1
     },
     "expect": [
-     "f92e31e2c5ef5a837163d0d16089df87df3ad27f760c78de2bf74b1e415a3de9"
+     "088a02b2d8312eac3caa9a690a16f1268ca0553c3d47ef184b0c421c0a413524"
     ]
    },
    "value": {
@@ -13141,7 +13141,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.95,
+    "score": 0.85,
     "baseId": 8571,
     "baseSource": "raphaela"
    }
@@ -13162,7 +13162,7 @@
      "order": 2
     },
     "expect": [
-     "d8e0b9f8d92e7a8d0c6bd64f529ddc7fa6a611c0a344cd6b994a7e3d989895a0"
+     "69a5782ca75f79b475f6bbf81592cf55c175cf8cdf178686427a0f497b172c6f"
     ]
    },
    "value": {
@@ -13171,7 +13171,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.9,
+    "score": 0.81,
     "baseId": 8572,
     "baseSource": "raphaela"
    }
@@ -14062,7 +14062,7 @@
      "order": 2
     },
     "expect": [
-     "fde23c0511185b4d1463e702bf94f9048ca79ae94412d1caecabd467058204eb"
+     "01648129114a4175ba2d275092c4afe8565320a3b8e155c2550a7f32f7e82099"
     ]
    },
    "value": {
@@ -14071,7 +14071,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.85,
+    "score": 0.78,
     "baseId": 8598,
     "baseSource": "raphaela"
    }
@@ -14242,7 +14242,7 @@
      "order": 3
     },
     "expect": [
-     "9af70e845971deaebd808eb7122fbf825e72c6b219d076162a4cc8b7257b05f7"
+     "bc69296c8985f1cb296a54a59dd28354e9cbe03b1c0ddd98bbf500b75b353756"
     ]
    },
    "value": {
@@ -14251,7 +14251,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.93,
     "baseId": 8607,
     "baseSource": "raphaela"
    }
@@ -14272,7 +14272,7 @@
      "order": 1
     },
     "expect": [
-     "d22c43aaa786fccdf4bddd2459d5dcade6a1a0091783a73b2e9e1baaadee1bc5"
+     "8e47485a93653ed6be09e7702fad08a09729479fe33b0794f9bd9df14454bda0"
     ]
    },
    "value": {
@@ -14302,7 +14302,7 @@
      "order": 2
     },
     "expect": [
-     "154b9728ff85c0e851183a32046f4c57b090e4c9973aeb8f1189cd75c9437d30"
+     "b2c95c2038f01d44d5d44acacbcbab3d21c0f76f3b035aa8ad326ad984f189bf"
     ]
    },
    "value": {
@@ -14311,7 +14311,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.91,
+    "score": 0.83,
     "baseId": 8606,
     "baseSource": "raphaela"
    }
@@ -14362,7 +14362,7 @@
      "order": 2
     },
     "expect": [
-     "5e41326152f7fa932b3430dbfc33aafdff703a0f660a182f19d0bb378be481c9"
+     "61c85a54b1f485be1afb2479d90f70c147bc667459ab9dc73c08d22b3e30bdfa"
     ]
    },
    "value": {
@@ -14392,7 +14392,7 @@
      "order": 3
     },
     "expect": [
-     "f2e9737eae43702a61d1aa18852fd0350b33db60b81afb36a4b3660df8970514"
+     "c3b5bebec784c04721d0ae76d5c0755385c549056874218f64ada21c8d78ae48"
     ]
    },
    "value": {
@@ -14422,7 +14422,7 @@
      "order": 2
     },
     "expect": [
-     "721711159ed0fc6f3262ce79c16ea206289e8530f1c00cf952defaaf8de12a8a"
+     "784d4398df52fe993c41b18dfe474579412b525a61e3425e03b18e865533c9f1"
     ]
    },
    "value": {
@@ -14431,7 +14431,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.92,
     "baseId": 8622,
     "baseSource": "raphaela"
    }
@@ -14452,7 +14452,7 @@
      "order": 3
     },
     "expect": [
-     "d3865d67489272438ab50cc763904f8945421e6c6c4adf09fe8ca88fda30a401"
+     "2854cc2b0f0156b778ba8e21e59952cd8e2a14806eb98b1a65b6afb80b01a40a"
     ]
    },
    "value": {
@@ -14461,7 +14461,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.85,
     "baseId": 8623,
     "baseSource": "raphaela"
    }
@@ -14992,7 +14992,7 @@
      "order": 3
     },
     "expect": [
-     "d4faa30d2bae61af69a39bba6ce023145ee8e0080d6ee8e1cd95728a91a0d0e8"
+     "d07f5492e42bc247a3ee5569c65ddf1d42e5c907e93c999521ad9fa62e7990fe"
     ]
    },
    "value": {
@@ -15412,7 +15412,7 @@
      "order": 3
     },
     "expect": [
-     "c521a94c93ffcd7e6bdac97a2e1268a178e211a4417aeed860f4a72dd53004be"
+     "7c9e84b8df58dad7ba949354db0e83b99b979f35e7cb2fc94231aa8c9f88cda3"
     ]
    },
    "value": {
@@ -15442,7 +15442,7 @@
      "order": 2
     },
     "expect": [
-     "a367710243960ea76b7f5f5499e99155c7c20c00418171e41a48f17fd3566948"
+     "125205dd52f97f873e13ecb28ff37d84dfa5380aa0e5299ac26732c6bd0a53c0"
     ]
    },
    "value": {
@@ -15451,7 +15451,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.9,
+    "score": 0.83,
     "baseId": 8668,
     "baseSource": "raphaela"
    }
@@ -15608,36 +15608,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "June 10#lordICall#2",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 6,
-     "day": 10,
-     "title": "Hieromartyr Timothy, Bishop of Prusa"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 3
-    },
-    "expect": [
-     "8f24a99b2ef6ca8150744545bdf45e0dde7f2006f7084a6b983f728a461d06ff"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "With your sufferings, Timothy,\nyou wove an all-beautiful garment dyed in your blood.\nYou received ineffably from on high the heavenly garment\nof incorrupt purity and unchanging life!\nAthlete, as you wear this immaterial robe in the heights,\never pray on behalf of all who praise you with devotion!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.92,
-    "baseId": 8677,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "June 10#lordICall#0",
    "target": {
     "kind": "menaion",
@@ -15663,6 +15633,36 @@
     "method": "content",
     "score": 0.87,
     "baseId": 8675,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "June 10#lordICall#2",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 6,
+     "day": 10,
+     "title": "Hieromartyr Timothy, Bishop of Prusa"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 3
+    },
+    "expect": [
+     "5c1a21f8f91b427b4b843a0a799da6f733658dde5fc97fc2b59940b525d9e87c"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "With your sufferings, Timothy,\nyou wove an all-beautiful garment dyed in your blood.\nYou received ineffably from on high the heavenly garment\nof incorrupt purity and unchanging life!\nAthlete, as you wear this immaterial robe in the heights,\never pray on behalf of all who praise you with devotion!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.85,
+    "baseId": 8677,
     "baseSource": "raphaela"
    }
   },
@@ -16252,7 +16252,7 @@
      "order": 2
     },
     "expect": [
-     "629f7de01338cc74ad14d61f4f1e74c8e163a7f1c84b137bad05a065d2149950"
+     "642c1db5ca97515f5afaf276ec6c6cf67055885a494fb3056f60e362ce319d72"
     ]
    },
    "value": {
@@ -16282,7 +16282,7 @@
      "order": 0
     },
     "expect": [
-     "90c4898a9fd1706f6314def160a17cee2dc1c86eebbd30fa3f6a2e27584302b5"
+     "d305b12ab7781ed94e33cad1c2e5802c4be3de1874ad23b9d6470133ac0e4dbb"
     ]
    },
    "value": {
@@ -16291,7 +16291,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.93,
     "baseId": 8701,
     "baseSource": "raphaela"
    }
@@ -16312,7 +16312,7 @@
      "order": 3
     },
     "expect": [
-     "84750082410c8e76556088ebc15689137afaee44df50cc20c9a140845f1bc13f"
+     "7887d915a7ce82c14c4ffc702e3a0ec4d9a49419177d4967983169cfc9df8efc"
     ]
    },
    "value": {
@@ -16321,7 +16321,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.85,
     "baseId": 8700,
     "baseSource": "raphaela"
    }
@@ -16432,7 +16432,7 @@
      "order": 3
     },
     "expect": [
-     "e1c7d66f6d2719811525feb9c1c60067670cbfd7208df8722c23e78f24bb720f"
+     "3be6fc610617bca0031ba86b54b52c53bf9532ff8535d4b6a243db73a0d4521c"
     ]
    },
    "value": {
@@ -16441,7 +16441,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.96,
+    "score": 0.88,
     "baseId": 8718,
     "baseSource": "raphaela"
    }
@@ -16688,6 +16688,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "June 25#lordICall#6",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 6,
+     "day": 25,
+     "title": "Virgin Martyr Febronia of Nisibis"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 0
+    },
+    "expect": [
+     "a098a4a3e382af27142a360d682f808bade6771502a837dbaed9d75efc2a7378"
+    ]
+   },
+   "value": {
+    "tone": 8,
+    "text": "Behold Elizabeth, who said to the Virgin Mary:\nMother of my Lord, why have you come to me?\nYou bear the King and I the warrior.\nYou, the Law-giver; I, the transmitter of the law.\nYou, the Word and I, the voice proclaiming the Kingdom of heaven!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 1,
+    "baseId": 8736,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "June 25#lordICall#4",
    "target": {
     "kind": "menaion",
@@ -16713,36 +16743,6 @@
     "method": "content",
     "score": 0.93,
     "baseId": 8734,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "June 25#lordICall#6",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 6,
-     "day": 25,
-     "title": "Virgin Martyr Febronia of Nisibis"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 0
-    },
-    "expect": [
-     "1e2afef18da7454696e4781d22a09645f67a192da024675d414015399fa7944a"
-    ]
-   },
-   "value": {
-    "tone": 8,
-    "text": "Behold Elizabeth, who said to the Virgin Mary:\nMother of my Lord, why have you come to me?\nYou bear the King and I the warrior.\nYou, the Law-giver; I, the transmitter of the law.\nYou, the Word and I, the voice proclaiming the Kingdom of heaven!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.89,
-    "baseId": 8736,
     "baseSource": "raphaela"
    }
   },
@@ -17138,36 +17138,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "July 03#lordICall#1",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 7,
-     "day": 3,
-     "title": "Martyr Hyacinth of Caesarea, in Cappadocia, and those with him"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 2
-    },
-    "expect": [
-     "61b7645c1119e76bee29ae812b205619b464183e4ef4342e0c1d7e0324355d1a"
-    ]
-   },
-   "value": {
-    "tone": 8,
-    "text": "You shot through Jerusalem, the splendid city of God,\nlike a stone dyed with blood, clad in the purple robe of suffering.\nYou prayed openly, dancing and rejoicing!\nBy your prayers, all-blessed one,\nsave those who celebrate your all-glorious and sacred memory!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8778,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "July 03#lordICall#2",
    "target": {
     "kind": "menaion",
@@ -17182,7 +17152,7 @@
      "order": 3
     },
     "expect": [
-     "b7920d5274d332f53038f4acbd2a1ac57e6f1dd7107453916fc24f6c78228c82"
+     "53bca8106c6a4d0a522c6f7e4e403d1a779a70eb1a0ffa1aa12571f86df8be86"
     ]
    },
    "value": {
@@ -17193,6 +17163,36 @@
     "method": "content",
     "score": 0.92,
     "baseId": 8779,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "July 03#lordICall#1",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 7,
+     "day": 3,
+     "title": "Martyr Hyacinth of Caesarea, in Cappadocia, and those with him"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 2
+    },
+    "expect": [
+     "f4338eb0f49573ea71f92835127c8a8f06c551af5e9a1d1bd54305797ce5bed2"
+    ]
+   },
+   "value": {
+    "tone": 8,
+    "text": "You shot through Jerusalem, the splendid city of God,\nlike a stone dyed with blood, clad in the purple robe of suffering.\nYou prayed openly, dancing and rejoicing!\nBy your prayers, all-blessed one,\nsave those who celebrate your all-glorious and sacred memory!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.92,
+    "baseId": 8778,
     "baseSource": "raphaela"
    }
   },
@@ -17212,7 +17212,7 @@
      "order": 3
     },
     "expect": [
-     "4fc5361c9dd9f3117515652cd4e9ae865e3a5bb6129205421df058d00cb50857"
+     "1f5be62b1948215c8953459c1f15da9091184cc3a0e5a43aecd07d8d45feb8c1"
     ]
    },
    "value": {
@@ -17632,7 +17632,7 @@
      "order": 1
     },
     "expect": [
-     "c420d6c2638b3b846a6af88ad8e996275bb278c0c28aaf0ae4f8d3b10f810fa1"
+     "182dc17348d5e15daeda2af6246b7c9eabee82c8ed5fb6f53aaab530830da13c"
     ]
    },
    "value": {
@@ -17692,7 +17692,7 @@
      "order": 3
     },
     "expect": [
-     "0ccc5cdda377cc1375bd3392e3aaf51d75b08fc5ac63fe797ef256bb1cbb5bc3"
+     "e04828ece1f54400aa293b46a081df616710ded942777bfcd68bfd6520393ae0"
     ]
    },
    "value": {
@@ -17722,7 +17722,7 @@
      "order": 1
     },
     "expect": [
-     "9d6fd3bda4be73758a44f3e24ff9c2364c938c5e1663f8da9e99cffde097a3f9"
+     "c9eb32792689805e26cbdb7c5c27eddc3831e97441f8367e3b3eb61c82f091d0"
     ]
    },
    "value": {
@@ -17731,7 +17731,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.96,
+    "score": 0.88,
     "baseId": 8817,
     "baseSource": "raphaela"
    }
@@ -18112,7 +18112,7 @@
      "order": 2
     },
     "expect": [
-     "9b0bde7c4908b684156eff78a8c97bc36cc47fc357314f78fedb3dd7084533dc"
+     "aea2ca84f646f317af15f4c30c8b768f09326cd261510e2bba00e47f27bf3b81"
     ]
    },
    "value": {
@@ -18172,7 +18172,7 @@
      "order": 1
     },
     "expect": [
-     "75071844bed5d78786fbed840c93476b86ce210757996c3145a0c0b0a8695724"
+     "506921f09bbe1735c6f2cb4ee46c2ef06db9c22aa48f75d521f546d3d58079f5"
     ]
    },
    "value": {
@@ -18181,7 +18181,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.85,
     "baseId": 8849,
     "baseSource": "raphaela"
    }
@@ -19672,7 +19672,7 @@
      "order": 3
     },
     "expect": [
-     "a015363bbb120af55bb4b254065177ac3da538d93c6270387240e0f322e74242"
+     "f672ee429f000747443fa1e96726a38e23a0d62736e7ecf4d0a7591821ba77ee"
     ]
    },
    "value": {
@@ -19681,7 +19681,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.84,
     "baseId": 8876,
     "baseSource": "raphaela"
    }
@@ -20152,7 +20152,7 @@
      "order": 0
     },
     "expect": [
-     "6a650584809608fd2098a8a4725c142c5aa4c26e97df971e9d0cc68c24aca142"
+     "37fc7c3289aeaf5ba80700777fe836b4d46b6aae8e796d1650a7bc30a9d0c6cf"
     ]
    },
    "value": {
@@ -20468,36 +20468,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "August 05#lordICall#3",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 8,
-     "day": 5,
-     "title": "Forefeast of the Transfiguration of our Lord"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 4
-    },
-    "expect": [
-     "876ff42bc6ed400927309fb468c37f9fbade1029e5a88e7c1049b5cdf0edc615"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "Dyed in the blood of your flesh, glorious one,\nyou clothed yourself in the purple robe of divine grace\nand placed upon your head the crown of incorruptible life!\nYou carried the trophy of the Cross in your right hand as a scepter.\nMost wise Martyr, you ever rejoice as you reign with Christ!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.92,
-    "baseId": 8907,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "August 05#lordICall#4",
    "target": {
     "kind": "menaion",
@@ -20512,7 +20482,7 @@
      "order": 5
     },
     "expect": [
-     "45a29f61b85a67ffc9fdd94fe616c257220b0f5525ae683d534d79fddab12f12"
+     "b6297ddeef271066f50963d4d1eecf822cb44a769caf8cf0c123d37b4c7e77cf"
     ]
    },
    "value": {
@@ -20554,6 +20524,36 @@
     "score": 0.76,
     "baseId": 8910,
     "baseSource": "stSergius"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "August 05#lordICall#3",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 8,
+     "day": 5,
+     "title": "Forefeast of the Transfiguration of our Lord"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 4
+    },
+    "expect": [
+     "2eeaadbc99630f6a36c4c35a5097977293116306b6680ec19ff6ab0a016c796d"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "Dyed in the blood of your flesh, glorious one,\nyou clothed yourself in the purple robe of divine grace\nand placed upon your head the crown of incorruptible life!\nYou carried the trophy of the Cross in your right hand as a scepter.\nMost wise Martyr, you ever rejoice as you reign with Christ!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.72,
+    "baseId": 8907,
+    "baseSource": "raphaela"
    }
   },
   {
@@ -21682,7 +21682,7 @@
      "order": 0
     },
     "expect": [
-     "ad43a3a84d5770242e02ba3074a2234f0597cb19640707239674ffb5cd269d1c"
+     "27881658db407feaf6d9520e963ee15d1818ee2853b021df122903ba750f3103"
     ]
    },
    "value": {
@@ -21922,7 +21922,7 @@
      "order": 5
     },
     "expect": [
-     "868cb92d2e65120859fd16ef390cc32af85646bb81f0471cf5ab0ad3ab68df84"
+     "b479a8def87318a5b11dd13e0cf8e8fd47887f38ba20914c6aaa7b6d7de3125e"
     ]
    },
    "value": {
@@ -22522,7 +22522,7 @@
      "order": 6
     },
     "expect": [
-     "047ca3f4a84b3ad19484241dd05afcb85f495479dd269307930a32be7da32f2c"
+     "645f8256edbf057ccf95ea07980e1d7c39abdb627862d138dcde9e6cd419c929"
     ]
    },
    "value": {
@@ -22531,7 +22531,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.93,
+    "score": 0.87,
     "baseId": 5820,
     "baseSource": "oca-menaion"
    }
@@ -22574,7 +22574,7 @@
     "commemoration": {
      "month": 8,
      "day": 17,
-     "title": "Afterfeast of the Dormition of the Mother of God"
+     "title": "Martyr Myron the Presbyter of Cyzicus"
     },
     "hymn": {
      "table": "stichera",
@@ -22582,7 +22582,7 @@
      "order": 4
     },
     "expect": [
-     "47c999d02b7cf3cd88ab1dbb5607762a2932a5ce2aca315d2fa5ff91d0204036"
+     "5b76480c79a34568b74903db4089acc228ef0a24c45bf14630005d5994779dc7"
     ]
    },
    "value": {
@@ -22591,9 +22591,9 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.68,
-    "baseId": 5818,
-    "baseSource": "oca-menaion"
+    "score": 0.64,
+    "baseId": 10366,
+    "baseSource": "lambertsen"
    }
   },
   {
@@ -22822,7 +22822,7 @@
      "order": 4
     },
     "expect": [
-     "2d0420ef9a8639c9440b43dc1c6481a95a4c0090ef6d2f9b0619ae25dbc67e34"
+     "b5e027f493cbdbd42f8105c45c19d9b17a15862231be5cd99c1a08db422fd9b4"
     ]
    },
    "value": {
@@ -22831,7 +22831,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.86,
+    "score": 0.78,
     "baseId": 8967,
     "baseSource": "raphaela"
    }
@@ -22852,7 +22852,7 @@
      "order": 4
     },
     "expect": [
-     "59d15db141e599a7bdeec904cfbe475f33767ec76479c87b566db4425e784c2d"
+     "3eec8b20e438bf826a53ceccd7e1b8325d542165d60f39ba84a472fd83ce8037"
     ]
    },
    "value": {
@@ -22882,7 +22882,7 @@
      "order": 5
     },
     "expect": [
-     "dc31969008afc3d5ae246f1a59c106156e0b26ee012f43a09783471f91141da6"
+     "39f60b1b379b3c732545b1507b90945eda4d76e8dead980388fd68302b79e2b8"
     ]
    },
    "value": {
@@ -22891,7 +22891,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.93,
+    "score": 0.86,
     "baseId": 8980,
     "baseSource": "raphaela"
    }
@@ -22912,7 +22912,7 @@
      "order": 6
     },
     "expect": [
-     "4efa827e3057837ef491ac0df27fa82e673904a90b2b9c5e98621fdfe2c41de7"
+     "28d1e411aca35fc468c2e83d07bcaca69ec2e2549761bc169e503a5d65fa7aa0"
     ]
    },
    "value": {
@@ -22972,7 +22972,7 @@
      "order": 2
     },
     "expect": [
-     "4e0cf28ac7c6cab1f3676997e913367a59b7f7d39e0de83b74712adf3b79f28c"
+     "ca20f2ffdb7997294bf458420b172b335309c4f944dfc222b1f3a9ae00245831"
     ]
    },
    "value": {
@@ -23122,7 +23122,7 @@
      "order": 1
     },
     "expect": [
-     "1fbb67474aa7c6d44e84ca2764eac8c338eeddf8f61ccfa24c818cf7e40327f5"
+     "7205700bde933e274b65fbe1fa22991c64442d117a7434a1553f4ea467e22f00"
     ]
    },
    "value": {
@@ -23131,7 +23131,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.86,
+    "score": 0.8,
     "baseId": 9000,
     "baseSource": "raphaela"
    }
@@ -23542,7 +23542,7 @@
      "order": 1
     },
     "expect": [
-     "a1077ae76628f139e521aa056acb8adc692b41c7f39f31b1081863541aec0cd2"
+     "5f0934224f3fb44f4793d5346e842071c9febae35a2de1b47f4f40c178529168"
     ]
    },
    "value": {
@@ -23551,7 +23551,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.9,
+    "score": 0.83,
     "baseId": 9013,
     "baseSource": "raphaela"
    }
@@ -23692,7 +23692,7 @@
      "order": 0
     },
     "expect": [
-     "18776b87809463accbc49ecaf7bfefb563987a0dce1aa5b58d03fadcba8fdd7f"
+     "3d56c97ce2a626cc0760f1838dcf8cafa7ad7ab28fd82cb93d165b0e57d7f7ac"
     ]
    },
    "value": {
@@ -24592,7 +24592,7 @@
      "order": 0
     },
     "expect": [
-     "8d1cf3deda0b8d1728c1ecd8fc8c1c7daa32c6ac7232f3967a16ed49f4f3e032"
+     "b2d768123ffd44d3ee2bbb046b4c2e1ac03d6822ac2ca17eec1d424ca6335988"
     ]
    },
    "value": {
@@ -24652,7 +24652,7 @@
      "order": 3
     },
     "expect": [
-     "93657cfa503d464c5cbd648ff75d0f54cd21f281f6293dc79859144bb64b7ccc"
+     "1a36a40cd3f5fbe0ffbe03ac706ecf4e50a58d33c14cd3e1955729669097e178"
     ]
    },
    "value": {
@@ -24742,7 +24742,7 @@
      "order": 0
     },
     "expect": [
-     "581b6158159b2d5d6efaac63df7af361300874922717e357f18ed57ae7eae89a"
+     "5263350804f51b44249db3656172892df0e640b16944ed44f7a7342452d666bf"
     ]
    },
    "value": {
@@ -24772,7 +24772,7 @@
      "order": 1
     },
     "expect": [
-     "e1d8cab10afaef4fafa5aa9182d0a721c624d444ec4b1295f360d4db13a71e24"
+     "0d67385442e623766162fd574657ac04c75ab470723bce74ad85e67e2f225f38"
     ]
    },
    "value": {
@@ -24781,7 +24781,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.86,
+    "score": 0.79,
     "baseId": 9081,
     "baseSource": "raphaela"
    }
@@ -25702,7 +25702,7 @@
      "order": 5
     },
     "expect": [
-     "d5491a6c445a3449d13a736c73f2a472fc8b0b72c278ef128c66cc2e52a2f98e"
+     "187daa9ed1cdd4064464a6c93cf0bb7d16d049b29014fa3d6786b96042cd569d"
     ]
    },
    "value": {
@@ -26902,7 +26902,7 @@
      "order": 1
     },
     "expect": [
-     "fb0f6c229f60e8ab16a1e88d35457420b6257dda1662f1d6eff0078665ecdfcf"
+     "06c6cb8a67d3a32fcfab464aefb106469285bc1dd42b6d1b523658b21cb7887b"
     ]
    },
    "value": {
@@ -26932,7 +26932,7 @@
      "order": 2
     },
     "expect": [
-     "7f2f68b8c70229455d4bf95c012f6b940d6baa7abdc3d7084509cf7519ee7688"
+     "dbf13e527d8f24c1b1c4a625aba5944a8862582e7e007a70eeec9f8f836aa49d"
     ]
    },
    "value": {
@@ -26943,36 +26943,6 @@
     "method": "content",
     "score": 1,
     "baseId": 9119,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "September 16#lordICall#5",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 9,
-     "day": 16,
-     "title": "Great Martyr Euphemia the All-praised"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 3
-    },
-    "expect": [
-     "c1f1a11d5c75dad3c739a366635b7d0d10cf286a73d133df0e08d00810a7d8d7"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "Though you have died, you live forever, martyr,\nand have poured streams of blood to the praise of the Lord,\nwatering the faithful and illumining them with understanding,\nbut drowning the unbelieving enemy.\nTherefore the divine scroll of the teachings of the Church was given to you\nand you preserve and hold it forever."
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.92,
-    "baseId": 9120,
     "baseSource": "raphaela"
    }
   },
@@ -27003,6 +26973,36 @@
     "method": "content",
     "score": 0.86,
     "baseId": 9121,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "September 16#lordICall#5",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 9,
+     "day": 16,
+     "title": "Great Martyr Euphemia the All-praised"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 3
+    },
+    "expect": [
+     "a277cd6b19c94086d1e753631c2cdccaddf236569bcf0246d6b5cc9fd71e8de0"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "Though you have died, you live forever, martyr,\nand have poured streams of blood to the praise of the Lord,\nwatering the faithful and illumining them with understanding,\nbut drowning the unbelieving enemy.\nTherefore the divine scroll of the teachings of the Church was given to you\nand you preserve and hold it forever."
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.85,
+    "baseId": 9120,
     "baseSource": "raphaela"
    }
   },
@@ -27772,7 +27772,7 @@
      "order": 0
     },
     "expect": [
-     "8acd2d0aa6035157fb5c3cb417a19dc2d1d130150b9fa2ba14a6edf7790d7232"
+     "d76ac843250e965984d478386ba9e9a9f5c30aafcfa56564aa223af90762f645"
     ]
    },
    "value": {
@@ -28072,7 +28072,7 @@
      "order": 4
     },
     "expect": [
-     "8c83c6df11fda05b66ce7c17b7481416d399c58352ef33dc9473b8ed7b5020bf"
+     "df2d91ee72c8baff19d545580af3126734dd48feddf109583109c69971cf0b51"
     ]
    },
    "value": {
@@ -28192,7 +28192,7 @@
      "order": 5
     },
     "expect": [
-     "dd35bb4cf6dd9ed981966d7be5b94852a61fa02e5aa32268dda35a69876024ae"
+     "6c3a5c21abb84a8b72273e39ef2ee0f23b760c01cbfaa1ca0c3534302b659267"
     ]
    },
    "value": {
@@ -28201,7 +28201,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.75,
+    "score": 0.69,
     "baseId": 9166,
     "baseSource": "raphaela"
    }
@@ -28702,7 +28702,7 @@
      "order": 4
     },
     "expect": [
-     "627c4ff8bbaffd3ce04dd238d702c6224ec24c60d89a56d5cdcfc70d963bc91e"
+     "d2f625297204509e4501071f2e07def7ceb9e78412b4adc7fba18b054eb0d69f"
     ]
    },
    "value": {
@@ -28732,7 +28732,7 @@
      "order": 0
     },
     "expect": [
-     "86e770fcbc3d6fe72d0c223b9908fcd6049757aa2d64f16c482a00fd8e8e5296"
+     "0af5e73edcdb8b8989e3f5c52e50e105472e03023aab91c5ac9ec25b1a7d8a08"
     ]
    },
    "value": {
@@ -28741,7 +28741,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.89,
+    "score": 0.78,
     "baseId": 9181,
     "baseSource": "raphaela"
    }
@@ -30142,7 +30142,7 @@
      "order": 4
     },
     "expect": [
-     "acaee17679aa051bf21e91a98bde43f3cc55ccbf208124d916adab5ce3372744"
+     "b62f5f2497709f4b89729da74b2e4f15193e0a33ffcdf47be4d5d9db171f2a3b"
     ]
    },
    "value": {
@@ -30153,36 +30153,6 @@
     "method": "content",
     "score": 1,
     "baseId": 9209,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "October 03#lordICall#2",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 10,
-     "day": 3,
-     "title": "Hieromartyr Dionysius the Areopagite, Bishop of Athens"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 6
-    },
-    "expect": [
-     "fd752fc0def13eb097ff53fe04a32b2b76ee912afbf6039a559e568f58736be9"
-    ]
-   },
-   "value": {
-    "tone": 1,
-    "text": "Making yourself, as far as you were able, like God through meditation,\nblessed Dionysius,\nyou mystically wrote your godly treatise on divine names with piety.\nAchieving unity through a higher union,\nyou learned things that pass man's understanding,\nteaching to the ends of the earth!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 9211,
     "baseSource": "raphaela"
    }
   },
@@ -30213,6 +30183,36 @@
     "method": "content",
     "score": 1,
     "baseId": 9212,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "October 03#lordICall#2",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 10,
+     "day": 3,
+     "title": "Hieromartyr Dionysius the Areopagite, Bishop of Athens"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 6
+    },
+    "expect": [
+     "89dba46eb8eb3b325e04286dc0b329bbc421d9188df2d24d3ae031ba5a0aa909"
+    ]
+   },
+   "value": {
+    "tone": 1,
+    "text": "Making yourself, as far as you were able, like God through meditation,\nblessed Dionysius,\nyou mystically wrote your godly treatise on divine names with piety.\nAchieving unity through a higher union,\nyou learned things that pass man's understanding,\nteaching to the ends of the earth!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.92,
+    "baseId": 9211,
     "baseSource": "raphaela"
    }
   },
@@ -30262,7 +30262,7 @@
      "order": 0
     },
     "expect": [
-     "8598c0121d1a0021e33438b82356080c275cca7536a0b3588f90b032c46a67a8"
+     "344d2b6c7b93f7161edb9fba197eee0445eb0be3663fdbf6ca70b493282672fe"
     ]
    },
    "value": {
@@ -30998,36 +30998,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "October 11#lordICall#2",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 10,
-     "day": 11,
-     "title": "Apostle Philip of the Seventy, One of the Seven Deacons"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 3
-    },
-    "expect": [
-     "9ee7fc9ca8b6b05a13facffaa87256a7719c72bbd52295388b4bc3df71a473a5"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "You were yourself a chariot of God,\ndivinely-eloquent one!\nAs you beheld the wondrous eunuch of the Candace riding in a chariot,\nquestioning and in doubt,\nyou overtook him and revealed to him\nthe word and revelation of what he desired!\nHe believed, blessed one,\nand asked divine cleansing of you.\nWhen he received it, the Creator of all made him a divine preacher:\nThe first among martyrs of all Ethiopia!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.93,
-    "baseId": 9247,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "October 11#lordICall#0",
    "target": {
     "kind": "menaion",
@@ -31053,6 +31023,36 @@
     "method": "content",
     "score": 0.87,
     "baseId": 9245,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "October 11#lordICall#2",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 10,
+     "day": 11,
+     "title": "Apostle Philip of the Seventy, One of the Seven Deacons"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 3
+    },
+    "expect": [
+     "eb0732eec9088adfc21c325fb6079a4adb31ef65b6368e794e2ba38e31215f59"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "You were yourself a chariot of God,\ndivinely-eloquent one!\nAs you beheld the wondrous eunuch of the Candace riding in a chariot,\nquestioning and in doubt,\nyou overtook him and revealed to him\nthe word and revelation of what he desired!\nHe believed, blessed one,\nand asked divine cleansing of you.\nWhen he received it, the Creator of all made him a divine preacher:\nThe first among martyrs of all Ethiopia!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.86,
+    "baseId": 9247,
     "baseSource": "raphaela"
    }
   },
@@ -31192,7 +31192,7 @@
      "order": 0
     },
     "expect": [
-     "581b6158159b2d5d6efaac63df7af361300874922717e357f18ed57ae7eae89a"
+     "5263350804f51b44249db3656172892df0e640b16944ed44f7a7342452d666bf"
     ]
    },
    "value": {
@@ -31222,7 +31222,7 @@
      "order": 4
     },
     "expect": [
-     "8547b0f38b0a463fcf65ad5cb74a83e6a0fbf54e02142daf90fd3a05720f6038"
+     "997450b67282a7fae0ceb530f7b0d4f50bda93b8a9996a2a0522ce3be6adce35"
     ]
    },
    "value": {
@@ -31233,36 +31233,6 @@
     "method": "content",
     "score": 0.92,
     "baseId": 9267,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "October 15#lordICall#4",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 10,
-     "day": 15,
-     "title": "Venerable Euthymius the New of Thessalonica, and Monk of Mount Athos"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 5
-    },
-    "expect": [
-     "f78ab3a7a84877d79388d9b284b67ea4005eb27534be6afe37f1e78dbe4eb74a"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "You endured a long imprisonment and violent death, venerable one.\nYou were tied with ropes and flayed, blessed one.\nWeakened by long thirst and cruel starvation,\nyou openly received heavenly food.\nYou were an invincible martyr, valiant athlete of Christ!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.92,
-    "baseId": 9268,
     "baseSource": "raphaela"
    }
   },
@@ -31293,6 +31263,36 @@
     "method": "content",
     "score": 0.86,
     "baseId": 9266,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "October 15#lordICall#4",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 10,
+     "day": 15,
+     "title": "Venerable Euthymius the New of Thessalonica, and Monk of Mount Athos"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 5
+    },
+    "expect": [
+     "ec02975e704c3fcc0aef4dca1fb060c71610b3fdf02b6153047aee1641d96568"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "You endured a long imprisonment and violent death, venerable one.\nYou were tied with ropes and flayed, blessed one.\nWeakened by long thirst and cruel starvation,\nyou openly received heavenly food.\nYou were an invincible martyr, valiant athlete of Christ!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.84,
+    "baseId": 9268,
     "baseSource": "raphaela"
    }
   },
@@ -31882,7 +31882,7 @@
      "order": 2
     },
     "expect": [
-     "07768a25b9c4f1ddaf535cb1f23a623083ac37e741ce49f7ab5950636c1b2c2f"
+     "2c92aa9d9bed479697062cde5c136fa8d92b9a4a33f92958240ef455bbc39956"
     ]
    },
    "value": {
@@ -33352,7 +33352,7 @@
      "order": 2
     },
     "expect": [
-     "373a59843fd5a52b32d039eabed858d0daeaf4a9e23f20957d50665faa42f3fd"
+     "5859192452ecbe1917fb851119702784261bc4b796361086f2a7caae81d864e3"
     ]
    },
    "value": {
@@ -33382,7 +33382,7 @@
      "order": 0
     },
     "expect": [
-     "82fdd05d8e7c3ebd92e6bac971900ba34cd7a3855260f9b4b656ad40d499d92b"
+     "efcb9c0d2d9a8efa588fc02b99d771da8ec4b365b0acf1a33fc42a93af9c0f75"
     ]
    },
    "value": {
@@ -33391,7 +33391,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.86,
+    "score": 0.81,
     "baseId": 9364,
     "baseSource": "raphaela"
    }
@@ -33412,7 +33412,7 @@
      "order": 1
     },
     "expect": [
-     "bf83cb8914914d2ceba6d928faefbdf5c544f5f01918a822ca6e265d1c65f709"
+     "04f0d3aca36f06c906e328fb38a8aefc166d1e35dd25e911ded5cec1c752247a"
     ]
    },
    "value": {
@@ -33421,7 +33421,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 1,
+    "score": 0.93,
     "baseId": 9366,
     "baseSource": "raphaela"
    }
@@ -33592,7 +33592,7 @@
      "order": 4
     },
     "expect": [
-     "b4477635640239b904aa4102efd4d91c759508c90182ef96fe795ae4dc63a3de"
+     "0f95fd9207cb92542ff9711e2657984dfe41a46aa95c92afc01088fe23cb6e8b"
     ]
    },
    "value": {
@@ -35078,36 +35078,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "November 18#lordICall#1",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 11,
-     "day": 18,
-     "title": "Martyr Platon of Ancyra"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 2
-    },
-    "expect": [
-     "38b2ebe4420ab2f1b8647f71046e6d726921c3af28c242f79800292790512cb7"
-    ]
-   },
-   "value": {
-    "tone": 8,
-    "text": "You transcended every sense and directed your mind toward life on high!\nWith godly thoughts and great wisdom of soul,\nyou scorned the baseness and lowliness of visible things.\nYou courageously endured torture and burning for Christ, Martyr!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 9400,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "November 18#lordICall#4",
    "target": {
     "kind": "menaion",
@@ -35223,6 +35193,36 @@
     "method": "content",
     "score": 0.92,
     "baseId": 9399,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "November 18#lordICall#1",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 11,
+     "day": 18,
+     "title": "Martyr Platon of Ancyra"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 2
+    },
+    "expect": [
+     "931039b15d860fc2cb5ee919e909bb56955f1d08709e2291ed0bf67c5d43fd9e"
+    ]
+   },
+   "value": {
+    "tone": 8,
+    "text": "You transcended every sense and directed your mind toward life on high!\nWith godly thoughts and great wisdom of soul,\nyou scorned the baseness and lowliness of visible things.\nYou courageously endured torture and burning for Christ, Martyr!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.92,
+    "baseId": 9400,
     "baseSource": "raphaela"
    }
   },
@@ -36518,36 +36518,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "November 27#lordICall#2",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 11,
-     "day": 27,
-     "title": "Greatmartyr James the Persian"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 3
-    },
-    "expect": [
-     "445267b468848134fc0f8c63b82b6c967f5ad600c9f884e93b0f2be9e0cebcdc"
-    ]
-   },
-   "value": {
-    "tone": 2,
-    "text": "Possessing boldness before Christ, ever-memorable Martyr,\nyou fervently intercede for all\nwho celebrate your honored festival with faith,\ndelivering them from misfortunes\nand freeing them from the passions,\nrescuing them from the evils that surround them,\ngranting their souls salvation by your divine prayers,\nthat we may glorify your splendid struggles!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 9449,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "November 27#lordICall#0",
    "target": {
     "kind": "menaion",
@@ -36578,6 +36548,36 @@
   },
   {
    "key": "raphaela",
+   "variantId": "November 27#lordICall#2",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 11,
+     "day": 27,
+     "title": "Greatmartyr James the Persian"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 3
+    },
+    "expect": [
+     "ed1a4270c49b85aff85533bcc39bef50686cd59e68d528d993d10fa7c2cc4fb5"
+    ]
+   },
+   "value": {
+    "tone": 2,
+    "text": "Possessing boldness before Christ, ever-memorable Martyr,\nyou fervently intercede for all\nwho celebrate your honored festival with faith,\ndelivering them from misfortunes\nand freeing them from the passions,\nrescuing them from the evils that surround them,\ngranting their souls salvation by your divine prayers,\nthat we may glorify your splendid struggles!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.93,
+    "baseId": 9449,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
    "variantId": "November 27#lordICall#1",
    "target": {
     "kind": "menaion",
@@ -36592,7 +36592,7 @@
      "order": 2
     },
     "expect": [
-     "22c02841c85a06fbcd1a96b8b91b213785b7c9b98a746210737dec844b010943"
+     "ba323969a0d1cbfa03786b3adf4d858e80a3d582cc5cf73f7631e94030346ba1"
     ]
    },
    "value": {
@@ -36601,7 +36601,7 @@
    },
    "_meta": {
     "method": "content",
-    "score": 0.92,
+    "score": 0.85,
     "baseId": 9448,
     "baseSource": "raphaela"
    }
@@ -36622,7 +36622,7 @@
      "order": 2
     },
     "expect": [
-     "1eb632bbe9e8b077aa11091b0b49a6b709ab38ab5fc649eb577dae1094f091f5"
+     "cf1781542a1cb9c597a44dfd72bc0db5d19bd52a9acfd77567865f3615073bb8"
     ]
    },
    "value": {
@@ -36652,7 +36652,7 @@
      "order": 3
     },
     "expect": [
-     "5b0ebda8a2c508303525f2e19b5ba7a2ed13e769a2f7def465e0afa475951cb9"
+     "c5bd8ad1641ced98c4f3648be243250567edf0b2513249d36839a741c7a0c678"
     ]
    },
    "value": {
@@ -36663,36 +36663,6 @@
     "method": "content",
     "score": 1,
     "baseId": 9459,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "November 28#lordICall#3",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 11,
-     "day": 28,
-     "title": "Monastic Martyr and Confessor Stephen the New"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 0
-    },
-    "expect": [
-     "2044466c83b1959f246eccc72931ec39e87b729bc95a55ed406e236f2152f34e"
-    ]
-   },
-   "value": {
-    "tone": 6,
-    "text": "Like the great prophet Samuel, Stephen,\nyou were dedicated to God while yet an infant.\nHaving ascended the mountain,\nyou were well-pleasing to Him in the monastic life.\nYou manfully stripped yourself for the contest,\nenduring banishment and tribulation with patience!\nYou bore fetters and imprisonment for His image!\nYou were dragged and beaten;\nyou were stoned and your head was crushed.\nTherefore you were crowned by Christ God!\nEntreat Him that those who celebrate your honorable memory\nmay be delivered from sufferings, temptations and the tribulation to come,\nand that our souls may be saved!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 0.95,
-    "baseId": 9460,
     "baseSource": "raphaela"
    }
   },
@@ -36723,6 +36693,36 @@
     "method": "content",
     "score": 0.94,
     "baseId": 9457,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "November 28#lordICall#3",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 11,
+     "day": 28,
+     "title": "Monastic Martyr and Confessor Stephen the New"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 0
+    },
+    "expect": [
+     "c8c8825afb6ac8930724ad6deac22cff5aea4b78ca7cddcab186ca2d382fa6d2"
+    ]
+   },
+   "value": {
+    "tone": 6,
+    "text": "Like the great prophet Samuel, Stephen,\nyou were dedicated to God while yet an infant.\nHaving ascended the mountain,\nyou were well-pleasing to Him in the monastic life.\nYou manfully stripped yourself for the contest,\nenduring banishment and tribulation with patience!\nYou bore fetters and imprisonment for His image!\nYou were dragged and beaten;\nyou were stoned and your head was crushed.\nTherefore you were crowned by Christ God!\nEntreat Him that those who celebrate your honorable memory\nmay be delivered from sufferings, temptations and the tribulation to come,\nand that our souls may be saved!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.91,
+    "baseId": 9460,
     "baseSource": "raphaela"
    }
   },
@@ -38992,7 +38992,7 @@
      "order": 3
     },
     "expect": [
-     "5b1c638db72e3a4af6d594c33d7af5b2525f98f3633666b7a211bd1d1266cec7"
+     "98f9588df53043a0cd1279c8ec5c15908ca892c441f28d95d675a31fba378bef"
     ]
    },
    "value": {
@@ -39772,7 +39772,7 @@
      "order": 3
     },
     "expect": [
-     "6e1af7ceb9539d352324d921990c60fd93ab27c42d8ecfc37284cc2f96135433"
+     "49867db06c443c49da17e68a95aa08447e49c3c3bf24ce8178742281ddd3c257"
     ]
    },
    "value": {
@@ -39862,7 +39862,7 @@
      "order": 1
     },
     "expect": [
-     "a899ecfef059847bf2afa0178c0e639fc91cf33dd03d0ec22300c2887a84fd30"
+     "024b6c0fadb985d65861d0fa5c76a16dce9a09c09042d0c6f34dc81200a9e079"
     ]
    },
    "value": {

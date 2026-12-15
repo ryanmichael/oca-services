@@ -29,6 +29,11 @@ ticket cites.
    automatically (`test/_shared/port-offset.js`).
 6. **A stichera DB edit means the Raphaela layer must be rebuilt**
    (`raphaela-parish-build.js`); say so in your handoff so the merge runs it.
+7. **Milestone tickets (label `milestone`) are never yours.** Don't claim,
+   edit, move or close one. If your ticket has a `parent:`, read that
+   milestone's Outcome and Out of scope first. Do only your own ticket, even
+   when a sibling's work looks one step away, and keep `staging` working when
+   your branch merges alone.
 
 ## How to verify (the audit is not enough)
 

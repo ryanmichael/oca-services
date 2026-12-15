@@ -138,6 +138,61 @@ does what), plus "Once unblocked" if the follow-up is code. Create them with
 Agent tickets also take `--context-doc docs/agent-rules.md` (dg resolves
 context paths inside `.dg/` only; name repo files in the body instead).
 
+## Milestones (multi-ticket projects)
+
+A project that takes several tickets gets ONE milestone ticket. A milestone is
+defined by a check, not by its children: it is done when its exit check
+passes, however many tickets that took. Tickets get added as work goes, so
+"all children closed" is a moving target and never the definition of done.
+
+- Label `milestone` (plus a project label, e.g. `antiochian`), type `feature`,
+  `--human-review-required`, never `agent-ok`. It stays in `backlog`; the user
+  closes it by hand when the exit check passes.
+- Children: `dg issue create … --parent <milestone>`; order among them with
+  `dg issue depend`. Each child still merges on its own and leaves `staging`
+  working. (`dg issue update` has no `--parent`: to adopt an existing ticket,
+  add `parent: GL-NNN` to its frontmatter, or set it on the web board, then
+  `dg validate`.)
+- Design notes live in `projects/<slug>/PLAN.md` (the `new-project` skill);
+  the milestone points there.
+- A long programme is a CHAIN of milestones, one per phase, not one milestone
+  with everything under it. Only the current phase's milestone exists; later
+  phases stay as lines in PLAN.md until it closes.
+- Keep 2–3 milestones open at most.
+
+Template:
+
+```markdown
+## Outcome
+<one sentence a parish would recognise: who can do what>
+
+## Exit check
+<runnable checks; the milestone is done when ALL pass. Prefer commands and
+renders (contract tests, /api/... output, audit rule at 0, packet diff clean)
+over judgment; a human confirmation is allowed when nothing else can see it.>
+
+## Needed by
+<a date and the service that sets it, or "none" and why>
+
+## Out of scope
+<what this milestone deliberately leaves to a later one>
+
+## Plan
+<projects/<slug>/PLAN.md, and children planned but not yet created>
+```
+
+**Rollup.** Run it in every intake, after the matcher:
+
+```bash
+node .claude/skills/backlog-intake/milestones.js            # or --json
+```
+
+It lists each open milestone with its children by status, days to "Needed
+by", and its exit check, and flags `AT RISK` (needed within 21 days with
+children open), `CHECK NOW` (every child closed: run the exit check), and
+`NO CHECK` (no exit check written). Run a `CHECK NOW` milestone's exit check
+and report the result. Never close the milestone: that is the user's call.
+
 ## Step 5 — Show, then write
 
 Show the user one table, before any `dg` write:
@@ -178,4 +233,6 @@ Never commit `storage/oca.db` from this skill: it writes no DB rows.
   guess the rubric.
 - A "Done when" that is only "the audit passes".
 - Closing a ticket because the rule went quiet.
+- A milestone whose "done" is "all children closed", or one milestone for a
+  whole multi-phase programme.
 - Moving anything to `ready`.

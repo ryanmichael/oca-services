@@ -131,6 +131,10 @@ The work backlog lives in `.dg/` as `GL-NNN` tickets (rules for agent lanes:
 `npm run backlog` (= `dg serve`) opens a local web board on :4737.
 - Dragging a card or editing a ticket in the board rewrites `.dg/` files, the
   same as the `dg` CLI: commit and push them like any other change.
+- A project that takes several tickets is a **milestone** ticket (label
+  `milestone`) defined by an exit check; children point to it with `parent:`.
+  `node .claude/skills/backlog-intake/milestones.js` shows progress. Template
+  and rules: the `backlog-intake` skill.
 - The board's **Runs** page can start agent pickup. Don't start it until agent
   permissions are settled (`skip_permissions` is false; headless agents can't
   edit files or run tests).

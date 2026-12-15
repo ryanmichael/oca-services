@@ -36,12 +36,15 @@
  * features/hymn-label-choice.md: a numbered Menaion sticheron prints its own
  * "(for X)" subject only when the section's Menaion rows name two
  * commemorations that way. INV-4 guards the narrowness: the wider forms of the
- * rule printed "From the Pentecostarion" over 6-23 / 6-28.
+ * rule printed "From the Pentecostarion" over 6-23 / 6-28 (the Menaion-slots-
+ * only form, never the shipped one), and "For the Martyrs" over the Boiled
+ * Wheat eve's second sticheron (2026-02-27, 2027-03-19).
  * FALSIFIED BY (2026-12-15), each run and watched fail, then restored:
  *  - numberedLabel returning slot.label (the pre-GL-004 code): INV-3 fails at
  *    block 1 in all four cases;
- *  - the mixed-section test dropped (every numbered Menaion row with a label
- *    competes): INV-4 fails, 6-23 and 6-28 print "From the Pentecostarion".
+ *  - `mixedSection && ` removed from numberedLabel: INV-4 fails at 2026-02-27
+ *    base, numbered hymn 2 prints under "For the Martyrs" (the 6-23 / 6-28
+ *    rows alone did NOT catch this; their labels say "from", not "for").
  *
  * Run: npm run test:contracts
  */
@@ -178,17 +181,39 @@ describe('12-31 evening: Aposticha for the Circumcision + St. Basil', () => {
     }
   });
 
-  it('INV-4: the rule stays narrow — 6-23 / 6-28 numbered stichera keep the feast title', async () => {
-    for (const [date, title] of [
-      ['2026-06-23', 'Nativity of the Holy Glorious Prophet, Forerunner and Baptist, John'],
-      ['2026-06-28', 'The Holy Glorious and All-Praised Leaders of the Apostles, Peter and Paul'],
-    ]) {
+  // The eve of the 1st Saturday of Great Lent: the Triodion's idiomelon (the
+  // Cross) and one martyrs' sticheron whose row says "(for the Martyrs)". The
+  // section names only ONE "(for X)" subject, so it is not mixed and both keep
+  // the slot title. Base and Tyler render the same text here.
+  const BOILED_WHEAT = [
+    /^The Cross of the Lord is ever adored as the binding of pleasures/,
+    /^Not desiring earthly pleasures, the victorious martyrs were granted/,
+  ];
+  const NARROW = [
+    // [date, slot title, text anchors per numbered hymn in order (null = count only)]
+    ['2026-06-23', 'Nativity of the Holy Glorious Prophet, Forerunner and Baptist, John', null],
+    ['2026-06-28', 'The Holy Glorious and All-Praised Leaders of the Apostles, Peter and Paul', null],
+    ['2026-02-27', '1st Saturday of Great Lent: The Miracle of the Boiled Wheat', BOILED_WHEAT],
+    ['2027-03-19', '1st Saturday of Great Lent: The Miracle of the Boiled Wheat', BOILED_WHEAT],
+  ];
+
+  it('INV-4: the rule stays narrow — unmixed sections keep the slot title on every numbered hymn', async () => {
+    for (const [date, title, anchors] of NARROW) {
       for (const q of ['', TYLER_Q]) {
+        const where = `${date}${q ? ' Tyler' : ' base'}`;
         const numbered = (await aposticha(`/api/service?date=${date}${q}`))
           .filter(b => b.type === 'hymn' && /^apost-(idiomelon|hymn-\d+)$/.test(b.id));
-        assert.ok(numbered.length >= 3, `${date}${q}: ${numbered.length} numbered Aposticha hymns`);
-        numbered.forEach((b, i) => assert.equal(b.label, title,
-          `${date}${q}: numbered hymn ${i + 1} prints under "${b.label}"`));
+        if (anchors) {
+          assert.equal(numbered.length, anchors.length,
+            `${where}: ${numbered.length} numbered Aposticha hymns, want ${anchors.length}`);
+        } else {
+          assert.ok(numbered.length >= 3, `${where}: ${numbered.length} numbered Aposticha hymns`);
+        }
+        numbered.forEach((b, i) => {
+          // Anchor on the text first, so a relabelled wrong hymn cannot pass.
+          if (anchors) assert.match(norm(b.text), anchors[i], `${where}: numbered hymn ${i + 1} has the wrong text`);
+          assert.equal(b.label, title, `${where}: numbered hymn ${i + 1} prints under "${b.label}"`);
+        });
       }
     }
   });

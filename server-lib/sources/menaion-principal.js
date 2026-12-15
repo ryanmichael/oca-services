@@ -198,6 +198,27 @@ function windowClaimsNowAndEver(title) {
 //   9-21 (2025 text, Sunday)   Resurrection / Glory now: Feast — no Quadratus → false
 // Shared by the Liturgy (liturgy-from-orthocal.js) and Vespers (for-date.js).
 const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
+  // Forefeast of the Theophany + Synaxis of the Seventy Apostles.
+  // reference/orders/2026-0104-order-services.txt, "Or, if Great Vespers alone
+  // is served": Resurrectional Troparion, Tone 5 / Glory… Troparion of the
+  // Apostles, Tone 3 / Now and ever… Troparion of the Forefeast, Tone 4. At the
+  // Liturgy: Resurrection / Forefeast / (Church) / Apostles — the Apostles
+  // FOLLOW the Forefeast, so no `liturgyBeforeWindow`. The weekday OCA text
+  // (reference/scrape/2024-01-04, a Thursday) agrees: Vespers "Apostles /
+  // Glory… now and ever… Forefeast"; Liturgy "Forefeast, Apostles"; kontakia
+  // Apostles, then Forefeast. This was the 01-03 eve D21 held in
+  // KNOWN_GLORY_GAPS. Added 2026-12-15 (GL-014).
+  ['1-4', { match: 'Synaxis of the Seventy Apostles', vespersTroparion: true }],
+  // Afterfeast of the Dormition + Translation of the Image Not-Made-by-Hands.
+  // reference/orders/2026-0816-order-services.txt, "Or, if Great Vespers alone
+  // is served": Resurrectional Troparion, Tone 2 / Glory… Troparion of the
+  // Image, Tone 2 / Now and ever… Troparion of the Feast, Tone 1. At the
+  // Liturgy the Image LEADS: Resurrection / Image / Feast. The weekday OCA text
+  // (reference/scrape/2024-08-16, a Friday) agrees: Vespers "Image / Glory…
+  // now and ever… Dormition"; Liturgy "Image, Dormition"; kontakia Image, then
+  // Dormition. This was the 08-15 eve D21 held in KNOWN_GLORY_GAPS. Added
+  // 2026-12-15 (GL-014).
+  ['8-16', { match: 'Image “Not-Made-By-Hands”', vespersTroparion: true, liturgyBeforeWindow: true }],
   // Leavetaking of the Transfiguration + St Tikhon of Zadonsk
   ['8-13', { match: 'Tikhon, Bishop of Voronezh', vespersTroparion: true }],
   // Forefeast of the Elevation + Founding of the Church of the Resurrection.
@@ -206,7 +227,7 @@ const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
   // feedback_kontakia_shape_needs_measured_evidence.
   // At the Liturgy the Founding's troparion LEADS, ahead of the Forefeast's
   // (reference/scrape/2024-09-13.docx: Founding / Forefeast / St Cornelius) —
-  // the one entry here that does; see `liturgyBeforeWindow` below.
+  // as does 8-16's Image (above); see `liturgyBeforeWindow`.
   ['9-13', { match: 'Founding of the Church', vespersTroparion: true, liturgyBeforeWindow: true }],
   // Afterfeast of the Elevation + Greatmartyr Eustathius Placidas.
   // reference/orders/2026-0920-order-services.txt, "Or, if Great Vespers alone

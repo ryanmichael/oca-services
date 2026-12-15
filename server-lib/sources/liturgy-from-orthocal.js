@@ -661,7 +661,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // leavetaking, the Founding of the Church inside the Forefeast of the Cross…):
   // their troparion and kontakion are sung beside the window's. The map lives in
   // menaion-principal.js, shared with the Vespers troparia.
-  const coCommemorations = (!principalIsFeastWindow || includeLesserSaints)
+  //
+  // A date whose cocelebrated-overlays.json entry already carries the
+  // co-commemoration's troparion/kontakion is served by the overlay, which is
+  // the Liturgy's carrier for it (and the parish's wording, via the stack).
+  // Taking the map entry too sang the saint twice: 8-16's Image — wired into
+  // the map for the Vespers Glory (GL-014) — printed its troparion in two
+  // translations and its kontakion twice. The map still drives Vespers there.
+  const overlayCarriesSaintHymns = !!(overlay?.troparion || overlay?.kontakion);
+  const coCommemorations = (!principalIsFeastWindow || includeLesserSaints || overlayCarriesSaintHymns)
     ? []
     : feastWindowCoCommemorations(ranked?.all, menaionPrincipal, mo, dy);
 
@@ -847,7 +855,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       // 2024-12-20/21/23 "Forefeast / saint". (The KONTAKIA run the other way,
       // the window last at "Now and ever…" — below.) This used to put the
       // co-commemoration first, which every one of those days sang. The
-      // exception is flagged on the entry: 9-13's Founding leads the Forefeast.
+      // exception is flagged on the entry: 9-13's Founding leads the Forefeast,
+      // 8-16's Image leads the Afterfeast of the Dormition.
       // Found 2026-12-12.
       const sourceComms = includeLesserSaints
         ? ranked.notable

@@ -30,6 +30,19 @@
  *  - deleting circumcision.apostichaVerses: INV-1 fails at both verses (Ps. 122);
  *  - `gloryClaimsNow = isGreatFeast || …` restored in for-date.js: INV-1, INV-2.
  *
+ * INV-3 / INV-4 (GL-004, 2026-12-15): the HEADINGS by position. St. Basil's
+ * three numbered stichera printed under "The Circumcision of our Lord…"; the
+ * Glory and Now already named their own. Rule 5a in
+ * features/hymn-label-choice.md: a numbered Menaion sticheron prints its own
+ * "(for X)" subject only when the section's Menaion rows name two
+ * commemorations that way. INV-4 guards the narrowness: the wider forms of the
+ * rule printed "From the Pentecostarion" over 6-23 / 6-28.
+ * FALSIFIED BY (2026-12-15), each run and watched fail, then restored:
+ *  - numberedLabel returning slot.label (the pre-GL-004 code): INV-3 fails at
+ *    block 1 in all four cases;
+ *  - the mixed-section test dropped (every numbered Menaion row with a label
+ *    competes): INV-4 fails, 6-23 and 6-28 print "From the Pentecostarion".
+ *
  * Run: npm run test:contracts
  */
 
@@ -146,6 +159,37 @@ describe('12-31 evening: Aposticha for the Circumcision + St. Basil', () => {
       assert.equal(glory.tone, 6, `${name}: the Glory is Tone 6`);
       assert.equal(now.tone, 8, `${name}: the Now is Tone 8`);
       assert.doesNotMatch(now.label || '', /theotokion/i, `${name}: the Now is the Circumcision's, not a Theotokion`);
+    }
+  });
+
+  // Headings in the order the hymns are sung: A1 A2 A3, Glory, Now.
+  const HEADINGS = ['For St. Basil', 'For St. Basil', 'For St. Basil', 'For St. Basil', 'For the Circumcision'];
+
+  it('INV-3: each Aposticha hymn sits under its own commemoration — by position', async () => {
+    for (const [name, url, T] of CASES) {
+      const hymns = (await aposticha(url)).filter(b => b.type === 'hymn');
+      const texts = [T.a1, T.a2, T.a3, T.glory, T.now];
+      assert.equal(hymns.length, HEADINGS.length, `${name}: ${hymns.length} Aposticha hymns`);
+      hymns.forEach((b, i) => {
+        // Anchor on the text first, so a relabelled wrong hymn cannot pass.
+        assert.match(norm(b.text), texts[i], `${name}: hymn ${i + 1} has the wrong text`);
+        assert.equal(b.label, HEADINGS[i], `${name}: hymn ${i + 1} prints under "${b.label}"`);
+      });
+    }
+  });
+
+  it('INV-4: the rule stays narrow — 6-23 / 6-28 numbered stichera keep the feast title', async () => {
+    for (const [date, title] of [
+      ['2026-06-23', 'Nativity of the Holy Glorious Prophet, Forerunner and Baptist, John'],
+      ['2026-06-28', 'The Holy Glorious and All-Praised Leaders of the Apostles, Peter and Paul'],
+    ]) {
+      for (const q of ['', TYLER_Q]) {
+        const numbered = (await aposticha(`/api/service?date=${date}${q}`))
+          .filter(b => b.type === 'hymn' && /^apost-(idiomelon|hymn-\d+)$/.test(b.id));
+        assert.ok(numbered.length >= 3, `${date}${q}: ${numbered.length} numbered Aposticha hymns`);
+        numbered.forEach((b, i) => assert.equal(b.label, title,
+          `${date}${q}: numbered hymn ${i + 1} prints under "${b.label}"`));
+      }
     }
   });
 });

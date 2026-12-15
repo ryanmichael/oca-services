@@ -125,6 +125,18 @@ function namesSubjectExplicitly(label) {
 }
 
 /**
+ * The commemoration a label names in the explicit "(for X)" form, normalised
+ * like labelSubject, or null. Narrower than labelSubject on purpose: "from X"
+ * names a BOOK as often as a saint ("(from the Pentecostarion)"), and a bare
+ * descriptor is a description, not a claim of ownership. Used by aposticha.js
+ * to decide that a section holds two commemorations' hymns.
+ */
+function forSubject(label) {
+  const m = /(?:^|\()\s*for\s+(.+?)\s*(?:,|\)|$)/i.exec(String(label || ''));
+  return m ? (m[1].toLowerCase().replace(/[^a-z ]/g, '').trim() || null) : null;
+}
+
+/**
  * The label to print for one hymn in a feast-window slot that is not mixed.
  *
  * - A row whose subject is the feast ("the feast", "(for the Feast, by John
@@ -231,6 +243,6 @@ function printedLabel(chosen, rowLabel, slotLabel) {
 
 module.exports = {
   labelSubject, preferRowLabel, contentWords,
-  isFeastWindowTitle, namesSubjectExplicitly, preferRowLabelInFeastWindow,
+  isFeastWindowTitle, namesSubjectExplicitly, preferRowLabelInFeastWindow, forSubject,
   formatRowLabel, printedLabel,
 };

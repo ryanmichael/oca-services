@@ -1,6 +1,6 @@
 'use strict';
 
-const { labelSubject, preferRowLabel, printedLabel } = require('../_shared/hymn-label');
+const { labelSubject, preferRowLabel, printedLabel, forSubject } = require('../_shared/hymn-label');
 const makeBlock                    = require('../_shared/make-block');
 const { resolveSource, deepGet }   = require('../_shared/resolve');
 
@@ -33,6 +33,37 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
   // Wise)".
   const namesCommemoration = (label) => !!label && /(?:^|\()\s*(?:for|from)\s+/i.test(label);
   const preferOwnAtNow = (own, slot) => printedLabel(namesCommemoration(own) ? own : (slot || own), own, slot);
+
+  // The NUMBERED stichera print the slot's title (the principal's) unless the
+  // section is MIXED: its Menaion rows (numbered, Glory, Now) name two or more
+  // commemorations in the explicit "(for X)" form. Then a numbered sticheron
+  // whose own row says "(for X)" prints that subject, the same per-row choice
+  // as Lord I Call's mixed slots (lord-i-call.js).
+  //
+  // 12-31 evening (01-01): the Circumcision's row holds St. Basil's three
+  // "(for St. Basil, by Byzas)"…, his Glory "(for St. Basil)" and the feast's
+  // Now "(for the Circumcision)" (reference/scrape/2024-01-01.docx). The Glory
+  // and Now already printed their own subjects, but the three numbered hymns
+  // printed under "The Circumcision of our Lord…".
+  //
+  // Why this narrow (GL-004, measured over every 2026-2027 Vespers and Vigil,
+  // base and Tyler): letting every numbered row label compete moved headings
+  // on 28 dates across the Triodion and Pentecostarion; Menaion slots only
+  // still moved 10, among them 6-23 and 6-28, whose fixed-date rows hold
+  // Pentecostarion stichera labelled "(from the Pentecostarion)", and 11-21,
+  // where a bare "the holy apostle" bleed would have printed over the Entry's
+  // hymns. The mixed-section test moves 12-31 alone.
+  const menaionLabel = (spec) => (spec && spec.source === 'menaion' && spec.key)
+    ? deepGet(sources.menaion, spec.key)?.label : null;
+  const sectionSubjects = new Set([
+    ...(apostichaSpec.slots || []).map(menaionLabel),
+    menaionLabel(apostichaSpec.glory), menaionLabel(apostichaSpec.now),
+  ].map(forSubject).filter(Boolean));
+  const mixedSection = sectionSubjects.size > 1;
+  const numberedLabel = (slot, row) =>
+    (mixedSection && slot.source === 'menaion' && forSubject(row?.label))
+      ? printedLabel(preferRowLabel(row.label, slot.label), row.label, slot.label)
+      : slot.label;
 
   const section = 'Aposticha';
   const blocks = [];
@@ -105,7 +136,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     if (slot.position === 1) {
       // First sticheron — no preceding verse, just the hymn
       blocks.push(makeBlock(`apost-idiomelon`, section, 'hymn', 'choir',
-        sourceObj.text, { tone: effTone, source: slotSource, label: slot.label, provenance: prov }));
+        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov }));
       idiomelon = { text: sourceObj.text, tone: effTone, source: slotSource, provenance: prov };
     } else {
       // Subsequent stichera — verse then hymn
@@ -120,7 +151,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
           `V. ${verseText}`));
       }
       blocks.push(makeBlock(`apost-hymn-${i}`, section, 'hymn', 'choir',
-        sourceObj.text, { tone: effTone, source: slotSource, label: slot.label, provenance: prov }));
+        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov }));
     }
   }
 

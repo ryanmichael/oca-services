@@ -66,6 +66,13 @@ ticket cites.
   `audit:paschal-commemorations`.
 - **Translation:** variable texts are OCA (thee/thy). Don't mix translations
   within a service.
+- **Read YOUR worktree's database, not the main checkout's.** The
+  `sqlite-oca` MCP tools are wired to the main checkout's `oca.db` by absolute
+  path, so they never show your migrations. Query your own copy with:
+  `sqlite3 -cmd "PRAGMA query_only=1" storage/oca.db "<SQL>"`
+  (`query_only` refuses writes). Don't use `sqlite3 -readonly`: a fresh
+  worktree's `oca.db` has no `-wal`/`-shm` files yet, and that open fails with
+  "unable to open database file (14)".
 
 ## Handoff
 

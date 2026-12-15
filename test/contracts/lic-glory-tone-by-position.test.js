@@ -190,6 +190,39 @@ describe('Feature contract: the Lord-I-Call Glory is the right hymn in its own t
       'the feast stichera should include "Oh, the marvelous wonder!" (comm 1642, 8-15)');
   });
 
+  // GL-006. Order 2026-0823: "4 stichera of the Resurrection, Tone 3 / 6
+  // stichera of the Feast, Tone 1". The Dormition holds 3, so the split sang
+  // 7 + 3 (Tyler 6 + 3). The book doubles each feast sticheron in place — OCA
+  // texts 2024-01-14 and 2025-09-21 print 3 feast stichera on verses 6–1 as
+  // A A B B C C. Asserted by VERSE: which hymn sits under which stichos.
+  for (const edition of [null, TYLER]) {
+    const tag = edition ? 'Tyler' : 'base';
+    it(`INV-5 (${tag}): 2026-08-22 sings 4 Resurrection + 6 Feast, each feast sticheron doubled in place`, async () => {
+      const lic = await licBlocks('2026-08-22', edition);
+      const byVerse = {};
+      for (const b of lic) {
+        const m = /^lic-hymn-v(\d+)$/.exec(b.id || '');
+        if (m) byVerse[Number(m[1])] = b;
+      }
+      const verses = Object.keys(byVerse).map(Number).sort((a, b) => b - a);
+      assert.deepEqual(verses, [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], `verses sung: ${verses.join(',')}`);
+      const res = verses.filter(v => byVerse[v].tone === 3);
+      const feast = verses.filter(v => byVerse[v].tone === 1);
+      assert.deepEqual(res, [10, 9, 8, 7], `Resurrection (Tone 3) on verses ${res.join(',')}, want 10–7`);
+      assert.deepEqual(feast, [6, 5, 4, 3, 2, 1], `Feast (Tone 1) on verses ${feast.join(',')}, want 6–1`);
+      // No Resurrection sticheron is sung twice (it was: "By Thy Cross" on 10 and 9).
+      const resTexts = res.map(v => byVerse[v].text);
+      assert.equal(new Set(resTexts).size, 4, 'a Resurrection sticheron is repeated');
+      // A A B B C C — three distinct hymns, each on two adjacent verses.
+      const t = v => String(byVerse[v].text || '').trim();
+      assert.equal(t(6), t(5), 'verse 5 should repeat verse 6');
+      assert.equal(t(4), t(3), 'verse 3 should repeat verse 4');
+      assert.equal(t(2), t(1), 'verse 1 should repeat verse 2');
+      assert.equal(new Set([t(6), t(4), t(2)]).size, 3, 'three distinct feast stichera');
+      assert.match(t(2), /^The (Dominions|dominions) and (Thrones|thrones)/, 'the third feast sticheron is "The Dominions and Thrones"');
+    });
+  }
+
   it('INV-4: the 2026-09-27 erratum is cited and corrects the order oracle to Tone 4', () => {
     const e = ORDER_ERRATA['2026-09-27'];
     assert.ok(e && /Tone 4/.test(e.evidence || ''), 'the erratum must cite its evidence');

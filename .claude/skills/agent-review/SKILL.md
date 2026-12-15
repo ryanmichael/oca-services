@@ -1,0 +1,206 @@
+---
+name: agent-review
+description: Review a DispatchGraph ticket that an agent handed off to `review` (branch agent/<id>), check its claims independently on a trial merge of staging + the branch (before/after renders, the agent's tests, a falsification), give a verdict, and on the user's go-ahead merge it per the lane rules and close the ticket. Use when the user says "review GL-NNN", "check the agent's work", "is GL-NNN ready to merge", or a ticket reaches review.
+---
+
+# Agent review
+
+An agent's handoff is a CLAIM. This skill turns it into evidence the user can
+act on in one read: a verdict, a table of the ticket's "Done when" items with
+how each was checked, and one question (merge, or send back). The user
+should not have to read the diff or run anything.
+
+It never merges, pushes or closes a ticket without the user's explicit
+go-ahead in chat. Merge and push are separate go-aheads unless the user gives
+both at once ("merge and push").
+
+`<ID>` is the ticket id (GL-004); `<id>` is its lowercase form (gl-004), as in
+the branch `agent/<id>`.
+
+## Step 0 — Preconditions (a measurement: the machine must be quiet)
+
+```bash
+dg issue show <ID> | head -3            # status must be review
+git rev-parse --verify agent/<id>       # the branch exists
+pgrep -fl "claude -p|node .*server.js|--test"   # must be empty
+```
+
+- Status `claimed` = the agent is still working: say so and stop. (On
+  2026-12-15 GL-004 looked done in the terminal but was still claimed.)
+- Anything from `pgrep`: an agent or another lane is running. Ask the user to
+  stop pickup (`dg pickup stop`) or wait. Never kill another process.
+- dg deletes the agent's worktree at handoff; the branch is what remains.
+
+## Step 1 — Read (no servers yet)
+
+1. The ticket: `cat .dg/issues/<ID>.md`. Note "Done when", "Out of scope", and
+   the agent's handoff comment at the bottom.
+2. The branch:
+   ```bash
+   git log --oneline staging..agent/<id>
+   git diff --stat staging...agent/<id>
+   git diff staging...agent/<id>
+   git log --oneline agent/<id>..staging    # staging moved since? the trial merge covers it
+   ```
+3. Red flags. Any one makes the verdict at least CHANGES, unless the ticket
+   asked for it:
+   - files outside the ticket's scope or its "Out of scope" list
+   - `storage/oca.db`, `.claude/`, `.githooks/`, `.dg/`, `package*.json`,
+     `audit/*-baseline.json`, snapshot files, `KNOWN_*` / exemption lists
+     (an escape hatch masks a whole class)
+   - deleted, skipped (`.skip`, `todo`) or loosened tests
+   - new liturgical text (hymns, readings, rubrics) without a cited repo
+     source (agent rule 3). Grep the diff for added prose lines.
+   - a stichera DB change without the Raphaela rebuild noted
+   - a migration that guards nothing (`LIKE 'prefix%'` with no row check)
+
+## Step 2 — Trial merge in a throwaway worktree
+
+Check what will LAND: staging with the branch merged, not the branch alone.
+
+```bash
+MAIN=$(git rev-parse --show-toplevel)
+RW="$MAIN/../.review-worktrees/<ID>"
+git worktree add --detach "$RW" staging
+ln -s "$MAIN/node_modules" "$RW/node_modules"      # a worktree has none
+git -C "$RW" merge --no-edit agent/<id>             # conflict → verdict CHANGES, stop
+( cd "$RW" && scripts/db-merge.sh )                 # only if the branch adds storage/migrations/*.sql
+```
+
+The merge commit lives only on the detached worktree; it is thrown away in
+Step 6.
+
+## Step 3 — Before/after renders
+
+Two servers, ports clear of the worktree range (3200–4799) and AirPlay (5000).
+Start each in the background and keep ITS pid; never `pkill`.
+
+```bash
+( cd "$MAIN" && node server.js --port 5101 ) & BEFORE=$!
+( cd "$RW"   && node server.js --port 5102 ) & AFTER=$!
+until curl -sf localhost:5101/healthz >/dev/null && curl -sf localhost:5102/healthz >/dev/null; do sleep 1; done
+```
+
+(The main checkout is the "before" only if its working tree matches staging
+for code: check `git status --short` shows no code changes.)
+
+Then diff with `.claude/skills/agent-review/render-diff.js`:
+
+- **The ticket's own dates**, every field, base and Tyler, each service the
+  ticket names (vespers, vigil, matins, liturgy). The changes must be exactly
+  what the ticket asks for, and must match what the agent's handoff says.
+- **The whole year(s)** for any change to `assemblers/`, `calendar/`,
+  `server-lib/sources/`, generators or the DB: the ticket's years (movable
+  feasts: the NEXT year too), the services it touches, base and Tyler. With
+  `--fields label` for a heading change, or every field otherwise. Anything
+  outside the ticket's dates is a finding: list each date.
+
+```bash
+node .claude/skills/agent-review/render-diff.js --before http://localhost:5101 \
+  --after http://localhost:5102 --from 2026-01-01 --to 2027-12-31 \
+  --services vespers,vigil --translations base,st-john-damascus-tyler --fields label
+```
+
+Also re-render any date the agent named as a risk ("moved under wider rules")
+and confirm it did not move.
+
+`/api/vigil` answers 404 on nights with no Vigil; render-diff reports those as
+"errored identically on both sides", which is not a change.
+
+## Step 4 — Tests and falsification
+
+In the trial worktree (its test ports are offset automatically):
+
+```bash
+cd "$RW"
+node --require ./test/_shared/server-stderr-tap.js --test <the agent's new/changed test files>
+```
+
+Then falsify it yourself, whatever the handoff says: put the source files (not
+the tests) back to staging, run the same tests, and they MUST fail; then
+restore.
+
+```bash
+git checkout staging -- <changed source files>
+node --require ./test/_shared/server-stderr-tap.js --test <test files>   # expect FAIL
+git checkout HEAD -- <changed source files>                              # restore the merge
+git status --short    # must be clean (apart from the node_modules link)
+```
+
+A test that still passes with the fix removed proves nothing: verdict CHANGES.
+
+**Falsify every guard the handoff claims, not only the main test.** For a
+narrowness guard ("the rule stays narrow"), widen the rule the way the
+handoff says it was tested (drop the condition), run the test, and run the
+year diff on the widened rule. If the year diff moves dates but the test
+stays green, the guard doesn't guard: verdict CHANGES, naming the dates.
+(GL-004, 2026-12-15: dropping `mixedSection` moved 2026-02-27 and
+2027-03-19, yet INV-4, which covered other dates, stayed green.)
+
+Shell: this machine's shell is zsh, which does not split `$VAR` into words.
+Write file lists out, or use an array; `git checkout staging -- $SRC` with
+two paths in `$SRC` reverts NOTHING and the "falsification" passes.
+Don't run the full `test:contracts` here; the full gate runs at push (Step 5)
+and in CI.
+
+Stop both servers by pid: `kill $BEFORE $AFTER`.
+
+## Step 5 — Verdict, then act only on the go-ahead
+
+Report in this shape:
+
+- **Verdict:** MERGE / CHANGES / BLOCK, in one line.
+- **Done when** table: each item | met? | evidence | checked by me, or the
+  agent's claim only.
+- **Outside the ticket:** render changes on other dates, red flags, anything
+  the agent "saw along the way" (offer those as new tickets; don't fix them).
+- **One question:** "Merge GL-NNN into staging?" (or what must change).
+
+Record the verdict on the ticket either way:
+`dg issue comment <ID> "Review <date>: <verdict>; <evidence summary>" --actor claude`
+
+**On "merge"** (lane rules, root CLAUDE.md "Closing a lane"), in the main
+checkout:
+
+```bash
+git merge --no-ff --no-commit agent/<id> && scripts/db-merge.sh && git commit
+```
+
+Commit message: `Merge agent/<id>: <ticket title> (<ID>)` + the attribution
+line. Stage the `.dg/` changes for the ticket in the same commit.
+
+**On "push"**: quiet machine again, then `PREPUSH=full git push origin staging`
+and verify the remote ref equals HEAD (`git ls-remote origin
+refs/heads/staging`), not the exit code. Then:
+
+```bash
+dg issue complete <ID> --commit <merge sha> --summary "<one line>" --actor claude
+git branch -d agent/<id>
+```
+
+Never `dg issue merge` (it merges without the lane steps), never move the
+ticket to `verification` (that starts a second agent on a branch already
+reviewed), never promote.
+
+**On "send it back"**: comment exactly what failed and how to check the fix,
+then `dg issue move <ID> ready`. Check that the next run starts from the
+existing `agent/<id>` branch.
+
+## Step 6 — Clean up (always, whatever the verdict)
+
+```bash
+kill $BEFORE $AFTER 2>/dev/null
+git worktree remove --force "$RW"
+git worktree prune
+```
+
+## Anti-patterns
+
+- Reporting the agent's numbers as yours. Every "met" says who checked it.
+- Reviewing the branch alone instead of the trial merge with staging.
+- Skipping the falsification because the handoff says it was done.
+- A year diff on one translation only, or Vespers only when the ticket also
+  changes the Vigil.
+- Fixing things during review. Findings go back to the agent or into new
+  tickets; the reviewer doesn't patch the branch.
+- Measuring while an agent or another lane is running.

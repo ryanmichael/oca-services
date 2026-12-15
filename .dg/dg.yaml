@@ -48,7 +48,7 @@ agents:
     yolo: false
     runner:
       kind: claude
-    max_concurrency: 2
+    max_concurrency: 1
     labels:
       - agent-ok
     context_budget: 12000

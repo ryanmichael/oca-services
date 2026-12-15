@@ -43,6 +43,19 @@ for the entire bare-descriptor family.
    They name the kind of hymn, never its subject.
 5. The Aposticha **"Now and ever"** slot keeps the narrow rule: only an explicit
    `(for X)` / `from X` label may override its structural heading.
+5a. **Aposticha numbered stichera** (2026-12-15, GL-004) print the slot's
+   title unless the SECTION is mixed: its Menaion rows (numbered, Glory, Now)
+   name two or more commemorations in the explicit `(for X)` form
+   (`forSubject`; `from X` and bare descriptors do not count). In a mixed
+   section a numbered Menaion row with its own `(for X)` label goes through
+   `preferRowLabel` like a Lord I Call mixed slot. Only 12-31 evening meets
+   the test: St. Basil's three `(for St. Basil, by …)` beside the
+   Circumcision's Now `(for the Circumcision)`; they printed under "The
+   Circumcision of our Lord…". Wider forms were measured over 2026–2027 and
+   rejected: every numbered row competing moved 28 dates (Triodion,
+   Pentecostarion); Menaion slots only moved 10, printing `From the
+   Pentecostarion` over 6-23/6-28's mis-keyed rows and `the holy apostle`
+   over 11-21's Entry hymns (Tyler).
 
 6. **Feast-window slots** (2026-12-13). A slot titled `Afterfeast of …`,
    `Forefeast of …`, `Prefeast of …` or `Leavetaking of …` gets a per-row rule
@@ -145,6 +158,10 @@ for the entire bare-descriptor family.
   Octoechos slot title `For the Martyrs (in the Tone of the week)`, which the
   formatter WOULD rewrite, prints verbatim, and so does 2026-08-05's
   parenthesised Transfiguration title.
+
+- **INV-3 / INV-4 of `aposticha-jan01.test.js`** — rule 5a: 12-31 evening's
+  Aposticha headings by position (base and Tyler, Vespers and Vigil), and the
+  narrowness guard (6-23/6-28 numbered stichera never print a book heading).
 
 Falsified 2026-12-13 (printed form): `printedLabel` returning its input fails
 INV-17..20; formatting every chosen label fails INV-17; formatting the plain

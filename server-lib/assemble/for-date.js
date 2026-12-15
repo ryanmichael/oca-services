@@ -10,7 +10,7 @@ const { orderResurrectionCount } = require('../sources/order-of-services');
 const { familyOf: translationFamily, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
 const { getCalendarEntry }                        = require('../sources/calendar');
-const { getMenaionRanked, getLeavetakingFeastStichera } = require('../sources/menaion');
+const { getMenaionRanked, getLeavetakingFeastStichera, leavetakingFeastGlory } = require('../sources/menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         applyTemplePrincipal,
@@ -795,6 +795,17 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           const gloryOwner = (licGlory.commemorationId != null && licGlory.commemorationId !== primary?.id)
             ? (ranked?.all || []).find(c => c.id === licGlory.commemorationId)
             : null;
+          // A leavetaking's own feast doxastikon takes "now and ever" too, so
+          // whatever Theotokion the branches above found for Now is dropped —
+          // except on Saturday evening, where the order keeps the Dogmatikon
+          // ("Glory… Feast, Tone 1 / Now and ever… Dogmatic Theotokion, Tone
+          // 3", order 2026-0823; 2024-0114 and 2025-0921 the same). Weekday:
+          // reference/scrape/2024-11-25.docx. See leavetakingFeastGlory.
+          if (!gloryOwner && calendarEntry.dayOfWeek !== 'sunday'
+              && leavetakingFeastGlory(...adjustedMD(), primary, licGlory)) {
+            lic.now = null;
+            if (autoSlot.lordICall) delete autoSlot.lordICall.now;
+          }
           lic.glory = { source: 'menaion', provenance: provOf(licGlory.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.glory`, tone: licGlory.tone, label: gloryOwner?.title || sticheraLabel, combinesGloryNow: !lic.now };
           autoSlot.lordICall.glory = { text: licGlory.text, tone: licGlory.tone, label: licGlory.label };
         } else if (isWeekdayInjection && !isGreatVespers && !isVigilFeast && !lic.glory && !lic.now) {
@@ -1004,8 +1015,13 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           ? sticheraData?.[0]?.stichera.find(
               s => s.section === 'aposticha' && s.order === -1 && s.groupRole !== 'stavrotheotokion')
           : null;
+        // A leavetaking's own feast doxastikon claims it on every day of the
+        // week, Saturday evening included: "Glory… now and ever… Feast, Tone
+        // 4" (order 2026-0823; 2024-0114, 2025-0921; weekday
+        // reference/scrape/2024-11-25.docx). See leavetakingFeastGlory.
         const gloryClaimsNow = (isGreatFeast && !greatFeastOwnNow)
-          || MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.apostichaGloryClaimsNow === true;
+          || MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.apostichaGloryClaimsNow === true
+          || leavetakingFeastGlory(...adjustedMD(), primary, apostGlory);
 
         if (apostGlory && !triodionOwnsGlory) {
           // A multi-saint Sunday can hand the Glory to a different saint than

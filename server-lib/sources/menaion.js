@@ -436,9 +436,45 @@ function getLeavetakingFeastStichera(month, day, comm, opts = {}) {
   }
 }
 
+/** True when `comm` is the leavetaking of a fixed Great Feast kept on month-day. */
+function isGreatFeastLeavetaking(month, day, comm) {
+  return !!comm && LEAVETAKING_TITLE.test(comm.title || '')
+    && !!LEAVETAKING_FEAST[`${month}-${day}`];
+}
+
+// ── On a leavetaking the feast's doxastikon takes "now and ever" too ────────
+//
+// The leavetaking repeats the feast's service, and the feast's Glory runs
+// straight on into "now and ever": no Theotokion follows it. Every OCA source
+// in the repo that prints a leavetaking with no saint at the Glory says so:
+//   - weekday, Lord I Call AND Aposticha: reference/scrape/2024-11-25.docx
+//     (Leavetaking of the Entry) "Glory… now and ever… Tone 8 (for the Feast)"
+//     and "Glory… now and ever… Tone 6 (for the Feast, by Sergius)"
+//   - Saturday evening, Aposticha: orders 2024-0114, 2025-0921, 2026-0823
+//     "Glory… now and ever… Feast"; and reference/scrape/2024-01-14.docx,
+//     2025-09-21.docx
+// One exception, also in those three orders: Saturday-evening Lord I Call
+// keeps "Glory… Feast / Now and ever… Dogmatic Theotokion". And when a SAINT
+// holds the Glory the feast steps down to "Now and ever…" (order 2023-0813,
+// reference/scrape/2024-08-13.docx: "Glory… St. Tikhon / Now and ever…
+// Feast"): that hymn is not the feast's, so this returns false for it.
+//
+// `row` is the Glory row; `primaryId` the leavetaking's commemoration id. A row
+// belongs to the feast unless it is another commemoration's, or its label
+// names another subject in the explicit "(for X)" form — 8-13 stores St
+// Tikhon's Glory on the leavetaking itself, labelled "(for St. Tikhon)".
+function leavetakingFeastGlory(month, day, comm, row) {
+  if (!row || !isGreatFeastLeavetaking(month, day, comm)) return false;
+  if (row.commemorationId != null && row.commemorationId !== comm.id) return false;
+  const m = /(?:^|\()\s*for\s+(.+?)\s*(?:,|\)|$)/i.exec(String(row.label || ''));
+  return !m || /\bfeast\b/i.test(m[1]);
+}
+
 module.exports = {
   getMenaionPrimary,
   getLeavetakingFeastStichera,
+  isGreatFeastLeavetaking,
+  leavetakingFeastGlory,
   LEAVETAKING_FEAST,
   getSticheraDay,
   getMenaionRanked,

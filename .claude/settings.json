@@ -1,17 +1,82 @@
 {
   "permissions": {
     "allow": [
-      "Bash(curl -s http://localhost:*)",
+      "Read",
+      "Edit(/**)",
+      "Write(/**)",
+
       "Bash(npm test)",
-      "Bash(npm run audit)",
-      "Bash(npm run audit:quick)",
-      "Bash(npm run audit:date *)",
+      "Bash(npm run test:contracts*)",
+      "Bash(npm run test:e2e*)",
+      "Bash(npm run audit*)",
+      "Bash(npm run drift:check*)",
+      "Bash(npm run scorecard*)",
+      "Bash(npm run validate*)",
+      "Bash(node --test *)",
+      "Bash(node --require ./test/*)",
+      "Bash(node scripts/*)",
+      "Bash(node server.js*)",
+      "Bash(node test-assembly.js*)",
+      "Bash(node render.js*)",
+      "Bash(scripts/db-merge.sh*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(curl -s http://127.0.0.1:*)",
+      "Bash(kill *)",
+
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show *)",
+      "Bash(git ls-files*)",
+      "Bash(git grep *)",
+      "Bash(git rev-parse *)",
+      "Bash(git branch --show-current)",
+      "Bash(git add *)",
+      "Bash(git restore *)",
+      "Bash(git commit *)",
+
+      "Bash(dg issue show *)",
+      "Bash(dg issue comment *)",
+      "Bash(dg issue update *)",
+      "Bash(dg issue move *)",
+      "Bash(dg issue block *)",
+      "Bash(dg issue release *)",
+      "Bash(dg issue report-blocker *)",
+      "Bash(dg context *)",
+      "Bash(dg search *)",
+      "Bash(dg validate*)",
+      "Bash(dg next*)",
+      "Bash(dg ready*)",
+      "Bash(dg blockers*)",
+
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(diff *)",
+      "Bash(sort *)",
+      "Bash(jq *)",
+      "Bash(sqlite3 -cmd \"PRAGMA query_only=1\" storage/oca.db *)",
+
       "mcp__sqlite-oca__read_query",
       "mcp__sqlite-oca__list_tables",
       "mcp__sqlite-oca__describe_table"
     ],
     "deny": [
       "mcp__sqlite-oca__write_query"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-guard.js\"" }
+        ]
+      }
     ]
   }
 }

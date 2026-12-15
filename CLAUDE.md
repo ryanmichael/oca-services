@@ -124,6 +124,19 @@ binary DB. So work runs in lanes (plan: `projects/parallel-lanes/PLAN.md`):
 
 ---
 
+## Backlog (DispatchGraph)
+
+The work backlog lives in `.dg/` as `GL-NNN` tickets (rules for agent lanes:
+`.dg/docs/agent-rules.md`; refresh it with the `backlog-intake` skill).
+`npm run backlog` (= `dg serve`) opens a local web board on :4737.
+- Dragging a card or editing a ticket in the board rewrites `.dg/` files, the
+  same as the `dg` CLI: commit and push them like any other change.
+- The board's **Runs** page can start agent pickup. Don't start it until agent
+  permissions are settled (`skip_permissions` is false; headless agents can't
+  edit files or run tests).
+
+---
+
 ## Reference Documents
 
 - `office-vespers.pdf` — OCA rubrics, primary source for service structure logic

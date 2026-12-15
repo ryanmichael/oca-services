@@ -39,6 +39,27 @@
 //                it is the known "Vespers is not movable" modelling gap, where
 //                the record is only correct in the year it was keyed from.
 //
+// And a third, the same scrape read in the OTHER direction:
+//
+//   menaion-in-movable — a FIXED saint's own hymns stored in `blocks` under a
+//                movable key. The scrape of a date that a movable day shared
+//                with a saint carries the saint's Menaion service too, and
+//                keyed movably it follows the movable day into every later
+//                year. Worked example (GL-002, 2026-12-15): St George (04-23)
+//                fell on Thursday of Thomas week in 2026, his service went into
+//                `pentecostarion.week.2.thursday`, and 2027-05-12 eve sang his
+//                doxastikon "As a tiller of the earth" at the Lord-I-Call
+//                Glory, three weeks after his day. Keyed by liturgical_key.
+//
+//                The text match alone is symmetric — 04-23's fixed row (818)
+//                also holds the Pentecostarion stichera of that same scrape —
+//                so direction comes from the fixed saint's OWN copy: a hit is a
+//                movable-key hymn whose text a fixed commemoration holds in a
+//                row that does NOT attribute itself to a movable book
+//                (Pentecostarion / Triodion). Those rows are the saint's.
+//                Some keys are dormant (the generator never reads the slot);
+//                the baseline lists them all and the render says which sing.
+//
 //   node scripts/movable-projection-scan.js
 //   node scripts/movable-projection-scan.js --check audit/movable-projection-baseline.json
 //   node scripts/movable-projection-scan.js --capture-baseline audit/movable-projection-baseline.json
@@ -135,7 +156,7 @@ function scan() {
     }
 
     const rows = db.prepare(`
-      SELECT s.id, s.section, s."order" AS ord, s.text, s.source_date,
+      SELECT s.id, s.section, s."order" AS ord, s.text, s.label, s.source_date,
              c.id AS cid, c.title, c.month, c.day
       FROM stichera s JOIN commemorations c ON c.id = s.commemoration_id
     `).all();
@@ -161,14 +182,89 @@ function scan() {
       hit.rows += 1;
       if (r.source_date) hit.sourceDates.add(r.source_date);
     }
-    return [...byComm.values()];
+    return [...byComm.values(), ...scanMenaionInMovable(db, rows)];
   } finally {
     db.close();
   }
 }
 
+// Movable-key prefixes in `blocks`. Wider than the projection index above:
+// Bright Week and Lent weekdays are movable days too, and their scrapes carry
+// the Menaion saint of the scrape year (St Tikhon on Bright Tuesday 2026).
+const MOVABLE_KEY = /^(?:triodion|pentecostarion|brightWeek|lent|holyWeek)\./;
+
+// A fixed commemoration's row that names a movable book as its source is the
+// movable day's hymn projected onto the saint (the `projection` bucket), not
+// the saint's own. Only the saint's own rows give the direction.
+const MOVABLE_BOOK_LABEL = /Pentecostarion|Triodion/i;
+
+function scanMenaionInMovable(db, sticheraRows) {
+  const comms = new Map(db.prepare(
+    'SELECT id, title, pascha_offset FROM commemorations'
+  ).all().map(c => [c.id, c]));
+
+  // Index the saints' own hymns: fixed commemorations only (not a movable day
+  // stored under a month-day, not a pascha_offset-keyed row), and only rows
+  // that do not attribute themselves to a movable book.
+  // A shingle can sit on several saints (shared General-Menaion or Triodion
+  // texts), so each maps to every row that holds it.
+  const ownIndex = new Map();
+  for (const r of sticheraRows) {
+    const c = comms.get(r.cid);
+    if (!c || c.pascha_offset != null || MOVABLE_TITLE.test(c.title)) continue;
+    if (r.label != null && MOVABLE_BOOK_LABEL.test(r.label)) continue;
+    const n = norm(r.text);
+    if (n.length < SHINGLE) continue;
+    for (const sh of shingles(n)) {
+      const list = ownIndex.get(sh) || [];
+      if (!list.includes(r)) list.push(r);
+      ownIndex.set(sh, list);
+    }
+  }
+
+  const blocks = db.prepare(`
+    SELECT liturgical_key AS lk, date, text
+    FROM blocks
+    WHERE type = 'hymn' AND text IS NOT NULL AND liturgical_key IS NOT NULL
+  `).all().filter(b => MOVABLE_KEY.test(b.lk));
+
+  const byKey = new Map();
+  for (const b of blocks) {
+    const n = norm(b.text);
+    if (n.length < SHINGLE) continue;
+    // The mechanism, not just a shared text: the movable day was scraped ON
+    // the saint's own month-day (2026-04-23 → St George, 04-23). A text that
+    // a saint shares with a movable day scraped on some other date is the
+    // shared-hymn or `projection` case, not this one.
+    const md = /^\d{4}-(\d{2})-(\d{2})$/.exec(b.date || '');
+    if (!md) continue;
+    let own = null;
+    for (const sh of shingles(n)) {
+      own = (ownIndex.get(sh) || []).find(r => r.month === +md[1] && r.day === +md[2]);
+      if (own) break;
+    }
+    if (!own) continue;
+
+    const key = `${b.lk}:menaion-in-movable`;
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        key, bucket: 'menaion-in-movable', lk: b.lk,
+        saints: new Map(), sourceDates: new Set(), rows: 0,
+      });
+    }
+    const hit = byKey.get(key);
+    hit.rows += 1;
+    hit.saints.set(own.cid, `${String(own.month).padStart(2, '0')}-${String(own.day).padStart(2, '0')} #${own.cid} ${own.title.slice(0, 40)}`);
+    if (b.date) hit.sourceDates.add(b.date);
+  }
+  return [...byKey.values()];
+}
+
 function describe(h) {
   const src = h.sourceDates.size ? ` scraped ${[...h.sourceDates].sort().join(',')}` : '';
+  if (h.bucket === 'menaion-in-movable') {
+    return `[${h.lk}]  ${h.rows} row(s)  holds ${[...h.saints.values()].join('; ')}${src}`;
+  }
   return `${h.where}  #${h.cid}  ${h.rows} row(s)  ${h.title.slice(0, 44)}`
     + `  [${h.movableKey}]${src}`;
 }
@@ -185,7 +281,10 @@ function main() {
     return;
   }
   const projections = hits.filter(h => h.bucket === 'projection');
-  const keys        = projections.map(h => h.key).sort();
+  const intrusions  = hits.filter(h => h.bucket === 'menaion-in-movable');
+  // Both defect buckets share one baseline; the suffix says which a key is.
+  const reported    = [...projections, ...intrusions];
+  const keys        = reported.map(h => h.key).sort();
 
   if (capturePath) {
     fs.writeFileSync(path.join(ROOT, capturePath),
@@ -201,11 +300,23 @@ function main() {
     const fixed    = [...known].filter(k => !keys.includes(k));
 
     if (added.length) {
-      console.error(`[movable-projection] ${added.length} NEW movable-service projection(s):`);
-      for (const k of added) console.error(`  ${describe(projections.find(h => h.key === k))}`);
-      console.error('\nA movable day\'s propers are sitting on a fixed saint, who will be');
-      console.error('credited with them in the render. Confirm the movable copy in `blocks`');
-      console.error('serves the real date, then delete the fixed-date rows.');
+      const newProj = added.filter(k => k.endsWith(':projection'));
+      const newIntr = added.filter(k => k.endsWith(':menaion-in-movable'));
+      if (newProj.length) {
+        console.error(`[movable-projection] ${newProj.length} NEW movable-service projection(s):`);
+        for (const k of newProj) console.error(`  ${describe(reported.find(h => h.key === k))}`);
+        console.error('\nA movable day\'s propers are sitting on a fixed saint, who will be');
+        console.error('credited with them in the render. Confirm the movable copy in `blocks`');
+        console.error('serves the real date, then delete the fixed-date rows.');
+      }
+      if (newIntr.length) {
+        console.error(`[movable-projection] ${newIntr.length} NEW fixed saint's hymns under a movable key:`);
+        for (const k of newIntr) console.error(`  ${describe(reported.find(h => h.key === k))}`);
+        console.error('\nA fixed saint\'s Menaion hymns are stored in `blocks` under a movable');
+        console.error('key, so they follow the movable day into years the saint is elsewhere.');
+        console.error('Confirm the saint\'s own commemoration holds them, then delete the');
+        console.error('movable-key rows (worked example: GL-002, St George on Thomas Thursday).');
+      }
       process.exit(2);
     }
     console.log(`[movable-projection] OK — ${keys.length} known, 0 new.`
@@ -218,6 +329,8 @@ function main() {
   for (const h of projections.sort((a, b) => a.where.localeCompare(b.where))) console.log(`  ${describe(h)}`);
   console.log(`\n  — and ${movableKeyed.length} movable commemoration(s) stored under a fixed`);
   console.log('    month-day, which is the "Vespers is not movable" gap, not this bug.');
+  console.log(`\n[movable-projection] ${intrusions.length} movable key(s) holding a fixed saint's own hymns:\n`);
+  for (const h of intrusions.sort((a, b) => a.lk.localeCompare(b.lk))) console.log(`  ${describe(h)}`);
 }
 
 main();

@@ -676,8 +676,12 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // The Sunday before the Nativity is the opposite case (`displacesSaints`):
   // 2026-1220 prints "Resurrection / Fathers / Forefeast; Glory… Fathers / Now
   // and ever… Forefeast", though orthocal lists St John of Kronstadt among
-  // that day's feasts.
-  const movableCoComms = (movablePrincipal && !movablePrincipal.displacesSaints && !includeLesserSaints)
+  // that day's feasts. So are the Fathers of the First Six Councils
+  // (`liturgyPrincipalOnly`): every order 2022-0717 … 2026-0719 prints
+  // "Resurrection / Fathers; Glory… Fathers", though orthocal lists St Seraphim
+  // as a feast of 2026-07-19 (the order brackets him).
+  const movableCoComms = (movablePrincipal && !movablePrincipal.displacesSaints
+      && !movablePrincipal.liturgyPrincipalOnly && !includeLesserSaints)
     ? orthocalFeastCommemorations(ranked?.notable, menaionPrincipal, orthocalData.feasts)
     : [];
 

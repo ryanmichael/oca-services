@@ -13118,66 +13118,6 @@
   },
   {
    "key": "raphaela",
-   "variantId": "May 10#lordICall#0",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 5,
-     "day": 10,
-     "title": "Sunday of the Samaritan Woman"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 1
-    },
-    "expect": [
-     "96f8d7cf607d3f40afd82b4831792a2c18bbc1bb26fb40cdb955c6651a39fd57"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "The wondrous Simon, boast of the apostles,\npassed across the earth like a brilliant lightning bolt!\nHe dispelled the darkness of idolatry\nwith his saving, brilliant and divine teachings!\nHe enlightened all people to glorify one God in three Persons,\nindivisible and undivided!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8566,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
-   "variantId": "May 10#lordICall#1",
-   "target": {
-    "kind": "menaion",
-    "commemoration": {
-     "month": 5,
-     "day": 10,
-     "title": "Sunday of the Samaritan Woman"
-    },
-    "hymn": {
-     "table": "stichera",
-     "section": "lordICall",
-     "order": 2
-    },
-    "expect": [
-     "7e0b54f2777a5e527de33b4f871341c5142a575d1fc6eea5e938610a9df9b9c1"
-    ]
-   },
-   "value": {
-    "tone": 4,
-    "text": "Like a rolling wheel, the blessed Simon\nran swiftly through the ends of the earth!\nHe burned away the madness of idolatry from all the land,\nlighting brilliant beacons with piety,\nhe kindled luminous fires of grace for the faithful\nthat they may worship one God in three Persons,\nindivisible and undivided!"
-   },
-   "_meta": {
-    "method": "content",
-    "score": 1,
-    "baseId": 8567,
-    "baseSource": "raphaela"
-   }
-  },
-  {
-   "key": "raphaela",
    "variantId": "May 10#lordICall#2",
    "target": {
     "kind": "menaion",
@@ -13203,6 +13143,66 @@
     "method": "content",
     "score": 1,
     "baseId": 8568,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "May 10#lordICall#1",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 5,
+     "day": 10,
+     "title": "Sunday of the Samaritan Woman"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 2
+    },
+    "expect": [
+     "cb5223daeeb4ec6a45f45b4867b6ed203c63d349d4b5b8801a9a9464d194d51b"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "Like a rolling wheel, the blessed Simon\nran swiftly through the ends of the earth!\nHe burned away the madness of idolatry from all the land,\nlighting brilliant beacons with piety,\nhe kindled luminous fires of grace for the faithful\nthat they may worship one God in three Persons,\nindivisible and undivided!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.96,
+    "baseId": 8567,
+    "baseSource": "raphaela"
+   }
+  },
+  {
+   "key": "raphaela",
+   "variantId": "May 10#lordICall#0",
+   "target": {
+    "kind": "menaion",
+    "commemoration": {
+     "month": 5,
+     "day": 10,
+     "title": "Sunday of the Samaritan Woman"
+    },
+    "hymn": {
+     "table": "stichera",
+     "section": "lordICall",
+     "order": 1
+    },
+    "expect": [
+     "b4a3faaeb1e7d2c6a8a059f9076a67028909e053fc89c74675e76750c367cae1"
+    ]
+   },
+   "value": {
+    "tone": 4,
+    "text": "The wondrous Simon, boast of the apostles,\npassed across the earth like a brilliant lightning bolt!\nHe dispelled the darkness of idolatry\nwith his saving, brilliant and divine teachings!\nHe enlightened all people to glorify one God in three Persons,\nindivisible and undivided!"
+   },
+   "_meta": {
+    "method": "content",
+    "score": 0.96,
+    "baseId": 8566,
     "baseSource": "raphaela"
    }
   },

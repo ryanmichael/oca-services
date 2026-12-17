@@ -200,5 +200,32 @@
     "index": 0
    }
   ]
+ },
+ "12-24": {
+  "_evidence": "docs/choir-packets/2026-12-17/pdf/_correction/December 24.doc (byte-identical to the corpus's December 24.txt), sent by the director as the correction to the Daily Vespers 12-23 sheet (review 2026-12-17, D1/P5). Lord I Call \"Tone 5 (of Christmas Eve)\" #1-#3 are the three Eve stichera our St Sergius rows 9549 and the two split from it (migration 2026-12-17-dec24-eve-lic-split) translate differently (\"O Thou Who art completely perfect\" / \"You, my Son, are the all-perfect God\"), so content pairing cannot reach them. Aposticha #3 \"I support You in my arms as a babe\" is our St Sergius 9556 \"In mine arms I bear Thee as a babe\".",
+  "lordICall": [
+   {
+    "baseId": 9549,
+    "file": "December 24",
+    "index": 0
+   },
+   {
+    "baseId": 10878,
+    "file": "December 24",
+    "index": 1
+   },
+   {
+    "baseId": 10879,
+    "file": "December 24",
+    "index": 2
+   }
+  ],
+  "aposticha": [
+   {
+    "baseId": 9556,
+    "file": "December 24",
+    "index": 2
+   }
+  ]
  }
 }

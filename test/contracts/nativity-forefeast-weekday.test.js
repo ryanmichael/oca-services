@@ -194,6 +194,57 @@ for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
       }
     });
 
+    // ── 2026-12-17: the Eve (12-24) is the Forefeast's last day ─────────────
+    // Titled "Eve of the Nativity of our Lord", it matched none of the window
+    // tests: Daily Vespers sang 3 Octoechos + the Eve's three stichera FUSED
+    // into one hymn (stichera 9549) — Eugenia's third dropped — an Octoechos
+    // Theotokion after the Glory, the Octoechos Aposticha, and the Eve's
+    // troparion then a Dismissal Theotokion with Eugenia absent. Oracle:
+    // Raphaela's December 24, the director's correction to the 12-23 sheet
+    // (docs/choir-packets/2026-12-17/pdf/_correction/December 24.doc); the
+    // parish's troparion sheet p.7. Two weekday years: Wed 2026, Thu 2027.
+    const EVE_LIC = [/completely perfect|all-perfect God/, /pre-?eternal God incarnate|Virgin Mother beheld the eternal God/,
+                     /pure one heard the magi|pure handmaid became afraid/];
+    const EUGENIA_LIC = [/Forsaking the beauty of the world/, /adorn(ed)? (thy|your)self with teaching/, /Creator of righteousness/];
+    const EVE_TROP = /Mary was of David's seed/;
+    const EUGENIA_TROP = name === 'Tyler' ? /^Your holy martyrs, O Lord/ : /Inspired by the Divine Spirit/;
+    it('INV-9 12-24 Daily Vespers: 3 Eve + 3 Eugenia, "Glory… now and ever…" T2; Eve Aposticha; Eugenia then the Eve', async () => {
+      for (const d of ['2026-12-23', '2027-12-23']) {
+        const bs = await vespers(d, extra);
+        const lic = bs.filter(b => /^lic-hymn-v\d+$/.test(b.id));
+        assert.ok(!lic.some(b => b.source === 'octoechos'), `${d}: no Octoechos at Lord I Call`);
+        const h = licHymns(bs);
+        assert.equal(h.length, 6, `${d}: six stichera`);
+        EVE_LIC.forEach((re, i) => assert.match(h[i], re, `${d}: hymn ${i + 1} is the Eve's`));
+        EUGENIA_LIC.forEach((re, i) => assert.match(h[3 + i], re, `${d}: hymn ${i + 4} is St Eugenia's`));
+        assert.ok(h.every(t => t.length < 700), `${d}: no fused stichera`);
+        assert.match(text(bs, 'lic-glory-hymn'), /time of our salvation (hath drawn nigh|draws near)/, d);
+        assert.equal(bs.find(b => b.id === 'lic-glory-hymn').tone, 2, `${d}: Tone 2`);
+        assert.ok(!has(bs, 'lic-now-hymn'), `${d}: the Glory takes the Now — no Theotokion`);
+
+        assert.match(text(bs, 'apost-idiomelon'), /kings of the east have come/, d);
+        assert.match(text(bs, 'apost-hymn-1'), /Virgin said to the wise men/, d);
+        assert.match(text(bs, 'apost-hymn-2'), /In mine arms I bear Thee|I support You in my arms/, d);
+        const v = apostVerses(bs);
+        assert.match(v[0], TEMAN, d); assert.match(v[1], AWE, d);
+        assert.match(text(bs, 'apost-glory-hymn'), /^Celebrate, Zion!/, d);
+        assert.ok(!has(bs, 'apost-now-hymn'), `${d}: one combined doxology`);
+
+        const tr = bs.filter(b => b.section === 'Troparia' && b.type === 'hymn').map(b => norm(b.text));
+        assert.equal(tr.length, 2, `${d}: two troparia, no Dismissal Theotokion — ${tr.map(t => t.slice(0, 25)).join(' | ')}`);
+        assert.match(tr[0], EUGENIA_TROP, `${d}: Eugenia first`);
+        assert.match(tr[1], EVE_TROP, `${d}: the Eve at "Glory… now and ever…"`);
+      }
+    });
+
+    it('INV-10 Liturgy 12-24 (weekday): troparia the Eve then Eugenia; kontakia Eugenia then the Eve', async () => {
+      const bs = await liturgy('2026-12-24', extra);
+      const t = seq(bs, /^trop-\d+$/), k = seq(bs, /^kont-\d+$/);
+      assert.match(t[0], EVE_TROP); assert.match(t[1], EUGENIA_TROP);
+      assert.match(k[k.length - 1], FOREFEAST_KONT_3, 'the Eve\'s kontakion at "Now and ever…"');
+      assert.match(k[k.length - 2], /Fleeing from the passing glory/, 'Eugenia\'s kontakion before it');
+    });
+
     it('INV-8 Liturgy, other windows: 8-13 Feast before St Tikhon; 9-13 the Founding before the Forefeast', async () => {
       const t13 = seq(await liturgy('2027-08-13', extra), /^trop-\d+$/);
       assert.match(t13[0], /Thou wast transfigured on the Mount/i);

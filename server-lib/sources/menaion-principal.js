@@ -138,8 +138,15 @@ const MOVEABLE_CYCLE_TITLE = new RegExp(
 // troparia, Liturgy kontakia). Deliberately narrower than MOVEABLE_CYCLE_TITLE:
 // Pascha, Holy Week and the Lenten Sundays are feast-only services whose hymns
 // are supplied by the Triodion/Pentecostarion, not by a Menaion row.
+//
+// The Eve of the Nativity (12-24) is the last day of that Forefeast under its
+// own title: Raphaela's December 24 and the parish's 2026-12-23 sheets sing it
+// exactly as 12-20/21/23 — 3 Eve stichera + 3 of St Eugenia, "Glory… Now and
+// ever…" of the Eve, Eugenia's troparion then the Eve's. Without it the day
+// fell back to the weekday Octoechos (review 2026-12-17, D1–D4). Named
+// exactly; the Theophany Eve (01-05) has its own unbuilt service.
 const FEAST_CYCLE_TITLE =
-  /^(?:Afterfeast|Forefeast|Leavetaking|Midfeast|Postfeast) /;
+  /^(?:(?:Afterfeast|Forefeast|Leavetaking|Midfeast|Postfeast) |Eve of the Nativity of our Lord$)/;
 
 // ...but only a GREAT Feast's window claims "Now and ever…" outright,
 // displacing the Kontakion-Theotokion ("Protection of Christians…") and the
@@ -159,7 +166,8 @@ const FEAST_CYCLE_TITLE =
 // Cross of the Lord" (August 1). The Beheading window is the second, once it
 // is inserted.
 const GREAT_FEAST_WINDOW = new RegExp(
-  '^(?:Afterfeast|Forefeast|Leavetaking|Midfeast|Postfeast)\\b.*\\b(?:'
+  '^Eve of the Nativity of our Lord$|'
+  + '^(?:Afterfeast|Forefeast|Leavetaking|Midfeast|Postfeast)\\b.*\\b(?:'
   + 'Dormition'
   + '|Elevation of the Cross'
   + '|Entry (?:of|into) the'
@@ -245,6 +253,9 @@ const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
   ['12-21', { match: 'Juliana of Nicomedia', vespersTroparion: true }],
   ['12-22', { match: 'Great Martyr Anastasia', vespersTroparion: true }],
   ['12-23', { match: '10 Holy Martyrs of Crete', vespersTroparion: true }],
+  // The Eve (FEAST_CYCLE_TITLE above) + Nun-Martyr Eugenia: the parish's
+  // 2026-12-23 sheets print her troparion, then the Eve's (pp.7–9).
+  ['12-24', { match: 'Eugenia of Rome', vespersTroparion: true }],
 ]);
 
 /**

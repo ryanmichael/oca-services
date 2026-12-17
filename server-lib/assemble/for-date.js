@@ -706,7 +706,14 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // Stavrotheotokion only on liturgical Wed/Fri), else the Octoechos
           // weekday Theotokion at the Glory tone (all 8×7 keys exist). Found
           // 2026-09-23.
-          if (!lic.now && isWeekdayInjection && !isGreatVespers && !isVigilFeast) {
+          // A day whose Lord-I-Call Glory takes "Now and ever…" too, so no
+          // Theotokion follows it (menaion-aposticha-verses.json
+          // `licGloryClaimsNow`): the Eve of the Nativity, "Glory… Now and
+          // ever… (of Christmas Eve) Tone 2" in Raphaela's December 24, the
+          // parish's correction to its 2026-12-23 sheet (review D2).
+          const licGloryClaimsNow =
+            MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.licGloryClaimsNow === true;
+          if (!lic.now && isWeekdayInjection && !isGreatVespers && !isVigilFeast && !licGloryClaimsNow) {
             // Which tone the "Now and ever…" Theotokion takes. Both usages are
             // real and the comment on the aposticha branch below names them:
             // the calendar entry ships the Octoechos Theotokion in the WEEK's

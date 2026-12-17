@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "note": "Proper Vespers Aposticha verses for Menaion (non-Great) feasts, keyed M-D. Same shape as great-feast-variants.json apostichaVerses: indexed from the SECOND sticheron — the first carries no verse. Without an entry the assembler falls back to the ordinary Ps. 122 table. An entry may also set `apostichaGloryClaimsNow: true` when the Menaion doxastikon takes the \"Now and ever\" as well, so no separate Theotokion follows it. `ownWeekdayService: true` (weekday Daily Vespers only) sings 6 Menaion stichera at Lord I Call and the Menaion Aposticha in place of the Octoechos; see 12-20.",
+    "note": "Proper Vespers Aposticha verses for Menaion (non-Great) feasts, keyed M-D. Same shape as great-feast-variants.json apostichaVerses: indexed from the SECOND sticheron — the first carries no verse. Without an entry the assembler falls back to the ordinary Ps. 122 table. An entry may also set `apostichaGloryClaimsNow: true` when the Menaion doxastikon takes the \"Now and ever\" as well, so no separate Theotokion follows it. `ownWeekdayService: true` (weekday Daily Vespers only) sings 6 Menaion stichera at Lord I Call and the Menaion Aposticha in place of the Octoechos; see 12-20. `licGloryClaimsNow: true` does the same at Lord I Call (weekday Daily Vespers): the Menaion Glory takes \"Now and ever\" and no Theotokion follows; see 12-24.",
     "added": "2026-09-24"
   },
   "10-1": {
@@ -51,5 +51,15 @@
       "O Lord, I have heard what Thou hast done, and am filled with awe."
     ],
     "_source": "reference/scrape/2024-12-23.docx (OCA text for the weekday Forefeast): Lord I Call 3 Forefeast + 3 Ten Martyrs / Glory Ten Martyrs Tone 3 / Now Forefeast Tone 3; Aposticha 3 Forefeast (Tone 6, \"On the third day\") with the Habakkuk verses / Glory Ten Martyrs Tone 2 / Now Forefeast Tone 2. 12-22 is not declared: no weekday OCA text for it is in reference/ (2024-12-22 was the Sunday). See 12-20."
+  },
+  "12-24": {
+    "ownWeekdayService": true,
+    "apostichaVerses": [
+      "God shall come from Teman and the Holy One from the dark and shady mountain.",
+      "O Lord, I have heard what Thou hast done, and am filled with awe."
+    ],
+    "apostichaGloryClaimsNow": true,
+    "licGloryClaimsNow": true,
+    "_source": "Eve of the Nativity + Nun-Martyr Eugenia (Daily Vespers, sung 12-23 eve), weekday years only. Raphaela's December 24 (docs/choir-packets/2026-12-17/pdf/_correction/December 24.doc, sent by the director as the correction to that week's sheet): Lord I Call 3 Eve (Tone 5) + 3 Eugenia (Tone 8) / \"Glory… Now and ever…\" of the Eve, Tone 2; Aposticha 3 of the Eve (Tone 1) with the Habakkuk verses / \"Glory… Now and ever…\" Tone 6 \"Celebrate, Zion!\". No OCA weekday text for 12-24 is in reference/; the shape is 12-20/21/23's."
   }
 }

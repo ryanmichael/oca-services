@@ -1,0 +1,61 @@
+{
+  "key": "eugenia-troparion",
+  "_version": 1,
+  "_label": "Troparion of Nun-Martyr Eugenia of Rome (December 24)",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 24,
+      "title": "Nun-Martyr Eugenia of Rome"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "5460968ac79ae6e07ece0ee9a32e5a5eb33fb3a65c509927dc7372b7459619af",
+      "877c479429f3aa32144e3ddfe78bdaa5e9f4b928bd95a985a452f7589c3bc1da",
+      "e13c4c0eeefcb13516e765ed497c1cd414a57d242cab01aaac7454d171749cba",
+      "1250fb4e9304ef0e38f3a666df23062a01a24ec792d0f63fb5e0675f01fe8c75"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved setting of the common troparion of martyrs, \"Your holy martyrs, O Lord\" (Tone 4), with \"Nun Martyr Eugenia of Rome\" written over it in the director's pen, where our row (troparia 4213 / tt 40827) is St Eugenia's own Tone 3 troparion \"Inspired by the Divine Spirit\". expect carries the shas with the \"(Podoben: …)\" lead stripped, as splitPodoben hands the row to the override, and the raw rows. Added 2026-12-17 from the 12-17 packet (review D4/P7): DV 12-23 p.7.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "St Eugenia's own troparion, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4213 (oca-menaion) and 40827 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 3,
+        "text": "Inspired by the Divine Spirit, thou didst sing the praises of God,\nreceiving the light of divine knowledge, O Eugenia, Christ's beautiful virgin.\nThou didst shine forth in the choirs of monastics,\nand in thy contest thou didst triumph over the Enemy.\nO glorious Martyr, entreat Christ God to grant us great mercy."
+      }
+    },
+    {
+      "id": "oca-music-common-martyrs",
+      "label": "Common troparion of martyrs, OCA engraved setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.7, \"Menaion: 24 December\", pen title \"Nun Martyr Eugenia of Rome\", \"Troparion - Tone 4\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2003 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting of the common troparion of martyrs; a different hymn from St Eugenia's own, chosen by the parish."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Your holy martyrs, O Lord,\nthrough their sufferings have received incorruptible crowns from You, our God.\nFor having Your strength, they laid low their adversaries,\nand shattered the powerless boldness of demons.\nThrough their intercessions, save our souls!"
+      }
+    }
+  ]
+}

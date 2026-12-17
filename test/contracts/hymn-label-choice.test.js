@@ -99,21 +99,28 @@ describe('Feature contract: hymn label choice (row label vs slot label)', () => 
   });
 
   it('INV-3: a bare descriptor never displaces the principal\'s own title', async () => {
-    // 2026-07-21 (Vespers for 07-22): the slot mixes Mary Magdalene's
-    // stichera with a hieromartyr's. Hers must keep her NAME — a bare
-    // descriptor is correct but strictly less informative, and handing it to
-    // the principal's own hymns is the downgrade this rule exists to avoid.
+    // 2026-11-21 (Great Vespers for 11-22): the slot mixes the Afterfeast of
+    // the Entry's stichera (rows labelled "the feast") with the Apostle
+    // Philemon's ("the holy apostle"). The Afterfeast's must keep its NAME — a
+    // bare descriptor is correct but strictly less informative, and handing it
+    // to the principal's own hymns is the downgrade this rule exists to avoid.
     //
     // Re-pointed 2026-11-29 from 10-16 (Hosea + "the venerable martyr"): that
     // mixed slot only existed because Friday evening was wrongly built as
     // Great Vespers, which took six Menaion stichera. As Daily Vespers it sings
     // 3 Octoechos + 3 of the principal — the shape St John's packets show.
-    const { json } = await get(`/api/service?date=2026-07-21&translation=${TYLER}`);
+    // Re-pointed 2026-12-17 from 07-21 (Mary Magdalene + "the hieromartyr")
+    // for the same kind of reason: her three stichera were stored as ONE row
+    // (8855), so her "3" was one hymn and Phocas filled the other two verses.
+    // Split, the weekday sings 3 Octoechos + her 3, and no slot is mixed.
+    const { json } = await get(`/api/service?date=2026-11-21&translation=${TYLER}`);
     const hs = hymnsIn(json.blocks, /Lord, I/);
     const labels = hs.map(b => b.label || '');
-    assert.ok(labels.some(l => /Mary Magdalene/.test(l)),
-      `expected Mary Magdalene's own hymns to keep her name; got: ${labels.join(' | ')}`);
-    assert.ok(labels.some(l => /^the hieromartyr$/i.test(l.trim())),
+    assert.ok(labels.some(l => /Afterfeast of the Entry/.test(l)),
+      `expected the Afterfeast's own hymns to keep its name; got: ${labels.join(' | ')}`);
+    assert.ok(!labels.some(l => /^the feast$/i.test(l.trim())),
+      `the principal's own rows ("the feast") must not print their bare descriptor; got: ${labels.join(' | ')}`);
+    assert.ok(labels.some(l => /^the holy apostle$/i.test(l.trim())),
       `expected the other saint's hymns to carry their own descriptor; got: ${labels.join(' | ')}`);
   });
 

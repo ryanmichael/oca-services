@@ -959,6 +959,114 @@ function validateRubricBleed() {
   }
 }
 
+// ── Fused stichera: several hymns stored in ONE row ─────────────────────────
+// Added 2026-12-17. The choir packet for 12-23 found the Eve of the Nativity's
+// three Lord-I-Call stichera stored as one 1480-character row (9549), printed
+// as one hymn on one stichos. Every audit passed it: a fused row is well-formed
+// text, correctly labelled, in the right slot. A length survey then found ten
+// more (7233, 8355, 8516, 8531, 8547, 8561, 8707, 8732, 8855, 8916, 9090,
+// 9277), split by storage/migrations/2026-12-17-fused-stichera-*.sql. Seven of
+// them printed live on a weekday eve as one giant hymn.
+//
+// Signals, each measured over all 4,185 rows after those splits:
+//   1. Length. The corpus median is ~320 characters and p99 ~790. After the
+//      splits the longest single hymn is 1,090 (the Dormition's Lord-I-Call
+//      Glory, 9590). Every fused row found over the bar was 1,144+; the ones
+//      under it were caught by signals 2 and 4.
+//   2. More than one "**". The St Sergius texts mark each sticheron's final
+//      phrase with exactly one "**" (and phrase breaks with "*"), so two marks
+//      mean two hymns. This caught 8355 (659), 8561 (666), 9090 (507), 9277 (591)
+//      and 8855 (1004).
+//   3. An embedded attribution after a sentence end ("… our souls. By
+//      Anatolius: When the Word …"): a book heading that introduced the next
+//      hymn, now glued inside the previous one and read aloud (8732).
+//   4. A sentence of 5+ words that occurs twice: the refrain that closes each
+//      prosomion ("By his supplications, O Lord, bestow great mercy upon
+//      all."). This caught the last two, under the length bar and without "**":
+//      8516 (925) and 8531 (862). Over the whole corpus it hit those two only.
+// Tried and rejected: a closing quote followed by a new sentence (`!” O Word`)
+// split 9549 and 8916, but also fires on dozens of single hymns that quote a
+// voice and go on ("Listen to Him!” O Christ our God"); a second "//" fires on
+// Raphaela refrains (8897); a repeated incipit fires on anaphora ("Who is
+// this…? Who is this…?", 10490).
+const FUSED_STICHERON_MAX_LEN = 1100;
+
+// Genuinely long single hymns, checked against their sources. Keyed on id AND
+// incipit: if another lane's DB holds a different text under the id, the
+// exception does not apply and the row is checked like any other.
+const KNOWN_LONG_SINGLE_HYMNS = new Map([
+  // Transfiguration Litya idiomelon, Tone 2 — one hymn in the OCA 08-06 text
+  // (reference/scrape/2025-08-06.docx), closing "…Thine eternal Kingdom!"
+  [9580, 'Christ, the Light that shone before the sun'],
+]);
+
+// Pure: the reasons a text looks like more than one sticheron ([] if none).
+function fusedSticheronSignals(text) {
+  const t = String(text || '');
+  const reasons = [];
+  if (t.length > FUSED_STICHERON_MAX_LEN) {
+    reasons.push(`${t.length} characters (single hymns stay under ${FUSED_STICHERON_MAX_LEN})`);
+  }
+  const finalMarks = (t.match(/\*\*/g) || []).length;
+  if (finalMarks > 1) reasons.push(`${finalMarks} "**" final-phrase marks (one per sticheron)`);
+  const attribution = t.match(/[.!?;”]\s+By [A-Z][a-z]+(?: (?:the )?[A-Z][a-z]+)*:/);
+  if (attribution) reasons.push(`embedded attribution "${attribution[0].replace(/^\S+\s+/, '')}"`);
+  const refrain = repeatedSentence(t);
+  if (refrain) reasons.push(`the sentence "${refrain}" closes more than one hymn`);
+  return reasons;
+}
+
+// A sentence of 5+ words that occurs twice: one refrain closing two hymns
+// ("…By his supplications, O Lord, bestow great mercy upon all." ×3 in 8531).
+// Compared without punctuation, "*" marks, case, or a leading "and/but/O".
+function repeatedSentence(text) {
+  const norm = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:and|but|o) /, '');
+  const seen = new Set();
+  for (const raw of text.replace(/\*+/g, ' ').split(/(?<=[.!?][”’"]?)\s+/)) {
+    const s = norm(raw);
+    if (s.split(' ').length < 5) continue;
+    if (seen.has(s)) return s.length > 60 ? s.slice(0, 57) + '…' : s;
+    seen.add(s);
+  }
+  return null;
+}
+
+function validateSticheraFusedRows() {
+  const { openDb } = require('../cache/sqlite');
+  const db = openDb();
+  if (!db) return { ok: true, warnings: 0 };
+  try {
+    const exists = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='stichera'"
+    ).get();
+    if (!exists) return { ok: true, warnings: 0 };
+    let warnings = 0;
+    const rows = db.prepare(
+      `SELECT id, commemoration_id, section, "order", source, text FROM stichera`
+    ).all();
+    for (const r of rows) {
+      const known = KNOWN_LONG_SINGLE_HYMNS.get(r.id);
+      if (known && r.text.startsWith(known)) continue;
+      const reasons = fusedSticheronSignals(r.text);
+      if (!reasons.length) continue;
+      console.warn(
+        `Sticheron ${r.id} (comm=${r.commemoration_id} ${r.section}[${r.order}], ${r.source}) ` +
+        `looks like several hymns in one row: ${reasons.join('; ')}. ` +
+        `"${r.text.slice(0, 60)}…". Fix: render the service, check the source, and split ` +
+        `it at its own boundaries in a migration (model: ` +
+        `storage/migrations/2026-12-17-fused-stichera-0807-transfiguration.sql); ` +
+        `if it is one hymn, add it to KNOWN_LONG_SINGLE_HYMNS with its source.`
+      );
+      warnings += 1;
+    }
+    if (warnings === 0) console.log('Fused stichera (several hymns in one row): clean.');
+    return { ok: warnings === 0, warnings };
+  } finally {
+    db.close();
+  }
+}
+
 // Common capitalized liturgical words that are NOT distinctive saint/place
 // names — excluded from the mis-key subject-noun heuristic below.
 const STICHERA_NAME_STOPWORDS = new Set([
@@ -1802,5 +1910,8 @@ module.exports = {
   validateTropariaTransformIntegrity,
   validateTextCosmetics,
   validateRubricBleed,
+  validateSticheraFusedRows,
+  fusedSticheronSignals,
+  KNOWN_LONG_SINGLE_HYMNS,
   validateDepartedTextMiskey,
 };

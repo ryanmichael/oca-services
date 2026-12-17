@@ -286,8 +286,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     if (!sticheraData && primary) {
       const feastSet = getLeavetakingFeastStichera(...adjustedMD(), primary, opts);
       if (feastSet) {
+        // `repeatsFeast`: these are the feast's stichera, which the feast
+        // itself sings more than once each — the Lord-I-Call split below may
+        // double them to the order's count (GL-006).
         sticheraData = [{ id: primary.id, title: primary.title,
-          rank: primary.rank, stichera: feastSet.stichera }];
+          rank: primary.rank, stichera: feastSet.stichera, repeatsFeast: true }];
       }
     }
 
@@ -537,6 +540,32 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
                               - (b.commemorationId === principalId ? 0 : 1))
                 .slice(0, appointedMenaion)
                 .sort((a, b) => a.order - b.order);
+            } else if (licStichera.length < appointedMenaion && sticheraData?.[0]?.repeatsFeast) {
+              // A leavetaking sings its FEAST's stichera, and the feast has
+              // fewer rows than the order appoints: the Dormition holds 3,
+              // order 2026-0823 appoints "4 stichera of the Resurrection, Tone 3
+              // / 6 stichera of the Feast, Tone 1". With 3 the Resurrection took
+              // the other 7 (its first sticheron printed twice) — GL-006.
+              // The book doubles each feast sticheron IN PLACE, "(Repeat: …)"
+              // on the next verse: OCA texts 2024-01-14 (Leavetaking of the
+              // Theophany, order "6 stichera of the Feast") and 2025-09-21
+              // (Sunday after the Exaltation, order "6 stichera of the Feast")
+              // both print 3 feast stichera as A A B B C C on verses 6–1
+              // (reference/scrape/ in the main checkout).
+              //
+              // Scoped to a leavetaking's feast set on purpose. A saint with
+              // fewer rows than the order (06-28 Cyrus & John, 08-02 Stephen,
+              // 09-06 Colossae) is NOT doubled: 08-02's 4th is an alternative-
+              // set sticheron and the Tyler booklet sings 7 + 3 (see
+              // `alternative-set` above), so which hymn fills the gap there is
+              // a source question, not a repeat rule.
+              const need = appointedMenaion - licStichera.length;
+              const filled = [];
+              licStichera.forEach((s, i) => {
+                filled.push(s);
+                if (i < need) filled.push({ ...s });   // repeat adjacent to its original
+              });
+              licStichera = filled;
             }
           }
 

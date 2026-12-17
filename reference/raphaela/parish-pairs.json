@@ -227,5 +227,47 @@
     "index": 2
    }
   ]
+ },
+ "12-20": {
+  "_evidence": "docs/choir-packets/2026-12-17/pdf/great-vespers-2026-12-19.pdf (Great Vespers 12-19, the eve of the Sunday before the Nativity), read VISUALLY; review 2026-12-17 P1/P3/P4. p.3 Lord I Call Tone 6, the three Forefeast stichera (rows 10854-10856): #1 differs from our OCA row only in punctuation, #2 reads \"The passionless One is bound fast\" and \"a manger takes the place of the throne of fire\", #3 is in you/your. p.5 Glory Tone 6 \"Daniel, the man of desires, when he saw You, O Lord\" (row 8179, another translation). p.6 Now \"(Theotokion of the Preparation)\" \"O Cave, make ready\" (row 8177) without the O's of our row: \"Manger, receive Him\", \"Shepherds abiding\", \"ye magi\", \"my Deliverer\". p.8 Aposticha Glory TONE 8 (our row 10857 and the OCA order: Tone 2) \"Rejoice, honored prophets… They became\", and Now \"Prepare yourself, O cave… O Bethlehem… give ear, O you mountains\" (row 8180; content pairing had given the corpus's \"O cavern\"). All carried inline, as the sheet prints them; the sheet's lower-case \"give ear\" after a full stop is capitalised. Tyler follows the sheet (feedback_tyler_match_connie).",
+  "lordICall": [
+   {
+    "baseId": 10854,
+    "tone": 6,
+    "text": "The never-setting Sun presses forward to rise,\nenlightening all things under heaven.\nLet us hasten with clean hands and pure deeds to meet Him;\nlet us prepare to be borne on high with Him in spirit.\nLet us beseech Him in His compassion,\nthat as He comes in His good pleasure to His own strange birth,\nHe may lead us who have become strangers to the path of life in Eden,\ninto Bethlehem where He comes to be born."
+   },
+   {
+    "baseId": 10855,
+    "tone": 6,
+    "text": "The Word of God, up-borne on the shoulders of the cherubim\ngoes to dwell in a womb without blemish.\nThe passionless One is bound fast to the flesh;\nHe comes on earth as a man, born of the tribe of Judah.\nA cave becomes the palace of the King of all;\na manger takes the place of the throne of fire,\nwhere the Virgin Mary lays Him as a babe,\nfor He comes to restore the first-created man,\nas He is well pleased so to do."
+   },
+   {
+    "baseId": 10856,
+    "tone": 6,
+    "text": "O Word of God without beginning,\nthe Virgin lays You in the manger of dumb beasts:\nYou choose to begin in the flesh\nin a manner beyond understanding!\nYou are come to loose me from the fetters of evil\nwith which the envious serpent bound me;\nO Lover of mankind, You are wrapped in swaddling clothes,\ntearing to pieces the bonds of my countless sins.\nTherefore I joyfully praise and worship your holy birth,\nfor You came to set me free."
+   },
+   {
+    "baseId": 8179,
+    "tone": 6,
+    "text": "Daniel, the man of desires,\nwhen he saw You, O Lord,\nin truth as a Stone cut without human hands,\nforetold of You as a Child born without seed:\nO Word incarnate of the Virgin!\nthe unchangeable God!\nand the Savior of our souls."
+   },
+   {
+    "baseId": 8177,
+    "tone": 6,
+    "text": "O Cave, make ready, for the ewe lamb comes,\nbearing Christ in her womb.\nManger, receive Him Who by a word has released the dwellers of earth from lawlessness.\nShepherds abiding in the fields,\nbear witness to the fearful wonder;\nye magi from Persia, offer to the King gold, myrrh and frankincense,\nfor the Lord has appeared from a Virgin Mother!\nAnd she, bending over Him as a handmaiden,\nworshipped Him as He lay in her arms, saying to Him:\nHow wast Thou sown as seed in me?\nHow hast Thou grown within me,\nmy Deliverer and my God?"
+   }
+  ],
+  "aposticha": [
+   {
+    "baseId": 10857,
+    "tone": 8,
+    "text": "Rejoice, honored prophets\nwho laid well the foundation of the law of the Lord,\nand were revealed as firm and unshaken pillars of faith!\nThey became indeed the mediators of Christ's new covenant.\nSince, therefore, you have been taken up into heaven,\nintercede with Him to grant peace to the world and salvation to our souls!"
+   },
+   {
+    "baseId": 8180,
+    "tone": 2,
+    "text": "Behold, the time of our salvation is at hand:\nPrepare yourself, O cave,\nfor the Virgin approaches to give birth to her Son.\nBe glad and rejoice, O Bethlehem, land of Judah,\nfor from you our Lord shines forth as the dawn.\nGive ear, O you mountains and hills and all lands round about Judea,\nfor Christ is coming to save mankind,\nwhom He created and whom He loves."
+   }
+  ]
  }
 }

@@ -96,8 +96,8 @@ function licHymns(bs) {
 const FATHERS_LIC  = /memory of the Ancestors|glory of the divine communion|Adorned with the glory|three Youths, wise in God/i;
 const FOREFEAST_T6 = /never-setting Sun|upborne on the shoulders|up-borne on the shoulders|Word of God without beginning/i;
 const DANIEL_GLORY = /Daniel, the man of desires/;
-const CAVE_NOW     = /O cave, make ready, for the Ewe Lamb/;
-const PROPHETS     = /Rejoice,? O? honored Prophets/i;
+const CAVE_NOW     = /O cave, make ready, for the ewe lamb/i;   // Tyler: "O Cave… ewe lamb" (sheet, 2026-12-17)
+const PROPHETS     = /Rejoice,? (O )?honored Prophets/i;          // Tyler: "Rejoice, honored prophets" (sheet)
 const SALVATION    = /time of our salvation/i;
 const FATHERS_TROP = /Great are the accomplishments of faith/;
 const FOREFEAST_TROP = /Prepare, O Bethlehem, for Eden has been opened/;
@@ -293,3 +293,44 @@ for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
     });
   });
 }
+
+// ── 2026-12-17: Tyler sings Connie's 12-19 sheets (review P1, P3, P4, P6) ────
+// The words and tones as docs/choir-packets/2026-12-17 prints them, carried in
+// reference/raphaela/parish-pairs.json "12-20" and the eve-nativity-troparion
+// variant. The base keeps the OCA rows, so it is asserted unchanged beside.
+// Falsified: with the "12-20" pairs removed, the Tyler assertions fail.
+describe('Tyler sings the 12-19 sheets; the base keeps the OCA text', () => {
+  it('INV-15 Great Vespers 12-19, Lord I Call: Forefeast #2/#3, Daniel at Glory, "O Cave" without its O\'s at Now', async () => {
+    const t = await vespers('2026-12-19', TYLER), b = await vespers('2026-12-19');
+    assert.match(text(t, 'lic-hymn-v5'), /The passionless One is bound fast/);
+    assert.match(text(t, 'lic-hymn-v5'), /a manger takes the place of the throne of fire/);
+    assert.match(text(t, 'lic-hymn-v4'), /the Virgin lays You in the manger/);
+    assert.match(text(t, 'lic-glory-hymn'), /when he saw You, O Lord/);
+    const now = text(t, 'lic-now-hymn');
+    assert.match(now, /^O Cave, make ready/); assert.match(now, /\nManger, receive Him/);
+    assert.match(now, /\nye magi from Persia/); assert.match(now, /\nmy Deliverer and my God\?$/);
+    assert.match(text(b, 'lic-hymn-v5'), /Though without passions/);
+    assert.match(text(b, 'lic-glory-hymn'), /beheld Thee, O Lord/);
+    assert.match(text(b, 'lic-now-hymn'), /O manger, receive Him/);
+  });
+
+  it('INV-16 Great Vespers 12-19, Aposticha: Glory Tone 8 "Rejoice, honored prophets"; Now "O cave… O Bethlehem"', async () => {
+    const t = await vespers('2026-12-19', TYLER), b = await vespers('2026-12-19');
+    const g = t.find(x => x.id === 'apost-glory-hymn');
+    assert.equal(g.tone, 8, 'the sheet\'s Tone 8');
+    assert.match(g.text, /^Rejoice, honored prophets/); assert.match(g.text, /They became indeed/);
+    const n = text(t, 'apost-now-hymn');
+    assert.match(n, /Prepare yourself, O cave,/); assert.match(n, /O Bethlehem, land of Judah/);
+    assert.match(n, /O you mountains/); assert.doesNotMatch(n, /cavern/);
+    const bg = b.find(x => x.id === 'apost-glory-hymn');
+    assert.equal(bg.tone, 2, 'the base keeps the OCA order\'s Tone 2');
+    assert.match(bg.text, /^Rejoice, O honored Prophets/);
+  });
+
+  it('INV-17 the Eve troparion ends as the parish sheet: Vespers 12-23, Liturgy 12-24', async () => {
+    for (const [bs, slot] of [[await vespers('2026-12-23', TYLER), 'troparion-now'], [await liturgy('2026-12-24', TYLER), 'trop-0']]) {
+      assert.match(text(bs, slot), /Christ is born to raise up again what fell in former times, His image\.$/);
+    }
+    assert.match(text(await vespers('2026-12-23'), 'troparion-now'), /raising up the image that fell of old/);
+  });
+});

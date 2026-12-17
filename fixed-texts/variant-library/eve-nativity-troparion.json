@@ -1,0 +1,58 @@
+{
+  "key": "eve-nativity-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Eve of the Nativity (December 24), Tone 4",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 24,
+      "title": "Eve of the Nativity of our Lord"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "98d7f82a2a93396dc3c6d281f8e4a3099f607ab4b9d882e373780cab1e109747"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet, whose last line is \"Christ is born to raise up again what fell in former times, His image.\" where our row (troparia 4211 / tt 40825) and Raphaela's December 24 end \"Christ is born, raising up the image that fell of old.\" The first six lines are identical. Added 2026-12-17 from the 12-17 packet (review P6): DV 12-23 pp.8-9.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4211 (oca-menaion) and 40825 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born, raising up the image that fell of old."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf pp.8-9, \"Menaion: 24 December, EVE OF THE NATIVITY OF CHRIST, Troparion - Tone 4\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2002, rev. 2024. The Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting (rev. 2024); same translation, a different last line."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born to raise up again what fell in former times, His image."
+      }
+    }
+  ]
+}

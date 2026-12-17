@@ -97,7 +97,8 @@ async function licBlocks(date, translation) {
  * combined with "now and ever", then exactly one hymn, then the "Now and
  * ever…" doxology. Returns { hymn } or { error } naming what broke the shape.
  */
-function glorySlot(lic) {
+function glorySlot(lic, { joined = false } = {}) {
+  if (joined) return joinedGlorySlot(lic);
   const i = lic.findIndex(b => b.type === 'doxology'
     && /^Glory to the Father/i.test(b.text || '') && !/now and ever/i.test(b.text || ''));
   if (i < 0) return { error: 'no distinct "Glory to the Father…" doxology at Lord I Call' };
@@ -110,6 +111,22 @@ function glorySlot(lic) {
     return { error: 'the Glory hymn is not followed by the "Now and ever…" doxology' };
   }
   return { hymn: hymns[0] };
+}
+
+/**
+ * A weekday leavetaking's Glory: ONE "Glory… now and ever…" doxology, then
+ * exactly one hymn, and nothing after it in the section — the feast's
+ * doxastikon takes both halves (GL-007; leavetaking-glory-now-joined.test.js).
+ */
+function joinedGlorySlot(lic) {
+  const i = lic.findIndex(b => b.type === 'doxology'
+    && /^Glory to the Father/i.test(b.text || '') && /now and ever/i.test(b.text || ''));
+  if (i < 0) return { error: 'no joined "Glory… now and ever…" doxology at Lord I Call' };
+  const after = lic.slice(i + 1);
+  if (after.length !== 1 || after[0].type !== 'hymn') {
+    return { error: `want exactly one hymn after "Glory… now and ever…", got ${after.map(b => b.type).join(',') || 'nothing'}` };
+  }
+  return { hymn: after[0] };
 }
 
 // `tone`, and an incipit that holds in both editions (base thee/thy; Tyler's
@@ -129,11 +146,13 @@ const CASES = [
   { date: '2027-02-27', tone: 2, text: /^What great blessings have I forsaken/,              why: 'Prodigal 2027 (week tone 6); order 2026-0208 "Glory… Triodion, Tone 2"' },
   { date: '2027-03-13', tone: 6, text: /^Adam sat before the gates of Eden/,                 why: 'Forgiveness 2027 (week tone 8)' },
   // (d) leavetakings sing their feast's Glory, never the General Menaion's.
+  //     `joined`: on a weekday it takes "Glory… now and ever…" alone (GL-007);
+  //     Saturday evening keeps the Dogmatikon at Now (order 2026-0823).
   { date: '2026-08-22', tone: 1, text: /^By the divine command the God-bearing Apostles/,   why: 'Leavetaking of the Dormition, order 2026-0823 "Glory… Feast, Tone 1"' },
-  { date: '2027-08-22', tone: 1, text: /^By the divine command the God-bearing Apostles/,   why: 'Leavetaking of the Dormition 2027 (a Monday)' },
-  { date: '2026-09-11', tone: 6, text: /^Today God, Who rests upon the spiritual thrones/,  why: 'Leavetaking of the Nativity of the Theotokos (feast 9-8 rows)' },
+  { date: '2027-08-22', joined: true, tone: 1, text: /^By the divine command the God-bearing Apostles/,   why: 'Leavetaking of the Dormition 2027 (a Monday)' },
+  { date: '2026-09-11', joined: true, tone: 6, text: /^Today God, Who rests upon the spiritual thrones/,  why: 'Leavetaking of the Nativity of the Theotokos (feast 9-8 rows)' },
   { date: '2027-09-11', tone: 6, text: /^Today God, Who rests upon the spiritual thrones/,  why: 'Leavetaking of the Nativity of the Theotokos 2027 (a Sunday)' },
-  { date: '2026-12-30', tone: 2, text: /^When Augustus (ruled|reigned) alone/,                why: 'Leavetaking of the Nativity of Christ (feast 12-25 rows)' },
+  { date: '2026-12-30', joined: true, tone: 2, text: /^When Augustus (ruled|reigned) alone/,                why: 'Leavetaking of the Nativity of Christ (feast 12-25 rows)' },
   // (e) the order erratum — what we sing is what the texts print.
   { date: '2026-09-26', tone: 4, text: /^Before the time of (thy|your) precious Cross/i,     why: 'Callistratus: OCA text + Tyler packet 09.26.26 + DB rows, Tone 4' },
 ];
@@ -147,7 +166,7 @@ describe('Feature contract: the Lord-I-Call Glory is the right hymn in its own t
     it(`INV-1 (${tag}): the Glory slot holds the appointed hymn in its own tone, by position`, async () => {
       const failures = [];
       for (const c of CASES) {
-        const slot = glorySlot(await licBlocks(c.date, edition));
+        const slot = glorySlot(await licBlocks(c.date, edition), { joined: !!c.joined });
         if (slot.error) { failures.push(`${c.date} ${c.why}: ${slot.error}`); continue; }
         const { hymn } = slot;
         if (hymn.tone !== c.tone) failures.push(`${c.date} ${c.why}: Glory is Tone ${hymn.tone}, want ${c.tone}`);

@@ -25,16 +25,24 @@
 //
 // 09-19 was resolved 2026-09-19: the choir packet and the OCA order both
 // name St. Eustathius at the Glory, so he is now wired through
-// FEAST_WINDOW_COCOMMEMORATIONS and no longer a gap.
+// FEAST_WINDOW_COCOMMEMORATIONS and no longer a gap. 01-03 (the Seventy
+// Apostles) and 08-15 (the Image Not-Made-by-Hands) followed 2026-12-15
+// (GL-014), each from its order.
+//
+// A WIRED date is guarded too: wherever FEAST_WINDOW_COCOMMEMORATIONS says the
+// co-commemoration takes the Vespers Glory (`vespersTroparion`), a Saturday
+// eve with no "Glory…" before the Feast troparion is a regression and reports
+// at the rule's own severity — not at the `low` of a still-open gap.
+
+const { FEAST_WINDOW_COCOMMEMORATIONS } = require('../../../server-lib/sources/menaion-principal');
 
 const WINDOW = /^(?:Afterfeast|Forefeast|Leavetaking|Midfeast|Postfeast)\b/i;
 const GREAT = /(Dormition|Elevation of the Cross|Entry (?:of|into) the|Meeting of our Lord|Nativity of our Lord|Nativity of the (?:Mother of God|Theotokos)|Theophany|Transfiguration|Annunciation|Pentecost)/i;
 
 // MM-DD of the Vespers (civil) date → who the OCA order puts at the Glory.
-const KNOWN_GLORY_GAPS = {
-  '01-03': 'Troparion of the Apostles (Synaxis of the Seventy), Tone 3 — order 2026-0104.',
-  '08-15': 'Troparion of the Image Not-Made-by-Hands, Tone 2 — order 2026-0816.',
-};
+// Empty since 2026-12-15: 01-03 and 08-15 are wired (GL-014). A new entry
+// here is an order that names a saint we cannot yet sing.
+const KNOWN_GLORY_GAPS = {};
 
 module.exports = {
   id:             'D21-vespers-window-troparion-now',
@@ -62,10 +70,22 @@ module.exports = {
       });
     }
 
+    const hasGlory = trop.some(b => b.type === 'doxology' && /^Glory to the Father, and to the Son, and to the Holy Spirit\.$/.test((b.text || '').trim()));
+
+    // Guarded half: a wired co-commemoration must sing at the Glory. Keyed by
+    // the CONTENT date (the Sunday), as the table is.
+    const [, em, ed] = String(ctx.dateForEntry || '').split('-').map(Number);
+    const wired = FEAST_WINDOW_COCOMMEMORATIONS.get(`${em}-${ed}`);
+    if (wired?.vespersTroparion && !hasGlory) {
+      findings.push({
+        message: `No saint sings at the Glory before the Feast troparion; FEAST_WINDOW_COCOMMEMORATIONS ${em}-${ed} wires "${wired.match}" there (vespersTroparion).`,
+        hint:    'The entry no longer matches a commemoration title, or the window branch of the Vespers troparia in server-lib/assemble/for-date.js stopped reading it.',
+      });
+    }
+
     // Tracked half: the order names a saint at the Glory and we sing none.
     const key = String(ctx.date || '').slice(5, 10);
     const gap = KNOWN_GLORY_GAPS[key];
-    const hasGlory = trop.some(b => b.type === 'doxology' && /^Glory to the Father, and to the Son, and to the Holy Spirit\.$/.test((b.text || '').trim()));
     if (gap && !hasGlory) {
       findings.push({
         severity: 'low',

@@ -1574,6 +1574,10 @@ function validateSticheraSourceMixing() {
 // 7th-Sunday-of-Pascha set already held in `blocks` under the movable key
 // pentecostarion.week.7.sunday, so they were deleted; 1415's Six-Councils set
 // moved to its own comm 1450 and 1421's identical copy was deleted.
+// 2026-12-17 (GL-010): 253+302 ADDED as a legitimate share. 302 is the
+// Leavetaking of the Meeting scraped on its true date (2025-02-09), and that
+// day's OCA order sings "4 stichera of the Feast"; the texts are the feast's
+// own, byte-identical by design, like 1890+1944.
 const KNOWN_SHARED_STICHERA_SETS = new Set([
   '1135+1255:aposticha', '1135+1255:lordICall',
   '1145+1262:aposticha', '1145+1262:lordICall',
@@ -1581,6 +1585,7 @@ const KNOWN_SHARED_STICHERA_SETS = new Set([
   '1890+1944:lordICall',
   '190+204:aposticha',   '190+204:lordICall',
   '2211+2212:lordICall',
+  '253+302:lordICall',
   '2529+2532:aposticha', '2529+2532:lordICall',
   '2609+2615:aposticha', '2609+2615:lordICall',
   '355+463:lordICall',

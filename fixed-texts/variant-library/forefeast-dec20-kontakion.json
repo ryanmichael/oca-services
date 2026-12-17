@@ -1,0 +1,58 @@
+{
+  "key": "forefeast-dec20-kontakion",
+  "_version": 1,
+  "_label": "Kontakion of the Forefeast of the Nativity (December 20), Tone 3",
+  "_target": {
+    "kind": "menaion",
+    "service": "liturgy",
+    "commemoration": {
+      "month": 12,
+      "day": 20,
+      "title": "Forefeast of the Nativity of our Lord"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "kontakion"
+    },
+    "expect": [
+      "6c53702ef53890d82e5e9900cccfe4d8f4e67594a7f13482f50ded7675340c34"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (\"to give birth to the Eternal Word. Hear the glad tidings and rejoice, O universe!\"), the same words as the OCA service text (reference/scrape/2024-12-22.docx, \"Tone 3 Kontakion (Forefeast)\") and as our 12-22 row (troparia 4198). The 12-20 row (troparia 4174 / tt 40785) carries a second wording (\"to give birth ineffably to the pre-eternal Word. Hearing this, rejoice, O inhabited earth!\"). The OCA order for 2026-12-20 appoints \"Kontakion of the Forefeast (from December 20), Tone 3\". Added 2026-12-17 from the 12-17 packet (review D8), DL 12-20 p.6.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4174 (oca-menaion) and 40785 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 3,
+        "text": "Today the Virgin comes to the cave\nto give birth ineffably to the pre-eternal Word.\nHearing this, rejoice, O inhabited earth!\nWith the angels and the shepherds glorify\nthe pre-eternal God, Whose will it was to appear as a young child!"
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-20.pdf p.6, \"Menaion: 20, 22-24 December, PRE-FEAST OF THE NATIVITY OF CHRIST Kontakion - Tone 3\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2018 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator; its words equal the OCA service text for the Sunday (reference/scrape/2024-12-22.docx)."
+      },
+      "value": {
+        "tone": 3,
+        "text": "Today the Virgin comes to the cave\nto give birth to the Eternal Word.\nHear the glad tidings and rejoice, O universe!\nGlorify with the angels and the shepherds\nthe Eternal God, who is willing to appear as a little child!"
+      }
+    }
+  ]
+}

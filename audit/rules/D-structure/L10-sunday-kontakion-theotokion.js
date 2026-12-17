@@ -57,8 +57,12 @@ module.exports = {
     // Otherwise the section must still CLOSE with a "Now and ever…" connector
     // followed by a hymn — the feast-window case, where the Feast kontakion
     // holds the slot the Theotokion would.
+    // The connector may be the COMBINED "Glory… Now and ever…": the
+    // Forefathers alone sing "Glory… now and ever… Kontakion of the
+    // Forefathers" (orders 2022-1211 … 2025-1214; no Resurrection kontakion
+    // since 2026-12-17). A bare "Glory…" still fails.
     const nowIdx = blocks.findIndex(b =>
-      b.type === 'doxology' && /^\s*Now and ever/i.test(b.text || '')
+      b.type === 'doxology' && /Now and ever/i.test(b.text || '')
     );
     const hasHymnAfterNow = nowIdx !== -1
       && blocks.slice(nowIdx + 1).some(b => b.type === 'hymn' && (b.text || '').trim());

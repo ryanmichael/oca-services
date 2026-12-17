@@ -1,0 +1,59 @@
+{
+  "key": "forefeast-dec20-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Forefeast of the Nativity (December 20), Tone 4",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 20,
+      "title": "Forefeast of the Nativity of our Lord"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "721d005a315e267cdf47beffb59fd933a43f0f68c94493fddcebec484038b391",
+      "ffc051a7572e1ac86c42a0e4cd103cc97f9ba92fd81ca24be087fbe8d6de1009"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet: \"Adorn yourself\" and the closing line \"Christ comes to restore the image which He made in the beginning!\", where the OCA service text (reference/scrape/2024-12-22.docx) and our row (troparia 4173 / tt 40786) end \"Christ is born to raise up again what fell in former times, His image.\" A different edition of the same OCA translation; the parish follows the sheet. Added 2026-12-17 from the 12-17 packet (review P2): GV 12-19 pp.11-12, DL 12-20 pp.3-4.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4173 (oca-menaion) and 40786 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Prepare, O Bethlehem, for Eden has been opened to all!\nAdorn thyself, O Ephratha, for the Tree of Life blossoms forth from the Virgin in the cave!\nHer womb is a spiritual paradise planted with the Divine Fruit;\nif we eat of it, we shall live forever and not die like Adam.\nChrist is born to raise up again what fell in former times, His image."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-20.pdf pp.3-4 and docs/choir-packets/2026-12-17/pdf/great-vespers-2026-12-19.pdf pp.11-12, \"Menaion: 20-23 December, PRE-FEAST OF THE NATIVITY OF CHRIST Troparion - Tone 4\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2002 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator; its words equal the OCA service text for the Sunday (reference/scrape/2024-12-22.docx)."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Prepare, O Bethlehem, for Eden has been opened to all!\nAdorn yourself, O Ephratha, for the tree of life blossoms forth from the Virgin in the cave!\nHer womb is a spiritual paradise planted with the Divine Fruit:\nif we eat of it, we shall live forever and not die like Adam.\nChrist comes to restore the image which He made in the beginning!"
+      }
+    }
+  ]
+}

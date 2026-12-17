@@ -1,0 +1,61 @@
+{
+  "key": "sunday-before-nativity-kontakion",
+  "_version": 1,
+  "_label": "Kontakion of the Holy Fathers, Sunday before the Nativity, Tone 1",
+  "_target": {
+    "kind": "menaion",
+    "service": "liturgy",
+    "commemoration": {
+      "month": 12,
+      "day": 20,
+      "title": "Sunday before the Nativity"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "kontakion"
+    },
+    "expect": [
+      "29c0a529efe5e79d4c69bd3c63eba84e0235dd5dc4af934bb3a5acc8f69252e1",
+      "79f420eda90fd6c943ea8d88ff99ee98dee59ed7e48cb3beb56cd6442d01d44f",
+      "095e0e2672a0b9c586bb10608f748a2f0a31f350e63c539006a9306bd65223e1",
+      "115a86a3c3b3b2e8175ae70dd73e7594b497546640486ebdb72fee807fcf4b26"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (\"Rejoice, O Bethlehem! … the Chief Shepherd … The God-bearing forefathers … glorify the Virgin nursing Him\"), which matches the OCA service text for this Sunday (reference/scrape/2024-12-22.docx, \"Tone 1 Kontakion (Fathers)\") except that the sheet has \"yourself\" where the scrape has \"thyself\". Our row (troparia 4171 / tt 40797) carries the oca.org Menaion-page wording (\"Be glad, O Bethlehem! … the Great Shepherd … The God-bearing Fathers … praise the Virgin who nurses Him\"). Added 2026-12-17 from the 12-17 packet (review D7), DL 12-20 p.5. `expect` lists each row's sha256 twice: as stored, and with the \"(For when the Sunday before the Nativity falls on December 20-24)\" heading stripped (menaion.js splitPodoben strips it before the override checks).",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4171 (oca-menaion) and 40797 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 1,
+        "text": "(For when the Sunday before the Nativity falls on December 20-24)\nBe glad, O Bethlehem! Prepare thyself, O Ephratha;\nfor the Lamb is on her way to give birth to the Great Shepherd she carries in her womb.\nThe God-bearing Fathers will rejoice, beholding Him,\nand with the shepherds, they will praise the Virgin who nurses Him."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-20.pdf p.5, \"Menaion: Sunday which falls on 18-24 December, SUNDAY OF THE ANCESTORS OF CHRIST (SUNDAY BEFORE THE NATIVITY OF OUR LORD) Kontakion - Tone 1\", Russian Imperial Court Chant arr. from L'vov/Bakhmetev, \"© 2002 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator; its words equal the OCA service text for the Sunday (reference/scrape/2024-12-22.docx)."
+      },
+      "value": {
+        "tone": 1,
+        "text": "Rejoice, O Bethlehem! Prepare yourself, O Ephratha!\nThe Lamb is on her way to give birth to the Chief Shepherd she carries in her womb.\nThe God-bearing forefathers will rejoice, beholding Him,\nand with the shepherds, they will glorify the Virgin nursing Him."
+      }
+    }
+  ]
+}

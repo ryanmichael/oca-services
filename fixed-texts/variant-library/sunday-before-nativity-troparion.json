@@ -1,0 +1,58 @@
+{
+  "key": "sunday-before-nativity-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Holy Fathers, Sunday before the Nativity, Tone 2",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 12,
+      "day": 20,
+      "title": "Sunday before the Nativity"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "dbb2954af43089846cdfb408dcd4e8541dbc4d349841905c6daf61a8b93c21e2"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet (\"fountain of flames … a shepherd to the lions as though they were sheep. So by their prayers\"), which is also the OCA service text for this Sunday (reference/scrape/2024-12-22.docx, \"Tone 2 Troparion (Holy Fathers)\"). Our row (troparia 4170 / tt 40798) carries the oca.org Menaion-page wording (\"source of the flame, as if by restful waters … as a shepherd of lions as of sheep. By their prayers\"), the same text as the 12-17 Prophet Daniel row. Same words as prophet-daniel-troparion/oca-music. Added 2026-12-17 from the 12-17 packet (review D5/D6): GV 12-19 p.10, DL 12-20 p.2.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2026-12-17",
+        "source_citation": "oca.db troparia.id=4170 (oca-menaion) and 40798 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Great are the accomplishments of faith,\nfor the Three Holy Youths rejoiced in the source of the flame, as if by restful waters,\nand the Prophet Daniel appeared\nas a shepherd of lions as of sheep.\nBy their prayers, O Christ God, save our souls."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2026-12-17",
+        "source_citation": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-20.pdf p.2 and docs/choir-packets/2026-12-17/pdf/great-vespers-2026-12-19.pdf p.10, \"Menaion: Sunday which falls on 18-24 December, SUNDAY OF THE ANCESTORS OF CHRIST (SUNDAY BEFORE THE NATIVITY OF OUR LORD) Troparion - Tone 2\", Russian Imperial Chapel Chant arr. from L'vov/Bakhmetev, \"© 2002 Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. The OCA Music Department's engraved setting, not a different translator; its words equal the OCA service text for the Sunday (reference/scrape/2024-12-22.docx)."
+      },
+      "value": {
+        "tone": 2,
+        "text": "Great are the accomplishments of faith,\nfor the Three Holy Youths rejoiced in the fountain of flames as though in the waters of rest;\nand the prophet Daniel appeared, a shepherd to the lions as though they were sheep.\nSo by their prayers, O Christ God, save our souls!"
+      }
+    }
+  ]
+}

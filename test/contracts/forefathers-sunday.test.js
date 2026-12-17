@@ -186,6 +186,31 @@ describe('The Forefathers move with the Sunday', () => {
     assert.doesNotMatch(text(mon, 'prok-refrain'), /God of our fathers/i);
   });
 
+  // 2026-12-17 (from the 12-17 packet review): no Resurrection kontakion.
+  // Every Forefathers order prints "Glory… now and ever… Kontakion of the
+  // Forefathers" alone (2022-1211, 2023-1217, 2024-1215, 2025-1214) or
+  // "Glory… Herman / Now and ever… Forefathers" (2026-1213). We sang the
+  // Octoechos kontakion first, and when it went the lone Forefathers'
+  // kontakion lost its connector. Position: the Forefathers' kontakion is
+  // last, under a combined "Glory… Now and ever…", and nothing from the
+  // Octoechos is sung.
+  it('INV-11 Liturgy kontakia: no Resurrection kontakion; "Glory… now and ever…" Forefathers (2025, 2026, 2027)', async () => {
+    for (const [d, extra] of [['2025-12-14', ''], ['2026-12-13', ''], ['2027-12-12', ''],
+                              ['2026-12-13', TYLER], ['2027-12-12', TYLER]]) {
+      const tag = `${d}${extra ? ' Tyler' : ''}`;
+      const k = (await liturgy(d, extra)).filter(b => /^kont-(conn-)?\d+$/.test(b.id));
+      const hymns = k.filter(b => /^kont-\d+$/.test(b.id));
+      assert.ok(!hymns.some(b => b.source === 'octoechos'),
+        `${tag}: no Octoechos kontakion — ${hymns.map(b => (b.text || '').slice(0, 30)).join(' | ')}`);
+      assert.match(k[k.length - 1].text, FF_KONT, `${tag}: the Forefathers close`);
+      assert.match(k[k.length - 2].text, /Now and ever/, `${tag}: at "Now and ever…"`);
+      if (!extra && d !== '2026-12-13') {
+        assert.equal(hymns.length, 1, `${tag}: the Forefathers alone`);
+        assert.match(k[0].text, /^Glory to the Father.*Now and ever/s, `${tag}: one combined connector`);
+      }
+    }
+  });
+
   it('INV-10 weekday 12-14 and 12-15 saints sing no Forefathers stichera', async () => {
     for (const d of ['2026-12-13', '2026-12-14', '2025-12-15']) {
       const bs = await vespers(d);

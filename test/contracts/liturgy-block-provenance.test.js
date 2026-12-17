@@ -90,7 +90,10 @@ after(() => { if (serverProcess) serverProcess.kill(); });
 
 describe('Feature contract: Liturgy block provenance', () => {
   it('INV-1: a Sunday\'s first troparion and kontakion are the Octoechos\'; the saints\' are the Menaion\'s', async () => {
-    const date = '2026-12-13';   // Forefathers + St Herman; ordinary Sunday shape
+    // St Nicholas on a Sunday: an ordinary Sunday shape. (Was 2026-12-13, the
+    // Forefathers + St Herman, until 2026-12-17: the Forefathers sing no
+    // Resurrection kontakion — orders 2022-1211 … 2026-1213.)
+    const date = '2026-12-06';
     const j = await liturgy(date);
     const node = OCTOECHOS[`tone${j.tone}`]?.saturday?.vespers;
     assert.ok(node, `octoechos.json has no tone${j.tone} Saturday Vespers node`);

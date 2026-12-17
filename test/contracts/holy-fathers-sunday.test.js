@@ -233,10 +233,43 @@ for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
       assert.equal(ff, tr.length - 1, 'the Forefeast is last');
     });
 
-    it('INV-11 the Fathers\' kontakion is sung from its first word: "Be glad, O Bethlehem"', async () => {
+    // Tyler sings the OCA engraved sheet ("Rejoice, O Bethlehem! Prepare
+    // yourself…", variant sunday-before-nativity-kontakion/oca-music, 2026-12-17).
+    const FATHERS_KONT_OPEN = name === 'Tyler' ? /^Rejoice, O Bethlehem! Prepare yourself/ : /^Be glad, O Bethlehem/;
+    it('INV-11 the Fathers\' kontakion is sung from its first word', async () => {
       const ks = (await liturgy('2026-12-20', extra)).filter(b => /^kont-\d+$/.test(b.id)).map(b => b.text);
-      assert.ok(ks.some(t => /^Be glad, O Bethlehem/.test(t)), ks.map(t => t.slice(0, 50)).join(' | '));
+      assert.ok(ks.some(t => FATHERS_KONT_OPEN.test(t)), ks.map(t => t.slice(0, 50)).join(' | '));
       assert.ok(!ks.some(t => /^\s*\(/.test(t)), 'no hymn opens with a parenthetical note');
+    });
+
+    // ── 2026-12-17: no Resurrection kontakion ─────────────────────────────────
+    // Every order in hand prints only "Glory… Fathers / Now and ever…
+    // Forefeast" (2024-1222, 2025-1221, 2026-1220) or "Glory… now and ever…
+    // Fathers" (2022-1218); Tyler's 12-20 packet sings the same two. We sang
+    // the Octoechos kontakion first. Position, not label: nothing is sung
+    // unconnected before the Glory except Tyler's patron (patron-of-temple),
+    // and no kontakion comes from the Octoechos.
+    it('INV-14 Liturgy kontakia: no Resurrection kontakion; Glory… the Fathers (2026 and 2027)', async () => {
+      for (const d of ['2026-12-20', '2027-12-19']) {
+        const k = (await liturgy(d, extra)).filter(b => /^kont-(conn-)?\d+$/.test(b.id));
+        const hymns = k.filter(b => /^kont-\d+$/.test(b.id));
+        assert.ok(!hymns.some(b => b.source === 'octoechos'),
+          `${d}: no Octoechos kontakion — ${hymns.map(b => (b.text || '').slice(0, 30)).join(' | ')}`);
+        const firstConn = k.findIndex(b => /^kont-conn-/.test(b.id));
+        assert.ok(firstConn >= 0, `${d}: a connector`);
+        const unconnected = k.slice(0, firstConn);
+        if (name === 'Tyler') {
+          assert.ok(unconnected.every(b => /illustrious hymnographer/.test(b.text || '')),
+            `${d}: only the patron before the Glory — ${unconnected.map(b => (b.text || '').slice(0, 30)).join(' | ')}`);
+        } else {
+          assert.equal(unconnected.length, 0, `${d}: nothing before the Glory`);
+        }
+        assert.match(k[firstConn].text, /^Glory/, d);
+        assert.match(k[firstConn + 1].text, FATHERS_KONT_OPEN, `${d}: the Fathers at the Glory`);
+      }
+      const k20 = (await liturgy('2026-12-20', extra)).filter(b => /^kont-(conn-)?\d+$/.test(b.id));
+      assert.match(k20[k20.length - 1].text, /^Today the Virgin comes to the cave/, '2026: the Forefeast closes');
+      assert.match(k20[k20.length - 2].text, /^Now and ever/, '2026: at "Now and ever…"');
     });
 
     it('INV-12 prokeimenon, alleluia and both koinonika are the Fathers\' (2026 and 2027)', async () => {

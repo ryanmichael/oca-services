@@ -356,6 +356,14 @@ function handle(req, res, ctx) {
                 { ...resK, connector: feastK ? 'Glory to the Father, and to the Son, and to the Holy Spirit.' : null },
                 ...(feastK ? [{ ...feastK, connector: 'Now and ever, and unto ages of ages. Amen.' }] : []),
               ];
+            } else if (feastK) {
+              // A Sunday that sings no Resurrection kontakion
+              // (`noResurrectionKontakion`) and no saint or patron beside its
+              // own: the Forefathers alone print "Glory… now and ever…
+              // Kontakion of the Forefathers" (orders 2022-1211 … 2025-1214).
+              lit.kontakia = [
+                { ...feastK, connector: 'Glory to the Father, and to the Son, and to the Holy Spirit. Now and ever, and unto ages of ages. Amen.' },
+              ];
             }
           } else {
             // Which days of the Triodion/Pentecostarion are left alone is

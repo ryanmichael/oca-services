@@ -107,6 +107,12 @@ const MOVABLE_COMMEMORATIONS = [
     weekday: 'sunday',
     saintTakesGlory: true,
     claimsNowAndEver: true,
+    // No Resurrection kontakion at the Liturgy: every order in hand prints
+    // only "Glory… now and ever… Kontakion of the Forefathers, Tone 6"
+    // (2022-1211, 2023-1217, 2024-1215, 2025-1214), or with St Herman
+    // "Glory… Herman / Now and ever… Forefathers" (2026-1213). Found from the
+    // 12-17 choir packet review (the same omission on the Sunday below).
+    noResurrectionKontakion: true,
   },
   // The Sunday before the Nativity, the Sunday of the Holy Fathers: "the
   // Sunday between December 18 and 24" (2025 → 12-21, 2026 → 12-20, 2027 →
@@ -152,6 +158,11 @@ const MOVABLE_COMMEMORATIONS = [
     // Liturgy troparia: "Resurrection / Fathers / Forefeast" (2024-1222,
     // 2025-1221, 2026-1220) — the window's troparion after the Sunday's own.
     windowTroparionLast: true,
+    // No Resurrection kontakion at the Liturgy: "Glory… Fathers, Tone 1 / Now
+    // and ever… Forefeast" in 2024-1222, 2025-1221 and 2026-1220, "Glory… now
+    // and ever… Fathers" in 2022-1218. Tyler's 12-20 packet sings the same two
+    // (docs/choir-packets/2026-12-17, review D9).
+    noResurrectionKontakion: true,
     // Great Vespers' three Old Testament lessons, the same in every order in
     // hand (2022-1218 … 2026-1220) and in orthocal for 2025-2027. Before
     // 2026-12-11 the Sunday sang none: the lessons are attached by FIXED

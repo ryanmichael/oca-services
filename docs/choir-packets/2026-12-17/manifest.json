@@ -1,0 +1,100 @@
+{
+  "emailDate": "2026-12-17",
+  "sender": "cjruss63@gmail.com",
+  "subject": "St John Choir Email Blast Dec 17",
+  "messages": [
+    {
+      "subject": "St John Choir Email Blast Dec 17",
+      "sourceDir": "../../../../private/tmp/claude-501/s/355145527457/scratchpad/drop-2026-12-17",
+      "fetchedAt": "2026-12-17T19:13:51.679Z",
+      "attachments": 3
+    }
+  ],
+  "source": "manual",
+  "fetchedAt": "2026-12-17T19:13:51.679Z",
+  "weekTone": null,
+  "attachments": [
+    {
+      "original": "Daily Vespers 12.23.26.pdf",
+      "kind": "service",
+      "service": "dailyVespers",
+      "serviceLabel": "Daily Vespers",
+      "apiDate": "2026-12-23",
+      "contentDate": "2026-12-24",
+      "apiPath": "/api/service",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/daily-vespers-2026-12-23.pdf",
+      "sha256": "2106d729d3867cbdd684895fa8e114b27c60378edb97ef8f33b670dba5578185",
+      "bytes": 4805717,
+      "pages": 9,
+      "hasTextLayer": false,
+      "apiUrl": "/api/service?date=2026-12-23",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/daily-vespers-2026-12-23.txt",
+        "pages": 9,
+        "textPages": 5,
+        "musicPages": 4,
+        "chars": 3961
+      }
+    },
+    {
+      "original": "Divine Liturgy 12.20.26.pdf",
+      "kind": "service",
+      "service": "liturgy",
+      "serviceLabel": "Divine Liturgy",
+      "apiDate": "2026-12-20",
+      "contentDate": "2026-12-20",
+      "apiPath": "/api/liturgy",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/liturgy-2026-12-20.pdf",
+      "sha256": "842aecd43e510669c9aa8aa3c24f900fdc5f13bd0d59b4cd208fd432b9f6a421",
+      "bytes": 4893909,
+      "pages": 8,
+      "hasTextLayer": false,
+      "apiUrl": "/api/liturgy?date=2026-12-20",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/liturgy-2026-12-20.txt",
+        "pages": 8,
+        "textPages": 0,
+        "musicPages": 8,
+        "chars": 0
+      }
+    },
+    {
+      "original": "Great Vespers 12.19.26.pdf",
+      "kind": "service",
+      "service": "greatVespers",
+      "serviceLabel": "Great Vespers",
+      "apiDate": "2026-12-19",
+      "contentDate": "2026-12-20",
+      "apiPath": "/api/service",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/great-vespers-2026-12-19.pdf",
+      "sha256": "f89452b2c406ece79579549b364db89e0fab650d93f986442c1487d9b873208c",
+      "bytes": 6859416,
+      "pages": 12,
+      "hasTextLayer": false,
+      "apiUrl": "/api/service?date=2026-12-19",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/great-vespers-2026-12-19.txt",
+        "pages": 12,
+        "textPages": 5,
+        "musicPages": 7,
+        "chars": 5219
+      }
+    }
+  ],
+  "directives": [],
+  "unresolved": [],
+  "skipped": [],
+  "excluded": []
+}

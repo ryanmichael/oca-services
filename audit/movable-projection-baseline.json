@@ -13,7 +13,6 @@
     "1306:projection",
     "2156:projection",
     "2200:projection",
-    "2266:projection",
     "245:projection",
     "2485:projection",
     "253:projection",
@@ -32,6 +31,20 @@
     "818:projection",
     "851:projection",
     "858:projection",
-    "967:projection"
+    "967:projection",
+    "lent.week.1.monday:menaion-in-movable",
+    "lent.week.1.thursday:menaion-in-movable",
+    "lent.week.2.monday:menaion-in-movable",
+    "lent.week.2.thursday:menaion-in-movable",
+    "lent.week.3.thursday:menaion-in-movable",
+    "lent.week.4.thursday:menaion-in-movable",
+    "lent.week.5.friday:menaion-in-movable",
+    "lent.week.6.monday:menaion-in-movable",
+    "lent.week.6.thursday:menaion-in-movable",
+    "pentecostarion.pentecost:menaion-in-movable",
+    "pentecostarion.week.6.sunday:menaion-in-movable",
+    "triodion.forgivenessSunday:menaion-in-movable",
+    "triodion.prodigalSon:menaion-in-movable",
+    "triodion.publicanPharisee:menaion-in-movable"
   ]
 }

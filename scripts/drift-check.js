@@ -20,6 +20,7 @@ const {
   validateTropariaTransformIntegrity,
   validateTextCosmetics,
   validateRubricBleed,
+  validateSticheraFusedRows,
   validateDepartedTextMiskey,
   validateMovableScrapeProjection,
 } = require('../server-lib/overlays/drift');
@@ -41,6 +42,7 @@ const checks = [
   ['troparia transformer integrity', validateTropariaTransformIntegrity],
   ['text cosmetics (entities + glued punctuation)', validateTextCosmetics],
   ['rubric bleed in sung text', validateRubricBleed],
+  ['fused stichera (several hymns in one row)', validateSticheraFusedRows],
   ['departed-text mis-key', validateDepartedTextMiskey],
   ['movable-Sunday scrape projection', validateMovableScrapeProjection],
 ];

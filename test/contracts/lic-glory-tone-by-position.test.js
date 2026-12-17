@@ -223,6 +223,38 @@ describe('Feature contract: the Lord-I-Call Glory is the right hymn in its own t
     });
   }
 
+  // GL-006 narrowness guard. The in-place doubling is for a LEAVETAKING's
+  // feast set only (`repeatsFeast`). These four Saturday evenings have a saint
+  // with fewer Lord-I-Call rows than the 2026 order appoints; which hymn fills
+  // that gap is a source question (2026-08-01: the 4th of St Stephen's is an
+  // alternative-set sticheron and the Tyler booklet sings 7 + 3), so no saint
+  // sticheron may be doubled in place. Asserted by VERSE: no two adjacent
+  // verses from 6 down to 1 carry the same hymn.
+  // FALSIFIED BY: dropping `&& sticheraData?.[0]?.repeatsFeast` from the fill
+  // in server-lib/assemble/for-date.js — all four dates double (review
+  // 2026-12-17: 06-27, 07-04, 08-01 and 09-05 moved with every other test green).
+  const SAINT_SHORT_OF_ORDER = ['2026-06-27', '2026-07-04', '2026-08-01', '2026-09-05'];
+  for (const edition of [null, TYLER]) {
+    const tag = edition ? 'Tyler' : 'base';
+    it(`INV-6 (${tag}): a saint short of the order's count is not doubled in place`, async () => {
+      const failures = [];
+      for (const date of SAINT_SHORT_OF_ORDER) {
+        const byVerse = {};
+        for (const b of await licBlocks(date, edition)) {
+          const m = /^lic-hymn-v(\d+)$/.exec(b.id || '');
+          if (m) byVerse[Number(m[1])] = String(b.text || '').trim();
+        }
+        for (let v = 6; v > 1; v--) {
+          if (!byVerse[v] || !byVerse[v - 1]) { failures.push(`${date}: no hymn on verse ${byVerse[v] ? v - 1 : v}`); break; }
+          if (byVerse[v] === byVerse[v - 1]) {
+            failures.push(`${date}: verse ${v - 1} repeats verse ${v} — "${byVerse[v].slice(0, 40)}"`);
+          }
+        }
+      }
+      assert.deepEqual(failures, [], failures.join('\n'));
+    });
+  }
+
   it('INV-4: the 2026-09-27 erratum is cited and corrects the order oracle to Tone 4', () => {
     const e = ORDER_ERRATA['2026-09-27'];
     assert.ok(e && /Tone 4/.test(e.evidence || ''), 'the erratum must cite its evidence');

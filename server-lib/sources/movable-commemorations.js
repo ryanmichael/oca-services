@@ -27,6 +27,46 @@
 // Troparion of the Forefathers" and "Glory… now and ever… Kontakion of the
 // Forefathers": its troparion and kontakion always hold "Now and ever…".
 const MOVABLE_COMMEMORATIONS = [
+  // The Holy Fathers of the First Six Ecumenical Councils: "the Sunday between
+  // July 13 and 19" (2022 → 07-17, 2023 → 07-16, 2024 → 07-14, 2025 → 07-13,
+  // 2026 → 07-19, 2027 → 07-18). Every OCA order in hand heads that Sunday
+  // with the Fathers (reference/orders/2022-0717, 2023-0716, 2024-0714,
+  // 2025-0713, 2026-0719), and orthocal reads their lessons (Gen. 14, Deut. 1,
+  // Deut. 10; Heb. 13:7-16, John 17:1-13) on each of those Sundays and on
+  // 2027-07-18, 2028-07-16, 2029-07-15. Comm 1450 sits on 07-19, beside
+  // St Seraphim, so before 2026-12-15 every fixed-date reader served it on
+  // 07-19 in any year: in 2027 the eve of the real Sunday (07-17) sang Martyr
+  // Emilian alone and the Sunday Liturgy his troparion, while Sunday evening
+  // 07-18 (Daily Vespers of Monday 07-19) got the Fathers' lessons.
+  //
+  // No `displacesSaints` and no Glory flags: the orders print "4 Resurrection
+  // + 6 Fathers, Glory… Fathers / Aposticha Glory… Fathers", and 2026-0719
+  // brackets St Seraphim "(sung whenever the Rector/Superior wishes)". Only
+  // 3 + Glory Lord-I-Call stichera and the Aposticha Glory are held for the
+  // Fathers, so the day's saint fills the rest as on 2026-07-19; that shape
+  // is unchanged here.
+  {
+    title: 'Fathers of the First Six Councils',
+    fixed: [7, 19],
+    window: { month: 7, from: 13, to: 19 },
+    weekday: 'sunday',
+    // Liturgy troparia "Resurrection / Fathers", kontakia "Resurrection /
+    // Glory… Fathers / Now and ever… Protection" in every order in hand; the
+    // co-feast orthocal names (St Seraphim on 2026-07-19, St Vladimir on
+    // 2029-07-15) is not added beside them, as the fixed-date 2026-07-19
+    // service already sang it. No order covers a Sunday 07-15 (St Vladimir):
+    // this follows 2026-0719, where a polyeleos saint is bracketed.
+    liturgyPrincipalOnly: true,
+    // Great Vespers' three Old Testament lessons, the same in every order in
+    // hand (2022-0717 … 2026-0719) and in orthocal 2025-2029. Until
+    // 2026-12-15 they sat in menaion/july-19.json, St Seraphim's file, so a
+    // weekday 07-19 read them; that file now carries his own Wisdom lessons.
+    otReadings: [
+      { order: 1, book: 'Genesis',     pericope: '14:14-20' },
+      { order: 2, book: 'Deuteronomy', pericope: '1:8-11, 15-17' },
+      { order: 3, book: 'Deuteronomy', pericope: '10:14-21' },
+    ],
+  },
   // The Holy Fathers of the Seventh Ecumenical Council: "the Sunday between
   // October 11 and 17" (2025 → 10-12, 2026 → 10-11, 2027 → 10-17, 2028 →
   // 10-15). Orthocal (data/orthocal) and the OCA's own calendar

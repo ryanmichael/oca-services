@@ -285,3 +285,104 @@ describe('Holy Fathers of an Ecumenical Council — Sunday propers', () => {
   });
 
 });
+
+// ── The First Six Councils follow their Sunday too (GL-001, 2026-12-15) ─────
+// Comm 1450 ("Fathers of the First Six Councils") is stored on 07-19, beside
+// St Seraphim. Their Sunday is the one between July 13 and 19 (orders
+// reference/orders/2022-0717, 2023-0716, 2024-0714, 2025-0713, 2026-0719;
+// orthocal 2027-07-18, 2028-07-16, 2029-07-15). Before 2026-12-15 every
+// fixed-date reader served them on 07-19 in any year: 2027-07-17, the eve of
+// the real Sunday, sang Martyr Emilian with no Fathers, the 2027-07-18 Liturgy
+// sang Emilian's troparion and kontakion, and the eve of Monday 2027-07-19
+// read the Fathers' lessons for St Seraphim. Only 3 numbered Lord-I-Call
+// stichera + the Glory and the Aposticha Glory are held for these Fathers, so
+// the day's saint fills slots 8-10 — the shape 2026-07-19 already had.
+describe('Fathers of the First Six Councils — the Sunday of July 13-19', () => {
+  const SIX_EVES = [
+    ['2025-07-12', '2025-07-13'],
+    ['2026-07-18', '2026-07-19'],
+    ['2027-07-17', '2027-07-18'],
+    ['2028-07-15', '2028-07-16'],
+  ];
+  // Civil evenings before a WEEKDAY 07-19 (2025 Saturday, 2027 Monday, 2028
+  // Wednesday), and Saturdays a week before the Sunday.
+  const SIX_NOT_EVES = ['2025-07-18', '2027-07-18', '2028-07-18', '2027-07-10', '2026-07-11'];
+  const SIX_TEXT = /Thou wast begotten from the Father before the Morning Star|O honored Fathers, you skillfully stitched|Macedónians and Nestórians|Today let us praise the mystical trumpets|Thou art most glorious, O Christ our God/;
+  const SIX_LESSONS = ['Genesis 14:14-20', 'Deuteronomy 1:8-11, 15-17', 'Deuteronomy 10:14-21'];
+  const lessons = bs => bs.filter(b => b.section === 'Old Testament Readings' && b.type === 'rubric'
+    && /^[A-Z][A-Za-z ]+ \d+:\d/.test(b.text)).map(b => b.text);
+
+  it('INV-14: the eve sings the Fathers’ three stichera straight after the Resurrection, and their Glory', async () => {
+    // Slots 5-7 when the day's saint has stichera to fill 8-10 (2026 Seraphim,
+    // 2027 Emilian, 2028 Athenogenes); slots 8-10 when it has none (2025-07-13:
+    // seven Resurrection stichera fill the gap). The orders want 6 of the
+    // Fathers; only 3 are held — a source gap, not this ticket's.
+    for (const [eve] of SIX_EVES) {
+      for (const q of ['', TYLER]) {
+        const tag = `${eve}${q && ' (Tyler)'}`;
+        const hymns = licHymns(await vespers(eve, q));
+        assert.equal(hymns.length, 12, `${tag}: 10 + Glory + Now`);
+        const k = hymns.findIndex(h => /^Thou wast begotten from the Father before the Morning Star/.test(h.text));
+        assert.ok(k === 4 || k === 7, `${tag}: the Fathers' first sticheron at slot 5 or 8, got ${k + 1}`);
+        assert.ok(hymns.slice(0, k).every(h => /^Resurrection/.test(h.label || '') && !SIX_TEXT.test(h.text)),
+          `${tag}: every slot before the Fathers is the Resurrection`);
+        const f = hymns.slice(k, k + 3);
+        assert.ok(f.every(h => h.tone === 6), `${tag}: the Fathers' block is Tone 6`);
+        assert.match(f[1].text, /^O honored Fathers, you skillfully stitched/, `${tag}: Fathers #2`);
+        assert.match(f[2].text, /^The Macedónians and Nestórians/, `${tag}: Fathers #3`);
+        assert.ok(!hymns.slice(k + 3, 10).some(h => SIX_TEXT.test(h.text)), `${tag}: the rest is the day's saint`);
+        assert.match(hymns[10].text, /^Today let us praise the mystical trumpets of the Spirit/, `${tag}: the Glory`);
+        assert.equal(hymns[10].tone, 6, `${tag}: Glory Tone 6`);
+      }
+    }
+  });
+
+  it('INV-15: the eve keeps the Fathers at the Aposticha Glory, the troparion, and their three lessons', async () => {
+    for (const [eve] of SIX_EVES) {
+      const bs = await vespers(eve);
+      const ap = aposticha(bs).filter(b => b.type === 'hymn');
+      assert.match(ap[ap.length - 2].text, /^Thou art most glorious, O Christ our God, Who hast established/, `${eve}: Aposticha Glory`);
+      assert.equal(ap[ap.length - 2].tone, 8);
+      const tr = bs.filter(b => b.section === 'Troparia' && b.type === 'hymn');
+      assert.equal(tr.length, 3, `${eve}: Resurrection / Fathers / Theotokion`);
+      assert.match(tr[1].text, /^Thou art most glorious, O Christ our God/, `${eve}: Glory… the Fathers' troparion`);
+      assert.deepEqual(lessons(bs), SIX_LESSONS, `${eve}: the Fathers' lessons, in order`);
+      assert.match(bs.find(b => b.section === 'Old Testament Readings' && b.type === 'prayer').text,
+        /^And when Abram heard that his brother was taken captive/, `${eve}: the text, not just the citation`);
+    }
+  });
+
+  it('INV-16: no other evening sings the Fathers; a weekday 07-19 eve reads St Seraphim’s lessons', async () => {
+    for (const d of SIX_NOT_EVES) {
+      const bs = await vespers(d);
+      const hit = bs.find(b => b.type === 'hymn' && SIX_TEXT.test(b.text || ''));
+      assert.ok(!hit, `${d}: no Fathers' hymn, found ${hit && hit.section}: ${hit && hit.text.slice(0, 50)}`);
+      assert.ok(!lessons(bs).some(c => SIX_LESSONS.includes(c)), `${d}: no Fathers' lessons`);
+    }
+    for (const d of ['2025-07-18', '2027-07-18', '2028-07-18']) {
+      const bs = await vespers(d);
+      assert.deepEqual(lessons(bs),
+        ['Wisdom of Solomon 3:1-9', 'Wisdom of Solomon 5:15-6:3', 'Wisdom of Solomon 4:7-15'], `${d}: Seraphim's lessons`);
+      assert.ok(licHymns(bs).some(h => /Saróv/.test(h.text)), `${d}: St Seraphim keeps 07-19`);
+    }
+  });
+
+  it('INV-17: the Liturgy sings Resurrection / Fathers troparia and kontakia on the Sunday, and only them', async () => {
+    // Every order 2022-0717 … 2026-0719: "Troparion of the Resurrection /
+    // Troparion of the Fathers / Kontakion of the Resurrection / Glory… Fathers
+    // / Now and ever… Protection". St Seraphim is bracketed in 2026.
+    for (const [, sunday] of SIX_EVES) {
+      const bs = await liturgy(sunday);
+      const tr = bs.filter(b => b.section === 'Troparia' && b.type === 'hymn');
+      const ko = bs.filter(b => b.section === 'Kontakia' && b.type === 'hymn');
+      assert.equal(tr.length, 2, `${sunday}: two troparia`);
+      assert.match(tr[1].text, /^Thou art most glorious, O Christ our God/, `${sunday}: troparion 2 is the Fathers'`);
+      assert.equal(ko.length, 3, `${sunday}: three kontakia`);
+      assert.match(ko[1].text, /^The preaching of the Apostles and the dog/, `${sunday}: Glory… the Fathers' kontakion`);
+      assert.match(ko[2].text, /^Protection of Christians/, `${sunday}: Now and ever… Protection`);
+    }
+    const mon = (await liturgy('2027-07-19')).filter(b => /Troparia|Kontakia/.test(b.section) && b.type === 'hymn');
+    assert.ok(!mon.some(h => SIX_TEXT.test(h.text) || /^The preaching of the Apostles/.test(h.text)), '2027-07-19 (Monday): no Fathers');
+    assert.ok(mon.some(h => /venerable Seraphim/.test(h.text)), '2027-07-19: St Seraphim');
+  });
+});

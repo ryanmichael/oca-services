@@ -71,3 +71,32 @@ picks and Raphaela layer by that month-day (`menaion-overrides.js`
 
 INV-8…INV-13 pin it for 2025-2029, with the Sunday at both ends of the window,
 and its absence the Saturday before and on a weekday 10-11.
+
+## The First Six Councils follow their Sunday too (GL-001, 2026-12-15)
+
+The Fathers of the First Six Councils (comm 1450) had the same mis-key: their
+row sits on **07-19**, beside St Seraphim, but their Sunday is the one between
+**July 13 and 19** (orders 2022-0717, 2023-0716, 2024-0714, 2025-0713,
+2026-0719; orthocal 2027-07-18, 2028-07-16, 2029-07-15). In 2027 the eve of
+the real Sunday (07-17) sang Martyr Emilian alone, the Sunday Liturgy his
+troparion and kontakion, and the eve of Monday 07-19 read the Fathers' lessons
+— as citations with no text — for St Seraphim.
+
+- A registry row (window Jul 13-19, Sunday) moves comm 1450 onto its Sunday and
+  carries the three lessons (Gen. 14:14-20, Deut. 1:8-11,15-17, Deut. 10:14-21).
+- Those lessons had been authored into `variable-sources/menaion/july-19.json`
+  (St Seraphim's file) from the 2026 order. That file now holds his own three
+  Wisdom lessons (3:1-9, 5:15-6:3, 4:7-15), as orthocal reads them on every
+  07-19 that is not the Fathers' Sunday.
+- `liturgyPrincipalOnly`: every order prints Liturgy troparia "Resurrection /
+  Fathers" and kontakia "Resurrection / Glory… Fathers / Now and ever…
+  Protection". Without the flag the registry path added the co-feast orthocal
+  lists (St Seraphim on 2026-07-19), which the 2026 order brackets.
+- Only 3 numbered Lord-I-Call stichera + the Glory are held for these Fathers
+  (the orders want 6): the day's saint fills the rest, or the Resurrection when
+  the day has no stichera (2025-07-13). That is a source gap, unchanged here.
+- Not covered by any order: a Sunday 07-15 (St Vladimir; 2029). The flag
+  follows 2026-0719, where a polyeleos saint is bracketed.
+
+INV-14…INV-17 pin it for 2025-2028 (the Sunday at 07-13, 07-16, 07-18, 07-19),
+base and Tyler, and its absence on the Saturday before and on a weekday 07-19.

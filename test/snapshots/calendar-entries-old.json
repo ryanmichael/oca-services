@@ -20207,19 +20207,19 @@
       },
       "otReadings": [
         {
-          "book": "3 Kings",
+          "book": "Genesis",
           "order": 1,
-          "pericope": "8:22-23, 27-30"
+          "pericope": "14:14-20"
         },
         {
-          "book": "Isaiah",
+          "book": "Deuteronomy",
           "order": 2,
-          "pericope": "61:10-62:5"
+          "pericope": "1:8-11, 15-17"
         },
         {
-          "book": "Isaiah",
+          "book": "Deuteronomy",
           "order": 3,
-          "pericope": "60:1-16"
+          "pericope": "10:14-21"
         }
       ],
       "prokeimenon": {
@@ -20552,19 +20552,19 @@
       },
       "otReadings": [
         {
-          "book": "Genesis",
+          "book": "Wisdom of Solomon",
           "order": 1,
-          "pericope": "14:14-20"
+          "pericope": "3:1-9"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 2,
-          "pericope": "1:8-11, 15-17"
+          "pericope": "5:15-6:3"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 3,
-          "pericope": "10:14-21"
+          "pericope": "4:7-15"
         }
       ],
       "prokeimenon": {
@@ -53493,6 +53493,23 @@
         "tone": 6,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"
@@ -53882,19 +53899,19 @@
       },
       "otReadings": [
         {
-          "book": "Genesis",
+          "book": "Wisdom of Solomon",
           "order": 1,
-          "pericope": "14:14-20"
+          "pericope": "3:1-9"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 2,
-          "pericope": "1:8-11, 15-17"
+          "pericope": "5:15-6:3"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 3,
-          "pericope": "10:14-21"
+          "pericope": "4:7-15"
         }
       ],
       "prokeimenon": {
@@ -86763,6 +86780,23 @@
         "tone": 7,
         "totalStichera": 10
       },
+      "otReadings": [
+        {
+          "book": "Genesis",
+          "order": 1,
+          "pericope": "14:14-20"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 2,
+          "pericope": "1:8-11, 15-17"
+        },
+        {
+          "book": "Deuteronomy",
+          "order": 3,
+          "pericope": "10:14-21"
+        }
+      ],
       "prokeimenon": {
         "pattern": "weekday",
         "weekday": "saturdayGreatVespers"
@@ -87230,19 +87264,19 @@
       },
       "otReadings": [
         {
-          "book": "Genesis",
+          "book": "Wisdom of Solomon",
           "order": 1,
-          "pericope": "14:14-20"
+          "pericope": "3:1-9"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 2,
-          "pericope": "1:8-11, 15-17"
+          "pericope": "5:15-6:3"
         },
         {
-          "book": "Deuteronomy",
+          "book": "Wisdom of Solomon",
           "order": 3,
-          "pericope": "10:14-21"
+          "pericope": "4:7-15"
         }
       ],
       "prokeimenon": {

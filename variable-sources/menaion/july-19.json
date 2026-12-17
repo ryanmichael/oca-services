@@ -110,21 +110,21 @@
     "otReadings": [
       {
         "order": 1,
-        "book": "Genesis",
-        "pericope": "14:14-20"
+        "book": "Wisdom of Solomon",
+        "pericope": "3:1-9"
       },
       {
         "order": 2,
-        "book": "Deuteronomy",
-        "pericope": "1:8-11, 15-17"
+        "book": "Wisdom of Solomon",
+        "pericope": "5:15-6:3"
       },
       {
         "order": 3,
-        "book": "Deuteronomy",
-        "pericope": "10:14-21"
+        "book": "Wisdom of Solomon",
+        "pericope": "4:7-15"
       }
     ],
-    "_otReadingsSource": "OCA order of services 2026-0719-order-services.txt (\"Old Testament Readings\") selects these lessons and their sequence; the citations are spelled as the orthocal mirror carries them for this date (data/orthocal/2026-07-19.json), which agrees with the order. Citations only — orthocal supplies the scripture text, paired by citation (server-lib/_shared/match-ot-readings.js). Authored 2026-11-07."
+    "_otReadingsSource": "St Seraphim's own lessons, as the orthocal mirror carries them for every 07-19 that is not the Fathers' Sunday (data/orthocal/2025-07-19.json, 2027-07-19.json, 2028-07-19.json, 2029-07-19.json) and alongside the Fathers' three on 2026-07-19. Citations only — orthocal supplies the scripture text, paired by citation (server-lib/_shared/match-ot-readings.js). Until 2026-12-15 this file held the Fathers of the First Six Councils' lessons (Gen. 14; Deut. 1; Deut. 10) from the 2026-0719 order; those are movable and now live in server-lib/sources/movable-commemorations.js."
   },
   "matins": {
     "_meta": {

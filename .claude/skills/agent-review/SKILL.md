@@ -150,8 +150,7 @@ stays green, the guard doesn't guard: verdict CHANGES, naming the dates.
 Shell: this machine's shell is zsh, which does not split `$VAR` into words.
 Write file lists out, or use an array; `git checkout staging -- $SRC` with
 two paths in `$SRC` reverts NOTHING and the "falsification" passes.
-Don't run the full `test:contracts` here; the full gate runs at push (Step 5)
-and in CI.
+Don't run the full `test:contracts` here; CI runs it on the push (Step 5).
 
 Stop both servers by pid: `kill $BEFORE $AFTER`.
 
@@ -179,14 +178,26 @@ git merge --no-ff --no-commit agent/<id> && scripts/db-merge.sh && git commit
 Commit message: `Merge agent/<id>: <ticket title> (<ID>)` + the attribution
 line. Stage the `.dg/` changes for the ticket in the same commit.
 
-**On "push"**: quiet machine again, then `PREPUSH=full git push origin staging`
-and verify the remote ref equals HEAD (`git ls-remote origin
-refs/heads/staging`), not the exit code. Then:
+**On "push"**: push ONCE per review session, after every approved branch is
+merged and every ticket completed. Don't push between merges.
 
 ```bash
+# for each merged ticket:
 dg issue complete <ID> --commit <merge sha> --summary "<one line>" --actor claude
-git branch -d agent/<id>
+# then one bookkeeping commit for all of them, and one push:
+git add .dg && git commit -m "chore(dg): GL-a, GL-b done (merged <sha>, <sha>)"
+git push origin staging                      # FAST tier, about 1 min
+git ls-remote origin refs/heads/staging      # must equal HEAD; the exit code is not proof
+gh run list --branch staging --limit 1       # CI is the full gate for this push
+git branch -d agent/<id> ...
 ```
+
+Plain `git push` runs the FAST pre-push. CI runs the full set on the push
+(contracts, e2e, server audits, ratchets) and `scripts/promote.sh` refuses
+any commit whose CI is not green, so the local `PREPUSH=full` (about 10 min,
+quiet machine) only repeats CI. Use it only when the merge touches UI
+(`public/`, booklet or print CSS), as root CLAUDE.md asks. If CI goes red,
+fix it on staging before anything else merges.
 
 Never `dg issue merge` (it merges without the lane steps), never move the
 ticket to `verification` (that starts a second agent on a branch already

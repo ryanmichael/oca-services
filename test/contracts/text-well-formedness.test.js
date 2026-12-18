@@ -445,6 +445,12 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
     'in the same (?:melody|tone)[:,]', 'from the (?:Triodion|Pentecostarion|Oktoechos)',
     'Or this Theotokion', 'another Troparion',
     '\\(After the (?:first|second|third) reading',
+    // The REPEAT marker, in either delimiter the books use: "(twice)" and
+    // Lambertsen's italic "*Twice*" / "*Thrice*". 139 Lord I Call rows ended
+    // with the italic form until 2026-12-18 (GL-034) and this sweep never looked.
+    // Delimited on both sides, so "thrice-blessed" and "the Thrice-Holy" in verse
+    // do not match.
+    '\\((?:twice|thrice|\\d+\\s*x)\\)', '\\*(?:twice|thrice)\\*',
   ].join('|'), 'i');
 
   it('INV-5: no NEW hymn begins mid-sentence', () => {

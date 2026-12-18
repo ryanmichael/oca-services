@@ -10,7 +10,7 @@ const { orderResurrectionCount } = require('../sources/order-of-services');
 const { familyOf: translationFamily, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
 const { getCalendarEntry }                        = require('../sources/calendar');
-const { getMenaionRanked, getLeavetakingFeastStichera, leavetakingFeastGlory, isGreatFeastLeavetaking } = require('../sources/menaion');
+const { getMenaionRanked, getMenaionHymn, getLeavetakingFeastStichera, leavetakingFeastGlory, isGreatFeastLeavetaking } = require('../sources/menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         applyTemplePrincipal,
@@ -1377,6 +1377,33 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         const list = calendarEntry.commemorations;
         const ix = list.findIndex(c => c.isPrincipal);
         if (ix > 0) calendarEntry.commemorations = [list[ix], ...list.filter((_, i) => i !== ix)];
+      }
+    }
+  }
+
+  // ── A generated Aposticha Now that names its Menaion row (`menaionRef`) ──
+  // The Triodion Sundays skip the Menaion injection above (their slots are
+  // DB-sourced), so a feast hymn their generator appoints at the Now is
+  // fetched here: the Publican / Prodigal in the Meeting's days
+  // (calendar/generators/pre-lent.js, GL-047). If the row is missing, the
+  // spec's own `fallback` stands.
+  {
+    const apNow = calendarEntry.vespers?.aposticha?.now;
+    if (apNow?.menaionRef) {
+      const hymn = getMenaionHymn(apNow.menaionRef, opts);
+      if (hymn) {
+        const { menaionRef, fallback, ...spec } = apNow;
+        calendarEntry.vespers.aposticha.now = {
+          ...spec, key: `auto.${date}.aposticha.now`, provenance: provOf(hymn.dbSource) || 'OCA',
+        };
+        const auto = menaionOverride?.auto || {};
+        const day  = auto[date] || {};
+        menaionOverride = { ...menaionOverride, auto: { ...auto, [date]: {
+          ...day, aposticha: { ...(day.aposticha || {}), now: { text: hymn.text, tone: hymn.tone, label: hymn.label } },
+        } } };
+      } else {
+        console.warn(`aposticha.now menaionRef did not resolve for ${date}; using the fallback`);
+        calendarEntry.vespers.aposticha.now = apNow.fallback || null;
       }
     }
   }

@@ -436,6 +436,42 @@ function getLeavetakingFeastStichera(month, day, comm, opts = {}) {
   }
 }
 
+/**
+ * One stored hymn, named by what it is: the fixed commemoration on
+ * `month`-`day` whose title starts with `title`, its `section` row at `order`.
+ * A generated spec uses it to sing a feast's hymn on a day whose service does
+ * not inject the Menaion (the Triodion Sundays in the Meeting's days, GL-047).
+ * Returns { text, tone, label, dbSource } with the parish overrides of that
+ * month-day applied, or null unless exactly one row matches.
+ */
+function getMenaionHymn({ month, day, title, section, order } = {}, opts = {}) {
+  if (!month || !day || !title || !section || order == null) return null;
+  let db;
+  try {
+    db = openDb();
+    if (!db) return null;
+    const rows = db.prepare(`
+      SELECT c.id AS commId, c.title, s."order", s.section, s.tone, s.label, s.text,
+             s.group_role, s.source AS dbSource
+      FROM stichera s JOIN commemorations c ON c.id = s.commemoration_id
+      WHERE c.month = ? AND c.day = ? AND c.pascha_offset IS NULL AND c.title LIKE ?
+        AND s.section = ? AND s."order" = ?
+    `).all(month, day, `${title}%`, section, order);
+    if (rows.length !== 1) return null;
+    const r = rows[0];
+    const row = { order: r.order, section: r.section, tone: r.tone, label: r.label, text: r.text,
+                  groupRole: r.group_role, dbSource: r.dbSource };
+    const [out] = applyToStichera(overridesFrom(opts, month, day), month, day,
+      { id: r.commId, title: r.title }, [row]);
+    return { text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource };
+  } catch (err) {
+    console.error('getMenaionHymn error:', err.message);
+    return null;
+  } finally {
+    db?.close();
+  }
+}
+
 /** True when `comm` is the leavetaking of a fixed Great Feast kept on month-day. */
 function isGreatFeastLeavetaking(month, day, comm) {
   return !!comm && LEAVETAKING_TITLE.test(comm.title || '')
@@ -472,6 +508,7 @@ function leavetakingFeastGlory(month, day, comm, row) {
 
 module.exports = {
   getMenaionPrimary,
+  getMenaionHymn,
   getLeavetakingFeastStichera,
   isGreatFeastLeavetaking,
   leavetakingFeastGlory,

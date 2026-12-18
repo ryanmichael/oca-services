@@ -4426,9 +4426,9 @@
           "tone": 5
         },
         "now": {
-          "key": "triodion.publicanPharisee.vespers.aposticha.now",
+          "key": "tone5.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
+          "source": "octoechos",
           "tone": 5
         },
         "slots": [
@@ -5018,9 +5018,9 @@
           "tone": 6
         },
         "now": {
-          "key": "triodion.prodigalSon.vespers.aposticha.now",
+          "key": "tone6.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
+          "source": "octoechos",
           "tone": 6
         },
         "slots": [
@@ -36588,10 +36588,10 @@
           "tone": 8
         },
         "now": {
-          "key": "triodion.publicanPharisee.vespers.aposticha.now",
+          "key": "tone5.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
-          "tone": 8
+          "source": "octoechos",
+          "tone": 5
         },
         "slots": [
           {
@@ -37165,9 +37165,22 @@
           "tone": 1
         },
         "now": {
-          "key": "triodion.prodigalSon.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db",
+          "fallback": {
+            "key": "triodion.prodigalSon.vespers.aposticha.now",
+            "label": "Theotokion",
+            "source": "db",
+            "tone": 1
+          },
+          "key": "auto.2025-02-16.aposticha.now",
+          "label": "For the Feast",
+          "menaionRef": {
+            "day": 2,
+            "month": 2,
+            "order": 2,
+            "section": "litya",
+            "title": "The Meeting of our Lord"
+          },
+          "source": "menaion",
           "tone": 1
         },
         "slots": [
@@ -69271,10 +69284,10 @@
           "tone": 1
         },
         "now": {
-          "key": "triodion.publicanPharisee.vespers.aposticha.now",
+          "key": "tone5.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
-          "tone": 1
+          "source": "octoechos",
+          "tone": 5
         },
         "slots": [
           {
@@ -69863,10 +69876,10 @@
           "tone": 2
         },
         "now": {
-          "key": "triodion.prodigalSon.vespers.aposticha.now",
+          "key": "tone6.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
-          "tone": 2
+          "source": "octoechos",
+          "tone": 6
         },
         "slots": [
           {
@@ -104301,9 +104314,22 @@
           "tone": 5
         },
         "now": {
-          "key": "triodion.publicanPharisee.vespers.aposticha.now",
-          "label": "Theotokion",
-          "source": "db",
+          "fallback": {
+            "key": "triodion.publicanPharisee.vespers.aposticha.now",
+            "label": "Theotokion",
+            "source": "db",
+            "tone": 5
+          },
+          "key": "auto.2027-02-21.aposticha.now",
+          "label": "For the Feast",
+          "menaionRef": {
+            "day": 2,
+            "month": 2,
+            "order": -1,
+            "section": "litya",
+            "title": "The Meeting of our Lord"
+          },
+          "source": "menaion",
           "tone": 5
         },
         "slots": [
@@ -104893,9 +104919,9 @@
           "tone": 6
         },
         "now": {
-          "key": "triodion.prodigalSon.vespers.aposticha.now",
+          "key": "tone6.saturday.vespers.aposticha.theotokion",
           "label": "Theotokion",
-          "source": "db",
+          "source": "octoechos",
           "tone": 6
         },
         "slots": [

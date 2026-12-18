@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main, staging]
 
+# A newer push to the same branch (or PR) cancels the older run: a batch of
+# staging pushes then tests only its tip, which is the commit promote.sh
+# promotes. Pushes to main are never cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     # Pinned: ubuntu-latest became 26.04, where Playwright 1.60 cannot install
@@ -34,16 +41,7 @@ jobs:
       - name: Smoke tests
         run: npm test
 
-      - name: Install Playwright Chromium
-        # Four contract files (booklet-print, booklet-text-size, parish-switcher,
-        # week-bar-icons) drive Chromium. Without this step they cancel 61 tests
-        # at launch ("Executable doesn't exist"), the job fails, and audit-sweep
-        # (needs: test) is SKIPPED. That is how CI stayed red from 2026-10-08 to
-        # 2026-12-12 with 0 real test failures, and the strict audit never ran.
-        run: npx playwright install --with-deps chromium
-
-      - name: Contract regression tests
-        run: npm run test:contracts
+      # Contract tests run in the `contracts` job below, split over 3 runners.
 
       - name: Structural audit (calendar geometry, server-free rules only)
         # 9 of 131 rules; the other 122 need assembled output and run in the
@@ -74,6 +72,52 @@ jobs:
         run: node scripts/contract-check.js --strict --base origin/${{ github.base_ref || github.ref_name }}
         continue-on-error: true
 
+  contracts:
+    # test/contracts/*.test.js, split round-robin over 3 runners. One runner
+    # took about 165 s for all 141 files at --test-concurrency=1; files run
+    # one at a time inside each shard (they boot servers), and each shard is
+    # its own machine, so shards cannot collide on ports or the DB.
+    # `npm run test:contracts` still runs them all locally.
+    runs-on: ubuntu-24.04  # see the test job
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        # Four contract files (booklet-print, booklet-text-size, parish-switcher,
+        # week-bar-icons) drive Chromium. Without this step they cancel 61 tests
+        # at launch ("Executable doesn't exist") and the job fails. That is how
+        # CI stayed red from 2026-10-08 to 2026-12-12 with 0 real test failures.
+        # With the cache hit this only installs the system libraries.
+        run: npx playwright install --with-deps chromium
+
+      - name: Contract regression tests (shard ${{ matrix.shard }} of 3)
+        run: |
+          mapfile -t FILES < <(ls test/contracts/*.test.js | sort | awk -v n=3 -v i=${{ matrix.shard }} '(NR - 1) % n == i - 1')
+          echo "shard ${{ matrix.shard }}/3: ${#FILES[@]} of $(ls test/contracts/*.test.js | wc -l) files"
+          [ "${#FILES[@]}" -gt 0 ] || { echo "empty shard"; exit 1; }
+          node --require ./test/_shared/server-stderr-tap.js --test --test-concurrency=1 "${FILES[@]}"
+
   audit-sweep:
     # Full representative-sample audit across Vespers + Liturgy + Matins +
     # Presanctified + Holy Week services. Boots the server so rules that
@@ -81,7 +125,8 @@ jobs:
     # finding not allow-listed in audit/known-issues.json (--strict).
     runs-on: ubuntu-24.04  # see the test job
     timeout-minutes: 30
-    needs: test
+    # No `needs:`: it runs beside `test` and `contracts`. A red job still
+    # fails the run, and promote.sh reads the run's conclusion.
     # The PR-summary step writes a comment. The repo's default GITHUB_TOKEN is
     # read-only ("Resource not accessible by integration" on PR #5, 2026-12-13),
     # which failed this job on every PR even with every audit green.
@@ -243,6 +288,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci || npm install
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

@@ -9,6 +9,8 @@
  *     [--services vespers,vigil] [--translations base,st-john-damascus-tyler] \
  *     [--fields label,text,type,tone,source,speaker] [--concurrency 8] [--json]
  *
+ *   --dates 2027-02-03,2027-02-04   render exactly these dates instead of --from..--to
+ *
  * For every date × service × translation it fetches both servers' JSON,
  * matches blocks by id (falling back to position for repeated ids), and
  * reports every block whose chosen fields differ, plus blocks only one side
@@ -24,7 +26,8 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const before = opt('--before');
 const after = opt('--after');
-const from = opt('--from');
+const dateList = (opt('--dates', '') || '').split(',').map(s => s.trim()).filter(Boolean);
+const from = opt('--from', dateList[0]);
 const to = opt('--to', from);
 const services = opt('--services', 'vespers').split(',').map(s => s.trim()).filter(Boolean);
 const translations = opt('--translations', 'base,st-john-damascus-tyler').split(',').map(s => s.trim()).filter(Boolean);
@@ -32,7 +35,7 @@ const fields = opt('--fields', 'label,text,type,tone,source,speaker').split(',')
 const concurrency = Number(opt('--concurrency', '8'));
 const asJson = args.includes('--json');
 
-if (!before || !after || !from) {
+if (!before || !after || (!from && !dateList.length)) {
   console.error('usage: render-diff.js --before <url> --after <url> --from YYYY-MM-DD [--to YYYY-MM-DD] ' +
     '[--services vespers,vigil,matins,liturgy] [--translations base,<id>] [--fields label,...] [--json]');
   process.exit(2);
@@ -94,7 +97,7 @@ function pick(b) {
 
 async function main() {
   const jobs = [];
-  for (const d of dates(from, to)) for (const s of services) for (const t of translations) jobs.push({ d, s, t });
+  for (const d of (dateList.length ? dateList : dates(from, to))) for (const s of services) for (const t of translations) jobs.push({ d, s, t });
   const results = [];
   let next = 0;
   async function worker() {

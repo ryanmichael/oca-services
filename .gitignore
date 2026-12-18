@@ -81,3 +81,4 @@ reference/raphaela/corpus/
 
 # Licensed service texts (e.g. AOCANA / HTM) — local demo only, never commit
 local-sources/
+reviews/

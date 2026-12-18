@@ -1,6 +1,6 @@
 ---
 name: agent-review
-description: Review a DispatchGraph ticket that an agent handed off to `review` (branch agent/<id>), check its claims independently on a trial merge of staging + the branch (before/after renders, the agent's tests, a falsification), give a verdict, and on the user's go-ahead merge it per the lane rules and close the ticket. Use when the user says "review GL-NNN", "check the agent's work", "is GL-NNN ready to merge", or a ticket reaches review.
+description: Review a DispatchGraph ticket that an agent handed off to `review` (branch agent/<id>), check its claims independently on a trial merge of staging + the branch (before/after renders, the agent's tests, a falsification), give a verdict, and on the user's go-ahead merge it per the lane rules and close the ticket. With two or more tickets in review, runs scripts/review-train.js to check them all on one trial merge. Use when the user says "review GL-NNN", "review the queue", "check the agent's work", "is GL-NNN ready to merge", or a ticket reaches review.
 ---
 
 # Agent review
@@ -16,6 +16,35 @@ both at once ("merge and push").
 
 `<ID>` is the ticket id (GL-004); `<id>` is its lowercase form (gl-004), as in
 the branch `agent/<id>`.
+
+## Two or more tickets in review: run the train first
+
+Review the whole queue in one pass. Don't check one branch at a time. One
+command does Steps 2–4 for every ticket on ONE trial merge of staging + all
+branches: one year render, then each ticket's tests and the falsification.
+
+```bash
+pgrep -fl "claude -p|node .*server.js|--test"     # must be empty (Step 0)
+node scripts/review-train.js --all-review          # or: GL-046 GL-047
+# Movable feasts: --years 2026,2027,2028.  Faster: --services vespers,vigil
+```
+
+It writes `reviews/train-<stamp>/train-report.md`: a table, then a section per
+ticket with its Done-when list, red-flag paths, baseline growth, test and
+falsification results, and every changed date. A date the ticket doesn't
+name is flagged `(not named in the ticket)`. The script merges branches one
+by one and re-renders those dates after each merge to pin each change on the
+branch that made it. It also prints the merge commands in order.
+
+Then, per ticket, do what the script can't: Step 1's reading (diff, red
+flags, new liturgical text, migration guards), the falsification of each
+narrowness guard (Step 4), and the verdict (Step 5). Re-run Steps 2–4 by hand
+only for a ticket the report shows as `CONFLICT`, `WEAK` falsification,
+`FAIL`, or with dates it doesn't name.
+
+Report ONE verdict table for the batch (ticket | verdict | evidence) and ONE
+question: which to merge. Merge the approved ones in the report's order,
+complete them all, then make one bookkeeping commit and one push (Step 5).
 
 ## Step 0 — Preconditions (a measurement: the machine must be quiet)
 
@@ -150,8 +179,7 @@ stays green, the guard doesn't guard: verdict CHANGES, naming the dates.
 Shell: this machine's shell is zsh, which does not split `$VAR` into words.
 Write file lists out, or use an array; `git checkout staging -- $SRC` with
 two paths in `$SRC` reverts NOTHING and the "falsification" passes.
-Don't run the full `test:contracts` here; the full gate runs at push (Step 5)
-and in CI.
+Don't run the full `test:contracts` here; CI runs it on the push (Step 5).
 
 Stop both servers by pid: `kill $BEFORE $AFTER`.
 
@@ -179,14 +207,26 @@ git merge --no-ff --no-commit agent/<id> && scripts/db-merge.sh && git commit
 Commit message: `Merge agent/<id>: <ticket title> (<ID>)` + the attribution
 line. Stage the `.dg/` changes for the ticket in the same commit.
 
-**On "push"**: quiet machine again, then `PREPUSH=full git push origin staging`
-and verify the remote ref equals HEAD (`git ls-remote origin
-refs/heads/staging`), not the exit code. Then:
+**On "push"**: push ONCE per review session, after every approved branch is
+merged and every ticket completed. Don't push between merges.
 
 ```bash
+# for each merged ticket:
 dg issue complete <ID> --commit <merge sha> --summary "<one line>" --actor claude
-git branch -d agent/<id>
+# then one bookkeeping commit for all of them, and one push:
+git add .dg && git commit -m "chore(dg): GL-a, GL-b done (merged <sha>, <sha>)"
+git push origin staging                      # FAST tier, about 1 min
+git ls-remote origin refs/heads/staging      # must equal HEAD; the exit code is not proof
+gh run list --branch staging --limit 1       # CI is the full gate for this push
+git branch -d agent/<id> ...
 ```
+
+Plain `git push` runs the FAST pre-push. CI runs the full set on the push
+(contracts, e2e, server audits, ratchets) and `scripts/promote.sh` refuses
+any commit whose CI is not green, so the local `PREPUSH=full` (about 10 min,
+quiet machine) only repeats CI. Use it only when the merge touches UI
+(`public/`, booklet or print CSS), as root CLAUDE.md asks. If CI goes red,
+fix it on staging before anything else merges.
 
 Never `dg issue merge` (it merges without the lane steps), never move the
 ticket to `verification` (that starts a second agent on a branch already

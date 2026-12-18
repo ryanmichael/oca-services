@@ -1,6 +1,6 @@
 ---
 name: agent-review
-description: Review a DispatchGraph ticket that an agent handed off to `review` (branch agent/<id>), check its claims independently on a trial merge of staging + the branch (before/after renders, the agent's tests, a falsification), give a verdict, and on the user's go-ahead merge it per the lane rules and close the ticket. Use when the user says "review GL-NNN", "check the agent's work", "is GL-NNN ready to merge", or a ticket reaches review.
+description: Review a DispatchGraph ticket that an agent handed off to `review` (branch agent/<id>), check its claims independently on a trial merge of staging + the branch (before/after renders, the agent's tests, a falsification), give a verdict, and on the user's go-ahead merge it per the lane rules and close the ticket. With two or more tickets in review, runs scripts/review-train.js to check them all on one trial merge. Use when the user says "review GL-NNN", "review the queue", "check the agent's work", "is GL-NNN ready to merge", or a ticket reaches review.
 ---
 
 # Agent review
@@ -16,6 +16,35 @@ both at once ("merge and push").
 
 `<ID>` is the ticket id (GL-004); `<id>` is its lowercase form (gl-004), as in
 the branch `agent/<id>`.
+
+## Two or more tickets in review: run the train first
+
+Review the whole queue in one pass. Don't check one branch at a time. One
+command does Steps 2–4 for every ticket on ONE trial merge of staging + all
+branches: one year render, then each ticket's tests and the falsification.
+
+```bash
+pgrep -fl "claude -p|node .*server.js|--test"     # must be empty (Step 0)
+node scripts/review-train.js --all-review          # or: GL-046 GL-047
+# Movable feasts: --years 2026,2027,2028.  Faster: --services vespers,vigil
+```
+
+It writes `reviews/train-<stamp>/train-report.md`: a table, then a section per
+ticket with its Done-when list, red-flag paths, baseline growth, test and
+falsification results, and every changed date. A date the ticket doesn't
+name is flagged `(not named in the ticket)`. The script merges branches one
+by one and re-renders those dates after each merge to pin each change on the
+branch that made it. It also prints the merge commands in order.
+
+Then, per ticket, do what the script can't: Step 1's reading (diff, red
+flags, new liturgical text, migration guards), the falsification of each
+narrowness guard (Step 4), and the verdict (Step 5). Re-run Steps 2–4 by hand
+only for a ticket the report shows as `CONFLICT`, `WEAK` falsification,
+`FAIL`, or with dates it doesn't name.
+
+Report ONE verdict table for the batch (ticket | verdict | evidence) and ONE
+question: which to merge. Merge the approved ones in the report's order,
+complete them all, then make one bookkeeping commit and one push (Step 5).
 
 ## Step 0 — Preconditions (a measurement: the machine must be quiet)
 

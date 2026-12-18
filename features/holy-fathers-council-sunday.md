@@ -139,4 +139,8 @@ and names no other saint at Matins (2026-0719 brackets St Seraphim).
   Matins shape has its own orders and is not modelled here.
 
 INV-18…INV-20 pin it for every Fathers' Sunday 2025-2029 (July and October),
-base and Tyler, and the fixed-date saints' weekday Matins.
+base and Tyler, and the fixed-date saints' weekday Matins. INV-21 pins that
+ONLY the flagged rows take this branch: the Forefathers' Sunday and the Sundays
+before and after the Nativity (2026, 2027) keep their pre-GL-037 Matins
+troparia (one troparion ×3, nothing inserted at the Glory). That shape is a
+placeholder, not the orders'; modelling those Sundays rewrites INV-21.

@@ -477,4 +477,34 @@ describe('Holy Fathers — Sunday Matins', () => {
       assert.ok(!hit, `${d}: no Fathers' hymn, found ${hit && hit.section}: ${hit && hit.text.slice(0, 50)}`);
     }
   });
+
+  // Only the rows flagged `matinsGlory` take the Fathers' branch. The other
+  // registered Sundays (the Forefathers', the Sunday before and the Sunday
+  // after the Nativity) keep the Matins they sang before GL-037: one troparion
+  // three times at "God is the Lord" (Glory / Now and ever between), no
+  // registry troparion inserted at the Glory, no Dismissal Theotokion at Now.
+  // That shape is NOT the orders' for those Sundays (they are not modelled at
+  // Matins yet); a ticket that models them rewrites this invariant. Falsified
+  // 2026-12-18 by widening matinsGloryEntryOn to find(e => true): 14 dates
+  // 2025-2029 changed, these six among them.
+  it('INV-21: the Forefathers\' and the Nativity Sundays do not take the Fathers\' Matins branch', async () => {
+    const DATES = [
+      ['2026-12-13', 'Forefathers'], ['2027-12-12', 'Forefathers'],
+      ['2026-12-20', 'before the Nativity'], ['2027-12-19', 'before the Nativity'],
+      ['2026-12-27', 'after the Nativity'], ['2027-12-26', 'after the Nativity'],
+    ];
+    for (const [d, what] of DATES) {
+      for (const extra of ['', TYLER]) {
+        const tag = `${d} (${what})${extra ? ' (Tyler)' : ''}`;
+        const tr = (await matins(d, extra)).filter(b => b.section === 'Troparia');
+        assert.deepEqual(tr.map(b => b.type), ['hymn', 'doxology', 'hymn', 'doxology', 'hymn'],
+          `${tag}: troparia shape unchanged (no hymn inserted at the Glory)`);
+        const [t1, glory, t2, now, t3] = tr;
+        assert.match(glory.text, /^Glory to the Father/, `${tag}: Glory… in slot 2`);
+        assert.match(now.text, /^Now and ever/, `${tag}: Now and ever… in slot 4`);
+        assert.equal(t2.text, t1.text, `${tag}: the same troparion after the Glory`);
+        assert.equal(t3.text, t1.text, `${tag}: the same troparion after Now and ever`);
+      }
+    }
+  });
 });

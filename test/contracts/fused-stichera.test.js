@@ -43,7 +43,10 @@ const SPLITS = [
   { what: '06-25 Forerunner (8732)',               comm: 1276, section: 'lordICall', incipit: 'When John was born', pieces: 3 },
   { what: '07-22 Mary Magdalene (8855)',           comm: 1469, section: 'lordICall', incipit: 'Bearing myrrh with tears', pieces: 3 },
   { what: '08-07 Transfiguration (8916)',          comm: 1573, section: 'lordICall', incipit: 'Before Thine honored Cross', pieces: 3 },
-  { what: '09-06 Michael, Theotokia (9090)',       comm: 1823, section: 'aposticha', incipit: 'Tempest-tossed on the abyss', pieces: 2 },
+  // 09-06 Michael, Theotokia (9090) was split here on 2026-12-17 and then
+  // DELETED with its other half the same day (GL-011): both pieces were
+  // Martyr Eudoxius' Compline Theotokia, scraped into the Archangel's
+  // Aposticha, so there is no row left to re-join.
   { what: '10-16 Longinus (9277)',                 comm: 2134, section: 'lordICall', incipit: 'O all-praised martyr Longinus, * seeing', pieces: 2 },
 ];
 

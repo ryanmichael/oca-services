@@ -179,6 +179,20 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', st.text, { tone: st.tone, label: st.label }));
     tropBlocks.push(S('trop-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
     tropBlocks.push(S('trop-3', section, 'hymn', 'choir', ft.text, { tone: ft.tone }));
+  } else if (spec.gloryTroparion && spec.nowTheotokion && spec.troparion) {
+    // Sunday with a movable commemoration at the Glory (the Fathers' Sundays,
+    // matins-spec.js _applyMovableGlory): Resurrection ×2 → Glory: the
+    // commemoration → Now and ever: Resurrectional Dismissal Theotokion.
+    const section = 'Troparia';
+    const rt = spec.troparion;
+    const gt = spec.gloryTroparion;
+    const nt = spec.nowTheotokion;
+    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', rt.text, { tone: rt.tone, label: rt.label }));
+    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', rt.text, { tone: rt.tone }));
+    tropBlocks.push(S('trop-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
+    tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', gt.text, { tone: gt.tone, label: gt.label }));
+    tropBlocks.push(S('trop-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
+    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', nt.text, { tone: nt.tone, label: nt.label }));
   } else if (spec.troparion) {
     // Simple case: single troparion repeated ×3 (e.g. great feast)
     const section = 'Troparia';

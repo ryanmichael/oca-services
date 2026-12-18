@@ -57,6 +57,8 @@ const MOVABLE_COMMEMORATIONS = [
     // service already sang it. No order covers a Sunday 07-15 (St Vladimir):
     // this follows 2026-0719, where a polyeleos saint is bracketed.
     liturgyPrincipalOnly: true,
+    // Sunday Matins: see MATINS_GLORY below.
+    matinsGlory: true,
     // Great Vespers' three Old Testament lessons, the same in every order in
     // hand (2022-0717 … 2026-0719) and in orthocal 2025-2029. Until
     // 2026-12-15 they sat in menaion/july-19.json, St Seraphim's file, so a
@@ -89,6 +91,8 @@ const MOVABLE_COMMEMORATIONS = [
     fixed: [10, 11],
     window: { month: 10, from: 11, to: 17 },
     weekday: 'sunday',
+    // Sunday Matins: see MATINS_GLORY below.
+    matinsGlory: true,
     // Great Vespers' three Old Testament lessons, printed by every order in
     // hand (2022-1016, 2024-1013, 2025-1012, 2026-1011) — the same three as
     // the Sunday before the Nativity. They never rendered: there is no
@@ -322,6 +326,29 @@ function rowSungOn(title, row, mo, dy) {
   return !(mo === e.window.month && dy < e.forefeastFrom);
 }
 
+// MATINS_GLORY — `matinsGlory: true`: on its Sunday, Sunday Matins is the
+// resurrectional service with this commemoration at the Glory, and the
+// fixed-date saint of the day is not sung. Every order in hand for both
+// Fathers' Sundays (July: 2022-0717, 2023-0716, 2024-0714, 2025-0713,
+// 2026-0719; October: 2022-1016, 2024-1013, 2025-1012, 2026-1011) prints:
+//   "God is the Lord…", Tone of the week
+//   Resurrectional Troparion (2x)
+//   Glory… Troparion of the Fathers, Tone 8
+//   Now and ever… Resurrectional Dismissal Theotokion, Tone 8
+//   [After the Third Ode: Kontakion of the Resurrection, Ikos of the Resurrection]
+//   After the Sixth Ode: Kontakion of the Fathers, Ikos of the Fathers
+// and names no other saint at Matins (2026-0719 brackets St Seraphim, a
+// polyeleos saint with a Matins file of his own). Until 2026-12-18 Matins
+// never read this registry: it sang Seraphim's troparion thrice on
+// 2026-07-19, the Resurrection alone on 2026-10-11, and St Andrew of Crete on
+// 2027-10-17. Read by server-lib/sources/matins-spec.js.
+//
+// Only these two Sundays carry the flag. The Forefathers' and the Nativity
+// Sundays have other Matins shapes (their own orders) and are not modelled.
+function matinsGloryEntryOn(mo, dy, weekday) {
+  return entriesFallingOn(mo, dy, weekday).find(e => e.matinsGlory) || null;
+}
+
 /** Registered commemorations that fall on (mo, dy, weekday). */
 function entriesFallingOn(mo, dy, weekday) {
   const wd = normWeekday(weekday);
@@ -333,6 +360,7 @@ module.exports = {
   MOVABLE_COMMEMORATIONS,
   entriesFallingOn,
   displacingEntryOn,
+  matinsGloryEntryOn,
   rowSungOn,
   isMovableCommemoration,
   movableEntry,

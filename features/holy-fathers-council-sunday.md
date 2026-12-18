@@ -100,3 +100,47 @@ troparion and kontakion, and the eve of Monday 07-19 read the Fathers' lessons
 
 INV-14…INV-17 pin it for 2025-2028 (the Sunday at 07-13, 07-16, 07-18, 07-19),
 base and Tyler, and its absence on the Saturday before and on a weekday 07-19.
+
+## Sunday Matins sings the Fathers (GL-037, 2026-12-18)
+
+Matins never read the movable registry. A Sunday with a fixed-date Menaion
+Matins file took that saint's service whole, and a Sunday without one took the
+Octoechos alone: 2026-07-19 sang St Seraphim's troparion three times at "God is
+the Lord", 2026-10-11 the Resurrection only, 2027-10-17 St Andrew of Crete's
+troparion, kontakion and exapostilarion. Weekday Matins read the fixed row, so
+Monday 2027-10-11 sang the Fathers of the Seventh Council.
+
+Every order in hand (July 2022-0717 … 2026-0719; October 2022-1016, 2024-1013,
+2025-1012, 2026-1011) prints the same Matins:
+
+    "God is the Lord…", Tone of the week
+    Resurrectional Troparion (2x)
+    Glory… Troparion of the Fathers, Tone 8
+    Now and ever… Resurrectional Dismissal Theotokion, Tone 8
+    [After the Third Ode: Kontakion and Ikos of the Resurrection]
+    After the Sixth Ode: Kontakion of the Fathers, Ikos of the Fathers
+
+and names no other saint at Matins (2026-0719 brackets St Seraphim).
+
+- Registry flag `matinsGlory` (both Fathers' rows only). On its Sunday,
+  `buildMatinsSpec` builds the resurrectional service from the Octoechos, never
+  the fixed saint's Matins file, and `_applyMovableGlory` adds the Fathers'
+  troparion at the Glory, the Tone-8 Resurrectional Dismissal Theotokion at
+  Now and ever, the Resurrection kontakion after Ode 3 and the Fathers'
+  kontakion after Ode 6.
+- Weekday Matins without a Menaion Matins file passes the weekday to
+  `getMenaionRanked`, so a registered row is not sung off its Sunday (weekday
+  10-11 sings Apostle Philip; weekday 12-27 sings St Stephen, not the Righteous
+  Ones, as Vespers already did).
+- **Source gaps, unchanged**: the Fathers' ikos, canons, sessional hymns,
+  exapostilarion (+ Theotokion) and Lauds stichera (4 + Glory) are not in the
+  repo; those slots keep the resurrectional texts.
+- The Forefathers' and the Nativity Sundays do not carry `matinsGlory`; their
+  Matins shape has its own orders and is not modelled here.
+
+INV-18…INV-20 pin it for every Fathers' Sunday 2025-2029 (July and October),
+base and Tyler, and the fixed-date saints' weekday Matins. INV-21 pins that
+ONLY the flagged rows take this branch: the Forefathers' Sunday and the Sundays
+before and after the Nativity (2026, 2027) keep their pre-GL-037 Matins
+troparia (one troparion ×3, nothing inserted at the Glory). That shape is a
+placeholder, not the orders'; modelling those Sundays rewrites INV-21.

@@ -60,6 +60,24 @@
 //                Some keys are dormant (the generator never reads the slot);
 //                the baseline lists them all and the render says which sing.
 //
+//   named-saint-in-movable — the same defect, found by the LABEL instead of
+//                the text. menaion-in-movable needs the saint's own copy in
+//                `stichera` and a scrape ON his month-day; a TRANSFERRED saint
+//                has neither. Worked example (GL-042, 2026-12-17): St Tikhon
+//                (04-07) fell in Holy Week 2026, the OCA moved him to Bright
+//                Tuesday 04-14, his service went into `brightWeek.tuesday`, and
+//                2027-05-03 eve sang 3 of his stichera and his Glory. His
+//                commemoration has no `stichera` rows, and 04-14 is not 04-07.
+//                But the OCA labels a saint's hymns in a combined service:
+//                "from the Menaion, for St. Tikhon", "St. Tikhon", and the
+//                readings "(St. Tikhon)". A movable day's own hymns never come
+//                "from the Menaion". A label that names a saint by title (St.,
+//                Ven., Martyr…) is the movable day's own only when that name is
+//                in the day's own name ("St. Gregory Palamas" on "Sunday of St.
+//                Gregory Palamas", variable-sources/liturgical-day-labels.json).
+//                Author credits ("by St. Joseph") are not commemorations.
+//                Keyed by liturgical_key.
+//
 //   node scripts/movable-projection-scan.js
 //   node scripts/movable-projection-scan.js --check audit/movable-projection-baseline.json
 //   node scripts/movable-projection-scan.js --capture-baseline audit/movable-projection-baseline.json
@@ -182,7 +200,7 @@ function scan() {
       hit.rows += 1;
       if (r.source_date) hit.sourceDates.add(r.source_date);
     }
-    return [...byComm.values(), ...scanMenaionInMovable(db, rows)];
+    return [...byComm.values(), ...scanMenaionInMovable(db, rows), ...scanNamedSaintInMovable(db)];
   } finally {
     db.close();
   }
@@ -260,9 +278,71 @@ function scanMenaionInMovable(db, sticheraRows) {
   return [...byKey.values()];
 }
 
+// The movable day's own name, for telling its own saint (the Sunday of St.
+// Gregory Palamas) from a fixed one that shared the scrape date.
+const DAY_LABELS = require(path.join(ROOT, 'variable-sources', 'liturgical-day-labels.json'));
+
+function ownDayName(lk) {
+  let m;
+  if ((m = /^lent\.sunday\.(\d+)$/.exec(lk))) return DAY_LABELS.lentenSundays[m[1]] || '';
+  if ((m = /^(holyWeek|brightWeek)\.(\w+)$/.exec(lk))) return (DAY_LABELS[m[1]] || {})[m[2]] || '';
+  return DAY_LABELS.preLentenSundays[lk] || DAY_LABELS.pentecostarionFeasts[lk] || '';
+}
+
+const SAINT_TITLE = String.raw`(?:Sts?\.|Saints?|Ven\.|Venerable|Hieromartyrs?|Great-?martyrs?|Martyrs?|Apostles?|Prophets?|Righteous|Blessed)`;
+// "St. Tikhon", "for St. Polycarp", "from the Menaion, for Ven. Titus"; the
+// capture is the saint's first name. Not "for the Martyrs" (the Octoechos
+// martyrikon): the title must be followed by a capitalised name.
+const LABEL_SAINT  = new RegExp(String.raw`^(?:from the Menaion,\s*)?(?:for |to )?(?:the )?${SAINT_TITLE}\s+([A-Z][\w'’-]*)`);
+const FROM_MENAION = /\bfrom the Menaion\b/i;
+// A reading rubric credited to a saint: "(318) Hebrews 7:26-8:2 (St. Tikhon)".
+const RUBRIC_SAINT = new RegExp(String.raw`\(${SAINT_TITLE}\s+([A-Z][\w'’-]*)[^)]*\)\s*$`);
+
+function namedSaint(row) {
+  const label = row.label || '';
+  if (row.type === 'rubric') {
+    const m = RUBRIC_SAINT.exec(row.text || '');
+    return m ? { name: m[1], what: m[0].replace(/\s+$/, '') } : null;
+  }
+  if (!label || /^by\b/i.test(label)) return null;
+  const m = LABEL_SAINT.exec(label);
+  if (m) return { name: m[1], what: label };
+  if (FROM_MENAION.test(label)) return { name: null, what: label };
+  return null;
+}
+
+function scanNamedSaintInMovable(db) {
+  const rows = db.prepare(`
+    SELECT liturgical_key AS lk, date, type, label, text
+    FROM blocks
+    WHERE liturgical_key IS NOT NULL AND type IN ('hymn', 'rubric')
+  `).all().filter(b => MOVABLE_KEY.test(b.lk));
+
+  const byKey = new Map();
+  for (const b of rows) {
+    const hit = namedSaint(b);
+    if (!hit) continue;
+    // The movable day's own saint: his name is in the day's own name.
+    if (hit.name && new RegExp(String.raw`\b${hit.name}\b`).test(ownDayName(b.lk))) continue;
+
+    const key = `${b.lk}:named-saint-in-movable`;
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        key, bucket: 'named-saint-in-movable', lk: b.lk,
+        saints: new Map(), sourceDates: new Set(), rows: 0,
+      });
+    }
+    const h = byKey.get(key);
+    h.rows += 1;
+    h.saints.set(hit.what, hit.what);
+    if (b.date) h.sourceDates.add(b.date);
+  }
+  return [...byKey.values()];
+}
+
 function describe(h) {
   const src = h.sourceDates.size ? ` scraped ${[...h.sourceDates].sort().join(',')}` : '';
-  if (h.bucket === 'menaion-in-movable') {
+  if (h.bucket === 'menaion-in-movable' || h.bucket === 'named-saint-in-movable') {
     return `[${h.lk}]  ${h.rows} row(s)  holds ${[...h.saints.values()].join('; ')}${src}`;
   }
   return `${h.where}  #${h.cid}  ${h.rows} row(s)  ${h.title.slice(0, 44)}`
@@ -282,8 +362,9 @@ function main() {
   }
   const projections = hits.filter(h => h.bucket === 'projection');
   const intrusions  = hits.filter(h => h.bucket === 'menaion-in-movable');
-  // Both defect buckets share one baseline; the suffix says which a key is.
-  const reported    = [...projections, ...intrusions];
+  const named       = hits.filter(h => h.bucket === 'named-saint-in-movable');
+  // The defect buckets share one baseline; the suffix says which a key is.
+  const reported    = [...projections, ...intrusions, ...named];
   const keys        = reported.map(h => h.key).sort();
 
   if (capturePath) {
@@ -317,6 +398,16 @@ function main() {
         console.error('Confirm the saint\'s own commemoration holds them, then delete the');
         console.error('movable-key rows (worked example: GL-002, St George on Thomas Thursday).');
       }
+      const newNamed = added.filter(k => k.endsWith(':named-saint-in-movable'));
+      if (newNamed.length) {
+        console.error(`[movable-projection] ${newNamed.length} NEW movable key(s) labelled with a fixed saint:`);
+        for (const k of newNamed) console.error(`  ${describe(reported.find(h => h.key === k))}`);
+        console.error('\nRows under a movable key are labelled for a saint who is not that day\'s');
+        console.error('own: a saint who shared (or was transferred onto) the scrape date. They');
+        console.error('follow the movable day into every later year. Render the next year to see');
+        console.error('which sing, then delete them and refill the slots from the movable book');
+        console.error('(worked example: GL-042, St Tikhon on Bright Tuesday).');
+      }
       process.exit(2);
     }
     console.log(`[movable-projection] OK — ${keys.length} known, 0 new.`
@@ -331,6 +422,8 @@ function main() {
   console.log('    month-day, which is the "Vespers is not movable" gap, not this bug.');
   console.log(`\n[movable-projection] ${intrusions.length} movable key(s) holding a fixed saint's own hymns:\n`);
   for (const h of intrusions.sort((a, b) => a.lk.localeCompare(b.lk))) console.log(`  ${describe(h)}`);
+  console.log(`\n[movable-projection] ${named.length} movable key(s) labelled with a fixed saint:\n`);
+  for (const h of named.sort((a, b) => a.lk.localeCompare(b.lk))) console.log(`  ${describe(h)}`);
 }
 
 main();

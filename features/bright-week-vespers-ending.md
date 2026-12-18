@@ -121,15 +121,22 @@ ending.
 
 ## Not covered (open)
 
-- **Bright Tuesday Lord I Call still sings 2026's Tikhon split.** It has 3
-  Resurrection stichera, 3 Tikhon stichera and Tikhon's Glory. A Tikhon-free
-  year needs the Tone 3 Octoechos split, and no OCA text prints one.
-- **The Liturgy rows for Bright Tuesday** (`brightWeek.tuesday`, service
-  `liturgy`) still hold Tikhon's epistle, gospel and troparia. The 2027 Liturgy
-  doesn't render them today.
+- ~~**Bright Tuesday Lord I Call still sings 2026's Tikhon split.**~~ Fixed by
+  GL-042 (`storage/migrations/2026-12-17-brightweek-tuesday-st-tikhon.sql`). All
+  of Tikhon's rows under `brightWeek.tuesday` are gone, Vespers and Liturgy, and
+  so is the Aposticha's 2026 troparion/Theotokion pair. Lord I Call takes the
+  shape of every other saint-free Bright Week evening: Tone 3 Octoechos
+  Resurrection stichera 1–6, the Doxastichon at Glory, and the Dogmatikon.
+  Stichera 4–6 and the Doxastichon are copied from the OCA 2026-05-03 texts.
+  Contract: `test/contracts/brightweek-tuesday-tikhon.test.js`. Drift guard:
+  `audit:movable-projection`, bucket `named-saint-in-movable`.
 - **The opening is not the book's.** The books open with "Christ is risen"
   thrice and the Paschal verses; we print "Christ is risen" 2½ times and then
   the ordinary opening. Lord I Call's slot tone is hard-coded at 2. Both are
   before the Aposticha.
 - **St Tikhon transferred in other years.** When April 7 falls in Holy Week
-  again (e.g. Pascha 2029-04-08), nothing transfers him.
+  again (e.g. Pascha 2029-04-08), nothing transfers him. Until GL-042, 2029's
+  Bright Tuesday sang him by accident, from the 2026 rows. It no longer does.
+  His own commemoration (04-07) has no `stichera` rows. His Lord I Call
+  stichera and doxastika survive only in
+  `audit/brightweek-tuesday-tikhon-removed.json`.

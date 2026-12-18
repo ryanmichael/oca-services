@@ -53,6 +53,16 @@ pgrep -fl "claude -p|node .*server.js|--test"   # must be empty
      source (agent rule 3). Grep the diff for added prose lines.
    - a stichera DB change without the Raphaela rebuild noted
    - a migration that guards nothing (`LIKE 'prefix%'` with no row check)
+4. Baseline growth (agent rule 8). Run it on the branch, against the ticket:
+   ```bash
+   node scripts/baseline-growth.js --head agent/<id> --ticket .dg/issues/<ID>.md
+   ```
+   Exit 1 = an added entry the handoff never names: verdict CHANGES. Then read
+   each `NEW FINDING` line: it is a finding nobody triaged. Render its dates
+   in the coming year (Step 3 servers). A live defect hidden by the entry
+   needs its own ticket before you merge, and a ticket that already owns it
+   must actually cover that key (GL-042: GL-041's Done-when named only the
+   older bucket, so it did not cover the hidden Lent 5 Monday key; filed GL-045).
 
 ## Step 2 — Trial merge in a throwaway worktree
 

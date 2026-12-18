@@ -34,6 +34,18 @@ ticket cites.
    milestone's Outcome and Out of scope first. Do only your own ticket, even
    when a sibling's work looks one step away, and keep `staging` working when
    your branch merges alone.
+8. **Every baseline entry you add is disclosed, one by one.** An entry in an
+   `audit/*-baseline.json`, `audit/known-issues.json` or
+   `audit/judge-known-divergences.json` silences a check for good. Before
+   handoff run `node scripts/baseline-growth.js` and paste its output into
+   the handoff verbatim. It marks each added entry `related` (that subject
+   was already baselined under another bucket) or `NEW FINDING` (nothing
+   about it was known). For each NEW FINDING, say whether it renders wrong
+   in a coming year and which ticket owns it, or block: never baseline a
+   live defect to make your check pass. "All already baselined" is a claim
+   the reviewer re-runs. (GL-042, 2026-12-18: 4 of 13 "existing" keys were
+   new, and one hid Lent 5 Monday singing the Annunciation Forefeast after
+   the feast.)
 
 ## How to verify (the audit is not enough)
 
@@ -78,4 +90,5 @@ ticket cites.
 
 End at `review` with: what changed, the before/after render diff summary,
 tests run (including the falsification), any migration file and whether the
-Raphaela layer needs a rebuild at merge.
+Raphaela layer needs a rebuild at merge, and the output of
+`node scripts/baseline-growth.js` (rule 8) with a line on each NEW FINDING.

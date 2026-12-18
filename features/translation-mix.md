@@ -46,6 +46,21 @@ ground-truth homes:
 - `_source` on a day-node of `variable-sources/octoechos.json` — the weekday
   cycle is st-sergius.org; Saturday/Sunday nodes carry no tag and are the OCA
   Obikhod
+- `troparia.source` in the DB — the Menaion troparia and kontakia, indexed as
+  stored and with the leading melody cue `getMenaionDay()` strips
+  (`(Podoben: …)`, `(Original Melody)`). `algorithmic-yy2tt` rows are OCA
+  (register converted, translation unchanged); `menologion-2.0` (St John of
+  Damascus, comm 2471) is its own family. Added 2026-12-18, GL-009: until
+  then 1,264 sung Liturgy blocks a year read 'unknown' and were labelled
+  'OCA' by default.
+- the Liturgy propers files (`great-feast-variants`, `great-feasts-liturgy`,
+  `pentecostarion-sunday-overrides`, `cocelebrated-overlays`,
+  `liturgy-defaults`), by their `_meta` citation, a node's own `_source`
+  winning. Last and strictly non-clobbering: a text another file holds
+  untagged stays 'unknown' rather than taking a file-wide citation.
+
+Every source after the DB's `stichera` is non-clobbering, so adding one never
+changes the family of a text an earlier source already attributed.
 
 Matching is on **text**, because a rendered Menaion block carries
 `auto.<date>.lordICall` rather than a row id — the text is the only thing that

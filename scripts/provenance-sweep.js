@@ -77,7 +77,15 @@ const SERVICE_SCOPE = {
 // labels across the year, NOT confirmed by the choir director — question 1 of
 // Appendix A in the proposal. Changing this changes M2, so it is named here
 // rather than buried in a filter.
-const PARISH_BOOKS = new Set(['OCA', 'Daily Octoechos', 'Myrrh-bearers (Raphaela)']);
+//
+// 'Menologion 2.0' added 2026-12-18 (GL-009), on direct evidence rather than
+// inference: the parish asked for St John of Damascus's troparion and kontakion
+// in that wording (cc29e19), and its own Liturgy packets print "Translation:
+// Menologion 2.0" under them (docs/choir-packets/2026-09-04/ocr/
+// liturgy-2026-09-06.txt and six more Liturgy packets). It is the troparion of the temple, so
+// it sits on ~300 Liturgies a year; until the troparia table was indexed it
+// was mislabelled 'OCA' and passed here by accident.
+const PARISH_BOOKS = new Set(['OCA', 'Daily Octoechos', 'Myrrh-bearers (Raphaela)', 'Menologion 2.0']);
 
 function parseArgs(argv) {
   const args = { year: 2026, translation: null, services: ['vespers'], date: null,

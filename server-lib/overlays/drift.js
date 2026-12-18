@@ -894,7 +894,14 @@ const RUBRIC_BLEED_PATTERNS = [
   // Requires the parentheses. Measured over both tables: this hits exactly the
   // 5 remaining marked rows and none of the 189 that merely read "thrice" as
   // verse — "O thrice-blessed ones", "the Thrice-Holy Hymn", "thrice-wretched".
-  [/\((?:twice|thrice|\d+\s*x)\)/i,            'repeat-count rubric inside sung text'],
+  //
+  // Widened 2026-12-18 (GL-034) to the ITALIC form. Lambertsen's Menaion sets
+  // the marker in italics, which the scrape kept as "*Twice*" / "*Thrice*": 139
+  // Lord I Call rows ended that way while this check said "clean", because the
+  // pattern above demanded parentheses. 05-10 printed "…undivided. *Twice*".
+  // The asterisks are the delimiter here, as the parentheses are above, so a
+  // bare "thrice" in verse still does not match.
+  [/\((?:twice|thrice|\d+\s*x)\)|\*(?:twice|thrice)\*/i, 'repeat-count rubric inside sung text'],
 ];
 
 // Empty by policy — and it stays empty. This is the SILENT suppression set: a
@@ -1072,7 +1079,12 @@ function validateSticheraFusedRows() {
 const STICHERA_NAME_STOPWORDS = new Set([
   'Christ', 'Jesus', 'Lord', 'God', 'Father', 'Fathers', 'Spirit', 'Holy',
   'Saint', 'Saints', 'Venerable', 'Virgin', 'Mother', 'Theotokos', 'Angel',
-  'Angels', 'Apostle', 'Apostles', 'Martyr', 'Martyrs', 'Prophet', 'Cross',
+  // 'Prophets' pairs 'Prophet' like the other rank nouns: both stem to
+  // "prophe", so the plural slipped past the singular's stopword and tied a
+  // feast's "He of Whom the Prophets spoke" to any "Prophet …" sibling. 2-8
+  // Afterfeast of the Meeting (297) tripped it against 299 "Prophet Zachariah"
+  // once GL-046 removed a troparion row that had diluted 2/4 to 2/3.
+  'Angels', 'Apostle', 'Apostles', 'Martyr', 'Martyrs', 'Prophet', 'Prophets', 'Cross',
   'Church', 'Heaven', 'Heavens', 'Trinity', 'Word', 'Savior', 'Saviour',
   'King', 'Master', 'Creator', 'Blessed', 'Rejoice', 'Glory', 'Today',
   'Come', 'Great', 'Council', 'Councils', 'Wonder', 'Faith', 'Grace',

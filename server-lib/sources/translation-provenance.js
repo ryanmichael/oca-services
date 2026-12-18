@@ -66,6 +66,19 @@ const FAMILY = {
   // every Sunday's Third Antiphon was laundered into the OCA family, which is
   // exactly why nothing flagged the 2026-11-01 mix a reader heard aloud.
   'htm-octoechos-sunday-beatitudes': 'htm',
+  // The `troparia` table's tt rows: OCA Menaion troparia/kontakia whose yy
+  // text scripts/yy-to-tt.js converted to thee/thy. The REGISTER is
+  // algorithmic; the TRANSLATION is OCA's. The variant library already says
+  // so row by row ("oca.db troparia.id=4213 (oca-menaion) and 40827
+  // (algorithmic-yy2tt)", translation_family oca-menaion). Mapped 2026-12-18
+  // (GL-009) when the troparia table was first indexed.
+  'algorithmic-yy2tt': 'oca',
+  // St John of Damascus's own troparion and kontakion (comm 2471), taken
+  // from Menologion 2.0 at the Tyler parish's request (cc29e19; the parish
+  // packets print "Translation: Menologion 2.0"). Its OWN family: it is not
+  // an OCA text, and before GL-009 it reported as 'OCA' on every Tyler
+  // Liturgy, where it is the troparion of the temple.
+  'menologion-2.0': 'menologion',
 };
 
 const LABEL = {
@@ -78,6 +91,7 @@ const LABEL = {
   raphaela:   'Myrrh-bearers (Raphaela)',
   mtmary:     'Daily Octoechos',
   htm:        'Holy Transfiguration Monastery',
+  menologion: 'Menologion 2.0',
   unknown:    'unknown',
 };
 
@@ -297,6 +311,63 @@ function index(opts = {}) {
       if (t && !map.has(norm(t))) map.set(norm(t), 'raphaela');
     }
   } catch (_) { /* no layer is not a finding */ }
+
+  // 4. The troparia table — every Menaion troparion and kontakion the Liturgy
+  //    sings (and Vespers' dismissal troparia). Never indexed before
+  //    2026-12-18 (GL-009), so 1,264 sung Liturgy blocks a year resolved
+  //    'unknown' and api-liturgy.js DEFAULTED each one to 'OCA' — including
+  //    the patron's Menologion 2.0 troparion at every Tyler Liturgy.
+  //
+  //    Indexed LAST and non-clobbering, so no text attributed by any source
+  //    above changes family; only texts nothing held before gain one.
+  //    Each row is indexed as stored AND as rendered: getMenaionDay() splits a
+  //    leading melody cue — `(Podoben: "…")`, `(Original Melody)`, `(For when
+  //    …)` — off the text before it reaches a block (sources/menaion.js
+  //    splitPodoben), so the stored form alone would miss ~10% of them.
+  try {
+    const { openDb } = require(path.join(ROOT, 'server-lib', 'cache', 'sqlite'));
+    const { splitPodoben } = require(path.join(ROOT, 'server-lib', 'sources', 'menaion'));
+    const db = openDb();
+    if (db) {
+      for (const r of db.prepare('SELECT text, source FROM troparia').all()) {
+        if (!r || !r.text) continue;
+        const fam = familyOf(r.source);
+        for (const t of new Set([r.text, splitPodoben({ text: r.text }).text])) {
+          if (t && t.trim() && !map.has(norm(t))) map.set(norm(t), fam);
+        }
+        dbRows++;
+      }
+      db.close();
+    }
+  } catch (err) { dbError = dbError || err.message; }
+
+  // 5. The Liturgy's propers files — the Great Feasts' own troparia/kontakia,
+  //    the Pentecostarion Sundays', co-celebrated saints', the Liturgy
+  //    defaults. Never indexed before 2026-12-18 (GL-009). Each file states its
+  //    translation once, in `_meta` ("OCA Department of Liturgical Music and
+  //    Translations service texts…"); a node's own `_source` still wins (the
+  //    Pentecostarion Beatitudes are tagged stSergius-pentecostarion and read
+  //    as St. Sergius, not as the file's OCA).
+  //
+  //    Strictly non-clobbering, even over an 'unknown' placeholder: a text an
+  //    earlier file holds WITHOUT attribution is undetermined, and a file-wide
+  //    citation is not enough to overrule it. That keeps the 08-16 Image
+  //    troparion — in cocelebrated-overlays (OCA) and in menaion/august-16
+  //    (untagged, "the Sergius source") — at 'unknown' rather than OCA.
+  //    `ikos` values are bare strings, not `text` nodes, so the Lash ikoi the
+  //    Pentecostarion file mentions are never attributed by its OCA citation.
+  for (const f of ['great-feast-variants.json', 'great-feasts-liturgy.json',
+                   'pentecostarion-sunday-overrides.json', 'cocelebrated-overlays.json',
+                   'liturgy-defaults.json']) {
+    let data;
+    try { data = require(path.join(ROOT, 'variable-sources', f)); } catch (_) { continue; }
+    const meta = data?._meta || {};
+    const tag  = meta._source || meta.source || meta.translation || '';
+    for (const [k, v] of Object.entries(data)) {
+      if (k === '_meta' || !v || typeof v !== 'object') continue;
+      walkTagged(v, tag, familyOfProse);
+    }
+  }
 
   map._dbRows  = dbRows;
   map._dbError = dbError;

@@ -386,3 +386,95 @@ describe('Fathers of the First Six Councils — the Sunday of July 13-19', () =>
     assert.ok(mon.some(h => /venerable Seraphim/.test(h.text)), '2027-07-19: St Seraphim');
   });
 });
+
+// ── Sunday Matins (GL-037, 2026-12-18) ───────────────────────────────────────
+// Matins never read the movable registry: 2026-07-19 sang St Seraphim's
+// troparion three times at "God is the Lord", 2026-10-11 the Resurrection
+// alone, 2027-10-17 St Andrew of Crete. Every order in hand (July 2022-0717 …
+// 2026-0719; October 2022-1016, 2024-1013, 2025-1012, 2026-1011) prints:
+//   "God is the Lord…", Tone of the week
+//   Resurrectional Troparion (2x) / Glory… Fathers, Tone 8 /
+//   Now and ever… Resurrectional Dismissal Theotokion, Tone 8
+//   [After the Third Ode: Kontakion of the Resurrection]
+//   After the Sixth Ode: Kontakion of the Fathers, Tone 8 (July) / Tone 6 (October)
+describe('Holy Fathers — Sunday Matins', () => {
+  async function matins(date, extra = '') {
+    const r = await get(`/api/matins?date=${date}${extra}`);
+    assert.equal(r.status, 200, `${date} matins status`);
+    return r.json.blocks;
+  }
+  // [Sunday, the Fathers' troparion opening, the Fathers' kontakion opening, kontakion tone]
+  const JULY_TROP = /^Thou art most glorious, O Christ our God,\s+Thou hast established the Fathers/;
+  const JULY_KONT = /^The preaching of the Apostles and the dog/;
+  const OCT_TROP  = /^Most glorious art Thou, O Christ our God,\s+Who hast established the Holy Fathers/;
+  const OCT_KONT  = /^The Son, Who shone forth ineffably from the Father/;
+  const SUNDAYS = [
+    ...['2025-07-13', '2026-07-19', '2027-07-18', '2028-07-16', '2029-07-15'].map(d => [d, JULY_TROP, JULY_KONT, 8]),
+    ...['2025-10-12', '2026-10-11', '2027-10-17', '2028-10-15', '2029-10-14'].map(d => [d, OCT_TROP, OCT_KONT, 6]),
+  ];
+  const FATHERS_ANY = new RegExp([JULY_TROP, JULY_KONT, OCT_TROP, OCT_KONT].map(r => r.source.slice(1)).join('|'));
+
+  // The kontakion standing right after the Little Litany of ode `n`.
+  function kontakionAfterOde(bs, n) {
+    const i = bs.findIndex((b, k) => b.section === 'Kontakion' && b.type === 'hymn'
+      && bs[k - 1]?.section === `Little Litany (after Ode ${n})`);
+    return i === -1 ? null : bs[i];
+  }
+
+  it('INV-18: "God is the Lord" → Resurrection ×2 / Glory… the Fathers / Now… the Dismissal Theotokion in their tone', async () => {
+    for (const [sunday, trop] of SUNDAYS) {
+      for (const extra of ['', TYLER]) {
+        const tag = `${sunday}${extra ? ' (Tyler)' : ''}`;
+        const bs = await matins(sunday, extra);
+        const gitl = bs.find(b => b.section === 'God is the Lord' && b.type === 'hymn');
+        const tr = bs.filter(b => b.section === 'Troparia');
+        assert.deepEqual(tr.map(b => b.type), ['hymn', 'hymn', 'doxology', 'hymn', 'doxology', 'hymn'], `${tag}: troparia shape`);
+        const [r1, r2, glory, fathers, now, theo] = tr;
+        assert.equal(r1.text, r2.text, `${tag}: the Resurrectional troparion twice`);
+        assert.ok(!FATHERS_ANY.test(r1.text), `${tag}: slots 1-2 are the Resurrection`);
+        assert.equal(gitl.tone, r1.tone, `${tag}: "God is the Lord" in the Resurrection tone`);
+        assert.match(glory.text, /^Glory to the Father/, `${tag}: Glory…`);
+        assert.match(fathers.text, trop, `${tag}: Glory… the Fathers' troparion`);
+        assert.equal(fathers.tone, 8, `${tag}: the Fathers' troparion is Tone 8`);
+        assert.match(now.text, /^Now and ever/, `${tag}: Now and ever…`);
+        assert.match(theo.text, /^For our sake Thou wast born of the Virgin/, `${tag}: Tone 8 Dismissal Theotokion`);
+        assert.equal(theo.tone, 8, `${tag}: the Theotokion follows the Glory tone`);
+      }
+    }
+  });
+
+  it('INV-19: the Resurrection kontakion after Ode 3, the Fathers’ after Ode 6; no fixed-date saint at Matins', async () => {
+    for (const [sunday, , kont, kTone] of SUNDAYS) {
+      for (const extra of ['', TYLER]) {
+        const tag = `${sunday}${extra ? ' (Tyler)' : ''}`;
+        const bs = await matins(sunday, extra);
+        const k3 = kontakionAfterOde(bs, 3);
+        const k6 = kontakionAfterOde(bs, 6);
+        assert.ok(k3 && !FATHERS_ANY.test(k3.text), `${tag}: after Ode 3, the Resurrection kontakion`);
+        assert.ok(k6, `${tag}: a kontakion after Ode 6`);
+        assert.match(k6.text, kont, `${tag}: after Ode 6, the Fathers' kontakion`);
+        assert.equal(k6.tone, kTone, `${tag}: Fathers' kontakion tone`);
+        // St Seraphim (07-19), Martyr Emilian (07-18), St Andrew (10-17) and the
+        // like had their own Matins files: none of their troparia remains.
+        assert.ok(!bs.some(b => /From thy youth didst thou love Christ|Struggling first upon the mountain|Thy martyr Emilian/.test(b.text || '')),
+          `${tag}: no fixed-date saint's troparion`);
+      }
+    }
+  });
+
+  it('INV-20: the fixed-date saints keep their weekday Matins; no other day sings the Fathers', async () => {
+    const trop = async d => (await matins(d)).filter(b => b.section === 'Troparia' && b.type === 'hymn');
+    for (const d of ['2027-07-19', '2028-07-19', '2029-07-19']) {
+      assert.match((await trop(d))[0].text, /^From thy youth didst thou love Christ/, `${d}: St Seraphim keeps 07-19`);
+    }
+    for (const d of ['2026-10-17', '2028-10-17']) {
+      assert.match((await trop(d))[0].text, /^Struggling first upon the mountain/, `${d}: St Andrew keeps 10-17`);
+    }
+    // The Saturday before each Sunday, a Sunday outside the window, and a
+    // WEEKDAY 10-11 / 07-19 (2027-10-11 Monday sang the Fathers until GL-037).
+    for (const d of ['2027-07-17', '2027-07-19', '2026-07-12', '2027-10-16', '2027-10-11', '2028-10-11', '2026-10-18']) {
+      const hit = (await matins(d)).find(b => b.type === 'hymn' && FATHERS_ANY.test(b.text || ''));
+      assert.ok(!hit, `${d}: no Fathers' hymn, found ${hit && hit.section}: ${hit && hit.text.slice(0, 50)}`);
+    }
+  });
+});

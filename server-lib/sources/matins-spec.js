@@ -21,6 +21,7 @@ const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         loadOrthocalForDate }  = require('./menaion-principal');
 const { GREAT_FEAST_VARIANTS } = require('./propers');
+const { matinsGloryEntryOn }   = require('./movable-commemorations');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -520,6 +521,45 @@ function _applyCrossSundayOverlay(spec) {
   }
 }
 
+// Put a movable Sunday commemoration (registry `matinsGlory`) into a Sunday
+// Matins spec built from the Octoechos: its troparion at "Glory…" after the
+// Resurrectional troparion (sung twice), the Resurrectional Dismissal
+// Theotokion in the tone of that troparion at "Now and ever…", the
+// Resurrection kontakion after Ode 3 and its own kontakion after Ode 6. The
+// shape is the orders' (see MATINS_GLORY in movable-commemorations.js); the
+// Theotokion follows the tone of the Glory, as at Vespers ("Tone 8" in every
+// Fathers' order). Texts the corpus does not hold (the Fathers' ikos, canon,
+// sessional hymns, exapostilarion and Lauds stichera) are left as the
+// resurrectional service has them.
+function _applyMovableGlory(spec, entry, mo, dy, dateStr, dow, sources) {
+  const ranked = getMenaionRanked(mo, dy, { date: dateStr, weekday: dow });
+  const comm = ranked?.all?.find(c => c.title === entry.title);
+  if (!comm) return;
+  const trop = comm.troparia.find(t => t.type === 'troparion');
+  const kont = comm.troparia.find(t => t.type === 'kontakion');
+  const theotokion = trop
+    ? sources?.octoechos?.[`tone${trop.tone}`]?.saturday?.vespers?.dismissalTheotokion
+    : null;
+  if (trop && theotokion?.text && spec.troparion) {
+    spec.gloryTroparion = { text: trop.text, tone: trop.tone, label: comm.title };
+    spec.nowTheotokion  = {
+      text:  theotokion.text,
+      tone:  theotokion.tone || trop.tone,
+      label: theotokion.label || 'Resurrectional Dismissal Theotokion',
+    };
+  }
+  if (kont && spec.canon) {
+    if (spec.canon.kontakion) {
+      spec.canon.kontakionAfterOde3 = {
+        ...spec.canon.kontakion,
+        label: spec.canon.kontakion.label || 'Resurrectional Kontakion',
+      };
+    }
+    spec.canon.kontakion = { text: kont.text, tone: kont.tone, label: comm.title };
+    delete spec.canon.ikos;
+  }
+}
+
 const AFTERFEAST_CANON_ODES = ['ode1', 'ode3', 'ode4', 'ode5', 'ode6', 'ode7', 'ode8', 'ode9'];
 
 // Merge a shared feast canon (Canon I) with a saint's canon (Canon II).
@@ -624,6 +664,20 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     if ((isHolyWeekday || isBright) && !menaionData?.matins) return null;
   }
 
+  // ── A movable Sunday commemoration sung at the Glory ──────────────────────
+  // The Fathers' Sundays (July 13-19, October 11-17) are the resurrectional
+  // service with the Fathers at the Glory; the fixed-date saint's Matins file
+  // (St Seraphim on 07-19, St Andrew on 10-17) is not read. See MATINS_GLORY
+  // in movable-commemorations.js.
+  const gloryEntry = isSunday && !feastKey ? matinsGloryEntryOn(mo, dy, dow) : null;
+  if (gloryEntry) {
+    const sundaySpec = _buildSundayMatinsFromOctoechos(tone, season, null, date, sources);
+    if (sundaySpec) {
+      _applyMovableGlory(sundaySpec, gloryEntry, mo, dy, dateStr, dow, sources);
+      return sundaySpec;
+    }
+  }
+
   // ── Sunday Matins from Octoechos ──────────────────────────────────────────
   if (isSunday && (!menaionData || !menaionData.matins)) {
     const sundaySpec = _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, sources);
@@ -650,7 +704,11 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     const kathNums = getMatinsKathismata(dow, season);
     // `date`: a Triodion / Pentecostarion row is served on its own day of
     // this year (pascha_offset), not on the month-day it was scraped on.
-    const menaionRanked = getMenaionRanked(mo, dy, { date: dateStr });
+    // `weekday`: a movable Sunday stored on this month-day (the Holy Fathers
+    // of the Seventh Council on 10-11) is not sung on a weekday 10-11; until
+    // 2026-12-18 weekday Matins of 2027-10-11 sang their troparion and
+    // kontakion. See movable-commemorations.js.
+    const menaionRanked = getMenaionRanked(mo, dy, { date: dateStr, weekday: dow });
     // Orthocal-aware override: bring weekday-Matins troparion/kontakion into
     // agreement with OCA's canonical principal saint when our default elevates
     // a stichera-rich lesser saint. Same picker used by Vespers + Liturgy.

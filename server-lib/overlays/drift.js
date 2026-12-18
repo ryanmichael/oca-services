@@ -1072,7 +1072,12 @@ function validateSticheraFusedRows() {
 const STICHERA_NAME_STOPWORDS = new Set([
   'Christ', 'Jesus', 'Lord', 'God', 'Father', 'Fathers', 'Spirit', 'Holy',
   'Saint', 'Saints', 'Venerable', 'Virgin', 'Mother', 'Theotokos', 'Angel',
-  'Angels', 'Apostle', 'Apostles', 'Martyr', 'Martyrs', 'Prophet', 'Cross',
+  // 'Prophets' pairs 'Prophet' like the other rank nouns: both stem to
+  // "prophe", so the plural slipped past the singular's stopword and tied a
+  // feast's "He of Whom the Prophets spoke" to any "Prophet …" sibling. 2-8
+  // Afterfeast of the Meeting (297) tripped it against 299 "Prophet Zachariah"
+  // once GL-046 removed a troparion row that had diluted 2/4 to 2/3.
+  'Angels', 'Apostle', 'Apostles', 'Martyr', 'Martyrs', 'Prophet', 'Prophets', 'Cross',
   'Church', 'Heaven', 'Heavens', 'Trinity', 'Word', 'Savior', 'Saviour',
   'King', 'Master', 'Creator', 'Blessed', 'Rejoice', 'Glory', 'Today',
   'Come', 'Great', 'Council', 'Councils', 'Wonder', 'Faith', 'Grace',

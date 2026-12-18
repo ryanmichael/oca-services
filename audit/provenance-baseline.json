@@ -43,10 +43,10 @@
   "liturgy": {
     "dates": 365,
     "rendered": 330,
-    "sung": 1760,
+    "sung": 1762,
     "resolved": 498,
-    "unresolved": 1262,
-    "defaulted": 1262,
+    "unresolved": 1264,
+    "defaulted": 1264,
     "pass": 284,
     "fail": 46,
     "noContent": 0,

@@ -118,9 +118,10 @@ function brightWeekAposticha(dow, litKey) {
   }
 
   // "This is the day of resurrection" is the section's FIRST Now. The 2026
-  // Bright Tuesday rows carry a second Glory/Now pair after it (St Tikhon's
+  // Bright Tuesday rows carried a second Glory/Now pair after it (St Tikhon's
   // troparion and a Dismissal Theotokion, transferred there that year only),
-  // so `.now` — the last — would sing the 2026 Theotokion in every year.
+  // so `.now` — the last — sang the 2026 Theotokion in every year. GL-042
+  // deleted that pair; reading the first Now still guards against another.
   const thisIsTheDay = { source: 'db', key: `${key}.nows.0`, tone: 5 };
 
   if (dow === 'friday') {

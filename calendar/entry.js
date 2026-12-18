@@ -322,7 +322,13 @@ function dispatchCalendarEntry(dateStr, style = 'new', opts = {}) {
   // ── Pre-Lenten (Triodion: Publican & Pharisee through Forgiveness Sunday) ─
   if (season === 'preLenten') {
     // Named Triodion days have liturgical keys and full DB texts
-    if (litKey) return generatePreLentenDay(dateStr, dow, tone, litKey);
+    // The Menaion month-day (Julian on the Old Style) places the Meeting's
+    // days for the Publican/Prodigal Aposticha Now (GL-047).
+    if (litKey) {
+      const adj = fixedFeastDate(date, style);
+      const menaionMD = `${String(adj.getUTCMonth() + 1).padStart(2, '0')}-${String(adj.getUTCDate()).padStart(2, '0')}`;
+      return generatePreLentenDay(dateStr, dow, tone, litKey, { menaionMD });
+    }
 
     // Weekdays — Saturday included (Friday-evening Vespers; see ordinary time
     // above): same structure as ordinary-time Daily Vespers

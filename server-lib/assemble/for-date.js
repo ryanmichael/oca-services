@@ -10,7 +10,7 @@ const { orderResurrectionCount } = require('../sources/order-of-services');
 const { familyOf: translationFamily, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
 const { getCalendarEntry }                        = require('../sources/calendar');
-const { getMenaionRanked, getLeavetakingFeastStichera, leavetakingFeastGlory } = require('../sources/menaion');
+const { getMenaionRanked, getLeavetakingFeastStichera, leavetakingFeastGlory, isGreatFeastLeavetaking } = require('../sources/menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         applyTemplePrincipal,
@@ -1284,7 +1284,18 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         // A window principal with no co-commemoration already leads at
         // order 1; it must not also fill the Now (weekday shape unchanged —
         // the Saturday-eve combined "Glory… now and ever…" is handled below).
-        slots.push((autoSlot.feastTroparion && !windowCombinesGloryNow) ? {
+        //
+        // EXCEPT a Great Feast's leavetaking: it repeats the feast's service,
+        // and the feast troparion closes its Vespers troparia, never a
+        // Dismissal Theotokion. With a saint it is "Saint / Glory… now and
+        // ever… Feast" (reference/scrape/2024-11-25.docx, a Monday leavetaking
+        // of the Entry; the branch above already does this). With no saint the
+        // repo has no source; ruled 2026-12-17 (GL-044): "Feast / Glory… now
+        // and ever… / Feast", the feast troparion sung twice. Every weekday
+        // leavetaking evening (next 2026-12-30) was closing on the Theotokion.
+        const leavetakingRepeatsFeast = windowCombinesGloryNow
+          && isGreatFeastLeavetaking(...adjustedMD(), primary);
+        slots.push((autoSlot.feastTroparion && (!windowCombinesGloryNow || leavetakingRepeatsFeast)) ? {
           position: 'now',
           source:   'menaion', provenance: menaionProvenance,
           key:      `auto.${date}.feastTroparion`,

@@ -221,4 +221,77 @@ describe('Feature contract: Liturgy block provenance', () => {
     for (const b of trop) assert.equal(b.source, 'unknown', `${b.id} must be 'unknown', got ${JSON.stringify(b.source)}`);
     assert.equal(byId(j, 'ep-text').source, 'unknown', 'a hand-entered Epistle is not orthocal\'s');
   });
+
+  // ── Translation, not book (GL-009, 2026-12-18) ─────────────────────────────
+  // Until the troparia table was indexed, every Menaion troparion and kontakion
+  // resolved 'unknown' and api-liturgy.js DEFAULTED its label to 'OCA' — 1,264
+  // sung blocks a year, the patron's Menologion 2.0 troparion at every Tyler
+  // Liturgy among them. These check the label against the DB row's own
+  // `source` column and the block's own `_source`, neither of which the label
+  // was derived from.
+  const tp = require(path.join(ROOT, 'server-lib', 'sources', 'translation-provenance'));
+  const { splitPodoben } = require(path.join(ROOT, 'server-lib', 'sources', 'menaion'));
+  let tropariaSource = null;
+  function tropariaRowSource(text) {
+    if (!tropariaSource) {
+      const { openDb } = require(path.join(ROOT, 'server-lib', 'cache', 'sqlite'));
+      const db = openDb();
+      tropariaSource = new Map();
+      for (const r of db.prepare('SELECT text, source FROM troparia').all()) {
+        // As rendered: getMenaionDay() strips a leading melody cue.
+        const shown = norm(splitPodoben({ text: r.text }).text);
+        tropariaSource.set(shown, { source: r.source, cueStripped: shown !== norm(r.text) });
+        if (!tropariaSource.has(norm(r.text))) tropariaSource.set(norm(r.text), { source: r.source, cueStripped: false });
+      }
+      db.close();
+    }
+    return tropariaSource.get(norm(text));
+  }
+
+  it('INV-10: a Menaion troparion or kontakion reports the translation its DB row records, not a default', async () => {
+    // 2026-12-06 St Nicholas (Sunday); 2026-01-17 St Anthony, whose kontakion
+    // row opens `(Podoben: "Thou didst seek the heights...")`, a cue the
+    // renderer strips — the stored text alone does not match the page.
+    let checked = 0, podoben = 0;
+    for (const [date, tr] of [['2026-12-06', ''], ['2026-01-17', 'st-john-damascus-tyler'], ['2026-07-22', '']]) {
+      const j = await liturgy(date, tr);
+      for (const b of [...hymnsIn(j, 'Troparia'), ...hymnsIn(j, 'Kontakia')]) {
+        if (b.source !== 'menaion') continue;
+        const row = tropariaRowSource(b.text);
+        if (!row) continue;
+        const src = row.source;                       // not a troparia row (a feast file, a variant)
+        const fam = tp.familyOf(src);
+        assert.notEqual(fam, 'unknown', `${date} ${b.id}: DB source "${src}" maps to no family`);
+        assert.equal(tp.familyOfText(b.text), fam,
+          `${date} ${b.id}: the index does not resolve this ${src} row — "${b.text.slice(0, 50)}"`);
+        assert.equal(b.provenance, tp.LABEL[fam], `${date} ${b.id}: provenance "${b.provenance}", DB row says ${src}`);
+        checked++;
+        if (row.cueStripped) podoben++;
+      }
+    }
+    assert.ok(checked >= 6, `only ${checked} Menaion rows examined — the sample went vacuous`);
+    assert.ok(podoben >= 1, 'precondition: no rendered row had a stripped melody cue, so the strip is untested');
+  });
+
+  it('INV-11: the patron of the temple at Tyler reports Menologion 2.0; tagged Beatitudes report their own tag', async () => {
+    // Position, not label: the one Troparia block whose sourceRef is the
+    // temple patron (INV-7), on an ordinary Tyler Sunday.
+    const j = await liturgy('2026-12-13', 'st-john-damascus-tyler');
+    const patron = j.blocks.filter(b => b.section === 'Troparia' && b.sourceRef === 'temple-patron');
+    assert.equal(patron.length, 1, 'precondition: exactly one temple-patron troparion');
+    assert.equal(tropariaRowSource(patron[0].text)?.source, 'menologion-2.0', 'precondition: the DB row is the Menologion 2.0 one (cc29e19)');
+    assert.equal(patron[0].provenance, 'Menologion 2.0');
+
+    // Thomas Sunday's Beatitudes carry `_source: stSergius-pentecostarion` in
+    // pentecostarion-sunday-overrides.json, whose FILE says OCA. The node's tag
+    // wins; they read 'OCA' before GL-009.
+    const k = await liturgy('2026-04-19');
+    const beat = hymnsIn(k, 'Third Antiphon').filter(b => b.source === 'pentecostarion' && b._source);
+    assert.ok(beat.length >= 6, `expected tagged Pentecostarion Beatitudes, got ${beat.length}`);
+    for (const b of beat) {
+      const fam = tp.familyOfProse(b._source);
+      assert.notEqual(fam, 'unknown', `precondition: ${b.id}'s tag "${b._source}" maps to a family`);
+      assert.equal(b.provenance, tp.LABEL[fam], `${b.id}: provenance "${b.provenance}", own tag "${b._source}"`);
+    }
+  });
 });

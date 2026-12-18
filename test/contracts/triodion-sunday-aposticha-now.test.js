@@ -160,5 +160,26 @@ describe('GL-047: Publican / Prodigal Aposticha "Now and ever" is the day\'s', (
         assert.equal(a.now.tone, tone, `${a.q}: Now tone`);
       });
     }
+
+    // 02-05..02-07 are unruled (GL-051): those evenings keep the stored
+    // triodion.<litKey>.vespers.aposticha.now row, NOT the Octoechos
+    // Theotokion the rule gives outside the Meeting's days. 2028-02-05 eve =
+    // Publican on Menaion 02-06. Without the MEETING_UNRULED guard in
+    // calendar/generators/pre-lent.js this slot becomes the Tone 5 Theotokion.
+    it(`INV-5 2028-02-05 ${tr || 'base'}: Meeting 02-06 (unruled, GL-051), Now = the stored row, Tone 2`, async () => {
+      const a = await aposticha('2028-02-05', tr);
+      assert.equal(a.glory.tone, 5, `${a.q}: Publican Triodion Glory tone (precondition)`);
+      assert.equal(norm(a.now.text), norm(STORED_PUBLICAN_NOW),
+        `${a.q}: the hymn after "Now and ever" must be the stored Publican Now row ` +
+        `(got "${norm(a.now.text).slice(0, 50)}…")`);
+      assert.equal(a.now.tone, 2, `${a.q}: Now tone`);
+    });
   }
 });
+
+// triodion.publicanPharisee.vespers.aposticha.now as stored (the 2026 scrape,
+// reference/scrape/2026-02-01.docx), which the unruled 02-05..02-07 keep.
+const STORED_PUBLICAN_NOW =
+  'The holy Virgin brought the Holy One to the priest in the sacred Temple. ' +
+  'Simeon, extending his arms, received Him with joy, and cried out: ' +
+  '“Now, Master, let Thy servant depart in peace,// according to Thy word, O Lord!”';

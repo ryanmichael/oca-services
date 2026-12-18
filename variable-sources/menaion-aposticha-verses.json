@@ -3,6 +3,13 @@
     "note": "Proper Vespers Aposticha verses for Menaion (non-Great) feasts, keyed M-D. Same shape as great-feast-variants.json apostichaVerses: indexed from the SECOND sticheron — the first carries no verse. Without an entry the assembler falls back to the ordinary Ps. 122 table. An entry may also set `apostichaGloryClaimsNow: true` when the Menaion doxastikon takes the \"Now and ever\" as well, so no separate Theotokion follows it. `ownWeekdayService: true` (weekday Daily Vespers only) sings 6 Menaion stichera at Lord I Call and the Menaion Aposticha in place of the Octoechos; see 12-20. `licGloryClaimsNow: true` does the same at Lord I Call (weekday Daily Vespers): the Menaion Glory takes \"Now and ever\" and no Theotokion follows; see 12-24.",
     "added": "2026-09-24"
   },
+  "4-23": {
+    "apostichaVerses": [
+      "The righteous shall flourish like the palm tree, and grow like a cedar in Lebanon.",
+      "As for the saints in His land, they are the noble, in whom is all my delight."
+    ],
+    "_source": "Great-martyr George. reference/scrape/2026-04-23.docx (OCA service texts for 2026-04-23), Aposticha: \"V. The righteous shall flourish like the palm tree, and grow like a cedar in Lebanon. (Ps. 91:11)\" before \"Thou hast borne the shield of Christ\", and \"V. As for the saints in His land, they are the noble, in whom is all my delight. (Ps. 15:3)\" before \"Thou wearest a crown of victory\". His three Aposticha stichera are on his commemoration (stichera, section aposticha, orders 1-3; GL-040). Read only where the Menaion Aposticha is sung in place of the Octoechos; a weekday that keeps the Octoechos Aposticha takes only his Glory. Added 2026-12-18 (GL-040)."
+  },
   "10-1": {
     "apostichaVerses": [
       "Hearken, O daughter, and see, and incline thine ear!",

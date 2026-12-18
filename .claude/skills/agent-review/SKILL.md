@@ -19,6 +19,10 @@ the branch `agent/<id>`.
 
 ## Two or more tickets in review: run the train first
 
+(Run unattended, this is the MEASURE + JUDGE half of the dg round:
+`node scripts/dg-round.js measure`, then this skill on its report, then
+`dg-round.js mark <ID> <VERDICT>`. See `docs/dg-round.md`.)
+
 Review the whole queue in one pass. Don't check one branch at a time. One
 command does Steps 2–4 for every ticket on ONE trial merge of staging + all
 branches: one year render, then each ticket's tests and the falsification.

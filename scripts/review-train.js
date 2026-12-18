@@ -14,10 +14,11 @@
  *   --services a,b          default vespers,vigil,matins,liturgy
  *   --translations a,b      default base,st-john-damascus-tyler
  *   --fields a,b            render-diff fields (default: all)
- *   --walk unexplained|all|none
+ *   --walk all|unexplained|none
  *                           re-render merge by merge to pin each changed date
- *                           on the branch that changed it (default: unexplained,
- *                           i.e. only dates no ticket names)
+ *                           on the branch that changed it (default: all;
+ *                           unexplained = only dates no ticket names, which
+ *                           credits a date two tickets name to BOTH)
  *   --no-tests              skip each ticket's tests and the falsification
  *   --checks "cmd;cmd"      repo-wide checks run once on the merged train
  *                           (default: drift:check and the four DB drift guards)
@@ -41,12 +42,18 @@
  *      is aborted and reported CONFLICT; the train goes on without it.
  *   2. Per branch: changed files, red-flag paths, migrations, and
  *      scripts/baseline-growth.js against the ticket.
- *   3. scripts/db-merge.sh once on the merged train.
+ *   3. scripts/db-merge.sh once on the merged train, then the Raphaela parish
+ *      layer rebuilt if the train's stichera made it stale (the corpus is
+ *      linked in from the main checkout; db-merge alone cannot rebuild in a
+ *      worktree, and a stale layer detaches Tyler's overrides: false Tyler
+ *      render changes). Every later reset of a worktree (checkout --force puts
+ *      back the committed, unmigrated oca.db) re-runs both.
  *   4. Two servers (<base> and the train); one whole-year render diff.
- *   5. Attribution. A changed date belongs to a ticket that names it (ISO or
- *      MM-DD anywhere in the ticket; Vespers/Vigil also ±1 day for the eve
- *      shift). With --walk, dates are re-rendered after each merge to find the
- *      branch that actually changed them.
+ *   5. Attribution. The walk re-renders the changed dates after each merge to
+ *      find the branch that actually changed them. Without it (--walk none, or
+ *      a date --walk unexplained skips) a changed date belongs to every ticket
+ *      that names it (ISO or MM-DD anywhere in the ticket; Vespers/Vigil also
+ *      ±1 day for the eve shift).
  *   5b. The repo-wide checks, once, on the merged train. drift:check is what
  *      caught GL-011 on 2026-12-17: its DELETE was written before staging split
  *      the row it targeted, and the other half stayed behind.
@@ -89,7 +96,7 @@ const years = opt('--years', `${thisYear},${thisYear + 1}`).split(',').map(Numbe
 const services = opt('--services', 'vespers,vigil,matins,liturgy').split(',');
 const translations = opt('--translations', 'base,st-john-damascus-tyler').split(',');
 const fields = opt('--fields', null);
-const walk = opt('--walk', 'unexplained');
+const walk = opt('--walk', 'all');
 if (!['unexplained', 'all', 'none'].includes(walk)) die(`--walk must be unexplained, all or none`);
 const runTests = !flag('--no-tests');
 const checks = opt('--checks', 'npm run drift:check;npm run audit:plural-address;npm run audit:glory-theotokion;' +
@@ -185,23 +192,62 @@ function renderDiff(before, after, extra) {
   return JSON.parse(r.stdout);
 }
 
+// The Raphaela corpus is gitignored, so only the main checkout has it. Linked
+// into each review worktree (under the ignored corpus/ dir, so git never sees
+// it), the train can rebuild Tyler's parish layer the way the services lane's
+// db-merge does after a merge.
+const RAPHAELA_CORPUS = path.join(MAIN, 'reference/raphaela/corpus/txt');
+const RAPHAELA_BUILD = 'scripts/menaion-ingest/raphaela-parish-build.js';
+const RAPHAELA_LAYER = 'variable-sources/parish-texts/raphaela-menaion.json';
+const RAPHAELA_PARISH = 'st-john-damascus-tyler';
+
 const worktrees = [];
 function addWorktree(name, ref) {
   const dir = path.join(path.dirname(MAIN), '.review-worktrees', `${stamp}-${name}`);
   git(['worktree', 'add', '--detach', dir, ref], MAIN);
   fs.symlinkSync(path.join(MAIN, 'node_modules'), path.join(dir, 'node_modules'));
+  if (fs.existsSync(RAPHAELA_CORPUS)) {
+    fs.mkdirSync(path.join(dir, 'reference/raphaela/corpus'), { recursive: true });
+    fs.symlinkSync(RAPHAELA_CORPUS, path.join(dir, 'reference/raphaela/corpus/txt'));
+  }
   worktrees.push(dir);
   return dir;
 }
+
+/** Rebuild the Raphaela layer if this checkout's DB made it stale. */
+const raphaela = {};                                     // dir -> last state
+function syncRaphaela(dir) {
+  if (!fs.existsSync(path.join(dir, RAPHAELA_BUILD))) return (raphaela[dir] = 'no builder on this commit');
+  const c = spawnSync('node', [RAPHAELA_BUILD, '--check'], { cwd: dir, encoding: 'utf8' });
+  if (c.status === 0) return (raphaela[dir] = 'current');
+  if (c.status === 3) return (raphaela[dir] = 'NOT REBUILT (no corpus)');
+  if (c.status !== 1) throw new Error(`${RAPHAELA_BUILD} --check exited ${c.status} in ${dir}:\n${c.stdout}${c.stderr}`);
+  const b = spawnSync('node', [RAPHAELA_BUILD], { cwd: dir, encoding: 'utf8' });
+  if (b.status !== 0) throw new Error(`Raphaela rebuild failed in ${dir}:\n${b.stdout}${b.stderr}`);
+  return (raphaela[dir] = 'rebuilt');
+}
+
+/** Migrations (db-merge.sh), then the Raphaela layer. */
 function dbMerge(dir) {
   const r = spawnSync('scripts/db-merge.sh', [], { cwd: dir, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`db-merge.sh failed in ${dir}:\n${r.stdout}${r.stderr}`);
-  return r.stdout;
+  return `${r.stdout}review-train: Raphaela layer ${syncRaphaela(dir)}.\n`;
 }
 function checkoutDetached(dir, ref) {
   for (const f of ['storage/oca.db-wal', 'storage/oca.db-shm']) fs.rmSync(path.join(dir, f), { force: true });
   git(['checkout', '--force', '--detach', ref], dir);
   git(['clean', '-fdq', '--', 'storage/migrations'], dir);
+}
+/**
+ * Back to `ref` AND its derived state. checkout --force restores the TRACKED
+ * oca.db to the commit's copy, which has none of the train's migrations (and
+ * the committed Raphaela layer), so every reset must re-run dbMerge: on
+ * 2026-12-18 a reset after GL-009 (no migrations) left GL-034's contract test
+ * running on an unmigrated DB, a false FAIL.
+ */
+function resetTo(dir, ref) {
+  checkoutDetached(dir, ref);
+  return dbMerge(dir);
 }
 
 function runCheck(cmd, dir) {
@@ -302,10 +348,13 @@ async function main() {
   if (!merged.length) { writeReport(report, trains); return; }
 
   // 3. DB.
-  report.dbMerge = dbMerge(TRAIN).trim().split('\n').slice(-6).join('\n');
+  report.dbMerge = dbMerge(TRAIN).trim().split('\n').slice(-7).join('\n');
+  report.raphaela = raphaela[TRAIN];
 
   // 4. One whole-year render diff.
   const BEFORE = addWorktree('before', baseSha);
+  dbMerge(BEFORE);            // the same derived state as the train, so only the merges differ
+  report.raphaelaBase = raphaela[BEFORE];
   // The same repo-wide checks on the base first, so the train's report shows
   // only what the merges ADDED (a check can already fail on staging).
   const baseChecks = checks.map(cmd => runCheck(cmd, BEFORE));
@@ -326,6 +375,7 @@ async function main() {
     c.changedBy = null;
   }
   const toWalk = walk === 'none' ? [] : [...new Set(all.filter(c => walk === 'all' || !c.namedBy.length).map(c => c.d))].sort();
+  for (const c of all) c.walked = toWalk.includes(c.d) && merged.length > 1;
   if (toWalk.length && merged.length > 1) {
     log(`walking ${merged.length} merges over ${toWalk.length} date(s) to find which branch changed them...`);
     // `sB` serves the base; step k serves the train after merge k, alternating
@@ -335,8 +385,7 @@ async function main() {
     await stopServer(sA);
     for (let k = 0; k < merged.length; k++) {
       const dir = STEP[(k + 1) % 2];
-      checkoutDetached(dir, merged[k].trainSha);
-      dbMerge(dir);
+      resetTo(dir, merged[k].trainSha);
       const cur = await bootServer(dir, `step${k + 1}`);
       const r = renderDiff(prevSrv.url, cur.url, ['--dates', toWalk.join(',')]);
       for (const ch of r.changed) {
@@ -350,15 +399,19 @@ async function main() {
     }
     await stopServer(prevSrv);
   } else {
-    if (toWalk.length) for (const c of all) if (!c.namedBy.length) c.changedBy = [merged[0].id];
+    // One branch: base -> train IS that branch, every change is its own.
+    if (merged.length === 1) for (const c of all) c.changedBy = [merged[0].id];
     await stopServer(sB); await stopServer(sA);
   }
-  report.changed = all.map(({ d, s, t, path: p, changes, namedBy, changedBy, stepChanges }) =>
-    ({ d, s, t, path: p, blocks: changes.length, namedBy, changedBy, stepChanges, changes }));
+  // Without the Raphaela layer rebuilt, a Tyler render that changed may only
+  // be the parish overrides detaching from re-authored base rows.
+  const raphaelaStale = [report.raphaela, report.raphaelaBase].some(s => /NOT REBUILT/.test(s || ''));
+  for (const c of all) if (raphaelaStale && c.t === RAPHAELA_PARISH) c.raphaelaCaveat = true;
+  report.changed = all.map(({ d, s, t, path: p, changes, namedBy, changedBy, walked, stepChanges, raphaelaCaveat }) =>
+    ({ d, s, t, path: p, blocks: changes.length, namedBy, changedBy, walked, stepChanges, raphaelaCaveat, changes }));
 
   // 5b. Repo-wide checks on the merged train.
-  checkoutDetached(TRAIN, prev);
-  dbMerge(TRAIN);
+  resetTo(TRAIN, prev);
   report.checks = checks.map((cmd, i) => {
     const c = runCheck(cmd, TRAIN);
     const seen = new Set(baseChecks[i].lines);
@@ -401,16 +454,18 @@ async function main() {
           ? `WEAK: with ${tr.id}'s change removed these still PASS: ${stillPass.join(', ')}`
           : `ok: every test fails with ${tr.id}'s change removed`;
       }
-      checkoutDetached(TRAIN, prev);
-      if (tr.migrations.length) dbMerge(TRAIN);
+      resetTo(TRAIN, prev);          // EVERY ticket: the reset drops the train's migrations
       const dirty = git(['status', '--porcelain', '--untracked-files=no'], TRAIN).split('\n')
-        .filter(l => l && !/storage\/oca\.db/.test(l));
+        .filter(l => l && !/storage\/oca\.db/.test(l) && !l.endsWith(RAPHAELA_LAYER));
       if (dirty.length) throw new Error(`train not clean after falsifying ${tr.id}: ${dirty.join('; ')}`);
     }
   }
 
   writeReport(report, trains);
 }
+
+/** Who a changed render belongs to: the walk's answer where it walked, else the tickets that name the date. */
+const owners = c => (c.walked ? c.changedBy || [] : c.changedBy || c.namedBy);
 
 function writeReport(report, trains) {
   report.finished = new Date().toISOString();
@@ -427,9 +482,12 @@ function writeReport(report, trains) {
   L.push(`# Review train ${report.started.slice(0, 16)}`, '');
   L.push(`Base \`${report.base}\` (${report.baseSha.slice(0, 7)}). Years ${report.years.join(', ')}; ${report.services.join(', ')} × ${report.translations.join(', ')}.`);
   if (report.busy) L.push('', `**NOT A MEASUREMENT:** run with --allow-busy while these ran:`, '```', report.busy, '```');
+  if (report.raphaela) L.push('', `Raphaela parish layer: train ${report.raphaela}, base ${report.raphaelaBase || '-'}.` +
+    (changed.some(c => c.raphaelaCaveat) ? ` **${RAPHAELA_PARISH} render changes are marked "Raphaela not rebuilt: not evidence"**: ` +
+      'without the corpus the layer could not be rebuilt, so a changed stichera row detaches its parish override and the render falls back to base text.' : ''));
   L.push('', '| Ticket | Merge | Files | Red flags | Migrations | Baseline growth | Tests | Falsification | Changed dates (named / other) |', '|---|---|---|---|---|---|---|---|---|');
   for (const t of trains) {
-    const mine = changed.filter(c => (c.changedBy || c.namedBy).includes(t.id));
+    const mine = changed.filter(c => owners(c).includes(t.id));
     const named = new Set(mine.filter(c => c.namedBy.includes(t.id)).map(c => c.d));
     const other = new Set(mine.filter(c => !c.namedBy.includes(t.id)).map(c => c.d));
     const tests = t.testResults ? (t.testResults.length ? `${t.testResults.filter(r => r.pass).length}/${t.testResults.length} pass` : 'none') : '-';
@@ -444,8 +502,10 @@ function writeReport(report, trains) {
       L.push('', `\`${c.cmd}\`: lines the base did not print (check which ticket's paths or rows they name):`, '```', ...c.newLines.slice(0, 40), '```');
     }
   }
-  const orphan = changed.filter(c => !c.namedBy.length && !(c.changedBy || []).length);
-  if (orphan.length) L.push('', `**${new Set(orphan.map(c => c.d)).size} changed date(s) no ticket names and no walk pinned:** ${[...new Set(orphan.map(c => c.d))].join(', ')}`);
+  const orphan = changed.filter(c => !owners(c).length);
+  if (orphan.length) L.push('', `**${new Set(orphan.map(c => c.d)).size} changed date(s) no single merge explains** ` +
+    `(no ticket names them and no walk ran, or the walk saw no step change them: an interaction between branches): ` +
+    [...new Set(orphan.map(c => c.d))].join(', '));
 
   for (const t of trains) {
     const title = t.ticket ? t.ticket.title : '';
@@ -462,14 +522,15 @@ function writeReport(report, trains) {
       L.push('', `**Falsification:** ${t.falsification}`);
       for (const r of t.testResults.filter(r => !r.pass)) L.push('', `\`${r.file}\` tail:`, '```', r.tail, '```');
     }
-    const mine = changed.filter(c => (c.changedBy || c.namedBy).includes(t.id));
+    const mine = changed.filter(c => owners(c).includes(t.id));
     const byDate = {};
     for (const c of mine) (byDate[c.d] = byDate[c.d] || []).push(c);
     L.push('', `**Render changes:** ${mine.length} render(s) on ${Object.keys(byDate).length} date(s).`);
     for (const [d, cs] of Object.entries(byDate).sort()) {
       const inTicket = cs[0].namedBy.includes(t.id);
       const own = c => (c.stepChanges && c.stepChanges[t.id]) || c.changes;   // this branch's step, else base→train
-      L.push(`- ${d}${inTicket ? '' : ' **(not named in the ticket)**'}: ` + cs.map(c => `${c.s}/${c.t} ${own(c).length} block(s)`).join(', '));
+      L.push(`- ${d}${inTicket ? '' : ' **(not named in the ticket)**'}: ` + cs.map(c => `${c.s}/${c.t} ${own(c).length} block(s)` +
+        (c.raphaelaCaveat ? ' (Raphaela not rebuilt: not evidence)' : '')).join(', '));
       for (const c of cs) for (const ch of own(c).slice(0, 12)) {
         if (ch.kind === 'changed') L.push(`  - ~ ${c.s}/${c.t} ${ch.block}: ` + Object.entries(ch.diffs).map(([f, [a, b]]) => `${f} ${JSON.stringify(String(a ?? '').slice(0, 60))} → ${JSON.stringify(String(b ?? '').slice(0, 60))}`).join(' | '));
         else if (ch.kind !== 'error') L.push(`  - ${ch.kind === 'added' ? '+' : '-'} ${c.s}/${c.t} ${ch.block} ${String((ch.before || ch.after || {}).label || '').slice(0, 60)}`);

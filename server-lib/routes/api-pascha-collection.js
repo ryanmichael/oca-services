@@ -1,5 +1,7 @@
 'use strict';
 
+const { attributionField } = require('../overlays/attribution');
+
 const { routePronoun } = require('../overlays/route-pronoun');
 
 const fs   = require('fs');
@@ -151,6 +153,7 @@ function handle(req, res, ctx) {
             serviceName:     'Holy Pascha Collection',
             season:          'brightWeek',
             liturgicalLabel: 'The Holy Pascha — Resurrection of Christ',
+            ...attributionField(allBlocks),
             blocks:          allBlocks,
           }));
         } catch (err) {

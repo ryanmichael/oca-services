@@ -758,7 +758,8 @@ async function loadPanelContent(date, svcType) {
         eduModules = await getEducationModulesVespers();
       }
     }
-    const html   = window.renderBlocks(data.blocks, { educationModules: eduModules });
+    // A licensed text's notice prints after the service (GL-067).
+    const html   = window.renderBlocks(data.blocks, { educationModules: eduModules, attribution: data.attribution });
     const bodyEl = document.getElementById('p-body');
     bodyEl.innerHTML = html;
     resetPanelScroll();
@@ -1733,7 +1734,7 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
     saintsEl.innerHTML = ''; saintsEl.style.display = 'none';
     updateDetailLabel();
     const bodyEl = document.getElementById('p-body');
-    bodyEl.innerHTML = window.renderBlocks(data.blocks, {});
+    bodyEl.innerHTML = window.renderBlocks(data.blocks, { attribution: data.attribution });
     resetPanelScroll();
   } catch (err) {
     console.error('Panikhida load error:', err);
@@ -1851,7 +1852,7 @@ async function showBaptismPanel(opts, replace = false, skipHistory = false) {
     const saintsEl = document.getElementById('p-saints');
     saintsEl.innerHTML = ''; saintsEl.style.display = 'none';
     updateDetailLabel();
-    document.getElementById('p-body').innerHTML = window.renderBlocks(data.blocks, {});
+    document.getElementById('p-body').innerHTML = window.renderBlocks(data.blocks, { attribution: data.attribution });
     resetPanelScroll();
   } catch (err) {
     console.error('Baptism load error:', err);
@@ -2619,7 +2620,8 @@ function renderChoirPanel() {
     const choirBlocks = window.filterForChoir(svc.blocks);
     allBlocks.push(...choirBlocks);
   }
-  const html = window.renderBlocks(allBlocks, { choirMode: true });
+  const html = window.renderBlocks(allBlocks, { choirMode: true,
+    attribution: filtered.map(svc => svc.attribution).filter(Boolean) });
   const bodyEl = document.getElementById('p-body');
   bodyEl.innerHTML = html;
   resetPanelScroll();

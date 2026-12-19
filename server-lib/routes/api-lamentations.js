@@ -1,5 +1,7 @@
 'use strict';
 
+const { attributionField } = require('../overlays/attribution');
+
 const { routePronoun } = require('../overlays/route-pronoun');
 
 const fs   = require('fs');
@@ -112,6 +114,7 @@ function handle(req, res, ctx) {
         serviceName:    'The Lamentations',
         season:         'holyWeek',
         liturgicalLabel: 'Great and Holy Friday',
+        ...attributionField(blocks),
         blocks,
       }));
 

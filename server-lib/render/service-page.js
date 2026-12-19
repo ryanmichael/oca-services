@@ -2,6 +2,7 @@
 
 const { renderService } = require('../../renderer');
 const { formatAssemblyWarning } = require('./error-page');
+const { attributionFor, attributionHtml } = require('../overlays/attribution');
 
 /**
  * Renders blocks as a standalone HTML service sheet with back-bar and warnings.
@@ -26,8 +27,17 @@ function renderServiceHTML(res, blocks, title, date, pronoun) {
          <ul style="margin:4px 0 0 16px;padding:0;">${uniqueWarnings.map(m => `<li>${m}</li>`).join('')}</ul>
        </div>`
     : '';
+  // A licensed text's notice follows the service (GL-067), as on the page.
+  const notice = attributionHtml(attributionFor(blocks));
+  const noticeHtml = notice
+    ? `<div style="padding:16px 40px 32px;font-style:italic;font-size:10pt;">${notice}</div>`
+    : '';
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(html.replace('<body>', '<body>' + backBar + warningBanner));
+  let page = html.replace('<body>', '<body>' + backBar + warningBanner);
+  // The LAST </body>: the sheet's own print script quotes an earlier one.
+  const end = page.lastIndexOf('</body>');
+  if (noticeHtml && end !== -1) page = page.slice(0, end) + noticeHtml + page.slice(end);
+  res.end(page);
 }
 
 module.exports = { renderServiceHTML };

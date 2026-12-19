@@ -22,7 +22,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DIR = path.join(ROOT, 'parish-books');
+// PARISH_BOOKS_DIR: tests only, a synthetic edition outside the checkout
+// (test/contracts/attribution-notice.test.js).
+const DIR = process.env.PARISH_BOOKS_DIR || path.join(ROOT, 'parish-books');
 const SAFE = /^[a-z0-9][a-z0-9-]*$/;
 
 function editionPath(parish, id, suffix = '.json') {

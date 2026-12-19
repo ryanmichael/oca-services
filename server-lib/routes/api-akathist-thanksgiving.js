@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -54,6 +55,12 @@ function handle(req, res, ctx) {
 
   tagBlocksWithOverlay(blocks, 'akathist-thanksgiving', translation);
 
+  // A jurisdiction's own variables for this date: the hook every
+  // service route runs (GL-072). Before the you/your pass.
+  let jurisdictionPropers;
+  ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+    { translation, service: 'akathist-thanksgiving', date }));
+
   if (pronoun === 'yy') {
     for (const b of blocks) {
       if (b.text)  b.text  = applyYouYour(b.text);
@@ -79,6 +86,7 @@ function handle(req, res, ctx) {
     translation: translation || null,
     ...attributionField(blocks),
     blocks,
+    ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
   }));
 }
 

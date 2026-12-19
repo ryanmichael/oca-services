@@ -22,8 +22,9 @@ A jurisdiction whose texts we show by permission is listed in `NOTICES`
    `attribution: '<jurisdiction>'` and a `provenance` naming its source:
    - **propers** (the Guide's date file, swapped in by
      `jurisdiction-propers.js`): the file's `_source`, or an entry's own
-     `_source` when it names a second document (`stampPropers`, called in
-     `api-liturgy.js` before the `'OCA'` fallback).
+     `_source` when it names a second document (`stampPropers`, called by
+     `applyServicePropers`, the propers hook every service route runs before
+     its `'OCA'` fallback, GL-072).
    - **fixed text** introduced by the jurisdiction's overlays, committed or
      private root (GL-058), i.e. the pew book: `'Antiochian pew book'`
      (`stampLicensedFixed`, called from `tagBlocksWithOverlay`, so every route

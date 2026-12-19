@@ -10,10 +10,9 @@ const { applyPractice }    = require('../practice');
 const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
-const { jurisdictionOf, findJurisdictionPropers,
-        applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
-const { stampPropers, attributionField } = require('../overlays/attribution');
+const { attributionField } = require('../overlays/attribution');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -403,28 +402,17 @@ function handle(req, res, ctx) {
 
         // A jurisdiction's own variables for this date (git-ignored
         // local-sources/, or the private store when JURISDICTION_PUBLIC lists
-        // the jurisdiction), swapped in whole-section. None → the render is
-        // unchanged and the response says why (`status`), never silently.
-        let jurisdictionPropers = null;
+        // the jurisdiction), swapped in whole-section and credited to its
+        // document (stampPropers, GL-067: before the 'OCA' fallback below) —
+        // the one hook every service route runs (GL-072). None →
+        // the render is unchanged and the response says why (`status`),
+        // never silently.
+        let jurisdictionPropers;
         {
-          const jur = jurisdictionOf(translation);
-          if (jur && jur !== 'oca') {
-            const { propers, status } = findJurisdictionPropers(jur, 'liturgy', date);
-            if (propers) {
-              const applied = applyJurisdictionPropers(blocks, propers);
-              blocks = applied.blocks;
-              jurisdictionPropers = { jurisdiction: jur, status, applied: true,
-                                      header: propers.header || null, ...applied.report };
-            } else {
-              jurisdictionPropers = { jurisdiction: jur, status, applied: false };
-            }
-          }
+          const applied = applyServicePropers(blocks, { translation, service: 'liturgy', date });
+          blocks = applied.blocks;
+          jurisdictionPropers = applied.jurisdictionPropers || applied.unapplied;
         }
-
-        // A swapped section is credited to the document it came from, and the
-        // render carries the jurisdiction's attribution notice (GL-067). Before
-        // the fallback below, which would call it 'OCA'.
-        stampPropers(blocks, jurisdictionPropers && jurisdictionPropers.jurisdiction);
 
         // Whose English is each block — the same rule the Vespers route
         // applies (api-service.js): resolved from the stored text, falling

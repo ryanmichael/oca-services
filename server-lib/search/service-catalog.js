@@ -20,6 +20,16 @@
  *                 season, entry, vespersEntry, style, sources, ctx }
  *   searchable  — false hides an entry from search but keeps it in /api/days
  *                 (the Typika variants share a row with the Liturgy)
+ *   propers     — date-kind only. The name a jurisdiction's own variables for
+ *                 this service are filed under
+ *                 (`local-sources/<jurisdiction>/<propers>/<date>.json`, see
+ *                 server-lib/overlays/jurisdiction-propers.js). Several
+ *                 services may share one (Great, Daily and Burial Vespers are
+ *                 all `vespers`). A service sung in parts lists one name per
+ *                 part, in service order: the Vigil is `vespers` + `matins`,
+ *                 the same files /api/service and /api/matins read. Every
+ *                 route applies them through ONE hook, `applyServicePropers`,
+ *                 which refuses a name not listed here (GL-072).
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -44,6 +54,7 @@ const usThanksgivingDay = (year) => {
 const SERVICE_CATALOG = [
   {
     key: 'greatVespers', name: 'Great Vespers', kind: 'date',
+    propers: 'vespers',
     description: 'Saturday evening and the eve of feasts, with the Entrance and Kathisma.',
     keywords: ['vespers', 'evening', 'saturday night', 'lord i call', 'lord i have cried'],
     // A vigil-rank eve the parish serves as Great Vespers ALONE
@@ -59,30 +70,35 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'dailyVespers', name: 'Daily Vespers', kind: 'date',
+    propers: 'vespers',
     description: 'Weekday evening service without the Entrance.',
     keywords: ['vespers', 'evening', 'weekday'],
     isServed: (d) => d.vespersEntry?.vespers?.serviceType === 'dailyVespers',
   },
   {
     key: 'allNightVigil', name: 'All-Night Vigil', kind: 'date',
+    propers: ['vespers', 'matins'],
     description: 'Great Vespers and Matins served as one service on the eve of a great feast or Sunday.',
     keywords: ['vigil', 'all night', 'all-night', 'vsenoshchnaya', 'litya', 'blessing of loaves'],
     isServed: (d) => d.vespersEntry?.vespers?.serviceType === 'all-night-vigil' && !d.vespersEntry?.vespers?.servedAlone,
   },
   {
     key: 'burialVespers', name: 'Vespers of Great Friday', kind: 'date',
+    propers: 'vespers',
     description: 'The Burial Vespers of Great and Holy Friday, with the bringing out of the Shroud.',
     keywords: ['burial', 'shroud', 'epitaphios', 'plashchanitsa', 'holy friday', 'great friday', 'good friday', 'unnailing'],
     isServed: (d) => d.ctx.isBurialVespersDay(d.cur),
   },
   {
     key: 'matins', name: 'Matins', kind: 'date',
+    propers: 'matins',
     description: 'The morning office — Six Psalms, canon, praises and Great Doxology.',
     keywords: ['matins', 'orthros', 'morning', 'six psalms', 'canon', 'polyeleos'],
     isServed: (d) => !!d.ctx.buildMatinsSpec(d.dateStr, d.cur, d.dow, d.season, d.ctx.getTone(d.cur), d.sources, d.style),
   },
   {
     key: 'liturgy', name: 'Divine Liturgy', kind: 'date',
+    propers: 'liturgy',
     description: 'The Eucharistic Liturgy of St. John Chrysostom or St. Basil.',
     keywords: ['liturgy', 'eucharist', 'communion', 'chrysostom', 'basil', 'antiphons', 'beatitudes'],
     // On the Eve of the Nativity the Liturgy IS the Vesperal Liturgy of St Basil.
@@ -91,6 +107,7 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'typika', name: "Reader's Typika", kind: 'date',
+    propers: 'typika',
     description: 'Lay-led service of the Typika when no priest is present; also with deacon or Reserved Gifts.',
     keywords: ['typika', 'reader', 'readers service', 'obednitsa', 'no priest', 'lay led', 'reserved gifts'],
     isServed: (d) => !!(d.entry?.liturgy) || d.ctx.isLiturgyServed(d.cur, d.style),
@@ -98,42 +115,49 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'presanctified', name: 'Presanctified Liturgy', kind: 'date',
+    propers: 'presanctified',
     description: 'Lenten Wednesday and Friday evening Liturgy of the Presanctified Gifts.',
     keywords: ['presanctified', 'lent', 'lenten', 'wednesday', 'friday', 'let my prayer arise', 'gregory'],
     isServed: (d) => d.ctx.isPresanctifiedDay(d.cur, d.style),
   },
   {
     key: 'bridegroomMatins', name: 'Bridegroom Matins', kind: 'date',
+    propers: 'bridegroom-matins',
     description: 'Matins of Holy Monday, Tuesday and Wednesday — “Behold, the Bridegroom comes at midnight.”',
     keywords: ['bridegroom', 'holy week', 'holy monday', 'holy tuesday', 'holy wednesday', 'behold the bridegroom'],
     isServed: (d) => d.ctx.isBridegroomMatins(d.cur),
   },
   {
     key: 'passionGospels', name: 'Twelve Passion Gospels', kind: 'date',
+    propers: 'passion-gospels',
     description: 'Matins of Great Friday, served Thursday evening, with the twelve Gospel readings.',
     keywords: ['passion', 'twelve gospels', '12 gospels', 'holy thursday', 'great thursday', 'crucifixion', 'today he who hung'],
     isServed: (d) => d.ctx.isPassionGospelsDay(d.cur),
   },
   {
     key: 'royalHours', name: 'Royal Hours', kind: 'date',
+    propers: 'royal-hours',
     description: 'The First, Third, Sixth and Ninth Hours read together — Great Friday morning and the Eve of the Nativity.',
     keywords: ['royal hours', 'hours', 'great friday', 'holy friday', 'good friday', 'nativity', 'christmas eve', 'eve of the nativity'],
     isServed: (d) => d.ctx.isRoyalHoursDay(d.cur, d.style),
   },
   {
     key: 'lamentations', name: 'The Lamentations', kind: 'date',
+    propers: 'lamentations',
     description: 'Matins of Great Saturday, served Friday evening — the Praises before the Tomb.',
     keywords: ['lamentations', 'praises', 'tomb', 'holy saturday', 'great saturday', 'epitaphios', 'noble joseph'],
     isServed: (d) => d.ctx.isLamentationsDay(d.cur),
   },
   {
     key: 'vesperalLiturgy', name: 'Vesperal Liturgy of St. Basil', kind: 'date',
+    propers: 'vesperal-liturgy',
     description: 'Vespers with the Liturgy of St. Basil — Great Saturday, and the Eve of the Nativity.',
     keywords: ['vesperal', 'basil', 'holy saturday', 'great saturday', 'fifteen readings', 'arise o god', 'nativity', 'christmas eve', 'eve of the nativity'],
     isServed: (d) => d.ctx.isVesperalLiturgyDay(d.cur, d.style),
   },
   {
     key: 'paschaCollection', name: 'Holy Pascha Collection', kind: 'date',
+    propers: ['midnight-office', 'matins', 'paschal-hours', 'liturgy'],
     description: 'Midnight Office, Paschal Matins and the Paschal Liturgy as one night.',
     keywords: ['pascha', 'easter', 'paschal', 'midnight office', 'christ is risen', 'resurrection night', 'procession'],
     isServed: (d) => {
@@ -143,18 +167,21 @@ const SERVICE_CATALOG = [
   },
   {
     key: 'paschalHours', name: 'Paschal Hours', kind: 'date',
+    propers: 'paschal-hours',
     description: 'The sung Hours that replace the read Hours through Bright Week.',
     keywords: ['paschal hours', 'bright week', 'hours', 'pascha', 'easter week'],
     isServed: (d) => d.ctx.getLiturgicalSeason(d.cur) === 'brightWeek',
   },
   {
     key: 'kneelingVespers', name: 'Kneeling Vespers of Pentecost', kind: 'date',
+    propers: 'kneeling-vespers',
     description: 'Vespers of Pentecost Sunday with the three Kneeling Prayers.',
     keywords: ['kneeling', 'pentecost', 'trinity sunday', 'kneeling prayers', 'holy spirit', 'gonyklisia'],
     isServed: (d) => daysFromPascha(d) === 49,
   },
   {
     key: 'akathistThanksgiving', name: 'Akathist of Thanksgiving', kind: 'date',
+    propers: 'akathist-thanksgiving',
     description: '“Glory to God for All Things” — served on the eve and the day of Thanksgiving.',
     keywords: ['akathist', 'akafist', 'thanksgiving', 'glory to god for all things', 'gratitude', 'kontakion', 'ikos'],
     // Listed on the Wednesday and Thursday of US Thanksgiving week: St John of
@@ -253,4 +280,7 @@ function searchServices(query, ctx, { style = 'new', sources = null, from = null
   return hits;
 }
 
-module.exports = { SERVICE_CATALOG, dayContext, servicesForDay, searchServices, matches, nextServed };
+/** Every propers name some catalog service declares (see `propers` above). */
+const PROPERS_NAMES = new Set(SERVICE_CATALOG.flatMap(s => [].concat(s.propers || [])));
+
+module.exports = { SERVICE_CATALOG, PROPERS_NAMES, dayContext, servicesForDay, searchServices, matches, nextServed };

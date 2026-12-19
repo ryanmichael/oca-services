@@ -11,7 +11,8 @@
  *   INV-1  A swapped section's blocks sit where the base section sat, and each
  *          is credited to its document (the file's `_source`, or an entry's
  *          own), never 'OCA'. FALSIFIED BY: dropping stampPropers() from
- *          api-liturgy.js (provenance reverts to 'OCA').
+ *          applyServicePropers in overlays/jurisdiction-propers.js, the hook
+ *          every route runs since GL-072 (provenance reverts to 'OCA').
  *   INV-2  The response carries ONE notice for the jurisdiction, its wording
  *          the single constant in overlays/attribution.js, its `sources` the
  *          blocks' provenance. The same date with no Antiochian text (base

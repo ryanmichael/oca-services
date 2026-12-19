@@ -4,6 +4,8 @@ const fs   = require('fs');
 const path = require('path');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 const { buildVespersEntryOverride } = require('../_shared/vespers-entry-override');
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
+const { attributionField } = require('../overlays/attribution');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 function handle(req, res, ctx) {
@@ -104,7 +106,12 @@ function handle(req, res, ctx) {
         return;
       }
 
-      const { blocks, calendarEntry, serviceTitle, tone } = result;
+      const { calendarEntry, serviceTitle, tone } = result;
+      // A jurisdiction's own Vespers variables for this evening — the hook
+      // every service route runs (GL-072). assembleForDate has already run
+      // the you/your pass, so the file's blocks get it here.
+      const { blocks, jurisdictionPropers } = applyServicePropers(result.blocks,
+        { translation, service: 'vespers', date, youYour: pronoun === 'yy' });
       const season = calendarEntry.liturgicalContext?.season || null;
       const dow    = calendarEntry.dayOfWeek || null;
       const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date);
@@ -165,7 +172,11 @@ function handle(req, res, ctx) {
         commemorations,
         translation:      translation || null,
         style,
+        // The notice for any licensed text the render carries (GL-067), e.g.
+        // a jurisdiction's Vespers propers swapped in above (GL-072).
+        ...attributionField(blocks),
         blocks,
+        ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
       })().catch(err => {
         console.error('/api/service async error:', err);

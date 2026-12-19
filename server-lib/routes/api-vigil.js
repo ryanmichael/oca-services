@@ -22,6 +22,8 @@
 // liturgical text from memory. Tracked as a source gap; see
 // audit rule D20-vigil-includes-matins.
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
+const { attributionField } = require('../overlays/attribution');
 const { matchOTReadings } = require('../_shared/match-ot-readings');
 
 function handle(req, res, ctx) {
@@ -129,9 +131,17 @@ function handle(req, res, ctx) {
       return;
     }
 
-    const { blocks: vespersBlocks, calendarEntry, tone } = vespersResult;
+    const { calendarEntry, tone } = vespersResult;
+    // Each half takes the jurisdiction propers its own route would (GL-072):
+    // this half is /api/service of the same evening, so the same `vespers`
+    // file, applied before the ids are namespaced (a `keep` names the id
+    // /api/service emits). The you/your pass below covers the new blocks.
+    const jurisdictionPropers = [];
+    const vespersApplied = applyServicePropers(vespersResult.blocks,
+      { translation, service: 'vespers', date });
+    if (vespersApplied.jurisdictionPropers) jurisdictionPropers.push(vespersApplied.jurisdictionPropers);
     allBlocks.push(serviceTitle(1, 'Great Vespers'));
-    allBlocks.push(...namespace('gv', vespersBlocks));
+    allBlocks.push(...namespace('gv', vespersApplied.blocks));
 
     // ── Part 2: Matins ───────────────────────────────────────────────────────
     // Matins of the liturgical day the vigil enters — the same date the Vespers
@@ -187,8 +197,13 @@ function handle(req, res, ctx) {
           : matinsFixed;
         const matinsBlocks = assembleMatins(matinsDay, matinsFixedResolved, vespersFixedResolved, reqSources,
           { rubrics: overlayRubrics });
+        // This half is /api/matins of the day the vigil enters: that date's
+        // `matins` file.
+        const matinsApplied = applyServicePropers(matinsBlocks,
+          { translation, service: 'matins', date: vespersDate });
+        if (matinsApplied.jurisdictionPropers) jurisdictionPropers.push(matinsApplied.jurisdictionPropers);
         allBlocks.push(serviceTitle(2, 'Matins'));
-        allBlocks.push(...namespace('mt', matinsBlocks));
+        allBlocks.push(...namespace('mt', matinsApplied.blocks));
       } catch (err) {
         console.error('vigil: assembleMatins error:', err);
         allBlocks.push(serviceTitle(2, 'Matins'));
@@ -241,7 +256,11 @@ function handle(req, res, ctx) {
       commemorations:  calendarEntry.commemorations || [],
       translation:     translation || null,
       style,
+      // The notice for any licensed text the render carries (GL-067), e.g.
+      // either half's jurisdiction propers swapped in above (GL-072).
+      ...attributionField(allBlocks),
       blocks:          allBlocks,
+      ...(jurisdictionPropers.length ? { jurisdictionPropers } : {}),
     }));
   })().catch((err) => {
     console.error('api-vigil error:', err);

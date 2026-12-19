@@ -19,6 +19,7 @@ const { serveHtmlWithShareMeta } = require('../_shared/serve-static');
 const E = require('../parish-book/editions');
 const { splitService } = require('../parish-book/split');
 const { getService } = require('../parish-book/service-source');
+const { attributionFor } = require('../overlays/attribution');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,12 +72,32 @@ async function insertFor(ctx, parish, date) {
   }
   return {
     fits: true, ...meta,
+    // The insert prints this week's texts; a licensed one's notice goes with
+    // them (GL-067). Judged from the blocks the insert itself prints.
+    ...insertAttribution(r),
     parish, parishName: edition.parishName,
     edition: edition.id, editionTitle: edition.title, fingerprint: book.fingerprint,
     citationsOnly: edition.citationsOnly || null,
     resumeAt: book.stretches.map(st => ({ stretch: st.id, section: resumeSection(book, st.id) })),
     stretches: r.stretches, also: r.also,
   };
+}
+
+/** Every block the frozen book prints: its fixed items and each slot's usual
+ *  text. */
+function bookBlocksOf(book) {
+  return [
+    ...(book.items || []).filter(it => it.kind === 'block' && it.block).map(it => it.block),
+    ...(book.slots || []).flatMap(sl => Array.isArray(sl.usual) ? sl.usual : []),
+  ];
+}
+
+function insertAttribution(r) {
+  const a = attributionFor([
+    ...(r.stretches || []).flatMap(st => st.blocks || []),
+    ...(r.also || []).flatMap(x => x.blocks || []),
+  ]);
+  return a ? { attribution: a } : {};
 }
 
 /** The section the reader returns to in the book after a stretch. */
@@ -116,7 +137,10 @@ function handle(req, res, ctx) {
       const edition = E.loadEdition(parish, p.get('edition') || '');
       const book = E.loadBook(parish, edition.id);
       if (!book) return json(res, 404, { error: 'edition not built' });
-      return json(res, 200, { ...book, parishName: edition.parishName, title: edition.title,
+      // A book printing a licensed text carries its notice (GL-067).
+      const attribution = attributionFor(bookBlocksOf(book));
+      return json(res, 200, { ...book, ...(attribution ? { attribution } : {}),
+        parishName: edition.parishName, title: edition.title,
         subtitle: edition.subtitle, resumeAt: book.stretches.map(st => ({ stretch: st.id, section: resumeSection(book, st.id) })) });
     } catch (e) { return json(res, 404, { error: e.message }); }
   }

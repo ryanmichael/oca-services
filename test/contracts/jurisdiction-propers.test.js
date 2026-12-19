@@ -1,12 +1,13 @@
 'use strict';
 
-// Contract: jurisdiction propers (demo) swap a date's variable sections
+// Contract: jurisdiction propers swap a date's variable sections
 // whole, in place, and touch nothing else. Synthetic blocks only — the real
 // propers files live in git-ignored local-sources/ (licensed texts).
 
 const test   = require('node:test');
 const assert = require('node:assert');
-const { jurisdictionOf, loadJurisdictionPropers, applyJurisdictionPropers } =
+const { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
+        jurisdictionStoreStatus, nextSundays } =
   require('../../server-lib/overlays/jurisdiction-propers');
 
 const base = [
@@ -97,49 +98,82 @@ test('translation ids resolve to their jurisdiction through extends', () => {
   assert.strictEqual(jurisdictionOf(null), null);
 });
 
-test('env bundle applies ONLY with the matching ?preview token', () => {
-  const zlib = require('zlib');
-  const file = { jurisdiction: 'antiochian', sections: { Troparia: [] } };
-  const bundle = zlib.gzipSync(JSON.stringify({ 'antiochian/liturgy/1999-01-03': file })).toString('base64');
-  const env = { JURISDICTION_PROPERS_GZ_B64: bundle, JURISDICTION_PREVIEW_TOKEN: 's3cret-token' };
-  const load = (preview, e = env) =>
-    loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-03', { preview, env: e });
-
-  assert.deepStrictEqual(load('s3cret-token'), file, 'right token → the bundled file');
-  assert.strictEqual(load(null), null, 'no token in the request → nothing');
-  assert.strictEqual(load('s3cret-tokeN'), null, 'wrong token → nothing');
-  assert.strictEqual(load('s3cret'), null, 'prefix of the token → nothing');
-  assert.strictEqual(load('s3cret-token', { JURISDICTION_PROPERS_GZ_B64: bundle }), null,
-    'no token configured → the bundle is never served');
-  assert.strictEqual(load('s3cret-token', { ...env, JURISDICTION_PROPERS_GZ_B64: 'not-gzip' }), null,
-    'an unreadable bundle → nothing, no throw');
-  assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-04',
-    { preview: 's3cret-token', env }), null, 'a date the bundle lacks → nothing');
-});
-
 test('no file, or a malformed key, loads nothing', () => {
   assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1900-01-01'), null);
   assert.strictEqual(loadJurisdictionPropers('../etc', 'liturgy', '2026-12-13'), null);
   assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '../../x'), null);
 });
 
-test('private store is served ONLY to a listed jurisdiction or the preview token', (t) => {
+// GL-057: the deployed store (a Railway volume) is served ONLY to a
+// jurisdiction listed in JURISDICTION_PUBLIC. No preview token, no env bundle.
+// FALSIFIED (2026-12-18): dropping the isPublic() gate fails "nothing listed";
+// letting any ?preview= through the gate fails "a preview token opens nothing".
+test('private store is served ONLY to a jurisdiction JURISDICTION_PUBLIC lists', (t) => {
   const fs = require('fs'), os = require('os'), path = require('path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'propers-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const file = { jurisdiction: 'antiochian', sections: { Troparia: [] } };
+  const file = { _source: 'synthetic', jurisdiction: 'antiochian', sections: { Troparia: [] } };
   fs.mkdirSync(path.join(dir, 'antiochian', 'liturgy'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'antiochian', 'liturgy', '1999-01-03.json'), JSON.stringify(file));
   fs.writeFileSync(path.join(dir, 'antiochian', 'liturgy', '1999-01-10.json'), '{ half a fi');
+  t.mock.method(console, 'error', () => {});
 
-  const load = (extra, preview = null, date = '1999-01-03') => loadJurisdictionPropers(
-    'antiochian', 'liturgy', date, { preview, env: { JURISDICTION_PROPERS_DIR: dir, ...extra } });
+  const find = (extra, date = '1999-01-03', opts = {}) => findJurisdictionPropers(
+    'antiochian', 'liturgy', date, { env: { JURISDICTION_PROPERS_DIR: dir, ...extra }, ...opts });
+  const status = (...a) => find(...a).status;
 
-  assert.strictEqual(load({}), null, 'nothing listed, no token → closed');
-  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'serbian' }), null, 'another church listed → closed');
-  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'antiochian-aocana' }), null, 'no prefix match');
-  assert.deepStrictEqual(load({ JURISDICTION_PUBLIC: 'serbian, antiochian' }), file);
-  assert.deepStrictEqual(load({ JURISDICTION_PREVIEW_TOKEN: 's3cret-token' }, 's3cret-token'), file);
-  assert.strictEqual(load({ JURISDICTION_PUBLIC: 'antiochian' }, null, '1999-01-10'), null,
-    'an unreadable file → nothing, no throw');
+  assert.deepStrictEqual(find({}), { propers: null, status: 'not-public' }, 'nothing listed → closed');
+  assert.strictEqual(status({ JURISDICTION_PUBLIC: 'serbian' }), 'not-public', 'another church listed → closed');
+  assert.strictEqual(status({ JURISDICTION_PUBLIC: 'antiochian-aocana' }), 'not-public', 'no prefix match');
+  assert.deepStrictEqual(find({}, '1999-01-03', { preview: 's3cret-token' }),
+    { propers: null, status: 'not-public' }, 'a preview token opens nothing');
+  assert.deepStrictEqual(find({ JURISDICTION_PUBLIC: 'serbian, antiochian' }),
+    { propers: file, status: 'store' }, 'listed → served, with no preview');
+  assert.deepStrictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-03',
+    { env: { JURISDICTION_PROPERS_DIR: dir, JURISDICTION_PUBLIC: 'antiochian' } }), file);
+
+  // Fails closed, and says why.
+  assert.deepStrictEqual(find({ JURISDICTION_PUBLIC: 'antiochian' }, '1999-01-17'),
+    { propers: null, status: 'no-file' }, 'a date with no file → reported, not silent');
+  assert.deepStrictEqual(find({ JURISDICTION_PUBLIC: 'antiochian' }, '1999-01-10'),
+    { propers: null, status: 'unreadable' }, 'an unreadable file → nothing, no throw');
+  assert.deepStrictEqual(findJurisdictionPropers('antiochian', 'liturgy', '1999-01-03',
+    { env: { JURISDICTION_PUBLIC: 'antiochian' } }), { propers: null, status: 'no-store' },
+    'listed but no store configured → reported');
+  assert.strictEqual(findJurisdictionPropers('../etc', 'liturgy', '1999-01-03',
+    { env: { JURISDICTION_PROPERS_DIR: dir, JURISDICTION_PUBLIC: 'antiochian' } }).status, 'invalid');
+});
+
+test('the retired env bundle and preview token are not read at all', () => {
+  const zlib = require('zlib');
+  const file = { jurisdiction: 'antiochian', sections: { Troparia: [] } };
+  const env = {
+    ['JURISDICTION_PROPERS' + '_GZ_B64']: zlib.gzipSync(JSON.stringify({ 'antiochian/liturgy/1999-01-03': file })).toString('base64'),
+    JURISDICTION_PREVIEW_TOKEN: 's3cret-token', JURISDICTION_PUBLIC: 'antiochian',
+  };
+  assert.strictEqual(loadJurisdictionPropers('antiochian', 'liturgy', '1999-01-03',
+    { preview: 's3cret-token', env }), null, 'a bundled file with the old token is never served');
+});
+
+test('/healthz store status: how many of the next 4 Sundays have a file', (t) => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'propers-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const now = new Date(2026, 11, 18);  // a Friday
+  assert.deepStrictEqual(nextSundays(4, now), ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10']);
+  assert.deepStrictEqual(nextSundays(2, new Date(2026, 11, 20, 23, 59)), ['2026-12-20', '2026-12-27'],
+    'a Sunday counts itself');
+
+  fs.mkdirSync(path.join(dir, 'antiochian', 'liturgy'), { recursive: true });
+  for (const d of ['2026-12-20', '2027-01-03', '2027-01-17']) {
+    fs.writeFileSync(path.join(dir, 'antiochian', 'liturgy', `${d}.json`), '{}');
+  }
+  assert.strictEqual(jurisdictionStoreStatus({ env: {}, now }), null, 'neither variable set → nothing');
+  assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PROPERS_DIR: dir, JURISDICTION_PUBLIC: 'antiochian' }, now }),
+    { store: 'mounted', jurisdictions: { antiochian: { nextSundays: 4, withFile: 2, missing: ['2026-12-27', '2027-01-10'] } } });
+  assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PROPERS_DIR: path.join(dir, 'gone'), JURISDICTION_PUBLIC: 'antiochian' }, now }).store,
+    'missing', 'a store that is not mounted says so');
+  assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PUBLIC: 'antiochian' }, now }),
+    { store: 'unset', jurisdictions: { antiochian: { nextSundays: 4, withFile: 0,
+      missing: ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'] } } });
 });

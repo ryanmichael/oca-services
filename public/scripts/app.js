@@ -174,15 +174,7 @@ function textsId() {
  *  chosen, NO_PARISH_TEXTS). */
 function translationParam() {
   const id = textsId();
-  return (id ? `&translation=${encodeURIComponent(id)}` : '') + previewParam();
-}
-
-/** A hidden-preview link (`?preview=<token>`) rides along on every API call
- *  of this page load; the server ignores it unless the token matches
- *  (server-lib/overlays/jurisdiction-propers.js). */
-function previewParam() {
-  const p = INITIAL_PARAMS.get('preview');
-  return p ? `&preview=${encodeURIComponent(p)}` : '';
+  return id ? `&translation=${encodeURIComponent(id)}` : '';
 }
 
 /** Builds the &pronoun= suffix only once the visitor has chosen a register.
@@ -580,13 +572,8 @@ function syncUrlParish() {
 }
 
 function setUrlState(date, svcType, replace = false) {
-  // A hidden-preview link keeps its token AND its translation pin across
-  // reloads (a `?translation=` pin is not saved to localStorage).
-  const preview = previewParam()
-    ? `${activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : ''}${previewParam()}`
-    : '';
-  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}${preview}`
-              : (date ? `?date=${date}${parishSuffix()}${preview}` : location.pathname);
+  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}`
+              : (date ? `?date=${date}${parishSuffix()}` : location.pathname);
   const state = { date, svcType: svcType || null };
   if (replace) history.replaceState(state, '', url);
   else         history.pushState(state, '', url);
@@ -758,7 +745,8 @@ async function loadPanelContent(date, svcType) {
         eduModules = await getEducationModulesVespers();
       }
     }
-    const html   = window.renderBlocks(data.blocks, { educationModules: eduModules });
+    // A licensed text's notice prints after the service (GL-067).
+    const html   = window.renderBlocks(data.blocks, { educationModules: eduModules, attribution: data.attribution });
     const bodyEl = document.getElementById('p-body');
     bodyEl.innerHTML = html;
     resetPanelScroll();
@@ -1733,7 +1721,7 @@ async function showPanikhidaPanel(opts, replace = false, skipHistory = false) {
     saintsEl.innerHTML = ''; saintsEl.style.display = 'none';
     updateDetailLabel();
     const bodyEl = document.getElementById('p-body');
-    bodyEl.innerHTML = window.renderBlocks(data.blocks, {});
+    bodyEl.innerHTML = window.renderBlocks(data.blocks, { attribution: data.attribution });
     resetPanelScroll();
   } catch (err) {
     console.error('Panikhida load error:', err);
@@ -1851,7 +1839,7 @@ async function showBaptismPanel(opts, replace = false, skipHistory = false) {
     const saintsEl = document.getElementById('p-saints');
     saintsEl.innerHTML = ''; saintsEl.style.display = 'none';
     updateDetailLabel();
-    document.getElementById('p-body').innerHTML = window.renderBlocks(data.blocks, {});
+    document.getElementById('p-body').innerHTML = window.renderBlocks(data.blocks, { attribution: data.attribution });
     resetPanelScroll();
   } catch (err) {
     console.error('Baptism load error:', err);
@@ -2619,7 +2607,8 @@ function renderChoirPanel() {
     const choirBlocks = window.filterForChoir(svc.blocks);
     allBlocks.push(...choirBlocks);
   }
-  const html = window.renderBlocks(allBlocks, { choirMode: true });
+  const html = window.renderBlocks(allBlocks, { choirMode: true,
+    attribution: filtered.map(svc => svc.attribution).filter(Boolean) });
   const bodyEl = document.getElementById('p-body');
   bodyEl.innerHTML = html;
   resetPanelScroll();

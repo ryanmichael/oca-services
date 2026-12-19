@@ -52,6 +52,10 @@ function tagBlocksWithOverlay(blocks, serviceName, overlayId) {
   for (const b of blocks) {
     if (b && b.text && introduced.has(b.text)) b._overlay = overlayId;
   }
+  // A licensed jurisdiction's text (the Antiochian pew book) is credited to
+  // its source and carries the attribution notice (GL-067). Lazy: attribution
+  // requires the manifest modules, which must not load this one.
+  require('./attribution').stampLicensedFixed(blocks, serviceName, overlayId, getOverlayIntroducedStrings);
 }
 
 /** Returns the diff between base and merged for a given service+overlay.

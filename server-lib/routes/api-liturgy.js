@@ -10,9 +10,10 @@ const { applyPractice }    = require('../practice');
 const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
-const { jurisdictionOf, loadJurisdictionPropers,
+const { jurisdictionOf, findJurisdictionPropers,
         applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
+const { stampPropers, attributionField } = require('../overlays/attribution');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -400,20 +401,30 @@ function handle(req, res, ctx) {
         // defeat the match).
         tagBlocksWithOverlay(blocks, 'liturgy', translation);
 
-        // DEMO: a jurisdiction's own variables for this date (git-ignored
-        // local-sources/, or the env bundle behind ?preview=<token>),
-        // swapped in whole-section. Nothing found → no change.
+        // A jurisdiction's own variables for this date (git-ignored
+        // local-sources/, or the private store when JURISDICTION_PUBLIC lists
+        // the jurisdiction), swapped in whole-section. None → the render is
+        // unchanged and the response says why (`status`), never silently.
         let jurisdictionPropers = null;
         {
           const jur = jurisdictionOf(translation);
-          const propers = jur && jur !== 'oca'
-            ? loadJurisdictionPropers(jur, 'liturgy', date, { preview: q.preview }) : null;
-          if (propers) {
-            const applied = applyJurisdictionPropers(blocks, propers);
-            blocks = applied.blocks;
-            jurisdictionPropers = { jurisdiction: jur, header: propers.header || null, ...applied.report };
+          if (jur && jur !== 'oca') {
+            const { propers, status } = findJurisdictionPropers(jur, 'liturgy', date);
+            if (propers) {
+              const applied = applyJurisdictionPropers(blocks, propers);
+              blocks = applied.blocks;
+              jurisdictionPropers = { jurisdiction: jur, status, applied: true,
+                                      header: propers.header || null, ...applied.report };
+            } else {
+              jurisdictionPropers = { jurisdiction: jur, status, applied: false };
+            }
           }
         }
+
+        // A swapped section is credited to the document it came from, and the
+        // render carries the jurisdiction's attribution notice (GL-067). Before
+        // the fallback below, which would call it 'OCA'.
+        stampPropers(blocks, jurisdictionPropers && jurisdictionPropers.jurisdiction);
 
         // Whose English is each block — the same rule the Vespers route
         // applies (api-service.js): resolved from the stored text, falling
@@ -510,6 +521,9 @@ function handle(req, res, ctx) {
           seasonalLayers: seasonalLayers.map(l => ({ id: l.id, from: l.from, to: l.to })),
           style,
           ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
+          // The notice the page, booklet and Parish Book print after the
+          // service when it carries a licensed text (overlays/attribution.js).
+          ...attributionField(blocks),
           blocks,
         }));
       })().catch(err => {

@@ -26,8 +26,11 @@
 //
 // Like the propers, a local file wins and the deployed store fails closed: a
 // store file applies only when the overlay's jurisdiction is listed in
-// JURISDICTION_PUBLIC. (The fixed-text cascade is cached per overlay, not per
-// request, so the propers' ?preview token cannot reach it.)
+// JURISDICTION_PUBLIC (read when the overlay is first merged).
+//
+// The cascade caches each merged overlay (cascade.js translationCache), so a
+// private file added, changed or removed, local or in the store, applies only
+// after a server restart.
 //
 // Never log a private file's content: V8's JSON.parse error quotes the text.
 

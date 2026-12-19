@@ -508,6 +508,7 @@
   var rotate = B.getSetting('rotateBack', true);
   var counts = null;
   var blocks = null;
+  var attribution = null;   // a licensed text's notice, printed after the service (GL-067)
   // One-sided only: which of the two passes the bar is showing. Moves to
   // 'backs' when Print fronts is tapped, back to 'fronts' on any rebuild.
   var pass = 'fronts';
@@ -594,7 +595,7 @@
 
   function renderSource() {
     $('bk-source').innerHTML =
-      window.renderBlocks(blocks, { print: true, readersCopy: readersCb.checked });
+      window.renderBlocks(blocks, { print: true, readersCopy: readersCb.checked, attribution: attribution });
   }
 
   /** One-sided output is every front, then every back (INV-3). Mark which is
@@ -635,6 +636,7 @@
     })
     .then(function (data) {
       blocks = data.blocks || [];
+      attribution = data.attribution || null;
       if (q.get('choir') === '1' && window.filterForChoir) blocks = window.filterForChoir(blocks);
       // Reader's copy (features/beatitudes-print-cues.md): only offered when
       // the service carries print cues, i.e. the parish prints its Reader's

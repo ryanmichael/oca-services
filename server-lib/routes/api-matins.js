@@ -1,5 +1,7 @@
 'use strict';
 
+const { attributionField } = require('../overlays/attribution');
+
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -97,6 +99,7 @@ function handle(req, res, ctx) {
           serviceType: 'matins',
           serviceName: 'Paschal Matins',
           season,
+          ...attributionField(blocks),
           blocks,
         }));
         return;
@@ -197,6 +200,7 @@ function handle(req, res, ctx) {
         season,
         translation:    translation || null,
         style,
+        ...attributionField(blocks),
         blocks,
       }));
       })();

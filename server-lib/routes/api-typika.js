@@ -1,5 +1,7 @@
 'use strict';
 
+const { attributionField } = require('../overlays/attribution');
+
 const { routePronoun } = require('../overlays/route-pronoun');
 
 // GET /api/typika?date=YYYY-MM-DD[&as=typika|typika-deacon|typika-crg][&format=html][&translation=...]
@@ -147,6 +149,7 @@ function handle(req, res, ctx) {
       commemorations,
       translation: translation || null,
       style,
+      ...attributionField(blocks),
       blocks,
     }));
   })().catch(err => {

@@ -16,7 +16,6 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const zlib = require('node:zlib');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -29,19 +28,20 @@ const TYLER = 'st-john-damascus-tyler';
 // Octoechos, which a weekday would never show.
 const SUNDAY = '2026-12-20';
 
-// The Antiochian ?preview=demo link (projects/antiochian-liturgy). Synthetic
-// propers in the same env bundle production uses; never the licensed texts.
-// A git-ignored local-sources/ file outranks the bundle (the main checkout
+// The Antiochian private store (projects/antiochian-liturgy, GL-057): a
+// synthetic file in a temp JURISDICTION_PROPERS_DIR, with JURISDICTION_PUBLIC
+// unset, so it must NOT be served, the old ?preview=demo link included.
+// A git-ignored local-sources/ file outranks the store (the main checkout
 // holds 2026-12-13's), so the probe takes a Sunday that has none.
 const DEMO_DATE = ['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'].find(d =>
   !fs.existsSync(path.join(ROOT, 'local-sources', 'antiochian', 'liturgy', `${d}.json`)));
-const DEMO_SENTINEL = 'church-list contract: Antiochian demo troparion';
-const DEMO_BUNDLE = zlib.gzipSync(JSON.stringify({
-  [`antiochian/liturgy/${DEMO_DATE}`]: {
-    _source: 'synthetic', jurisdiction: 'antiochian',
-    sections: { Troparia: [{ id: 'cl-demo-trop', type: 'hymn', speaker: 'choir', text: DEMO_SENTINEL }] },
-  },
-})).toString('base64');
+const DEMO_SENTINEL = 'church-list contract: Antiochian store troparion';
+const STORE_DIR = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'church-list-propers-'));
+fs.mkdirSync(path.join(STORE_DIR, 'antiochian', 'liturgy'), { recursive: true });
+fs.writeFileSync(path.join(STORE_DIR, 'antiochian', 'liturgy', `${DEMO_DATE}.json`), JSON.stringify({
+  _source: 'synthetic', jurisdiction: 'antiochian',
+  sections: { Troparia: [{ id: 'cl-demo-trop', type: 'hymn', speaker: 'choir', text: DEMO_SENTINEL }] },
+}));
 
 /** Each key ROCOR's Jordanville texts change → the words its `gap` must use.
  *  A key missing here fails INV-19c: write the new text into the gap first. */
@@ -88,7 +88,7 @@ before(async () => {
     cwd: ROOT,
     env: {
       ...process.env, PORT: String(PORT), LOG_LEVEL: 'silent',
-      JURISDICTION_PROPERS_GZ_B64: DEMO_BUNDLE, JURISDICTION_PREVIEW_TOKEN: 'demo',
+      JURISDICTION_PROPERS_DIR: STORE_DIR, JURISDICTION_PUBLIC: '',
     },
     stdio: 'pipe',
   });
@@ -98,7 +98,10 @@ before(async () => {
   api = await getJson('/api/translations');
 });
 
-after(() => { if (serverProcess) serverProcess.kill(); });
+after(() => {
+  if (serverProcess) serverProcess.kill();
+  fs.rmSync(STORE_DIR, { recursive: true, force: true });
+});
 
 const offered = () => api.churches.filter(c => c.readiness === 'ready' || c.readiness === 'partial');
 
@@ -205,16 +208,20 @@ describe('Church list', () => {
     }
   });
 
-  it('INV-19e: antiochian is hidden, and its ?preview=demo link still works', async () => {
+  it('INV-19e: antiochian is hidden, and its store is closed while JURISDICTION_PUBLIC does not list it', async () => {
     // FALSIFIED BY: moving fixed-texts/translations/antiochian/ away (the id
-    // stops resolving, and the demo shows the OCA troparia).
+    // stops resolving); letting any ?preview= through the store's gate
+    // (GL-057: the old demo link must open nothing).
     const t = api.translations.find(x => x.id === 'antiochian');
     assert.ok(t, 'the antiochian translation id no longer resolves');
     assert.equal(t.listed, false, 'antiochian is still offered as a translation');
-    assert.ok(await liturgyText('antiochian', DEMO_DATE, '&preview=demo').then(s => s.includes(DEMO_SENTINEL)),
-      'the Antiochian ?preview=demo link no longer swaps in its propers');
-    assert.ok(!(await liturgyText('antiochian', DEMO_DATE)).includes(DEMO_SENTINEL),
-      'the demo propers show without the preview token');
+    for (const extra of ['', '&preview=demo']) {
+      const d = await getJson(`/api/liturgy?date=${DEMO_DATE}&translation=antiochian${extra}`);
+      assert.ok(!d.blocks.some(b => (b.text || '').includes(DEMO_SENTINEL)),
+        `the store's propers show to an unlisted jurisdiction (${extra || 'no preview'})`);
+      assert.deepEqual(d.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'not-public', applied: false },
+        'the response does not say why the Antiochian propers were not applied');
+    }
   });
 
   it('INV-24: a parish entry carries its effective register and calendar (Tyler: tt, new)', () => {

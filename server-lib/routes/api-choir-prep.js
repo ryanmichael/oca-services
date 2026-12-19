@@ -164,6 +164,8 @@ function handle(req, res, ctx) {
               type: svcKey,
               name: data.serviceName || toFetch[i].name,
               blocks: data.blocks,
+              // A licensed text's notice travels with its service (GL-067).
+              ...(data.attribution ? { attribution: data.attribution } : {}),
               contentDate,
               music: { ...music, blocks: unattached, attachedToBlocks: attached },
             });

@@ -15,7 +15,7 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - Converter: `node scripts/antiochian-convert.js <file.rtf>` turns a Guide "Liturgy Variables" file (`READ.rtf`) into a day's file. It fills Troparia, Kontakia, Prokeimenon, Epistle, Gospel and Dismissal, and drops the base list of troparia under the communion hymn. It stops on an unknown heading. Built from one file (12-20): expect feast days to have other shapes.
 - That file has no antiphons, entrance hymn text, alleluia verses or communion hymn, so those stay OCA. The second communion hymn on 12-20 is OCA's too, and whether an Antiochian parish sings one or two is open.
 - Downloaded with Ryan's OK: the 12-20 `READ.rtf`. It and the converted file are in `local-sources/` in the main checkout (git-ignored).
-- The page shows no attribution or copyright notice for these texts yet; the converted file carries the notice in `_notice`.
+- Attribution (GL-067, 12-18): every render carrying Antiochian text (a swapped propers section, or pew-book fixed text) prints a notice after the service on the page, booklet and Parish Book, and each such block's provenance names its source (the Guide date file's `_source`, or "Antiochian pew book"), never OCA. The wording is ONE constant in `server-lib/overlays/attribution.js`, a PLACEHOLDER until the grants' attribution wording is filed here. The Guide's own `_notice` (one personal copy only) is deliberately not printed. Spec: `features/attribution-notice.md`.
 - The booklet and parish book already read `/api/liturgy`, and the server-rendered page is Vespers only, so no other Liturgy surface needs the hook. A parish-book edition on env or store texts would need `JURISDICTION_PUBLIC` (it does not pass `preview`).
 
 ## 2026-12-13
@@ -23,3 +23,10 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - The demo worktree `.claude/worktrees/antiochian-demo` and branch `demo/antiochian-liturgy` were removed. The branch was already in main (`cbebbee`). The worktree held the only copy of the texts outside Railway, so the file was first copied, byte for byte, to the main checkout's `local-sources/antiochian/liturgy/2026-12-13.json` (git-ignored).
 - The demo file's own `_license` says "local demo only, never commit or deploy". Even so, the 12-12 shadow link served it from production through an env var behind a token that isn't secret (`demo`). Recommendation: delete both `JURISDICTION_*` variables on staging and production now that the test is over. Ryan does this.
 - Learned on 12-12/13: Antiochian Sunday antiphons are refrains only, with no psalm verses. The Third Antiphon is the resurrectional troparion. There are no Beatitudes. AOCANA's daily files never print the antiphons.
+
+## 2026-12-18 — GL-057: private store only
+- `jurisdiction-propers.js` reads `local-sources/` (dev) and `JURISDICTION_PROPERS_DIR` only; the env bundle and `?preview=` token are gone (code, tests, front end). The store is read only for a jurisdiction `JURISDICTION_PUBLIC` lists.
+- Fails closed and says why: `/api/liturgy` for a non-OCA jurisdiction carries `jurisdictionPropers.status` (`local`, `store`, `not-public`, `no-store`, `no-file`, `unreadable`) and `applied`.
+- `/healthz` carries `jurisdictionPropers: { store: unset|mounted|missing, jurisdictions: { <jur>: { nextSundays: 4, withFile, missing: [dates] } } }` when either variable is set.
+- Contract tests: `jurisdiction-propers.test.js` (loader), `jurisdiction-propers-store.test.js` (HTTP, listed), `church-list.test.js` INV-19e (HTTP, not listed). Synthetic text only.
+- Provisioning the volume and setting the two variables is GL-121 (services lane). The two leftover demo Railway variables can be deleted: nothing reads them.

@@ -130,7 +130,8 @@
     // The book prints folios, so a pointer to the appendix can name its page.
     // It is laid out with a two-digit placeholder of the same width and filled
     // once the paginator has said where the appendix landed.
-    renderWithMarkers(bookBlocks(book), $('bk-source'), { appendixPageMark: PAGE_MARK });
+    // A licensed text's notice prints after the book's last page of text (GL-067).
+    renderWithMarkers(bookBlocks(book), $('bk-source'), { appendixPageMark: PAGE_MARK, attribution: book.attribution });
     var measure = $('bk-measure');
     measure.innerHTML = $('bk-source').innerHTML;
     return fontsIn().then(function () {
@@ -192,7 +193,7 @@
     }
     var sub = when + (ins.tone ? ' · Tone ' + ins.tone : '');
     setTitle(ins.liturgicalLabel || 'This week', sub);
-    renderWithMarkers(insertBlocks(ins), $('bk-source'));
+    renderWithMarkers(insertBlocks(ins), $('bk-source'), { attribution: ins.attribution });
     return fontsIn().then(function () {
       return B.prepare({
         sourceEl: $('bk-source'),

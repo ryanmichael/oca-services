@@ -5,6 +5,10 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { searchServices } = require('../search/service-catalog');
 const choirAssets        = require('../search/choir-assets');
+const { nextOccurrence } = require('../search/next-occurrence');
+const { paschaOffsetSelect } = require('../sources/paschal-commemorations');
+
+const MAX_SAINTS = 40;
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -53,13 +57,16 @@ function handle(req, res, ctx) {
         return;
       }
 
+      // The visitor's texts and calendar govern both halves of the answer.
+      const translation = resolveTranslation(q);
+      const style       = resolveStyle(q, translation);
+      const rubrics     = getOverlayRubrics(translation);
+
       // Services first: the catalog answers "is there a Presanctified / a
       // Panikhida / a Vigil?" with the next date it is served (or a form).
       let services = [];
       try {
-        const translation = resolveTranslation(q);
-        const style       = resolveStyle(q, translation);
-        services = searchServices(query, ctx, { style, sources, rubrics: getOverlayRubrics(translation) });
+        services = searchServices(query, ctx, { style, sources, rubrics });
       } catch (err) {
         console.error('/api/search services error:', err);
       }
@@ -68,50 +75,52 @@ function handle(req, res, ctx) {
       try {
         const db = openDb();
         if (db) {
-          // Find matching commemorations, deduplicate by title across months
+          const today = new Date().toISOString().slice(0, 10);
+          // Date every match before cutting the list, soonest first, so the
+          // cut drops the most distant ones and a title held on several days
+          // (an Afterfeast) is listed at the nearest.
           const rows = db.prepare(`
-            SELECT id, month, day, title, rank
+            SELECT id, month, day, title${paschaOffsetSelect(db)}
             FROM commemorations
             WHERE title LIKE ?
-            ORDER BY rank DESC, month, day
-            LIMIT 40
-          `).all(`%${query}%`);
+            ORDER BY month, day, id
+          `).all(`%${query}%`)
+            .map(row => ({ title: row.title, feastDate: nextOccurrence(row, today, style) }))
+            .filter(row => row.feastDate)
+            .sort((a, b) => (a.feastDate < b.feastDate ? -1 : a.feastDate > b.feastDate ? 1 : 0));
 
-          // Compute 2026 date and check service availability
           const seen = new Set();
-          for (const row of rows) {
-            const key = row.title.toLowerCase();
+          for (const { title, feastDate } of rows) {
+            if (results.length >= MAX_SAINTS) break;
+            const key = title.toLowerCase();
             if (seen.has(key)) continue;
             seen.add(key);
 
-            const mm = String(row.month).padStart(2, '0');
-            const dd = String(row.day).padStart(2, '0');
-            // Find the nearest upcoming Saturday on or after this calendar date in 2026
-            // that falls within a Saturday window, or just use the calendar date
-            const dateStr = `2026-${mm}-${dd}`;
-            // Find what Saturday this day falls on (Vespers is on Saturday)
-            const date = new Date(`${dateStr}T12:00:00`);
-            const dow = date.getDay(); // 0=Sun
-            // For search results, show the calendar date; Great Vespers is Saturday night
-            // so if the feast is on a Sunday, Vespers is Saturday night before (subtract 1 day)
-            let serviceDate = dateStr;
-            if (dow === 0) {
-              // Sunday feast — Vespers was Saturday evening
+            // A Sunday feast opens on its eve: Great Vespers is Saturday night.
+            const date = new Date(`${feastDate}T12:00:00Z`);
+            let serviceDate = feastDate;
+            if (date.getUTCDay() === 0) {
               const sat = new Date(date);
-              sat.setDate(sat.getDate() - 1);
+              sat.setUTCDate(sat.getUTCDate() - 1);
               serviceDate = sat.toISOString().slice(0, 10);
             }
 
-            const entry = getCalendarEntry(serviceDate);
+            const entry = getCalendarEntry(serviceDate, style, { rubrics });
             const svcType = entry?.vespers?.serviceType || null;
             const hasService = !!(svcType);
 
+            // The feast's own date, with the year when it is not this one —
+            // as resultDate() in app.js labels the services above it.
+            const label = { month: 'long', day: 'numeric', timeZone: 'UTC' };
+            if (feastDate.slice(0, 4) !== today.slice(0, 4)) label.year = 'numeric';
+
             results.push({
               id:          serviceDate,
-              title:       row.title,
+              title,
               dateStr:     serviceDate,
+              feastDate,
               svcType:     svcType || 'greatVespers',
-              displayDate: date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+              displayDate: date.toLocaleDateString('en-US', label),
               available:   hasService,
             });
           }

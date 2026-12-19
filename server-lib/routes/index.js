@@ -129,6 +129,9 @@ function dispatchRoute(req, res, ctx) {
     res.end(JSON.stringify(body));
     return;
   }
+  // The propers check for the next 4 Sundays (GL-069): renders, so it is not
+  // part of /healthz itself. Names only, never a text or a path.
+  if (pathname === '/healthz/propers') return require('./healthz-propers').healthzPropers(req, res, ctx);
 
   try {
     if (pathname === '/')                                         return home(req, res, ctx);

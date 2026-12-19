@@ -19,7 +19,6 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const args = process.argv.slice(2);
@@ -27,49 +26,15 @@ const asJson = args.includes('--json');
 const showAll = args.includes('--all');
 const AT_RISK_DAYS = 21;
 
-function readTicketFile(contextPath) {
-  if (!contextPath) return '';
-  for (const base of ['.dg', path.join('.dg', 'archive')]) {
-    const p = path.join(ROOT, base, contextPath);
-    if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8');
-  }
-  return '';
-}
-
-function splitFrontmatter(text) {
-  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
-  return m ? { fm: m[1], body: m[2] } : { fm: '', body: text };
-}
-
-// `dg search --json` omits `parent`, so read it from the frontmatter.
-function fmScalar(fm, key) {
-  const m = new RegExp(`^${key}:\\s*["']?([^"'\\n]+?)["']?\\s*$`, 'm').exec(fm);
-  return m ? m[1].trim() : null;
-}
-
 function section(body, heading) {
   const re = new RegExp(`^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'mi');
   const m = re.exec(body);
   return m ? m[1].trim() : null;
 }
 
+// Read from the files: `dg search` caps at 50 issues (see load-tickets.js).
 function loadTickets() {
-  const out = execFileSync('dg', ['search', '--json', '--include-archived'], { cwd: ROOT, encoding: 'utf8' });
-  return (JSON.parse(out).issues || []).map(t => {
-    const { fm, body } = splitFrontmatter(readTicketFile(t.context_path));
-    const archived = t.archived === true || /archive/.test(t.context_path || '');
-    // The ticket file is the source of truth; `dg search` reads a cached index
-    // (.dg/.project/index.json) that a hand edit does not refresh.
-    const status = fmScalar(fm, 'status') || t.status;
-    return {
-      id: t.id, title: t.title, status, priority: t.priority,
-      labels: t.labels || [],
-      closed: status === 'done' || archived,
-      blocked: status === 'blocked' || t.blocked === true,
-      parent: fmScalar(fm, 'parent'),
-      body,
-    };
-  });
+  return require('./load-tickets').loadTickets(ROOT);
 }
 
 function daysUntil(iso, today) {

@@ -25,7 +25,6 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const args = process.argv.slice(2);
@@ -54,20 +53,14 @@ function loadReport() {
   return r;
 }
 
+// Read from the files: `dg search` caps at 50 issues (see load-tickets.js).
 function loadTickets() {
-  const out = execFileSync('dg', ['search', '--json', '--include-archived'], { cwd: ROOT, encoding: 'utf8' });
-  const issues = JSON.parse(out).issues || [];
-  return issues.map(t => {
-    let text = t.title;
-    for (const base of ['.dg', path.join('.dg', 'archive')]) {
-      const p = path.join(ROOT, base, t.context_path || '');
-      if (t.context_path && fs.existsSync(p)) { text += '\n' + fs.readFileSync(p, 'utf8'); break; }
-    }
-    const keys = (t.labels || []).filter(l => l.startsWith('finding:')).map(l => l.slice(8));
-    const closed = t.status === 'done' || t.archived === true || /archive/.test(t.context_path || '');
-    const umbrella = (t.labels || []).includes('umbrella');
-    return { id: t.id, title: t.title, status: t.status, closed, keys, text, umbrella };
-  });
+  return require('./load-tickets').loadTickets(ROOT).map(t => ({
+    id: t.id, title: t.title, status: t.status, closed: t.closed,
+    keys: t.labels.filter(l => l.startsWith('finding:')).map(l => l.slice(8)),
+    text: t.title + '\n' + t.text,
+    umbrella: t.labels.includes('umbrella'),
+  }));
 }
 
 // A label `finding:D24` matches the rule `D24-sunday-lic-glory-tone`: rule ids

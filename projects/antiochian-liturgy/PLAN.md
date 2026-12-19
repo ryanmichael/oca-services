@@ -6,8 +6,56 @@ An Antiochian parish opens Gladsome Light and gets every service it serves, in t
 ## Where it stands (2026-12-18)
 - **Research done:** `RESEARCH-parity.md` (verdict, findings, phases) with full notes in `research/`; `RESEARCH-all-services.md` (12-14) for sources and architecture.
 - **Permission (12-18):** the Archdiocese AND HTM allow use of the service texts, including storing and converting them, provided we do not monetize (NOTES.md). GL-032 done.
-- **Code:** `jurisdiction-propers.js` (on staging) swaps Liturgy sections from a per-date file. The converter, check script and private store from `claude/antiochian-liturgy-p1` were merged 12-18 (GL-055, `dcea8bd`).
+- **Code (12-19):** on production: the converter, check script and private store (GL-055), the deletion/missing-keep tests (GL-061), the Psalter and Matins overlays and the 8 bypassing fixed-text files in the cascade (GL-073, GL-079, GL-085). Building: GL-057, GL-058, GL-060, GL-067, GL-072.
 - The 12-13 demo is no longer served anywhere (GL-023 done 12-18).
+
+## Next phase (from 2026-12-19): Sunday Liturgy live; Vespers and Orthros groundwork
+**Exit:** one Antiochian parish's Sunday Liturgy is served from the private store on production every week (GL-031's exit check, GL-070), and the code for Phase 2 (Vespers) and Phase 3 (Orthros) is merged, so those phases need only fixed text and a turn-on.
+
+**Critical path:** GL-033 (parish) and GL-059 (books) → GL-062/065/066 and GL-063 → GL-070. Code is not the bottleneck: agents finish Rounds 1–2 within days; the books' delivery and the parish answer set the date of the first Antiochian Sunday (earliest: mid-January 2027).
+
+### Round 1: in flight (agents)
+GL-057 store code, GL-058 private fixed-text root, GL-060 Liturgy converter (all shapes), GL-067 attribution, GL-072 propers on every route. Then **GL-121 (Claude)**: the Railway volume on staging and production, right after GL-057 merges.
+
+### Round 2: code, no input needed (agent-ok now; each starts when its dependency merges)
+| Ticket | What | Waits for |
+|---|---|---|
+| GL-068 | Same text on /api/liturgy, booklet and Parish Book | GL-057 |
+| GL-069 | Propers check for the next 4 Sundays (names, never text) | GL-057 |
+| GL-074 | Vespers and Litia converter | GL-060 |
+| GL-075 | Vespers structure knobs | GL-072 |
+| GL-076 | Litia and Artoklasia block | GL-075 (same files) |
+| GL-080 | Orthros converter | GL-060, GL-072 |
+| GL-081 | Orthros structure knobs | GL-072 |
+| GL-082 | Orthros runs into the Liturgy (knob; Tyler unchanged) | GL-081 (same files) |
+| GL-090 | Antiochian calendar layer | GL-072 |
+Converters are built from the inventory with synthetic fixtures; at review Claude runs them over the real Guide files locally.
+
+### Round 3: needs Ryan's input first
+| Ticket | What | Needs |
+|---|---|---|
+| GL-062 | Sunday Liturgy structure contracts | GL-033 (which antiphons) |
+| GL-065 | Parish patron in troparia and dismissal | GL-033 (the patron) |
+| GL-066 | Metropolitan and diocesan bishop | GL-033 (the diocese) |
+| GL-063 | Fixed Liturgy text in the private overlay | GL-059 (pew book, Liturgikon) |
+| GL-064 | Alleluia verses | the Archdiocese's answer on their source |
+| GL-077, GL-083 | Fixed Vespers and Orthros text | GL-058 merged; typed from the Guide's Reader's files |
+Fixed text is licensed: Claude types it from photos or the books into the git-ignored overlay, never into git.
+
+### Claude (services lane)
+- GL-121 volume; review and merge each round's train; GL-093 design note (whole-order jurisdiction files) before any agent builds it, since Lent and Holy Week rest on it.
+- GL-070 turn-on with Ryan: put the first month of files on the volume, set `JURISDICTION_PUBLIC=antiochian`, check the render with the parish's checker, write the weekly runbook.
+
+### Ryan, in one sitting
+1. **GL-033:** the parish, who checks each week, and its antiphon practice.
+2. **GL-059:** buy the Divine Liturgy pew book (2024) and the Liturgikon. **GL-100:** order the Holy Week and Pascha book now as well; Phase 6 needs it before Lent (starts 15 March 2027).
+3. **GL-064:** ask the Archdiocese where parishes get the alleluia verses and whether the grant covers that book.
+4. **GL-067:** file the written grants (who signed, date, any attribution wording); the notice uses a placeholder until then.
+5. **GL-054:** rule whether HTM's grant covers the HTM texts already committed on the OCA side (committing to a public repo is republishing, not use).
+6. Optional now, since replies are slow: **GL-111** (AHOS, Baptism) and **GL-116** (HTM corpus licence, Phase 8).
+
+### Not in this phase
+Phases 4–8 (weekday feasts, Lent, Holy Week, dateless, any date): their tickets stay without `agent-ok` until GL-093's design note and this phase's exit.
 
 ## Approach
 Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 of 18 parish sheets sampled are those files verbatim. Fixed texts come from the Archdiocese's books, typed into a git-ignored overlay. Licensed text never enters git; it lives in a private store (ruling under GL-031). An any-date engine is a last, optional phase that needs an HTM corpus licence.

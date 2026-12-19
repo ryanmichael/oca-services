@@ -353,7 +353,8 @@ test('the date comes from the file name, never the header', () => {
   assert.strictEqual(nameInfo('Dec 24 READ BASIL.rtf').liturgyVariant, 'basil');
   assert.strictEqual(nameInfo('Jan 05 Read JOHN.rtf').liturgyVariant, 'john');
   assert.strictEqual(nameInfo('Dec 13 2026 READ (1).rtf').duplicate, true);
-  assert.throws(() => nameInfo('Dec 12 2026 VESP.rtf'), /not a Divine Liturgy Variables/);
+  assert.throws(() => nameInfo('Dec 13 2026 ORTHROS.rtf'), /not a Divine Liturgy Variables/);
+  assert.strictEqual(nameInfo('Dec 12 2026 VESP.rtf').type, 'vespers', 'Vespers files: GL-074 (antiochian-vespers-convert.test.js)');
   assert.throws(() => dateFor(nameInfo('Aug 15 READ.rtf')), /no year .* --year/);
   assert.strictEqual(dateFor(nameInfo('Aug 15 READ.rtf'), { year: 2027 }), '2027-08-15');
   assert.throws(() => dateFor(nameInfo('9-Paschal-READ.rtf')), /--date/);

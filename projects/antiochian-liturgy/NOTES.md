@@ -2,6 +2,24 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-19 — GL-074: the converter reads Vespers and Litia files
+- **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 1-2). No real VESP or LITART file has been seen: none is in `local-sources/`, and none was downloaded. Code: `scripts/lib/antiochian-vespers.js`, called by `scripts/antiochian-convert.js` from the file's TYPE suffix. Fixtures: `test/fixtures/antiochian/vesp-files.js` (synthetic). Test: `test/contracts/antiochian-vespers-convert.test.js`.
+- **VESP** (Great, Daily, Lenten Sunday, Sunday evening) → `antiochian/vespers/<civil evening>.json`, which the GL-072 hook already reads. The date is the file name's (the civil evening); `servedFor` is the next day, which the header names.
+  - Sections replaced: Lord, I Have Cried (stichera by source label, melody, Glory/Both now), Evening Prokeimenon, Old Testament Readings (when printed), Aposticha, Troparia, Dismissal (from the priest's "May …"; the base keeps its opening exchange).
+  - Kept from the base: the LIC refrain and Psalms 140/141, the prokeimenon's "Let us attend", the dismissal's opening exchange. These are fixed texts, which GL-077 owns.
+  - Printed fixed parts (Psalm 103, the litanies, Gladsome Light, Simeon, the Trisagion prayers, St Ephrem, the LIC psalms) are recorded in `fixed`, placed in no section.
+  - The "If your parish will offer the Litia …" rubric → `litiaPointer`.
+  - A Soul Saturday eve's memorial Trisagion → `memorial`, and the departed heirmoi → `unplaced`, as GL-060 does for the Liturgy.
+- **Counted, not guessed.** Lord I have cried counts DOWN to Verse 1 with one sticheron per verse from the first printed (10, 8 or 6); a "(twice)" sticheron covers the verse after it. The Aposticha sings one sticheron, then counts UP. Any other count stops the run and names the part.
+- **LITART / LITIA** → `antiochian/litia/<civil evening>.json`, the whole insert in printed order under `sections['Litia and Artoklasia']` with `placement.placed: false`. No route reads `litia`: placing it before the Aposticha is GL-076. Its Great Dismissal is kept unplaced.
+- **Seen on renders with synthetic store files (2027 dates):** every section applied in place, with no missing keep. Two sections are skipped because the base lacks them: the Vigil's Vespers half (02-01) has no Dismissal, and Lenten Sunday evening (03-14) has no Troparia. On 03-14 the Evening Prokeimenon replacement also drops the base's Lenten lessons in that section. All three are structure questions for GL-075 / Phase 5.
+- **Most likely to differ from the real files:**
+  - how the LIC psalm body is printed before Verse 10;
+  - whether the prokeimenon refrain is italic, and where "(Refrain)" is printed;
+  - how a sticheron sung twice is printed;
+  - the reading sub-heads;
+  - the Lenten Sunday headings, which the inventory does not list.
+
 ## 2026-12-19 — GL-069: propers check for the next 4 Sundays
 - The deployed server checks its own store: `/healthz/propers` renders each of the next 4 Sundays' Liturgy in-process (the same `/api/liturgy` route) and applies that date's file. Per jurisdiction and Sunday it reports a **missing file**, a section in the file that **did not apply** (the render has no such section, or a kept block is gone), and each variable section **still OCA**, measured on the render. Names, dates and block ids only; no text, no path.
 - It covers a jurisdiction that is not public yet (a store directory): the file is applied only to be measured, the site still serves OCA. So the report can be read before GL-070 turns the church on.

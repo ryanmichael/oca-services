@@ -3,7 +3,10 @@
 
 // Turns one "Divine Liturgy Variables" (READ) file from the Antiochian Online
 // Liturgical Guide into a day's propers file (see
-// server-lib/overlays/jurisdiction-propers.js for the shape).
+// server-lib/overlays/jurisdiction-propers.js for the shape). A Vespers (VESP)
+// or Litia/Artoklasia (LITART, LITIA) file goes through
+// scripts/lib/antiochian-vespers.js (GL-074) and is written under `vespers/`
+// or `litia/` instead of `liturgy/`.
 //
 //   node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force]
 //        [--date YYYY-MM-DD | --year YYYY]
@@ -59,16 +62,32 @@ const pad = (n) => String(n).padStart(2, '0');
 // ── The file name ─────────────────────────────────────────────────────────────
 
 /**
- * What the Guide's file name says (inventory A.2): the family, the date it
- * carries, and the variant modifiers. Throws if it is not a READ file.
+ * The TYPE suffix (inventory A.3): READ (Liturgy Variables), VESP (Great,
+ * Daily, Lenten Sunday or Sunday-evening Vespers) or LITART / LITIA (the
+ * Litia and Artoklasia insert). Anything else is refused, including the
+ * Vesperal Liturgy (`Vesp LIT`) and the 2020 reader's services (`Readers VESP`).
+ */
+function fileType(base) {
+  if (/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) return 'read';
+  if (/(^|[\s_-])(LITART|LITIA)([\s_-]|$)/i.test(base)) return 'litia';
+  if (/(^|[\s_-])VESP([\s_-]|$)/i.test(base) && !/VESP[\s_-]+LIT/i.test(base)) {
+    if (/\bReaders?\b/i.test(base)) throw new Error(`"${base}" is a reader's service: not built`);
+    return 'vespers';
+  }
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP) or Litia (LITART) file name`);
+}
+
+/**
+ * What the Guide's file name says (inventory A.2): the type, the family, the
+ * date it carries, and the variant modifiers. Throws on a type not built.
+ * VESP and LITART files are filed under the CIVIL EVENING (A.4): that is the
+ * date the Vespers route asks for, so it is the output's date too.
  */
 function nameInfo(filename) {
   const base = path.basename(filename).replace(/\.(rtf|pdf|docx?)$/i, '').trim();
-  if (!/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) {
-    throw new Error(`"${base}" is not a Divine Liturgy Variables (READ) file name`);
-  }
+  const type = fileType(base);
   const info = {
-    base, family: 'named', month: null, day: null, year: null,
+    base, type, family: 'named', month: null, day: null, year: null,
     bilingual: /\bBilingual\b/i.test(base),
     transfer: /\s(Tr|TR)(\s|$)/.test(base),
     liturgyVariant: /READ[\s_-]+BASIL/i.test(base) ? 'basil' : /READ[\s_-]+JOHN/i.test(base) ? 'john' : null,
@@ -125,9 +144,9 @@ function lev(a, b) {
 }
 
 /** Misspelt keywords (edge case 2) are read as the keyword. */
-const fuzz = (h) => h.split(' ').map(w => {
-  if (w.length < 7 || KEYWORDS.includes(w)) return w;
-  const k = KEYWORDS.find(K => Math.abs(K.length - w.length) <= 2 && lev(w, K) <= (K.length >= 9 ? 2 : 1));
+const fuzz = (h, keywords = KEYWORDS) => h.split(' ').map(w => {
+  if (w.length < 7 || keywords.includes(w)) return w;
+  const k = keywords.find(K => Math.abs(K.length - w.length) <= 2 && lev(w, K) <= (K.length >= 9 ? 2 : 1));
   return k || w;
 }).join(' ');
 
@@ -209,7 +228,7 @@ const allCaps = (t) => (t.match(/\p{L}/gu) || []).length >= 3 && !/\p{Ll}/u.test
  * centred and underlined; after the first heading a centred ALL-CAPS line, or
  * a centred bold 14 pt line ("Procession of the Holy Cross"), is one too.
  */
-function englishParagraphs(paras) {
+function englishParagraphs(paras, classifyHeading = classify) {
   const out = [];
   let seenHeading = false;
   for (const p of paras) {
@@ -221,7 +240,8 @@ function englishParagraphs(paras) {
     if (heading) {
       const prev = out[out.length - 1];
       if (prev && prev.heading && !prev.hasBody
-        && (/^IN (THE )?(\w+ )*TONE\b/i.test(p.text.trim()) || (!classify(prev.text) && classify(`${prev.text} ${p.text}`)))) {
+        && (/^IN (THE )?(\w+ )*TONE\b/i.test(p.text.trim())
+          || (!classifyHeading(prev.text) && classifyHeading(`${prev.text} ${p.text}`)))) {
         prev.text = `${prev.text} ${p.text}`;
         continue;
       }
@@ -505,6 +525,10 @@ const titleCase = (t) => t.toLowerCase().split(' ')
 function toPropers(rtf, filename, opts = {}) {
   const info = nameInfo(filename);
   const date = dateFor(info, opts);
+  if (info.type !== 'read') {
+    // Vespers and the Litia insert (GL-074): scripts/lib/antiochian-vespers.js.
+    return require('./lib/antiochian-vespers').vespersPropers(readRtf(rtf), filename, info, date, opts);
+  }
   const d = parse(readRtf(rtf));
   const head = headerInfo(d.header);
   const groups = (kind) => d.groups.filter(x => x.kind === kind);
@@ -749,7 +773,7 @@ function outputDir(given) {
   return dir;
 }
 
-const wasSplit = (propers) => /one paragraph/.test(propers.prokeimenon.from);
+const wasSplit = (propers) => /one paragraph/.test((propers.prokeimenon && propers.prokeimenon.from) || '');
 
 function main(args) {
   const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url'];
@@ -784,7 +808,9 @@ function main(args) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(propers, null, 2) + '\n');
   console.log(file);
-  if (propers.headerDate && propers.headerDate !== propers.date) {
+  // A Vespers or Litia header names the NEXT day (served on the evening prior).
+  const headed = propers.service === 'liturgy' ? propers.date : propers.servedFor;
+  if (propers.headerDate && propers.headerDate !== headed) {
     console.log(`  note: the header says ${propers.headerDate}; keyed on the file name (${propers.date})`);
   }
   if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
@@ -792,16 +818,29 @@ function main(args) {
   if (record.unrecorded) console.log('  WARNING: no ETag / Last-Modified recorded for this input');
   console.log(`  covered: ${check.covered.join(', ')}`);
   console.log(`  still OCA text: ${check.uncovered.join(', ')}`);
-  console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
+  if (propers.patron) console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
+  if (propers.fixed && Object.keys(propers.fixed).length) {
+    console.log(`  fixed parts printed, kept but placed in no section: ${Object.keys(propers.fixed).join(', ')}`);
+  }
+  if (propers.litiaPointer) console.log(`  litia pointer: ${propers.litiaPointer.before ? `before ${propers.litiaPointer.before}` : 'printed'}`);
+  if (propers.placement && propers.placement.placed === false) {
+    console.log(`  NOT READ BY ANY ROUTE YET: ${propers.placement.why}`);
+  }
+  if (propers.unplaced && propers.unplaced.length) console.log(`  printed parts with no base section, kept unplaced: ${propers.unplaced.length}`);
   if (wasSplit(propers)) console.log('  note: the prokeimenon was one paragraph, split at its first sentence');
   if (propers.memorial) console.log(`  memorial Trisagion after the Liturgy: ${propers.memorial.blocks.length} blocks, kept but placed in no section`);
   if (propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);
   return 0;
 }
 
+// Exported before main runs: scripts/lib/antiochian-vespers.js reads `_guide`
+// from this module while a Vespers file converts.
+module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon,
+  // Shared with scripts/lib/antiochian-vespers.js (the Vespers and Litia files).
+  _guide: { MONTHS, KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, allCaps,
+    dismissalLine, titleCase, NOTICE, NOTICE_TOO, pad } };
+
 if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); }
   catch (err) { console.error(`antiochian-convert: ${err.message}`); process.exitCode = 1; }
 }
-
-module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon };

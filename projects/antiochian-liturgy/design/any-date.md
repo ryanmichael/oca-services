@@ -76,7 +76,7 @@ This note covers services the assembler builds. Services we do not build, or bui
 
 ## Open questions
 
-1. **Scripture text.** The Guide's Liturgy files carry the Epistle and Gospel in full, and their notice names only HTM. Confirm which Bible translation it prints and that the 12-19 grant covers it before GL-118 serves reading texts. References alone are facts.
+1. **Scripture text** (checked 12-19, GL-118): the Guide's **Gospel is the RSV** (three verses match it and no other translation), whose rights are the National Council of the Churches of Christ's, not the Archdiocese's or HTM's. The **Epistle** looks like the Archdiocese's own liturgical text (one sample). Until the Archdiocese confirms how it holds the RSV and whether that extends to us (or NCC grants it), GL-118 serves reading references only, never the text.
 2. **Editions:** newest wins. Is that right when the Archdiocese corrects a text, then a later year reverts it? Report both; decide case by case.
 3. **The 98% threshold** (above).
 

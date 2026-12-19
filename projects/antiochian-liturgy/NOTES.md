@@ -8,6 +8,11 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - We keep the terms our letters offered: non-commercial, private store, no download or bulk export, never in git. Still to file here: who signed and the date (keep the replies themselves outside the repo).
 - Consequences: GL-116 done (licence); GL-117 decided GO (Ryan 12-19: "serve more parts of the liturgical year"), on the shared engine per the design note; GL-054 resolved KEEP with the notice (the 5 HTM places on the OCA side). What remains is sourcing, not permission: texts the Guide never printed exist only in HTM's books (GL-124, GL-132). Only AHOS's Baptism book is another publisher's (GL-111).
 
+## 2026-12-19 — Scripture translation in the Guide
+- **Gospel = RSV.** Luke 14:16, Luke 18:11 and John 17:1 in three 2026 READ files match the RSV exactly, and not ESV, NRSV, NKJV or KJV. RSV rights: National Council of the Churches of Christ, so NOT covered by the Archdiocese/HTM grant on its face.
+- **Epistle:** one sample (2 Tim 3:10-15) is no standard Bible: a liturgical text, probably the Archdiocese's *Book of the Epistles*.
+- Until the Archdiocese says how it holds the RSV (and whether that reaches us) or NCC grants it: reading references only (GL-118). Ryan did not know the translation (12-19).
+
 ## 2026-12-18
 - **Permission granted (Ryan, 12-18, later the same day):** both the **Archdiocese and HTM** allow us to use the service texts, **including storing and converting them**, on condition that we **do not monetize**. Still worth filing here: the written grants themselves (who signed, date, any attribution wording). Consequences: Gladsome Light stays free for anything carrying these texts (no paywall, subscription, ads or sales); licensed text still never enters the public repo.
 - **Permission (Ryan, 12-18):** the written permission reported on 12-14 came from the **Archdiocese** and covers **display only**. Not yet recorded: the grantor's name, date, exact wording, attribution required. Not covered: HTM's translations inside the Guide's files (the Archdiocese uses them under its own HTM permission, which does not pass to us; *Society of the Holy Transfiguration Monastery v. Archbishop Gregory of Denver*, 1st Cir. 2012), and storing or converting the files (ask the Archdiocese whether display includes them).

@@ -6,6 +6,10 @@
  *   const { getPsalmVerse, getPsalmBody } = require('./oca-psalter');
  *   const verse = getPsalmVerse(118, 0);  // first verse of Psalm 118
  *
+ * The base text is the OCA Psalter (fixed-texts/psalter.json). A translation
+ * overlay may replace psalms by number (`<overlay>/psalter-fixed.json`); every
+ * reader here follows the request's `?translation=` — see getPsalter().
+ *
  * Source preference:
  *   const { SOURCE_PRIORITY, preferredSource } = require('./oca-psalter');
  *   const best = preferredSource('oca-menaion', 'stSergius'); // → 'oca-menaion'
@@ -62,9 +66,34 @@ function deduplicateBySource(items, keyFn, sourceField = 'dbSource') {
 
 let _psalter = null;
 
-function getPsalter() {
+function baseText() {
   if (!_psalter) _psalter = require('./fixed-texts/psalter.json');
   return _psalter;
+}
+
+/**
+ * The Psalter for a translation: the base (`fixed-texts/psalter.json`) with
+ * the translation's overlay cascade applied, psalm by psalm. An overlay
+ * supplies `psalter-fixed.json` keyed by psalm number, each entry a whole
+ * `{ number, title, verses }` (server-lib/overlays/cascade.js,
+ * WHOLE_ENTRY_SERVICES). GL-073.
+ *
+ * With no argument, uses the translation of the request being served
+ * (server-lib/overlays/request-translation.js); outside a request, or with no
+ * overlay in the chain carrying psalms, returns the base object itself.
+ *
+ * @param {string|null} [translation] - overlay id; defaults to the request's
+ * @returns {Object} psalm number → { number, title, verses }
+ */
+function getPsalter(translation) {
+  const base = baseText();
+  const id = translation === undefined
+    ? require('./server-lib/overlays/request-translation').currentTranslation()
+    : translation;
+  if (!id) return base;
+  const { fixedTextRegistry, registerBaseFixed } = require('./server-lib/overlays/registry');
+  if (!fixedTextRegistry.psalter) registerBaseFixed('psalter', base);
+  return require('./server-lib/overlays/cascade').getOverlayFixed('psalter', id) || base;
 }
 
 /**
@@ -159,7 +188,13 @@ function getPsalmText(psalmNum, from = 0, to, opts = {}) {
 function resolveVerse(psalmNum, verseIdx, inlineText, opts = {}) {
   const ocaVerse = getPsalmVerse(psalmNum, verseIdx, opts);
   if (ocaVerse) {
-    return { text: ocaVerse, provenance: 'OCA Psalter' };
+    // A psalm a translation overlay replaced is not the OCA Psalter's text.
+    const key = String(psalmNum);
+    const psalm = getPsalter()[key];
+    const provenance = psalm === baseText()[key]
+      ? 'OCA Psalter'
+      : (psalm && psalm._source) || 'Psalter overlay';
+    return { text: ocaVerse, provenance };
   }
   return { text: inlineText, provenance: 'inline' };
 }

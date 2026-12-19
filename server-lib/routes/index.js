@@ -9,6 +9,9 @@
 
 const { captureException, requestLogger } = require('../observability');
 const { serveStatic } = require('../_shared/serve-static');
+const { parseQuery } = require('../_shared/parse-query');
+const { resolveTranslation } = require('../overlays/provenance');
+const { runWithTranslation } = require('../overlays/request-translation');
 // Link-preview card; rebuild with `node scripts/share-image/build.js`.
 const OG_IMAGE = require('path').resolve(__dirname, '..', '..', 'public', 'og-image.png');
 
@@ -95,6 +98,14 @@ function redirectRetiredHost(req, res) {
 function dispatch(req, res, ctx) {
   if (redirectRetiredHost(req, res)) return;
   rewriteJurisdictionPrefix(req);
+  // Scope the request's translation for code no route hands it to: the
+  // Psalter (oca-psalter.js getPsalter) is read from helpers deep inside the
+  // assemblers. Same resolution every route uses. GL-073.
+  return runWithTranslation(resolveTranslation(parseQuery(req.url || '/')),
+    () => dispatchRoute(req, res, ctx));
+}
+
+function dispatchRoute(req, res, ctx) {
   requestLogger(req, res);
   const url      = req.url || '/';
   const pathname = url.split('?')[0];

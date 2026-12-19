@@ -14,4 +14,5 @@ module.exports = {
   ...require('./style'),
   ...require('./diff'),
   ...require('./provenance'),
+  ...require('./request-translation'),
 };

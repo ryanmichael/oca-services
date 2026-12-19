@@ -19,9 +19,53 @@ function deepMergeOverlay(base, overlay) {
   return out;
 }
 
+// Services whose top-level entries are replaced WHOLE by an overlay rather
+// than deep-merged. The Psalter is keyed by psalm number ("1".."150"), each
+// `{ number, title, verses }`: a translation replaces a psalm by number, and
+// its title must travel with its verses (psalmBody() strips the title's lines
+// from the verses, so a base title over overlay verses would cut the wrong
+// number of lines). GL-073.
+const WHOLE_ENTRY_SERVICES = new Set(['psalter']);
+
+/** A replacement psalm must keep the base's verse division: Kathisma 17's
+ *  stases slice Psalm 118 by verse number (kathismata.json) and Lamentations
+ *  maps its verses by index. Warns on a different count of body verses (after
+ *  the title lines psalmBody() strips). Returns the psalm numbers too malformed
+ *  to render (no `verses` array of strings): those are NOT applied, so a bad
+ *  overlay file leaves the base psalm rather than failing the service. */
+function checkPsalmShape(overlayId, overlay, base) {
+  const { psalmBody } = require('../../oca-psalter');
+  const malformed = new Set();
+  for (const [n, ps] of Object.entries(overlay)) {
+    if (n.startsWith('_')) continue;
+    if (!ps || !Array.isArray(ps.verses) || ps.verses.some(v => typeof v !== 'string')) {
+      console.warn(`Translation '${overlayId}/psalter': psalm ${n} needs a 'verses' array of strings — not applied`);
+      malformed.add(n);
+      continue;
+    }
+    if (!base[n]) continue;   // reported by warnUnknownKeys
+    const got = psalmBody(ps).length, want = psalmBody(base[n]).length;
+    if (got !== want) {
+      console.warn(`Translation '${overlayId}/psalter': psalm ${n} has ${got} body verses, base has ${want} (verse numbering must match)`);
+    }
+  }
+  return malformed;
+}
+
+function replaceEntries(base, overlay, skip = new Set()) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(overlay)) {
+    if (k.startsWith('_') || skip.has(k)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 /** Generalized overlay loader. Returns the base fixed-text for `serviceName`
- *  (e.g. 'liturgy', 'presanctified') with the named overlay's cascade applied.
- *  When no overlay is selected, returns the base unmodified. */
+ *  (e.g. 'liturgy', 'presanctified', 'psalter') with the named overlay's
+ *  cascade applied. When no overlay is selected, returns the base unmodified;
+ *  when no layer in the chain has data for this service, returns the base
+ *  object itself. */
 function getOverlayFixed(serviceName, overlayName) {
   const base = fixedTextRegistry[serviceName];
   if (!base) {
@@ -36,8 +80,17 @@ function getOverlayFixed(serviceName, overlayName) {
   for (const id of chain) {
     const overlay = loadOverlayData(id, serviceName);
     if (overlay) {
-      warnUnknownKeys(id, overlay, base, serviceName);
-      merged = deepMergeOverlay(merged, overlay);
+      if (WHOLE_ENTRY_SERVICES.has(serviceName)) {
+        // Drift = an entry the base does not have (a psalm number outside
+        // 1..150, a typo). What is inside a replaced entry is the overlay's own.
+        const shallow = Object.fromEntries(Object.keys(overlay).map(k => [k, null]));
+        warnUnknownKeys(id, shallow, base, serviceName);
+        const skip = serviceName === 'psalter' ? checkPsalmShape(id, overlay, base) : undefined;
+        merged = replaceEntries(merged, overlay, skip);
+      } else {
+        warnUnknownKeys(id, overlay, base, serviceName);
+        merged = deepMergeOverlay(merged, overlay);
+      }
     }
   }
   translationCache.set(cacheKey, merged);

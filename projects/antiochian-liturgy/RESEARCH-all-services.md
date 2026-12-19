@@ -23,7 +23,7 @@
 | Daily Vespers | Some dates [S5] | Same | No Kathisma in the sheet read | S after Great Vespers |
 | All-Night Vigil | None found | n/a | Whether Antiochian parishes serve it: UNCONFIRMED | Skip |
 | Orthros (Sunday) | Guide variables [D1][S4] | Same | No Psalter kathismata, no canon troparia printed, closing differs, different alternation rule | **L** |
-| Typika (reader) | None found | n/a | UNCONFIRMED | Skip |
+| Typika (reader) | Guide: a full Typika service PDF among its permanent files [D2] | Assume same | Not compared | Not sized |
 | Presanctified | Guide: variables and full text [D1] | Needs permission | Set days differ in detail [S10] | M |
 | Royal Hours (Nativity, Great Friday) | Guide files [S11][D2] | Needs permission | Forefeast/Eve variants [S11] | M |
 | Vesperal Liturgy | Guide (Holy Thursday seen [D2]) | Needs permission | Annunciation and Lent rules vary by year [S9] | M |
@@ -44,6 +44,7 @@ Sizes: S under about 200 lines with no new selection rules; M 200–800; L 800�
 - PDF and RTF, English and English/Arabic. RTF is the easier one to parse. Some Holy Week files are PDF only and numbered rather than dated.
 - **Horizon:** on 2026-12-14 the calendar marked dates only through 12-20.
 - **Archive:** the date index starts in 2018. Completeness UNCONFIRMED.
+- Permanent files include a Readers Orthros, Readers Vespers and a Typika service, and this year's Nativity and next year's Theophany instructions are posted (seen 2026-12-14, not read) [D2].
 - Missing texts can be requested on two weeks' notice from the editor [D1].
 - Its website calls an undocumented data address. One third-party repository reads it with a credential lifted from the site's JavaScript [G1]. **Do not use that route**; ask for a feed.
 
@@ -105,7 +106,7 @@ Our Matins already puts the Sunday Gospel before Psalm 50 and the canon (`assemb
 - Royal Hours texts depend on whether they fall on the Forefeast or the Eve [S11].
 - Fixed calendar is New (Revised Julian) [S1], which our `new` style already covers.
 
-**Not confirmed:** this year's Nativity and Theophany instructions, Litia and Artoklasia internals, and how far parishes follow the abbreviations above.
+**Not confirmed:** the content of this year's Nativity and Theophany instructions, Litia and Artoklasia internals, and how far parishes follow the abbreviations above.
 
 ## 4. Licensing
 
@@ -131,7 +132,7 @@ Our Matins already puts the Sunday Gospel before Psalm 50 and the canon (`assemb
 Its limits:
 - A section the OCA render does not have is skipped. It cannot add or reorder sections.
 - Everything not replaced stays OCA, chosen by OCA rules.
-- The server-rendered service page (`server-lib/routes/service-page.js`) assembles on its own and never applies it.
+- The server-rendered service page (`server-lib/routes/service-page.js`) never applies it. It renders Vespers only, so this matters from Phase 2 on.
 - The Parish Book path (`server-lib/parish-book/service-source.js:49`) does not pass `preview`, so env-var texts would not reach it.
 - `keep` refers to base block ids, so an OCA change can break a file. The report lists missing keeps, but nothing fails.
 
@@ -153,7 +154,7 @@ Its limits:
 | Converter, Guide RTF to `sections` JSON, output outside git | new `scripts/`, synthetic fixtures | M |
 | Private storage and loader | `jurisdiction-propers.js`, `server.js` / boot, deploy config | M |
 | Untracked fixed-text directory | `server-lib/overlays/manifest.js`, `cascade.js` | S |
-| Apply on every surface | `service-page.js`, `parish-book/service-source.js`, `api-service.js`, `api-matins.js` | S–M |
+| Apply beyond the Liturgy | `service-page.js`, `api-service.js`, `api-matins.js` | S–M |
 | Antiochian fixed Liturgy text | private overlay; keys in `liturgy-fixed.json` | M, mostly careful typing and checking |
 | Position assertions for the structure rules | `test/contracts/` | S |
 | Turn the church on | `server-lib/overlays/churches.js`, `public/scripts/app.js`, `church-list` test | S |
@@ -172,7 +173,7 @@ A weekly pipeline is also a weekly duty: someone converts and checks the files b
 
 **Stop here if the answer is no or silence.** A non-licensed fallback (Antiochian order over our OCA wording) is possible, but the words would not match what the parish sings; not recommended.
 
-**Phase 1: Sunday and great-feast Liturgy.** Converter, private storage, antiphons, alleluia, communion hymn, hierarchs, all surfaces, contract tests. This is what a parish can use first.
+**Phase 1: Sunday and great-feast Liturgy.** Converter, private storage, antiphons, alleluia, communion hymn, hierarchs, contract tests. This is what a parish can use first.
 
 **Phase 2: Saturday Great Vespers.** Same pipeline, one more route.
 

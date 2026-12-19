@@ -6,7 +6,16 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - **Permission (Ryan, 12-18):** the written permission reported on 12-14 came from the **Archdiocese** and covers **display only**. Not yet recorded: the grantor's name, date, exact wording, attribution required. Not covered: HTM's translations inside the Guide's files (the Archdiocese uses them under its own HTM permission, which does not pass to us; *Society of the Holy Transfiguration Monastery v. Archbishop Gregory of Denver*, 1st Cir. 2012), and storing or converting the files (ask the Archdiocese whether display includes them).
 - Parity research done: `RESEARCH-parity.md` and `research/`. Phase plan in `PLAN.md`; tickets under GL-031 and the later phase milestones.
 - Production still serves the 12-13 demo at `?preview=demo` (checked 12-18). GL-023 open.
-- The unmerged branch `claude/antiochian-liturgy-p1` (`0704dae`) holds the 12-14 converter, check script and private store, and its own 12-14 entry in this file.
+- Branch `claude/antiochian-liturgy-p1` (`0704dae`: the 12-14 converter, check script and private store, and the 12-14 entry below) merged into staging 12-18 (GL-055). Reviewed on a trial merge: Liturgy and Vespers renders 2026-11-29..2027-01-31 identical for base, Tyler and Antiochian (both demo files applied on both sides); 14/14 tests, 5 falsifications each failed a test. `JURISDICTION_PUBLIC` and `JURISDICTION_PROPERS_DIR` are set on neither Railway environment, so the merge exposes nothing new.
+
+## 2026-12-14
+- **Permission:** Ryan says they have written permission. **Still to record here:** who granted it (HTM, the Archdiocese, or both), what it covers (display, storing and converting, which books, Vespers and Orthros), who may see the texts, and the required attribution. It does not change the first rule: licensed text never enters this public repo.
+- Built Phase 1 groundwork: a private store (`JURISDICTION_PROPERS_DIR`) served only to a jurisdiction in `JURISDICTION_PUBLIC` or with the preview token, and `scripts/antiochian-check.js` for a day's file. Neither variable is set anywhere yet.
+- Converter: `node scripts/antiochian-convert.js <file.rtf>` turns a Guide "Liturgy Variables" file (`READ.rtf`) into a day's file. It fills Troparia, Kontakia, Prokeimenon, Epistle, Gospel and Dismissal, and drops the base list of troparia under the communion hymn. It stops on an unknown heading. Built from one file (12-20): expect feast days to have other shapes.
+- That file has no antiphons, entrance hymn text, alleluia verses or communion hymn, so those stay OCA. The second communion hymn on 12-20 is OCA's too, and whether an Antiochian parish sings one or two is open.
+- Downloaded with Ryan's OK: the 12-20 `READ.rtf`. It and the converted file are in `local-sources/` in the main checkout (git-ignored).
+- The page shows no attribution or copyright notice for these texts yet; the converted file carries the notice in `_notice`.
+- The booklet and parish book already read `/api/liturgy`, and the server-rendered page is Vespers only, so no other Liturgy surface needs the hook. A parish-book edition on env or store texts would need `JURISDICTION_PUBLIC` (it does not pass `preview`).
 
 ## 2026-12-13
 - Ryan decided to keep the demo for a future sprint instead of discarding it.

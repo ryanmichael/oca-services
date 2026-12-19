@@ -11,7 +11,7 @@ Out of scope: the OCA base texts, the Tyler parish overlay, and the fixed-text c
 The texts come from AOCANA's Online Liturgical Guide. They carry Holy Transfiguration Monastery translations that the Archdiocese uses with permission, "not for redistribution", and the GitHub repo is **public**.
 - Texts live only in `local-sources/` (git-ignored) or a Railway env var. Before any commit, check with `git check-ignore -v local-sources/...`.
 - Use no real text in tests, fixtures, docs, NOTES.md, or commit messages. Write synthetic placeholders.
-- Do not serve the texts from a deployed server again until HTM / the Archdiocese has given written permission (see PLAN.md).
+- **Permission (2026-12-18): the Archdiocese AND HTM allow us to use the texts, including storing and converting them, on condition that we do not monetize.** So: no paywall, subscription, ads, paid tier or sale of anything carrying these texts, and no licensed text in git (the repo is public; the permission is to use, not to republish as open data). Serve them only from the private store.
 
 ## Key files
 - `server-lib/overlays/jurisdiction-propers.js`: the whole mechanism. Its header comment documents the file shape (`sections`, `keep`, `keepPrefix`) and the env-var preview.

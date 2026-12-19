@@ -119,6 +119,12 @@ function dispatchRoute(req, res, ctx) {
     const m = getMigrationStatus();
     const body = { ok: true };
     if (m) body.migrations = { ok: m.ok, failed: m.failed, pending: m.pending };
+    // The private jurisdiction-propers store (GL-057): mounted or not, and how
+    // many of the next 4 Sundays each listed jurisdiction has a file for.
+    // A few stat calls; absent when neither JURISDICTION_* variable is set.
+    const { jurisdictionStoreStatus } = require('../overlays/jurisdiction-propers');
+    const j = jurisdictionStoreStatus();
+    if (j) body.jurisdictionPropers = j;
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
     return;

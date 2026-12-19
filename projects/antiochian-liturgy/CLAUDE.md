@@ -4,17 +4,17 @@
 **Status:** parked for a future sprint · started 2026-12-13 · branch: staging (cut a lane worktree when the sprint starts)
 
 ## Context boundary
-In scope: the jurisdiction-propers path, which swaps whole Liturgy sections per jurisdiction and date. That covers the `antiochian` overlays, the local and env-var text sources, and the shadow-link preview.
+In scope: the jurisdiction-propers path, which swaps whole Liturgy sections per jurisdiction and date. That covers the `antiochian` overlays and the two text sources: git-ignored `local-sources/` (dev) and the private store (`JURISDICTION_PROPERS_DIR`, a Railway volume at `/data/jurisdiction-propers`, served only when `JURISDICTION_PUBLIC` lists the jurisdiction). The env-var bundle and the `?preview=` token were removed in GL-057.
 Out of scope: the OCA base texts, the Tyler parish overlay, and the fixed-text cascade (`fixed-texts/translations/` beyond the two `antiochian*` overlays). Leave all of these alone.
 
 ## THE rule: licensed text never enters git
 The texts come from AOCANA's Online Liturgical Guide. They carry Holy Transfiguration Monastery translations that the Archdiocese uses with permission, "not for redistribution", and the GitHub repo is **public**.
-- Texts live only in `local-sources/` (git-ignored) or a Railway env var. Before any commit, check with `git check-ignore -v local-sources/...`.
+- Texts live only in `local-sources/` (git-ignored) or the private store on the Railway volume (GL-056 ruling). Before any commit, check with `git check-ignore -v local-sources/...`.
 - Use no real text in tests, fixtures, docs, NOTES.md, or commit messages. Write synthetic placeholders.
 - **Permission (2026-12-18): the Archdiocese AND HTM allow us to use the texts, including storing and converting them, on condition that we do not monetize.** So: no paywall, subscription, ads, paid tier or sale of anything carrying these texts, and no licensed text in git (the repo is public; the permission is to use, not to republish as open data). Serve them only from the private store.
 
 ## Key files
-- `server-lib/overlays/jurisdiction-propers.js`: the whole mechanism. Its header comment documents the file shape (`sections`, `keep`, `keepPrefix`) and the env-var preview.
+- `server-lib/overlays/jurisdiction-propers.js`: the whole mechanism. Its header comment documents the file shape (`sections`, `keep`, `keepPrefix`), the store and its fail-closed statuses.
 - `server-lib/routes/api-liturgy.js`: the only caller.
 - `test/contracts/jurisdiction-propers.test.js`: the contract test, which uses synthetic texts.
 - `fixed-texts/translations/antiochian/`, `fixed-texts/translations/antiochian-aocana/`: the jurisdiction overlay and its AOCANA parent (fixed texts).

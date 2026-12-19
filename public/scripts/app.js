@@ -174,15 +174,7 @@ function textsId() {
  *  chosen, NO_PARISH_TEXTS). */
 function translationParam() {
   const id = textsId();
-  return (id ? `&translation=${encodeURIComponent(id)}` : '') + previewParam();
-}
-
-/** A hidden-preview link (`?preview=<token>`) rides along on every API call
- *  of this page load; the server ignores it unless the token matches
- *  (server-lib/overlays/jurisdiction-propers.js). */
-function previewParam() {
-  const p = INITIAL_PARAMS.get('preview');
-  return p ? `&preview=${encodeURIComponent(p)}` : '';
+  return id ? `&translation=${encodeURIComponent(id)}` : '';
 }
 
 /** Builds the &pronoun= suffix only once the visitor has chosen a register.
@@ -580,13 +572,8 @@ function syncUrlParish() {
 }
 
 function setUrlState(date, svcType, replace = false) {
-  // A hidden-preview link keeps its token AND its translation pin across
-  // reloads (a `?translation=` pin is not saved to localStorage).
-  const preview = previewParam()
-    ? `${activeTranslation ? `&translation=${encodeURIComponent(activeTranslation)}` : ''}${previewParam()}`
-    : '';
-  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}${preview}`
-              : (date ? `?date=${date}${parishSuffix()}${preview}` : location.pathname);
+  const url   = svcType ? `?date=${date}&svc=${svcType}${parishSuffix()}`
+              : (date ? `?date=${date}${parishSuffix()}` : location.pathname);
   const state = { date, svcType: svcType || null };
   if (replace) history.replaceState(state, '', url);
   else         history.pushState(state, '', url);

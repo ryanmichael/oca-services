@@ -121,7 +121,7 @@ Our Matins already puts the Sunday Gospel before Psalm 50 and the canon (`assemb
 
 - Nothing found says the Archdiocese's HTM permission extends to anyone else.
 - A converter's output is a copy too. The request should cover **storing and converting**, not only display.
-- **The 12-12 demo's env vars:** `docs/next-round-prompt.md:187` records that the texts are still served on production until `JURISDICTION_PROPERS_GZ_B64` and `JURISDICTION_PREVIEW_TOKEN` are deleted. Not checked today. The token is not secret. **Delete both on production and staging now.**
+- **The 12-12 demo's env vars:** `docs/next-round-prompt.md:187` records that the texts are still served on production until the env bundle and `JURISDICTION_PREVIEW_TOKEN` are deleted. (GL-057 removed the code that read both.) Not checked today. The token is not secret. **Delete both on production and staging now.**
 - **Also worth a look:** `fixed-texts/translations/htm-boston/vespers-fixed.json` is in the public repo with four entries labelled as HTM's translation. Their origin and permission were not checked.
 
 ## 5. Architecture

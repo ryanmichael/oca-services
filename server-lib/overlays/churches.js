@@ -71,8 +71,8 @@ const CHURCHES = [
     gap: 'From Jordanville so far: the Creed, Lord\'s Prayer, Beatitudes, first two antiphons, prayer before Communion, and "Blessed is the man" at Vespers. The rest is the OCA\'s for now.',
   },
   // ── Coming ──────────────────────────────────────────────────────────────
-  // The `antiochian` translation id still resolves (the ?preview=demo link,
-  // projects/antiochian-liturgy). It flips to ready here once that project's
+  // The `antiochian` translation id still resolves (its propers come from the
+  // private store once JURISDICTION_PUBLIC lists it, projects/antiochian-liturgy). It flips to ready here once that project's
   // texts are licensed; until then it renders the base, so it is Coming.
   { id: 'antiochian', name: 'Antiochian Archdiocese',          jurisdiction: 'antiochian' },
   { id: 'goa',        name: 'Greek Orthodox Archdiocese',      jurisdiction: 'goa' },

@@ -10,7 +10,7 @@ const { applyPractice }    = require('../practice');
 const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
 const { activeSeasonalLayers, applySeasonalFixed,
         applySeasonalLiturgySpec } = require('../overlays/seasonal-layers');
-const { jurisdictionOf, loadJurisdictionPropers,
+const { jurisdictionOf, findJurisdictionPropers,
         applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 
@@ -400,18 +400,23 @@ function handle(req, res, ctx) {
         // defeat the match).
         tagBlocksWithOverlay(blocks, 'liturgy', translation);
 
-        // DEMO: a jurisdiction's own variables for this date (git-ignored
-        // local-sources/, or the env bundle behind ?preview=<token>),
-        // swapped in whole-section. Nothing found → no change.
+        // A jurisdiction's own variables for this date (git-ignored
+        // local-sources/, or the private store when JURISDICTION_PUBLIC lists
+        // the jurisdiction), swapped in whole-section. None → the render is
+        // unchanged and the response says why (`status`), never silently.
         let jurisdictionPropers = null;
         {
           const jur = jurisdictionOf(translation);
-          const propers = jur && jur !== 'oca'
-            ? loadJurisdictionPropers(jur, 'liturgy', date, { preview: q.preview }) : null;
-          if (propers) {
-            const applied = applyJurisdictionPropers(blocks, propers);
-            blocks = applied.blocks;
-            jurisdictionPropers = { jurisdiction: jur, header: propers.header || null, ...applied.report };
+          if (jur && jur !== 'oca') {
+            const { propers, status } = findJurisdictionPropers(jur, 'liturgy', date);
+            if (propers) {
+              const applied = applyJurisdictionPropers(blocks, propers);
+              blocks = applied.blocks;
+              jurisdictionPropers = { jurisdiction: jur, status, applied: true,
+                                      header: propers.header || null, ...applied.report };
+            } else {
+              jurisdictionPropers = { jurisdiction: jur, status, applied: false };
+            }
           }
         }
 

@@ -20,8 +20,9 @@ sends a count-only request beacon.
 
 Every non-parish translation that is not in `churches` is `listed: false`. Its
 id still resolves, so saved choices and `?translation=` links keep working —
-in particular the Antiochian `?preview=demo` link
-(`projects/antiochian-liturgy`, `server-lib/overlays/jurisdiction-propers.js`).
+in particular `antiochian`, whose Liturgy propers come from the private store
+once `JURISDICTION_PUBLIC` lists it (`projects/antiochian-liturgy`,
+`server-lib/overlays/jurisdiction-propers.js`).
 
 ## Interface
 
@@ -57,8 +58,9 @@ books. Never "overlay", "stack" or "layer" (asserted).
     coming has `translationId: null` and `style: null`; a ready/partial
     `style` equals `resolveStyle({}, translationId)`; no copy says
     overlay/stack/layer.
-  - (e) `antiochian` is `listed: false` and the `?preview=demo` link still
-    swaps in its propers.
+  - (e) `antiochian` is `listed: false`, and while `JURISDICTION_PUBLIC` does
+    not list it a store file is never served, `?preview=demo` included; the
+    response says `status: 'not-public'` (GL-057).
 - **INV-23 interest beacon.** A Coming id → 204, empty body, no `Set-Cookie`,
   exactly one `[interest] church=<id>` line (GET and POST alike). A ready id,
   an unknown id, a missing parameter, or a value that merely starts with a

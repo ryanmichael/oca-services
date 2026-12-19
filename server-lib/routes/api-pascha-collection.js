@@ -26,7 +26,7 @@ function handle(req, res, ctx) {
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
-    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation,
+    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle, resolveOctoechos,
     assembleForDate, applyYouYour, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -71,6 +71,15 @@ function handle(req, res, ctx) {
         return;
       }
 
+      // One translation for all four parts (GL-085): each part's fixed text
+      // goes through the cascade, and the Liturgy gets the same style, stack
+      // and Octoechos cascade /api/liturgy gives it. No overlay → the base.
+      const translation    = resolveTranslation(q);
+      const overlayRubrics = getOverlayRubrics(translation);
+      const style          = resolveStyle(q, translation);
+      const reqSources     = { ...sources, octoechos: resolveOctoechos(sources, translation) };
+      const fx = (name, base) => getOverlayFixed(name, translation) || base;
+
       (async () => {
         try {
           const allBlocks = [];
@@ -90,31 +99,35 @@ function handle(req, res, ctx) {
 
           // ── Part 1: Midnight Office ──
           allBlocks.push(serviceTitle(1, 'The Midnight Office'));
-          const moBlocks = assembleMidnightOffice(midnightOfficeFixed);
+          const moBlocks = assembleMidnightOffice(fx('midnight-office', midnightOfficeFixed));
+          tagBlocksWithOverlay(moBlocks, 'midnight-office', translation);
           allBlocks.push(...namespace('mo', moBlocks));
 
           // ── Part 2: Paschal Matins ──
           allBlocks.push(serviceTitle(2, 'Paschal Matins'));
-          const matinsBlocks = assemblePaschalMatins(paschalMatinsFixed);
+          const matinsBlocks = assemblePaschalMatins(fx('paschal-matins', paschalMatinsFixed));
+          tagBlocksWithOverlay(matinsBlocks, 'paschal-matins', translation);
           allBlocks.push(...namespace('pm', matinsBlocks));
 
           // ── Part 3: Paschal Hours ──
           allBlocks.push(serviceTitle(3, 'The Paschal Hours'));
-          const hoursBlocks = assemblePaschalHours(paschalHoursFixed);
+          const hoursBlocks = assemblePaschalHours(fx('paschal-hours', paschalHoursFixed));
+          tagBlocksWithOverlay(hoursBlocks, 'paschal-hours', translation);
           allBlocks.push(...namespace('ph', hoursBlocks));
 
           // ── Part 4: Paschal Liturgy ──
           allBlocks.push(serviceTitle(4, 'The Paschal Divine Liturgy'));
-          let calendarEntry = getCalendarEntry(date);
+          let calendarEntry = getCalendarEntry(date, style, { rubrics: overlayRubrics });
           if (calendarEntry && !calendarEntry.liturgy) {
             const orthocalData = await fetchOrthocalDay(date);
             calendarEntry = { ...calendarEntry,
-              liturgy: buildLiturgyFromOrthocal(orthocalData, date, sources) };
+              liturgy: buildLiturgyFromOrthocal(orthocalData, date, reqSources, style,
+                { stack: translation || null }) };
           }
           if (calendarEntry?.liturgy) {
-            const litTranslation = resolveTranslation(q);
-            const litBlocks = assembleLiturgy(calendarEntry, getLiturgyFixed(litTranslation), sources,
-              { rubrics: getOverlayRubrics(litTranslation) });
+            const litBlocks = assembleLiturgy(calendarEntry, getLiturgyFixed(translation), reqSources,
+              { rubrics: overlayRubrics });
+            tagBlocksWithOverlay(litBlocks, 'liturgy', translation);
             allBlocks.push(...namespace('pl', litBlocks));
           }
 

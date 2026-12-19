@@ -72,14 +72,29 @@ function handle(req, res, ctx) {
       const night = getDayOfWeek(nextDay);  // monday, tuesday, wednesday, or thursday
       const NIGHT_NAMES = LITURGICAL_DAY_LABELS.bridegroomMatinsNights;
 
+      // Every fixed text this service reads goes through the translation
+      // cascade (GL-085): its own file plus the Vespers, Matins and
+      // Presanctified texts it borrows. No overlay → the base objects.
+      const translation = resolveTranslation(q);
+      const fx = (name, base) => getOverlayFixed(name, translation) || base;
+
       let blocks;
       try {
-        blocks = assembleBridegroomMatins(bridegroomMatinsFixed, night);
+        blocks = assembleBridegroomMatins(fx('bridegroom-matins', bridegroomMatinsFixed), night, {
+          vespersFixed:       fx('vespers', fixedTexts),
+          matinsFixed:        fx('matins', matinsFixed),
+          presanctifiedFixed: fx('presanctified', presanctifiedFixed),
+        });
       } catch (err) {
         console.error('assembleBridegroomMatins error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
+      }
+
+      // Before pronoun substitution, which would defeat the string match.
+      for (const svc of ['bridegroom-matins', 'vespers', 'matins', 'presanctified']) {
+        tagBlocksWithOverlay(blocks, svc, translation);
       }
 
       if (pronoun === 'yy') {

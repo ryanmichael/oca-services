@@ -59,7 +59,8 @@ function handle(req, res, ctx) {
 
       const d = new Date(date + 'T12:00:00Z');
       // Old Style parishes keep the Eve on the civil 6th of January.
-      const kind = getVesperalLiturgyKind(d, resolveStyle(q, resolveTranslation(q)));
+      const translation = resolveTranslation(q);
+      const kind = getVesperalLiturgyKind(d, resolveStyle(q, translation));
       if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
@@ -69,11 +70,10 @@ function handle(req, res, ctx) {
         return;
       }
       const KIND = {
-        holySaturday: { fixed: vesperalLiturgyFixed, label: 'Great and Holy Saturday', season: 'holyWeek' },
-        nativity:     { fixed: vesperalLiturgyNativityFixed, label: 'Eve of the Nativity of Christ', season: null },
+        holySaturday: { service: 'vesperal-liturgy', fixed: vesperalLiturgyFixed, label: 'Great and Holy Saturday', season: 'holyWeek' },
+        nativity:     { service: 'vesperal-liturgy-nativity', fixed: vesperalLiturgyNativityFixed, label: 'Eve of the Nativity of Christ', season: null },
       }[kind];
 
-      const translation = resolveTranslation(q);
       const liturgyFixedResolved = getLiturgyFixed(translation);
       // The PARISH-resolved Vespers fixed texts, as /api/service and the Vigil
       // use. Handing the assembler the raw base dropped every parish Vespers pick
@@ -93,13 +93,18 @@ function handle(req, res, ctx) {
           opts.prokeimenon = resolveProkeimena(sources, translation)?.weekday?.[dow] || null;
           opts.dismissalSpec = { dayPatron: (DAY_PATRONS && DAY_PATRONS[dow]) || null };
         }
-        blocks = assembleVesperalLiturgy(KIND.fixed, vespersFixedResolved, liturgyFixedResolved, opts);
+        // Its own file through the cascade too (GL-085); no overlay → the base.
+        const vfResolved = getOverlayFixed(KIND.service, translation) || KIND.fixed;
+        blocks = assembleVesperalLiturgy(vfResolved, vespersFixedResolved, liturgyFixedResolved, opts);
       } catch (err) {
         console.error('assembleVesperalLiturgy error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
       }
+
+      // Before pronoun substitution, which would defeat the string match.
+      tagBlocksWithOverlay(blocks, KIND.service, translation);
 
       if (pronoun === 'yy') {
         for (const block of blocks) {

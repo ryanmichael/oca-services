@@ -76,13 +76,22 @@ function handle(req, res, ctx) {
         : fixedTexts;
       let blocks;
       try {
-        blocks = assembleLamentations(lamentationsFixed, vespersFixedResolved);
+        // Its own file and the Midnight Office canon it shares, through the
+        // cascade (GL-085). No overlay → the base objects.
+        blocks = assembleLamentations(
+          getOverlayFixed('lamentations', translation) || lamentationsFixed,
+          vespersFixedResolved,
+          { midnightOfficeFixed: getOverlayFixed('midnight-office', translation) || midnightOfficeFixed });
       } catch (err) {
         console.error('assembleLamentations error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
       }
+
+      // Before pronoun substitution, which would defeat the string match.
+      tagBlocksWithOverlay(blocks, 'lamentations', translation);
+      tagBlocksWithOverlay(blocks, 'midnight-office', translation);
 
       if (pronoun === 'yy') {
         for (const block of blocks) {

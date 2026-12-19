@@ -18,7 +18,9 @@ function assemblePassionGospels(f, opts = {}) {
   const S = (id, section, type, speaker, text, extras) =>
     makeBlock(id, section, type, speaker, text, extras);
 
-  const vf = getVespersFixed();
+  // opts.vespersFixed / opts.matinsFixed: the translation/parish-resolved
+  // fixed texts, so an overlay reaches this service; each falls back to base.
+  const vf = opts.vespersFixed || getVespersFixed();
   // opts.matinsFixed: the translation/parish-resolved matins-fixed, so a
   // parish's dismissal wording ("Establish, O God…") reaches this service.
   const mf = opts.matinsFixed || getMatinsFixed();

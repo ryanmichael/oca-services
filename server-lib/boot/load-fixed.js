@@ -1,7 +1,10 @@
 'use strict';
 
-// Boot block. Loads sources + the 11 base fixed-text JSON files, registers
-// them in the overlay registry, validates all translation overlays, ensures
+// Boot block. Loads sources + every base fixed-text JSON file, registers each
+// in the overlay registry under its file stem (`royal-hours-fixed.json` →
+// 'royal-hours'; an overlay's `<stem>-fixed.json` cascades onto it; a route
+// reads it with getOverlayFixed(stem, translation)), validates all translation
+// overlays, ensures
 // the orthocal cache table exists, and returns a ctx object the routes
 // dispatcher can read from.
 //
@@ -120,42 +123,49 @@ function boot() {
 
   const paschalHoursFixed = loadOrExit('Paschal Hours fixed texts', () => {
     const t = loadJSON('fixed-texts/paschal-hours-fixed.json');
+    registerBaseFixed('paschal-hours', t);
     console.log('Paschal Hours fixed texts loaded.');
     return t;
   });
 
   const midnightOfficeFixed = loadOrExit('Midnight Office fixed texts', () => {
     const t = loadJSON('fixed-texts/midnight-office-fixed.json');
+    registerBaseFixed('midnight-office', t);
     console.log('Midnight Office fixed texts loaded.');
     return t;
   });
 
   const paschalMatinsFixed = loadOrExit('Paschal Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/paschal-matins-fixed.json');
+    registerBaseFixed('paschal-matins', t);
     console.log('Paschal Matins fixed texts loaded.');
     return t;
   });
 
   const passionGospelsFixed = loadOrExit('Passion Gospels fixed texts', () => {
     const t = loadJSON('fixed-texts/passion-gospels-fixed.json');
+    registerBaseFixed('passion-gospels', t);
     console.log('Passion Gospels fixed texts loaded.');
     return t;
   });
 
   const bridegroomMatinsFixed = loadOrExit('Bridegroom Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/bridegroom-matins-fixed.json');
+    registerBaseFixed('bridegroom-matins', t);
     console.log('Bridegroom Matins fixed texts loaded.');
     return t;
   });
 
   const lamentationsFixed = loadOrExit('Lamentations fixed texts', () => {
     const t = loadJSON('fixed-texts/lamentations-fixed.json');
+    registerBaseFixed('lamentations', t);
     console.log('Lamentations fixed texts loaded.');
     return t;
   });
 
   const vesperalLiturgyFixed = loadOrExit('Vesperal Liturgy fixed texts', () => {
     const t = loadJSON('fixed-texts/vesperal-liturgy-fixed.json');
+    registerBaseFixed('vesperal-liturgy', t);
     console.log('Vesperal Liturgy fixed texts loaded.');
     return t;
   });
@@ -169,16 +179,23 @@ function boot() {
 
   const royalHoursFixed = loadOrExit('Royal Hours fixed texts', () => {
     const t = loadJSON('fixed-texts/royal-hours-fixed.json');
+    registerBaseFixed('royal-hours', t);
     console.log('Royal Hours fixed texts loaded.');
     return t;
   });
 
   // Eve of the Nativity: the same two services, their own texts
   // (calendar/holy-week-services.js getRoyalHoursKind / getVesperalLiturgyKind).
-  const royalHoursNativityFixed = loadOrExit('Nativity Royal Hours fixed texts', () =>
-    loadJSON('fixed-texts/royal-hours-nativity-fixed.json'));
-  const vesperalLiturgyNativityFixed = loadOrExit('Nativity Vesperal Liturgy fixed texts', () =>
-    loadJSON('fixed-texts/vesperal-liturgy-nativity-fixed.json'));
+  const royalHoursNativityFixed = loadOrExit('Nativity Royal Hours fixed texts', () => {
+    const t = loadJSON('fixed-texts/royal-hours-nativity-fixed.json');
+    registerBaseFixed('royal-hours-nativity', t);
+    return t;
+  });
+  const vesperalLiturgyNativityFixed = loadOrExit('Nativity Vesperal Liturgy fixed texts', () => {
+    const t = loadJSON('fixed-texts/vesperal-liturgy-nativity-fixed.json');
+    registerBaseFixed('vesperal-liturgy-nativity', t);
+    return t;
+  });
 
   const matinsFixed = loadOrExit('Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/matins-fixed.json');

@@ -58,8 +58,9 @@ function handle(req, res, ctx) {
       }
 
       const d = new Date(date + 'T12:00:00Z');
+      const translation = resolveTranslation(q);
       // Old Style parishes keep the Eve on the civil 6th of January.
-      const kind = getRoyalHoursKind(d, resolveStyle(q, resolveTranslation(q)));
+      const kind = getRoyalHoursKind(d, resolveStyle(q, translation));
       if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
@@ -68,22 +69,28 @@ function handle(req, res, ctx) {
         }));
         return;
       }
+      // `service` is the overlay-registry name (load-fixed.js): an overlay's
+      // royal-hours-fixed.json / royal-hours-nativity-fixed.json cascades onto
+      // the matching base (GL-085). No overlay → the base.
       const KIND = {
-        greatFriday: { fixed: royalHoursFixed, name: 'Royal Hours of Great Friday',
+        greatFriday: { service: 'royal-hours', fixed: royalHoursFixed, name: 'Royal Hours of Great Friday',
                        label: 'Great and Holy Friday', season: 'holyWeek' },
-        nativity:    { fixed: royalHoursNativityFixed, name: 'Royal Hours of the Nativity',
+        nativity:    { service: 'royal-hours-nativity', fixed: royalHoursNativityFixed, name: 'Royal Hours of the Nativity',
                        label: 'Eve of the Nativity of Christ', season: null },
       }[kind];
 
       let blocks;
       try {
-        blocks = assembleRoyalHours(KIND.fixed);
+        blocks = assembleRoyalHours(getOverlayFixed(KIND.service, translation) || KIND.fixed);
       } catch (err) {
         console.error('assembleRoyalHours error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
       }
+
+      // Before pronoun substitution, which would defeat the string match.
+      tagBlocksWithOverlay(blocks, KIND.service, translation);
 
       if (pronoun === 'yy') {
         for (const block of blocks) {

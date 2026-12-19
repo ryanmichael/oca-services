@@ -66,18 +66,26 @@ function handle(req, res, ctx) {
         return;
       }
 
+      const translation = resolveTranslation(q);
       let blocks;
       try {
-        const translation = resolveTranslation(q);
-        const matinsFixedResolved = translation ? getOverlayFixed('matins', translation) : null;
-        blocks = assemblePassionGospels(passionGospelsFixed,
-          matinsFixedResolved ? { matinsFixed: matinsFixedResolved } : {});
+        // Every fixed text this service reads goes through the translation
+        // cascade (GL-085): its own file plus the Vespers and Matins texts it
+        // borrows. No overlay → the base objects.
+        const fx = (name, base) => getOverlayFixed(name, translation) || base;
+        blocks = assemblePassionGospels(fx('passion-gospels', passionGospelsFixed), {
+          vespersFixed: fx('vespers', fixedTexts),
+          matinsFixed:  fx('matins', matinsFixed),
+        });
       } catch (err) {
         console.error('assemblePassionGospels error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
       }
+
+      // Before pronoun substitution, which would defeat the string match.
+      tagBlocksWithOverlay(blocks, 'passion-gospels', translation);
 
       if (pronoun === 'yy') {
         for (const block of blocks) {

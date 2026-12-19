@@ -11,8 +11,17 @@ const _emitLittleLitany                   = require('./common-parts/emit-little-
  * Bridegroom Matins — served Mon/Tue/Wed evenings of Holy Week.
  * Each night has its own set of variable hymns; the structural skeleton
  * is fixed. Content lives in fixed-texts/bridegroom-matins-fixed.json.
+ *
+ * @param {Object} f     - bridegroom-matins fixed texts (translation-resolved)
+ * @param {string} night - monday | tuesday | wednesday
+ * @param {Object} [opts]
+ * @param {Object} [opts.vespersFixed]       - translation-resolved vespers-fixed
+ * @param {Object} [opts.matinsFixed]        - translation-resolved matins-fixed
+ * @param {Object} [opts.presanctifiedFixed] - translation-resolved presanctified-fixed
+ *        (the Prayer of St Ephrem). Each falls back to the base file, so a
+ *        caller without an overlay renders exactly as before.
  */
-function assembleBridegroomMatins(f, night) {
+function assembleBridegroomMatins(f, night, opts = {}) {
   warnings.reset();
   const blocks = [];
   const S = (id, section, type, speaker, text, extras) =>
@@ -24,8 +33,8 @@ function assembleBridegroomMatins(f, night) {
     return blocks;
   }
 
-  const vf = getVespersFixed();
-  const mf = getMatinsFixed();
+  const vf = opts.vespersFixed || getVespersFixed();
+  const mf = opts.matinsFixed || getMatinsFixed();
   const psalter = getPsalter();
 
   // ── Royal Office ──────────────────────────────────────────────────────────
@@ -568,7 +577,8 @@ function assembleBridegroomMatins(f, night) {
   // ── Prayer of St. Ephrem ──────────────────────────────────────────────────
   {
     const section = 'Prayer of St. Ephrem';
-    const eph = require('../fixed-texts/presanctified-fixed.json')['prayer-of-st-ephrem'];
+    const pf = opts.presanctifiedFixed || require('../fixed-texts/presanctified-fixed.json');
+    const eph = pf['prayer-of-st-ephrem'];
     blocks.push(S('ephrem', section, 'prayer', 'priest', eph.text));
     blocks.push(S('ephrem-rubric1', section, 'rubric', null,
       'Prostration after each of the three petitions.'));

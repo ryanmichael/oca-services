@@ -30,7 +30,8 @@ const propers = {
   },
 };
 
-test('sections are replaced whole, in place; others untouched', () => {
+test('sections are replaced whole, in place; others untouched', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
   const { blocks, report } = applyJurisdictionPropers(base, propers);
   assert.deepStrictEqual(blocks.map(b => b.id),
     ['ent', 'j-trop', 'j-trop-2', 'j-kont', 'pre-tris-a', 'pre-tris-b', 'tris']);
@@ -42,6 +43,50 @@ test('sections are replaced whole, in place; others untouched', () => {
   assert.deepStrictEqual(report.skipped, ['Nowhere']);
   assert.deepStrictEqual(report.missingKeeps, ['no-such-id']);
   assert.strictEqual(base.length, 7, 'input array is not mutated');
+  assert.strictEqual(warn.mock.callCount(), 1, 'production: a missing keep is logged at warn');
+  assert.match(warn.mock.calls[0].arguments[0], /no-such-id/);
+});
+
+// Antiochian Sundays have no Beatitudes: an empty list deletes the OCA
+// section outright, and its neighbours close up in their own order.
+test('an empty section list deletes that section, and only it', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const liturgy = [
+    { id: 'ant-3',  section: 'Third Antiphon', text: 'base third antiphon' },
+    { id: 'beat-0', section: 'Beatitudes',     text: 'base beatitude 1' },
+    { id: 'beat-1', section: 'Beatitudes',     text: 'base beatitude 2' },
+    { id: 'ent',    section: 'Entrance Hymn',  text: 'Come, let us worship' },
+  ];
+  const del = { _source: 'synthetic', jurisdiction: 'antiochian', sections: { Beatitudes: [] } };
+  const { blocks, report } = applyJurisdictionPropers(liturgy, del, { strict: true });
+  assert.deepStrictEqual(blocks.map(b => b.id), ['ant-3', 'ent'],
+    'Beatitudes gone; the Third Antiphon is followed directly by the Entrance');
+  assert.ok(!blocks.some(b => b.section === 'Beatitudes'), 'no Beatitudes block survives');
+  assert.strictEqual(blocks[0], liturgy[0]);
+  assert.strictEqual(blocks[1], liturgy[3]);
+  assert.deepStrictEqual(report.replaced, [{ section: 'Beatitudes', before: 2, after: 0 }]);
+  assert.deepStrictEqual(report.skipped, []);
+  assert.strictEqual(liturgy.length, 4, 'input array is not mutated');
+  assert.strictEqual(warn.mock.callCount(), 0, 'a deletion is not a warning');
+});
+
+// `keep` names a base block id, so an OCA change can silently break a file.
+// Tests (and the propers check) run strict: a missing keep FAILS.
+test('strict: a keep naming a missing base block throws', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const file = (entry) => ({ jurisdiction: 'antiochian', date: '1999-01-03',
+    sections: { Kontakia: [{ id: 'j-kont', text: 'J kontakion' }, entry] } });
+
+  assert.throws(() => applyJurisdictionPropers(base, file({ keep: 'pre-tris-gone' }), { strict: true }),
+    /antiochian propers 1999-01-03: keep names no base block: pre-tris-gone/);
+  assert.throws(() => applyJurisdictionPropers(base, file({ keepPrefix: 'gone-' }), { strict: true }),
+    /keep names no base block: gone-\*/);
+  assert.strictEqual(warn.mock.callCount(), 0, 'strict throws instead of warning');
+
+  // The same file with keeps that DO resolve passes strict.
+  const ok = applyJurisdictionPropers(base, file({ keep: 'pre-tris-b' }), { strict: true });
+  assert.deepStrictEqual(ok.blocks.map(b => b.id), ['ent', 'trop-0', 'trop-1', 'j-kont', 'pre-tris-b', 'tris']);
+  assert.deepStrictEqual(ok.report.missingKeeps, []);
 });
 
 test('translation ids resolve to their jurisdiction through extends', () => {

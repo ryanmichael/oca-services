@@ -38,7 +38,13 @@
 //   { keepPrefix: "<id prefix>" }    every base block of that section whose id
 //                                    starts with the prefix, in base order
 // The section is replaced in place: its new content sits where its first base
-// block sat. A section the base does not have is skipped and reported.
+// block sat. An EMPTY list deletes the section (Antiochian Sundays have no
+// Beatitudes). A section the base does not have is skipped and reported.
+//
+// A `keep` / `keepPrefix` that matches no base block means the OCA render
+// changed under the file. With { strict: true } (tests, the propers check)
+// that throws; otherwise (production) it is logged at warn, reported in
+// `missingKeeps`, and the render goes on without the block.
 
 const fs     = require('fs');
 const path   = require('path');
@@ -118,8 +124,9 @@ function loadJurisdictionPropers(jurisdiction, service, date, { preview = null, 
   return (bundle && bundle[`${jurisdiction}/${service}/${date}`]) || null;
 }
 
-/** Returns { blocks, report }. Never mutates the input array. */
-function applyJurisdictionPropers(blocks, propers) {
+/** Returns { blocks, report }. Never mutates the input array.
+ *  `strict`: a keep naming a missing base block throws instead of warning. */
+function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   const report = { source: propers._source || null, replaced: [], skipped: [], missingKeeps: [] };
   let out = blocks.slice();
   for (const [section, entries] of Object.entries(propers.sections || {})) {
@@ -145,6 +152,12 @@ function applyJurisdictionPropers(blocks, propers) {
     out = out.filter(b => b.section !== section);
     out.splice(at, 0, ...next);
     report.replaced.push({ section, before: base.length, after: next.length });
+  }
+  if (report.missingKeeps.length) {
+    const where = `${propers.jurisdiction || '?'} propers ${propers.date || ''}`.trim();
+    const msg = `${where}: keep names no base block: ${report.missingKeeps.join(', ')}`;
+    if (strict) throw new Error(msg);
+    console.warn(msg);
   }
   return { blocks: out, report };
 }

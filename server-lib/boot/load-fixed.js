@@ -242,6 +242,10 @@ function boot() {
   // sees it. The same object oca-psalter.js serves as its base. GL-073.
   registerBaseFixed('psalter', require('../../oca-psalter').getPsalter(null));
 
+  // Every base is registered now: check the git-ignored private fixed-text
+  // root (licensed texts, GL-058) against them.
+  overlays.validatePrivateFixedTexts();
+
   ensureOrthocalCacheTable();
 
   // Apply any pending schema migrations. Brownfield-safe: on first run,

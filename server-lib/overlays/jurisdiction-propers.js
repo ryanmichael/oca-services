@@ -22,7 +22,9 @@
 // PRIVATE STORE, once display is licensed (the env bundle is too small for
 // more than a few dozen dates):
 //   JURISDICTION_PROPERS_DIR  directory outside the checkout (a mounted
-//                             volume), laid out like local-sources/
+//                             volume), laid out like local-sources/; its
+//                             fixed-texts/<overlay-id>/ holds licensed FIXED
+//                             texts for the overlay cascade (private-root.js)
 //   JURISDICTION_PUBLIC       comma-separated jurisdictions whose texts anyone
 //                             may be shown, e.g. "antiochian"
 // Both deployed sources (store and bundle) fail closed: a request gets their
@@ -162,4 +164,4 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   return { blocks: out, report };
 }
 
-module.exports = { jurisdictionOf, loadJurisdictionPropers, applyJurisdictionPropers, previewAllowed };
+module.exports = { jurisdictionOf, loadJurisdictionPropers, applyJurisdictionPropers, previewAllowed, isPublic };

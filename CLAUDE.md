@@ -78,6 +78,12 @@ node render.js                    # render static HTML files
   parent-first. Selected per-request via `?translation=` query param or
   `LITURGY_TRANSLATION` env var. Drift detector warns when an overlay key
   doesn't correspond to any base key. See `memory/project_translation_cascade.md`.
+  Licensed fixed texts (not for redistribution; the repo is public) go in the
+  git-ignored `local-sources/fixed-texts/<id>/` instead, deployed under
+  `$JURISDICTION_PROPERS_DIR/fixed-texts/<id>/`: same file shape, applied on top
+  of the committed overlay of the same id (`server-lib/overlays/private-root.js`).
+  `test/contracts/private-fixed-root.test.js` fails if anything under
+  `local-sources/` is tracked.
 - **Tone calculation:** Saturday Great Vespers uses the tone of the week that
   is ending (the preceding Sunday's tone), NOT the upcoming Sunday's tone.
 - **Menaion injection:** `getSticheraDay()` splits Lord I Call stichera between

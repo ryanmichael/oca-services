@@ -17,7 +17,10 @@ function collectKeyPaths(obj, prefix = '', out = new Set()) {
   return out;
 }
 
+/** Logs each overlay key path that has no counterpart in the base, and
+ *  returns how many it found. */
 function warnUnknownKeys(overlayId, overlay, base, serviceName = 'liturgy') {
+  let drifted = 0;
   let basePaths = baseKeySetCache.get(base);
   if (!basePaths) { basePaths = collectKeyPaths(base); baseKeySetCache.set(base, basePaths); }
   const stack = [['', overlay]];
@@ -28,12 +31,14 @@ function warnUnknownKeys(overlayId, overlay, base, serviceName = 'liturgy') {
       if (k.startsWith('_')) continue;
       const p = prefix ? `${prefix}.${k}` : k;
       if (!basePaths.has(p)) {
+        drifted++;
         console.warn(`Translation '${overlayId}/${serviceName}': key '${p}' not present in base ${serviceName}-fixed.json (silent drift?)`);
       } else {
         stack.push([p, node[k]]);
       }
     }
   }
+  return drifted;
 }
 
 /** Validates all overlays at startup and logs any warnings. Called once
@@ -53,6 +58,40 @@ function validateAllTranslations() {
   }
   if (total) console.warn(`Translation overlay validation: ${total} warning(s) across ${ids.length} overlay(s).`);
   else console.log(`Translation overlay validation: ${ids.length} overlay(s) OK.`);
+}
+
+/** Boot-time check of the private fixed-text root (GL-058,
+ *  server-lib/overlays/private-root.js). A private file that can never apply
+ *  is reported: an id with no committed overlay, a name that is not
+ *  `<service>-fixed.json`, a service with no registered base, a file that is
+ *  not a JSON object. Its keys are checked against the base like a committed
+ *  overlay's. Logs key paths and file names only, never text. Call after every
+ *  base has registered. Returns the number of warnings. */
+function validatePrivateFixedTexts(env = process.env) {
+  const { listPrivateFixedFiles } = require('./private-root');
+  const { fixedTextRegistry } = require('./registry');
+  const fs = require('fs');
+  const path = require('path');
+  const ids = new Set(listAvailableTranslations());
+  const files = listPrivateFixedFiles(env);
+  let warnings = 0;
+  const warn = (msg) => { warnings++; console.warn(msg); };
+  for (const f of files) {
+    const where = `Private fixed text (${f.root}) ${f.overlayId}/${f.file}`;
+    if (!ids.has(f.overlayId)) { warn(`${where}: no overlay '${f.overlayId}' in fixed-texts/translations/ — never applies`); continue; }
+    if (!f.serviceName) { warn(`${where}: expected <service>-fixed.json — never applies`); continue; }
+    const base = fixedTextRegistry[f.serviceName];
+    if (!base) { warn(`${where}: no base fixed text registered for '${f.serviceName}' — never applies`); continue; }
+    let data;
+    try { data = JSON.parse(fs.readFileSync(path.join(f.dir, f.overlayId, f.file), 'utf8')); }
+    catch (_) { warn(`${where}: unreadable or not valid JSON — skipped`); continue; }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) { warn(`${where}: not a JSON object — never applies`); continue; }
+    warnings += warnUnknownKeys(`${f.overlayId} (private ${f.root})`, data, base, f.serviceName);
+  }
+  if (files.length) {
+    console.log(`Private fixed texts: ${files.length} file(s), ${warnings} warning(s).`);
+  }
+  return warnings;
 }
 
 /** Validates the variant library at startup. Errors here are loud — a malformed
@@ -1913,6 +1952,7 @@ module.exports = {
   collectKeyPaths,
   warnUnknownKeys,
   validateAllTranslations,
+  validatePrivateFixedTexts,
   validateVariantLibrary,
   validateParishVariantPicks,
   validateParishPractice,

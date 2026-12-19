@@ -2,6 +2,7 @@
 
 const { fixedTextRegistry } = require('./registry');
 const { loadOverlayData } = require('./manifest');
+const { loadPrivateOverlayData } = require('./private-root');
 const { resolveExtendsChain } = require('./extends-chain');
 const { warnUnknownKeys } = require('./drift');
 
@@ -77,21 +78,26 @@ function getOverlayFixed(serviceName, overlayName) {
   if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
   const chain = resolveExtendsChain(overlayName);
   let merged = base;
+  const apply = (label, overlay) => {
+    if (WHOLE_ENTRY_SERVICES.has(serviceName)) {
+      // Drift = an entry the base does not have (a psalm number outside
+      // 1..150, a typo). What is inside a replaced entry is the overlay's own.
+      const shallow = Object.fromEntries(Object.keys(overlay).map(k => [k, null]));
+      warnUnknownKeys(label, shallow, base, serviceName);
+      const skip = serviceName === 'psalter' ? checkPsalmShape(label, overlay, base) : undefined;
+      merged = replaceEntries(merged, overlay, skip);
+    } else {
+      warnUnknownKeys(label, overlay, base, serviceName);
+      merged = deepMergeOverlay(merged, overlay);
+    }
+  };
   for (const id of chain) {
     const overlay = loadOverlayData(id, serviceName);
-    if (overlay) {
-      if (WHOLE_ENTRY_SERVICES.has(serviceName)) {
-        // Drift = an entry the base does not have (a psalm number outside
-        // 1..150, a typo). What is inside a replaced entry is the overlay's own.
-        const shallow = Object.fromEntries(Object.keys(overlay).map(k => [k, null]));
-        warnUnknownKeys(id, shallow, base, serviceName);
-        const skip = serviceName === 'psalter' ? checkPsalmShape(id, overlay, base) : undefined;
-        merged = replaceEntries(merged, overlay, skip);
-      } else {
-        warnUnknownKeys(id, overlay, base, serviceName);
-        merged = deepMergeOverlay(merged, overlay);
-      }
-    }
+    if (overlay) apply(id, overlay);
+    // The same id's licensed texts, from the git-ignored root (GL-058): on top
+    // of its committed file, below its children.
+    const priv = loadPrivateOverlayData(id, serviceName);
+    if (priv && priv.data && typeof priv.data === 'object' && !Array.isArray(priv.data)) apply(`${id} (private ${priv.root})`, priv.data);
   }
   translationCache.set(cacheKey, merged);
   return merged;

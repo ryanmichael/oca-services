@@ -17,6 +17,11 @@
 //   JURISDICTION_PROPERS_DIR  the private store on a deployed server: the
 //                             Railway volume, /data/jurisdiction-propers
 //                             (GL-056 ruling; provisioning is GL-121).
+//                             Its fixed-texts/<overlay-id>/ holds licensed
+//                             FIXED texts for the overlay cascade
+//                             (private-root.js). The cascade caches each merged
+//                             overlay, so a fixed-text file added to the store
+//                             applies only after a server restart.
 //   JURISDICTION_PUBLIC       comma-separated jurisdictions whose texts anyone
 //                             may be shown, e.g. "antiochian". The store is
 //                             read ONLY for a jurisdiction listed here.
@@ -185,4 +190,4 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
 }
 
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
-                   jurisdictionStoreStatus, nextSundays };
+                   jurisdictionStoreStatus, nextSundays, isPublic };

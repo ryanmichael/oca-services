@@ -89,6 +89,20 @@ test('strict: a keep naming a missing base block throws', (t) => {
   assert.deepStrictEqual(ok.report.missingKeeps, []);
 });
 
+// A second communion hymn exists only on some dates: an OPTIONAL keep that
+// matches nothing is not missing, and one that matches keeps its place.
+test('optional: a keep for a block only some dates have', () => {
+  const file = (entry) => ({ jurisdiction: 'antiochian', date: '1999-01-03',
+    sections: { Kontakia: [{ id: 'j-kont', text: 'J kontakion' }, entry, { keep: 'pre-tris-b' }] } });
+  const none = applyJurisdictionPropers(base, file({ keepPrefix: 'gone-', optional: true }), { strict: true });
+  assert.deepStrictEqual(none.report.missingKeeps, []);
+  assert.deepStrictEqual(none.blocks.map(b => b.id), ['ent', 'trop-0', 'trop-1', 'j-kont', 'pre-tris-b', 'tris']);
+  const some = applyJurisdictionPropers(base, file({ keepPrefix: 'pre-tris-a', optional: true }), { strict: true });
+  assert.deepStrictEqual(some.blocks.map(b => b.id), ['ent', 'trop-0', 'trop-1', 'j-kont', 'pre-tris-a', 'pre-tris-b', 'tris']);
+  assert.throws(() => applyJurisdictionPropers(base, file({ keep: 'gone', optional: false }), { strict: true }),
+    /keep names no base block: gone/);
+});
+
 test('translation ids resolve to their jurisdiction through extends', () => {
   assert.strictEqual(jurisdictionOf('antiochian'), 'antiochian');
   assert.strictEqual(jurisdictionOf('antiochian-aocana'), 'antiochian');

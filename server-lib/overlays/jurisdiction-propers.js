@@ -37,6 +37,9 @@
 //   { keep: "<base block id>" }      the base block, unchanged
 //   { keepPrefix: "<id prefix>" }    every base block of that section whose id
 //                                    starts with the prefix, in base order
+//   either keep with `optional: true`: the base block exists only on some
+//                                    dates (a second communion hymn), so
+//                                    matching nothing is not a missing keep
 // The section is replaced in place: its new content sits where its first base
 // block sat. An EMPTY list deletes the section (Antiochian Sundays have no
 // Beatitudes). A section the base does not have is skipped and reported.
@@ -137,10 +140,10 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
     for (const e of entries) {
       if (e.keep) {
         const b = byId.get(e.keep);
-        if (b) next.push(b); else report.missingKeeps.push(e.keep);
+        if (b) next.push(b); else if (!e.optional) report.missingKeeps.push(e.keep);
       } else if (e.keepPrefix) {
         const kept = base.filter(b => String(b.id).startsWith(e.keepPrefix));
-        if (kept.length) next.push(...kept); else report.missingKeeps.push(e.keepPrefix + '*');
+        if (kept.length) next.push(...kept); else if (!e.optional) report.missingKeeps.push(e.keepPrefix + '*');
       } else {
         // An entry may name its own _source (a text drawn from a second
         // document); otherwise it carries the file's.

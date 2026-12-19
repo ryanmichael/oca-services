@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
-// Turns one "Divine Liturgy Variables" file from the Antiochian Online
+// Turns one "Divine Liturgy Variables" (READ) file from the Antiochian Online
 // Liturgical Guide into a day's propers file (see
 // server-lib/overlays/jurisdiction-propers.js for the shape).
 //
-//   node scripts/antiochian-convert.js <file.rtf> [--out <dir>]
+//   node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force]
+//        [--date YYYY-MM-DD | --year YYYY]
+//        [--etag <etag> --last-modified <http-date>] [--url <url>]
 //
 // The input and the output are LICENSED TEXT. The output goes to
 // local-sources/ (git-ignored) or to a directory outside the checkout, and
@@ -14,163 +16,622 @@
 // It refuses rather than guesses: an unknown heading or a missing part stops
 // the run, so a new shape in the Guide cannot silently drop a hymn.
 //
-// Not in the Guide's daily file, so left as the base text: the antiphons,
-// entrance hymn, alleluia verses and communion hymn.
-// RTF is read through macOS `textutil`.
+// The heading map, markup and edge cases follow
+// projects/antiochian-liturgy/research/guide-inventory.md (C.2-C.5):
+//   antiphons (feasts, afterfeasts, Pentecostarion), the eisodikon, apolytikia
+//   (with the patron rubric as a SLOT), kontakia, the anti-trisagion, the
+//   Epistle with its unlabelled prokeimenon, the Gospel, the megalynarion
+//   ("instead of It is truly meet"), koinonikon, the post-communion hymn, the
+//   dismissal (with the patron placeholder as a SLOT), notes.
+// Bilingual files: the English column only.
+//
+// THE DATE COMES FROM THE FILE NAME, never the header (headers can be wrong).
+// An undated feast file (`Aug 15 READ.rtf`) needs --year; a named one
+// (`9-Paschal-READ.rtf`) needs --date. Same-name feast files are re-uploaded
+// every year with changed text, so every output records the input's ETag,
+// Last-Modified (upload time) and sha256: from a `<file>.headers` sidecar
+// (`curl -D <file>.headers -o <file> <url>`), a `<file>.meta.json`
+// ({ etag, lastModified, url, retrieved }), or --etag / --last-modified.
+// Without them the run stops (--no-provenance overrides, and says so).
+//
+// RTF is read directly (scripts/lib/rtf-paragraphs.js): no macOS `textutil`.
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const crypto = require('crypto');
+const { readRtf } = require('./lib/rtf-paragraphs');
 const { checkPropers } = require('./antiochian-check');
 
 const ROOT = path.resolve(__dirname, '..');
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
-  'august', 'september', 'october', 'november', 'december'];
-const TONES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-const SMALL_WORDS = new Set(['of', 'the', 'in', 'and', 'for', 'to', 'on', 'a']);
+const MONTHS = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5,
+  jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+};
+const TONE_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const TONE_ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+const PLAGAL = { first: 5, second: 6, fourth: 8 };
+const SMALL_WORDS = new Set(['of', 'the', 'in', 'and', 'for', 'to', 'on', 'a', 'at', 'from']);
+const SPEAKERS = 'Priest|Deacon|Choir|People|Reader|Clergy';
 
-function decode(s) {
-  return s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const pad = (n) => String(n).padStart(2, '0');
+
+// ── The file name ─────────────────────────────────────────────────────────────
+
+/**
+ * What the Guide's file name says (inventory A.2): the family, the date it
+ * carries, and the variant modifiers. Throws if it is not a READ file.
+ */
+function nameInfo(filename) {
+  const base = path.basename(filename).replace(/\.(rtf|pdf|docx?)$/i, '').trim();
+  if (!/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) {
+    throw new Error(`"${base}" is not a Divine Liturgy Variables (READ) file name`);
+  }
+  const info = {
+    base, family: 'named', month: null, day: null, year: null,
+    bilingual: /\bBilingual\b/i.test(base),
+    transfer: /\s(Tr|TR)(\s|$)/.test(base),
+    liturgyVariant: /READ[\s_-]+BASIL/i.test(base) ? 'basil' : /READ[\s_-]+JOHN/i.test(base) ? 'john' : null,
+    duplicate: /\(\d\)|\bTEST\b|[-_]Test\b|_CK\b|\bREAD ?1\b/i.test(base),
+  };
+  let m;
+  if ((m = /^(\d{2})-(\d{2})-(\d{4})\s/.exec(base))) {
+    Object.assign(info, { family: 'legacy', month: +m[1], day: +m[2], year: +m[3] });
+  } else if ((m = /^([A-Za-z]+)\s+(\d{1,2})\s+(\d{4})\s/.exec(base)) && MONTHS[m[1].toLowerCase()]) {
+    Object.assign(info, { family: 'dated', month: MONTHS[m[1].toLowerCase()], day: +m[2], year: +m[3] });
+  } else if ((m = /^([A-Za-z]+)\s+(\d{1,2})\s/.exec(base)) && MONTHS[m[1].toLowerCase()]) {
+    Object.assign(info, { family: 'mmdd', month: MONTHS[m[1].toLowerCase()], day: +m[2] });
+  }
+  if (info.month && (info.month < 1 || info.month > 12 || info.day < 1 || info.day > 31)) {
+    throw new Error(`"${base}": no such month and day`);
+  }
+  return info;
 }
 
-const plain = (html) => decode(html.replace(/<br[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
-  .replace(/\s+/g, ' ').trim();
+/** The service date: from the name, completed or checked by --year / --date. */
+function dateFor(info, { date = null, year = null } = {}) {
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('--date must be YYYY-MM-DD');
+  if (info.family === 'named') {
+    if (!date) throw new Error(`"${info.base}" carries no date: pass --date YYYY-MM-DD`);
+    return date;
+  }
+  const y = info.year || year || (date && +date.slice(0, 4));
+  if (!y) throw new Error(`"${info.base}" carries no year (same-name feast files change yearly): pass --year`);
+  const fromName = `${y}-${pad(info.month)}-${pad(info.day)}`;
+  if (date && date !== fromName) throw new Error(`--date ${date} disagrees with the file name (${fromName})`);
+  if (year && info.year && +year !== info.year) throw new Error(`--year ${year} disagrees with the file name`);
+  return fromName;
+}
 
-/** The non-empty paragraphs, with the only two marks the layout relies on. */
-function paragraphs(html) {
-  const body = html.split(/<body[^>]*>/)[1] || html;
+// ── Headings ──────────────────────────────────────────────────────────────────
+
+const normHeading = (t) => t.toUpperCase()
+  .replace(/[‘’‚‛]/g, "'").replace(/[“”„‟]/g, '"')
+  .replace(/[‐-―]/g, '-').replace(/&/g, ' AND ').replace(/\*/g, '')
+  .replace(/\s+/g, ' ').replace(/[\s:.]+$/, '').trim();
+
+const KEYWORDS = ['APOLYTIKION', 'KONTAKION', 'KOINONIKON', 'MEGALYNARION', 'EISODIKON',
+  'ANTIPHON', 'DISMISSAL', 'RESURRECTIONAL', 'TRISAGION', 'PROCESSION', 'PRONUNCIATION'];
+
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** Misspelt keywords (edge case 2) are read as the keyword. */
+const fuzz = (h) => h.split(' ').map(w => {
+  if (w.length < 7 || KEYWORDS.includes(w)) return w;
+  const k = KEYWORDS.find(K => Math.abs(K.length - w.length) <= 2 && lev(w, K) <= (K.length >= 9 ? 2 : 1));
+  return k || w;
+}).join(' ');
+
+/** "… IN TONE FOUR" / "… IN THE PLAGAL OF THE FIRST TONE" → { title, tone }. */
+function splitTone(h) {
+  const pats = [
+    [/\s*\bIN (?:THE )?TONE (\w+)$/, (w) => TONE_WORDS.indexOf(w) + 1 || +w || null],
+    [/\s*\bIN THE (\w+) TONE$/, (w) => TONE_ORDINALS.indexOf(w) + 1 || null],
+    [/\s*\bIN THE PLAGAL (?:OF THE )?(\w+) TONE$/, (w) => PLAGAL[w] || null],
+    [/\s*\bIN THE GRAVE TONE$/, () => 7],
+  ];
+  for (const [re, f] of pats) {
+    const m = re.exec(h);
+    if (m) {
+      const tone = f((m[1] || '').toLowerCase());
+      if (tone >= 1 && tone <= 8) return { title: h.slice(0, m.index).trim(), tone };
+    }
+  }
+  return { title: h, tone: null };
+}
+
+/** The heading's kind, or null for a heading this converter does not know. */
+function classify(text) {
+  const h = fuzz(normHeading(text));
+  const { title, tone } = splitTone(h);
+  const k = (kind, extra = {}) => ({ kind, heading: title, tone, ...extra });
+  let m;
+  if (/^VARIOUS ARRANGEMENTS OF\b/.test(title)) return k('paschalOpening');
+  if ((m = /^(?:THE )?(FIRST|SECOND|THIRD) ANTIPHON\b/.exec(title))) {
+    return k('antiphon', { n: ['FIRST', 'SECOND', 'THIRD'].indexOf(m[1]) + 1 });
+  }
+  if (/\bEISODIKON\b|\bENTRANCE HYMN\b/.test(title)) return k('entrance');
+  if (/\bPOST-? ?COMMUNION\b|\bWE HAVE SEEN\b/.test(title)) return k('postCommunion');
+  if (/\bKOINONIKON\b|\bCOMMUNION HYMN\b/.test(title)) return k('koinonikon');
+  if (/\bMEGALYNARION\b|\bTRULY MEET\b|\bHIRMOS\b/.test(title)) {
+    return k('megalynarion', { basil: /\bBASIL\b/.test(title) });
+  }
+  if (/\bANTI-? ?TRISAGION\b|\bINSTEAD OF THE TRISAGION\b/.test(title)) return k('trisagion');
+  if (/\b(APOLYTIKION|APOLYTIKIA|TROPARION)\b/.test(title)) {
+    return k('apolytikion', { role: /\bRESURRECTIONAL\b/.test(title) ? 'resurrection' : 'proper' });
+  }
+  if (/\bKONTAKION\b/.test(title)) return k('kontakion');
+  if (/^(?:THE )?EPISTLE(?: READING)?$/.test(title)) return k('epistle');
+  if (/^(?:THE )?(?:HOLY )?GOSPEL(?: READING)?$/.test(title)) return k('gospel');
+  if (/^(?:THE )?(?:GREAT )?DISMISSAL$/.test(title)) return k('dismissal');
+  if (/^PROCESSION OF THE (?:HOLY |PRECIOUS )?CROSS\b/.test(title)) return k('note');
+  if (/^NOTES?$|^PRONUNCIATION GUIDE$/.test(title)) return k('note');
+  return null;
+}
+
+// ── Paragraphs ────────────────────────────────────────────────────────────────
+
+const allCaps = (t) => (t.match(/\p{L}/gu) || []).length >= 3 && !/\p{Ll}/u.test(t);
+
+/**
+ * The English paragraphs, with headings found (inventory C.2) and wrapped
+ * headings merged (edge case 1). In the title block a heading must be
+ * centred and underlined; after the first heading a centred ALL-CAPS line, or
+ * a centred bold 14 pt line ("Procession of the Holy Cross"), is one too.
+ */
+function englishParagraphs(paras) {
   const out = [];
-  for (const m of body.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-    const text = plain(m[2]);
-    if (!text) continue;
-    const outsideItalic = plain(m[2].replace(/<i>[\s\S]*?<\/i>/g, ''));
-    out.push({ text, listItem: m[1] === 'li', italic: !outsideItalic.replace(/[()*\s]/g, '') });
+  let seenHeading = false;
+  for (const p of paras) {
+    if (!p.text || p.arabic || (p.cell !== null && p.cell > 0)) continue;   // bilingual: English column
+    const heading = p.center && (
+      (p.underline && /\p{L}/u.test(p.text))
+      || (seenHeading && !p.italic && allCaps(p.text))
+      || (seenHeading && p.bold && p.size >= 28));
+    if (heading) {
+      const prev = out[out.length - 1];
+      if (prev && prev.heading && !prev.hasBody
+        && (/^IN (THE )?(\w+ )*TONE\b/i.test(p.text.trim()) || (!classify(prev.text) && classify(`${prev.text} ${p.text}`)))) {
+        prev.text = `${prev.text} ${p.text}`;
+        continue;
+      }
+      seenHeading = true;
+    }
+    if (out.length && !heading) out[out.length - 1].hasBody = true;
+    out.push({ ...p, heading: !!heading });
   }
   return out;
 }
 
-const isHeading = (t) => /[A-Z]/.test(t) && !/[a-z]/.test(t);
+const NOTICE = /(Copyright|©)/i;
+const NOTICE_TOO = /(Holy Transfiguration|All rights reserved|used with permission|^Portions of)/i;
 
-const titleCase = (t) => t.toLowerCase().split(' ')
-  .map((w, i) => (i && SMALL_WORDS.has(w)) ? w : w.replace(/^\p{L}/u, c => c.toUpperCase()))
-  .join(' ');
-
-/** "… IN TONE FOUR" → { title: '…', tone: 4 }. */
-function hymnHeading(t) {
-  const m = /^(.*?) IN TONE (\w+)$/.exec(t);
-  if (!m) return { title: titleCase(t), tone: null };
-  const tone = TONES.indexOf(m[2].toLowerCase()) + 1;
-  return { title: titleCase(m[1]), tone: tone || null };
+/** What a body line is. */
+function lineOf(p) {
+  const t = p.text;
+  let m;
+  if ((m = new RegExp(`^(${SPEAKERS})\\s*:\\s*(.*)$`).exec(t))) {
+    return { kind: 'speaker', speaker: m[1].toLowerCase(), text: m[2] };
+  }
+  if (p.italic && /^(Glory|Both now|Now and ever)\b/i.test(t)) return { kind: 'doxology', text: t };
+  if ((m = /^(?:Verse|Stichos)\s*(\d*)\s*[.:]\s*(.*)$/i.exec(t))) return { kind: 'verse', n: m[1] ? +m[1] : null, text: m[2] };
+  if ((m = /^Refrain\s*[:.]?\s*(.*)$/i.exec(t))) return { kind: 'refrain', text: m[1] };
+  if (/^\(\s*Refrain\s*\)\.?$/i.test(t)) return { kind: 'refrain', text: '' };
+  if ((m = /^\(\s*(thrice|twice|three times|forty times|\w+ times)\s*\)\.?$/i.exec(t))) return { kind: 'repeat', text: m[1].toLowerCase() };
+  if (/^\(\s*\*\*.*\*\*\s*\)$/.test(t)) return { kind: 'melody', text: t.replace(/^\(\s*\*\*\s*|\s*\*\*\s*\)$/g, '') };
+  if (/^(For|From) .+\bTone \w+\.?$/i.test(t) && !p.italic) return { kind: 'label', text: t };
+  if (p.list || p.italic || /^\(.*\)$/.test(t)) {
+    return { kind: 'instruction', text: t, patron: /\bpatron\b/i.test(t), doNot: /\bdo not\b/i.test(t),
+      postCommunion: /post-?\s?communion|we have seen/i.test(t) };
+  }
+  return { kind: 'text', text: t };
 }
 
-function dateOf(title) {
-  const m = /Liturgy Variables .*?(\w+) (\d{1,2}), (\d{4})/.exec(title);
-  const month = m ? MONTHS.indexOf(m[1].toLowerCase()) + 1 : 0;
-  if (!month) throw new Error('no date in the title: is this a Liturgy Variables file?');
-  return `${m[3]}-${String(month).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`;
-}
+// ── Parse ─────────────────────────────────────────────────────────────────────
 
-/** Splits the paragraphs into header, hymns, epistle, gospel and dismissal. */
-function parse(html) {
-  const out = { header: [], hymns: [], epistle: null, gospel: null, dismissal: [], notice: null };
-  let at = null;
-  for (const p of paragraphs(html)) {
+const HYMN_KINDS = new Set(['apolytikion', 'kontakion', 'entrance', 'trisagion', 'megalynarion',
+  'koinonikon', 'postCommunion', 'paschalOpening', 'note', 'antiphon']);
+const ONCE = new Set(['epistle', 'gospel', 'dismissal', 'antiphon', 'entrance', 'trisagion']);
+
+/** Splits the paragraphs into header, groups (one per heading), notice and instructions. */
+function parse(paras) {
+  const d = {
+    header: [], groups: [], instructions: [], notice: [],
+    patronTroparion: null, troparia: [],
+  };
+  let g = null;           // the current group
+  let inNotice = false;
+  const seen = new Set();
+
+  for (const p of englishParagraphs(paras)) {
     const t = p.text;
-    if (/^Portions of the .*Copyright/.test(t)) { out.notice = t; at = null; continue; }
-    if (p.listItem) { at = at && at.hymn ? null : at; continue; }   // an instruction to the chanters
-    if (isHeading(t)) {
-      if (/\b(APOLYTIKION|KONTAKION)\b/.test(t)) {
-        at = { hymn: { kind: /KONTAKION/.test(t) ? 'kontakion' : 'apolytikion', ...hymnHeading(t), lines: [] } };
-        out.hymns.push(at.hymn);
-      } else if (t === 'THE EPISTLE') {
-        at = { reading: out.epistle = { verses: [], title: null, lines: [] } };
-      } else if (t === 'THE GOSPEL') {
-        at = { reading: out.gospel = { verses: [], title: null, lines: [] } };
-      } else if (t === 'THE DISMISSAL') {
-        at = { dismissal: true };
-      } else {
-        throw new Error(`unknown heading "${t}"`);
+    if (p.heading) {
+      const c = classify(t);
+      if (!c) throw new Error(`unknown heading "${normHeading(t)}"`);
+      const key = c.kind === 'antiphon' ? `antiphon${c.n}` : c.kind;
+      if (ONCE.has(c.kind) && seen.has(key)) {
+        throw new Error(`a second ${c.kind === 'antiphon' ? `antiphon ${c.n}` : c.kind}: this shape is not built`);
       }
+      seen.add(key);
+      inNotice = false;
+      g = { ...c, items: [], melody: null, label: null, at: t };
+      if (c.kind === 'epistle' || c.kind === 'gospel') Object.assign(g, { verses: [], title: null, lines: [], for: null });
+      d.groups.push(g);
+      if (c.kind === 'apolytikion') d.troparia.push(g);
       continue;
     }
-    if (!at) { if (!out.hymns.length) out.header.push(t); continue; }
-    if (at.hymn) {
-      if (!/^\(.*\)$/.test(t)) at.hymn.lines.push(t);                // (melody name)
-    } else if (at.reading) {
-      const r = at.reading;
-      if (!r.title && /^The reading from /.test(t)) r.title = t;
-      else if (!r.title) { if (p.italic) r.verses.push(t); }        // prokeimenon, then its verse
-      else r.lines.push(t);
-    } else if (at.dismissal) {
-      const m = /^(Priest|Choir):\s*(.+)$/.exec(t);
-      if (m) out.dismissal.push({ speaker: m[1].toLowerCase(), text: m[2] });
-      else if (out.dismissal.length) out.dismissal[out.dismissal.length - 1].text += ' ' + t;
-      else throw new Error('dismissal does not start with a speaker');
+    if ((NOTICE.test(t) && NOTICE_TOO.test(t)) || /^Portions of the .*Copyright/.test(t)) inNotice = true;
+    if (inNotice) { d.notice.push(t); continue; }
+
+    const line = lineOf(p);
+    const beforeReadings = !g || ['apolytikion', 'kontakion', 'entrance', 'antiphon', 'paschalOpening'].includes(g.kind);
+    if (line.kind === 'instruction' && line.patron && beforeReadings) {
+      // The Guide's standing rubric: sing the patron's apolytikion here (a
+      // SLOT the parish fills), or, on great feasts, do NOT.
+      if (line.doNot) d.patronTroparion = false;
+      else { d.patronTroparion = true; d.troparia.push({ kind: 'patron', text: t }); }
+      continue;
     }
+    if (!g) {
+      // The title block is centred; anything else before the first heading
+      // (the little-entrance rubric of an ordinary Sunday) is an instruction.
+      if (line.kind === 'instruction' || !p.center) d.instructions.push({ before: 'first heading', text: t });
+      else d.header.push(t);
+      continue;
+    }
+    if (g.kind === 'epistle' || g.kind === 'gospel') readingLine(g, p, line, d);
+    else if (g.kind === 'dismissal') dismissalLine(g, p, line, d);
+    else if (HYMN_KINDS.has(g.kind)) {
+      const moved = hymnLine(g, p, line, d);
+      if (moved) g = moved;
+    } else throw new Error(`no reader for "${g.kind}"`);
   }
-  return out;
+  return d;
 }
 
-function toPropers(html, filename) {
-  const d = parse(html);
-  const date = dateOf(d.header[0] || '');
+function hymnLine(g, p, line, d) {
+  const items = g.items;
+  const last = items[items.length - 1];
+  switch (line.kind) {
+    case 'text':
+      if (last && last.type === 'hymn' && !last.closed) last.text += '\n' + line.text;
+      else items.push({ type: 'hymn', text: line.text, ...(g.pendingLabel ? { label: g.pendingLabel } : {}) });
+      g.pendingLabel = null;
+      return null;
+    case 'speaker': items.push({ type: 'speaker', speaker: line.speaker, text: line.text }); return null;
+    case 'doxology': items.push({ type: 'doxology', text: line.text }); return null;
+    case 'verse': {
+      const refrainAfter = /\s*\(\s*Refrain\s*\)\.?$/i;
+      items.push({ type: 'verse', n: line.n, text: line.text.replace(refrainAfter, '') });
+      if (refrainAfter.test(line.text)) pushRefrain(g, '', p);
+      return null;
+    }
+    case 'refrain': pushRefrain(g, line.text, p); return null;
+    case 'repeat':
+      if (last) last.repeat = line.text;
+      else d.instructions.push({ after: g.at, text: p.text });
+      return null;
+    case 'melody': g.melody = line.text; return null;
+    case 'label':
+      if (items.length) g.pendingLabel = line.text; else g.label = line.text;
+      return null;
+    case 'instruction':
+      if (last) last.closed = true;
+      if (line.postCommunion && g.kind === 'koinonikon') {
+        // "Post-Communion Hymn": what follows is sung instead of "We have seen".
+        const pc = { kind: 'postCommunion', heading: null, tone: null, items: [], melody: null, label: null,
+          at: g.at, rubric: line.text };
+        d.groups.push(pc);
+        return pc;
+      }
+      d.instructions.push({ after: g.at, text: line.text });
+      return null;
+    default: throw new Error(`no reader for a ${line.kind} line under "${g.at}"`);
+  }
+}
+
+/** The refrain words, or (bare "Refrain" / "(Refrain)") the last refrain again. */
+function pushRefrain(g, text, p) {
+  let words = text.trim();
+  if (!words) {
+    if (!g.refrain) throw new Error(`a bare refrain with no refrain before it under "${g.at}"`);
+    words = g.refrain;
+  } else g.refrain = words;
+  const variable = (p.runs || []).filter(r => r.ul && r.text.trim()).map(r => r.text.trim()).join(' ');
+  g.items.push({ type: 'refrain', text: words, ...(variable && text.trim() ? { variable } : {}) });
+}
+
+function readingLine(r, p, line, d) {
+  const t = p.text;
+  if (!r.title) {
+    if (/^The reading from /i.test(t)) { r.title = t; return; }
+    if (/^\(For .*\)$/i.test(t) && !p.italic) { r.for = t.slice(1, -1); return; }
+    if (p.italic && !p.list) { r.verses.push(t); return; }      // the unlabelled prokeimenon (edge case 6)
+    if (line.kind === 'instruction') { d.instructions.push({ after: r.at, text: t }); return; }
+    throw new Error(`${r.kind === 'epistle' ? 'the Epistle' : 'the Gospel'}: a line before "The reading from" that is neither its (For …) line nor a prokeimenon`);
+  }
+  // A title split over two bold lines: "The reading from …" / "(ref)".
+  if (!r.lines.length && p.bold && !/\)\s*\.?$/.test(r.title)) { r.title += ' ' + t; return; }
+  if (line.kind === 'instruction') { d.instructions.push({ after: r.at, text: t }); return; }
+  r.lines.push(t);
+}
+
+function dismissalLine(g, p, line, d) {
+  const items = g.items;
+  if (line.kind === 'speaker') {
+    const item = { speaker: line.speaker, text: line.text, slots: [] };
+    addPatronSlots(item, p);
+    items.push(item);
+    return;
+  }
+  const placeholder = line.kind === 'instruction' && line.patron && items.length;
+  if (line.kind === 'instruction' && !placeholder) { d.instructions.push({ after: g.at, text: p.text }); return; }
+  if (!items.length) throw new Error('dismissal does not start with a speaker');
+  const last = items[items.length - 1];
+  last.text += ' ' + line.text;
+  addPatronSlots(last, p);
+}
+
+/** An italic "patron saint of the church" inside a dismissal line is a SLOT. */
+function addPatronSlots(item, p) {
+  for (const r of p.runs || []) {
+    const words = r.text.replace(/[\s ]+/g, ' ').trim();
+    if (r.i && /\bpatron\b/i.test(words)) {
+      if (!item.text.includes(words)) throw new Error('the dismissal patron placeholder could not be located');
+      item.slots.push({ name: 'patron', text: words });
+    }
+  }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+function headerInfo(lines) {
+  const clean = lines.map(l => l.replace(/\*\*/g, '').trim()).filter(Boolean);
+  if (!clean.length || !/Liturgy Variables/i.test(clean[0])) {
+    throw new Error('no "Divine Liturgy Variables" title: is this a Liturgy READ file?');
+  }
+  if (/Presanctified/i.test(clean[0])) throw new Error('a Presanctified Liturgy file: not a READ file');
+  const info = { headerDate: null, tone: null, eothinon: null, title: null, commemorations: [], liturgy: 'chrysostom' };
+  const m = /Liturgy Variables .*?\b([A-Za-z]+) (\d{1,2}),? (\d{4})/.exec(clean[0]);
+  if (m && MONTHS[m[1].toLowerCase()]) info.headerDate = `${m[3]}-${pad(MONTHS[m[1].toLowerCase()])}-${pad(+m[2])}`;
+  let rest = clean.slice(1);
+  const toneAt = rest.findIndex(l => /^Tone \d\b/i.test(l));
+  if (toneAt >= 0) {
+    const tm = /^Tone (\d)\s*(?:\/\s*Eothinon (\d+))?/i.exec(rest[toneAt]);
+    info.tone = +tm[1];
+    info.eothinon = tm[2] ? +tm[2] : null;
+    rest = rest.filter((_, i) => i !== toneAt);
+  }
+  const basilAt = rest.findIndex(l => /Liturgy of St\.? Basil/i.test(l));
+  if (basilAt >= 0) { info.liturgy = 'basil'; rest = rest.filter((_, i) => i !== basilAt); }
+  info.title = rest[0] || null;
+  info.commemorations = rest.slice(1);
+  return info;
+}
+
+// ── Output ────────────────────────────────────────────────────────────────────
+
+const titleCase = (t) => t.toLowerCase().split(' ')
+  .map((w, i) => (i && SMALL_WORDS.has(w)) ? w : w.replace(/(^|[-"'(])(\p{L})/gu, (_, pre, c) => pre + c.toUpperCase()))
+  .join(' ');
+
+/**
+ * Converts a READ file's RTF (Buffer or string) into a propers file.
+ *   opts: { date, year } as for the command line; { input } provenance.
+ */
+function toPropers(rtf, filename, opts = {}) {
+  const info = nameInfo(filename);
+  const date = dateFor(info, opts);
+  const d = parse(readRtf(rtf));
+  const head = headerInfo(d.header);
+  const groups = (kind) => d.groups.filter(x => x.kind === kind);
+  const one = (kind) => groups(kind)[0] || null;
+  const epistle = one('epistle'), gospel = one('gospel'), dismissal = one('dismissal');
+
   const need = (ok, what) => { if (!ok) throw new Error(`missing: ${what}`); };
-  need(d.hymns.some(h => h.kind === 'apolytikion'), 'apolytikia');
-  need(d.hymns.some(h => h.kind === 'kontakion'), 'kontakion');
-  need(d.hymns.every(h => h.lines.length), 'the text under a hymn heading');
-  need(d.epistle && d.epistle.title && d.epistle.lines.length, 'the Epistle');
-  need(d.epistle.verses.length === 2, 'two prokeimenon lines');
-  need(d.gospel && d.gospel.title && d.gospel.lines.length, 'the Gospel');
-  need(d.dismissal.length && d.dismissal[0].speaker === 'priest', 'the dismissal');
+  need(groups('apolytikion').length, 'apolytikia');
+  need(groups('kontakion').length, 'kontakion');
+  for (const kind of ['apolytikion', 'kontakion', 'entrance', 'trisagion', 'megalynarion', 'koinonikon', 'antiphon']) {
+    for (const x of groups(kind)) {
+      need(x.items.some(i => i.type === 'hymn' || i.type === 'refrain' || i.type === 'speaker'),
+        `the text under "${normHeading(x.at)}"`);
+    }
+  }
+  need(epistle && epistle.title && epistle.lines.length, 'the Epistle');
+  need(epistle.verses.length === 2, 'two prokeimenon lines');
+  need(gospel && gospel.title && gospel.lines.length, 'the Gospel');
+  need(dismissal && dismissal.items.length && dismissal.items[0].speaker === 'priest', 'the dismissal');
 
   const block = (id, type, speaker, text, extra = {}) => ({ id, type, speaker, text, ...extra });
-  const hymnBlocks = (kind, prefix) => d.hymns.filter(h => h.kind === kind).flatMap((h, i) => [
-    block(`j-${prefix}-rubric-${i}`, 'rubric', null, `${h.title}${h.tone ? `, Tone ${h.tone}` : ''}:`),
-    block(`j-${prefix}-${i}`, 'hymn', 'choir', h.lines.join('\n'), h.tone ? { tone: h.tone } : {}),
-  ]);
+  const label = (x) => `${titleCase(x.heading)}${x.tone ? `, Tone ${x.tone}` : ''}:`;
+  const tone = (x) => (x.tone ? { tone: x.tone } : {});
+  const melody = (x) => (x.melody ? { melody: x.melody } : {});
+
+  /** One heading's items as blocks. */
+  const itemBlocks = (x, prefix, { verseSpeaker = 'choir' } = {}) => x.items.map((it, i) => {
+    const id = `${prefix}-${i}`;
+    const extra = {
+      ...(it.repeat ? { repeat: it.repeat } : {}),
+      ...(it.label ? { label: it.label } : {}),
+      ...(it.variable ? { variable: it.variable } : {}),
+    };
+    switch (it.type) {
+      case 'hymn': return block(id, 'hymn', 'choir', it.text, { ...tone(x), ...melody(x), ...extra });
+      case 'refrain': return block(id, 'response', 'choir', it.text, extra);
+      case 'verse': return block(id, 'verse', verseSpeaker, it.text, { ...(it.n ? { n: it.n } : {}), ...extra });
+      case 'doxology': return block(id, 'doxology', 'choir', it.text, extra);
+      case 'speaker': return block(id, it.speaker === 'choir' || it.speaker === 'people' ? 'response' : 'prayer',
+        it.speaker, it.text, extra);
+      default: throw new Error(`no block for a ${it.type}`);
+    }
+  });
+  const headed = (x, prefix, i, opts2) => [
+    block(`${prefix}-rubric-${i}`, 'rubric', null, label(x), x.label ? { label: x.label } : {}),
+    ...itemBlocks(x, `${prefix}-${i}`, opts2),
+  ];
+
+  const sections = {};
+
+  // Antiphons: only when printed (feasts, afterfeasts, the Pentecostarion).
+  for (const n of [1, 2, 3]) {
+    const a = groups('antiphon').find(x => x.n === n);
+    if (!a) continue;
+    const name = ['First Antiphon', 'Second Antiphon', 'Third Antiphon'][n - 1];
+    sections[name] = itemBlocks(a, `j-a${n}`);
+    // The base's "Only-begotten Son" closes the Second Antiphon unless printed.
+    if (n === 2 && !a.items.some(it => /only[- ]begotten/i.test(it.text))) {
+      sections[name].push({ keep: 'only-begotten-son' });
+    }
+  }
+
+  const entrance = one('entrance');
+  if (entrance) sections['Entrance Hymn'] = headed(entrance, 'j-ent', 0, { verseSpeaker: 'priest' });
+
+  // Troparia in the order printed, with the patron rubric as a slot.
+  sections.Troparia = [];
+  let ti = 0;
+  for (const x of d.troparia) {
+    if (x.kind === 'patron') {
+      sections.Troparia.push(block('j-trop-patron', 'rubric', null, x.text, { slot: 'patron' }));
+      continue;
+    }
+    sections.Troparia.push(
+      block(`j-trop-rubric-${ti}`, 'rubric', null, label(x), x.label ? { label: x.label } : {}),
+      ...itemBlocks(x, `j-trop-${ti}`).map(b => (b.type === 'hymn' ? { ...b, role: x.role } : b)));
+    ti++;
+  }
+
+  sections.Kontakia = [...groups('kontakion').flatMap((x, i) => headed(x, 'j-kont', i)), { keepPrefix: 'pre-tris-' }];
+
+  const anti = one('trisagion');
+  if (anti) {
+    sections.Trisagion = [...headed(anti, 'j-tris', 0), { keep: 'tris-peace' }, { keep: 'tris-peace-resp' }];
+  }
+
   const reading = (prefix, r, before, after) => {
-    const m = /^(.*?)\s*\(([^)]*)\)$/.exec(r.title);
+    const m = /^(.*?)\s*\(([^)]*)\)\.?$/.exec(r.title);
     return [
       ...before,
       ...(m ? [block(`j-${prefix}-ref`, 'rubric', null, m[2])] : []),
-      block(`j-${prefix}-title`, 'prayer', prefix === 'ep' ? 'reader' : 'priest', m ? m[1] : r.title),
+      block(`j-${prefix}-title`, 'prayer', prefix === 'ep' ? 'reader' : 'priest', m ? m[1] : r.title,
+        r.for ? { for: r.for } : {}),
       ...(prefix === 'ep' ? [{ keep: 'ep-attend' }] : [{ keep: 'gos-attend' }]),
       block(`j-${prefix}-text`, 'prayer', 'reader', r.lines.join('\n')),
       ...after,
     ];
   };
-  const [refrain, verse] = d.epistle.verses;
+  const [refrain, verse] = epistle.verses;
+  sections.Prokeimenon = [
+    block('j-prok-refrain', 'hymn', 'choir', refrain),
+    block('j-prok-verse', 'verse', 'reader', verse),
+    block('j-prok-refrain2', 'hymn', 'choir', refrain),
+  ];
+  sections['Epistle Reading'] = reading('ep', epistle,
+    [{ keep: 'ep-wisdom' }], [{ keep: 'ep-peace' }, { keep: 'ep-peace-r' }]);
+  sections['Gospel Reading'] = reading('gos', gospel,
+    [{ keep: 'gos-deacon' }, { keep: 'gos-peace' }, { keep: 'gos-peace-r' }], [{ keep: 'gos-end' }]);
 
-  const sections = {
-    Troparia: hymnBlocks('apolytikion', 'trop'),
-    Kontakia: [...hymnBlocks('kontakion', 'kont'), { keepPrefix: 'pre-tris-' }],
-    Prokeimenon: [
-      block('j-prok-refrain', 'hymn', 'choir', refrain),
-      block('j-prok-verse', 'verse', 'reader', verse),
-      block('j-prok-refrain2', 'hymn', 'choir', refrain),
-    ],
-    'Epistle Reading': reading('ep', d.epistle,
-      [{ keep: 'ep-wisdom' }], [{ keep: 'ep-peace' }, { keep: 'ep-peace-r' }]),
-    'Gospel Reading': reading('gos', d.gospel,
-      [{ keep: 'gos-deacon' }, { keep: 'gos-peace' }, { keep: 'gos-peace-r' }], [{ keep: 'gos-end' }]),
-    // The base lists ITS troparia and kontakia under the communion hymn, which
-    // would name hymns this service no longer has. Keep the hymns themselves.
-    'Communion Hymn': [{ keep: 'ch-text' }, { keepPrefix: 'ch-2-' }],
-    Dismissal: d.dismissal.map((l, i) =>
-      block(`j-dis-${i}`, l.speaker === 'choir' ? 'response' : 'prayer', l.speaker, l.text)),
-  };
+  // "Instead of It is truly meet": the feast's megalynarion, or St Basil's.
+  const megs = groups('megalynarion');
+  if (megs.length) sections['Hymn to the Theotokos'] = megs.flatMap((x, i) => headed(x, 'j-meg', i));
+
+  // The base lists ITS troparia and kontakia under the communion hymn, which
+  // would name hymns this service no longer has. Keep the hymns themselves,
+  // unless the Guide prints the day's own koinonikon.
+  const koin = groups('koinonikon');
+  sections['Communion Hymn'] = koin.length
+    ? koin.flatMap((x, i) => headed(x, 'j-ch', i))
+    : [{ keep: 'ch-text' }, { keepPrefix: 'ch-2-', optional: true }];   // only some dates have a second
+
+  const pcs = groups('postCommunion');
+  if (pcs.length) {
+    sections['Post-Communion Blessing'] = [{ keep: 'pcb-priest' }, ...pcs.flatMap((x, i) => [
+      block(`j-pc-rubric-${i}`, 'rubric', null, x.rubric || label(x)),
+      ...itemBlocks(x, `j-pc-${i}`),
+    ])];
+    // A rubric with no hymn under it names the usual hymn: keep the base's.
+    if (!pcs.some(x => x.items.some(it => it.type === 'hymn'))) sections['Post-Communion Blessing'].push({ keep: 'we-have-seen' });
+  }
+
+  sections.Dismissal = dismissal.items.map((l, i) =>
+    block(`j-dis-${i}`, l.speaker === 'choir' || l.speaker === 'people' ? 'response' : 'prayer', l.speaker, l.text,
+      l.slots.length ? { slots: l.slots } : {}));
   // The Guide prints the Amen only after the closing prayer; the first one is ours.
   sections.Dismissal.splice(1, 0, { keep: 'dis-amen' });
 
+  const notes = [...groups('note'), ...groups('paschalOpening')].map(x => ({
+    heading: titleCase(x.heading), lines: x.items.map(it => it.text),
+  }));
+  const variant = [info.transfer && 'transfer', info.liturgyVariant, info.bilingual && 'bilingual']
+    .filter(Boolean).join('.') || null;
+
   return {
-    _source: `Antiochian Online Liturgical Guide, ${filename}`,
-    _notice: d.notice,
+    _source: `Antiochian Online Liturgical Guide, ${path.basename(filename)}`,
+    _notice: d.notice.join('\n') || null,
+    _input: opts.input || null,
     date, jurisdiction: 'antiochian', service: 'liturgy',
+    variant,
+    file: { family: info.family, bilingual: info.bilingual, duplicate: info.duplicate },
     header: d.header,
+    headerDate: head.headerDate,
+    tone: head.tone, eothinon: head.eothinon, title: head.title,
+    commemorations: head.commemorations,
+    liturgy: info.liturgyVariant === 'basil' || head.liturgy === 'basil'
+      || megs.some(x => x.basil) ? 'basil' : 'chrysostom',
+    patron: {
+      troparion: d.patronTroparion,
+      dismissal: dismissal.items.some(l => l.slots.length > 0),
+    },
+    instructions: d.instructions,
+    notes,
     sections,
   };
+}
+
+// ── Provenance ────────────────────────────────────────────────────────────────
+
+/** ETag and Last-Modified of the input, from a sidecar or the flags. */
+function provenance(input, flags) {
+  const buf = fs.readFileSync(input);
+  const rec = { file: path.basename(input), sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+    etag: null, lastModified: null, url: null, retrieved: null };
+  const headers = `${input}.headers`, meta = `${input}.meta.json`;
+  if (fs.existsSync(headers)) {
+    // `curl -D`: after redirects the last response's headers win.
+    for (const line of fs.readFileSync(headers, 'utf8').split(/\r?\n/)) {
+      const m = /^([\w-]+):\s*(.*)$/.exec(line);
+      if (!m) continue;
+      const k = m[1].toLowerCase();
+      if (k === 'etag') rec.etag = m[2].trim();
+      if (k === 'last-modified') rec.lastModified = m[2].trim();
+      if (k === 'date') rec.retrieved = m[2].trim();
+    }
+  } else if (fs.existsSync(meta)) {
+    const j = JSON.parse(fs.readFileSync(meta, 'utf8'));
+    Object.assign(rec, { etag: j.etag || null, lastModified: j.lastModified || null,
+      url: j.url || null, retrieved: j.retrieved || null });
+  }
+  if (flags.etag) rec.etag = flags.etag;
+  if (flags.lastModified) rec.lastModified = flags.lastModified;
+  if (flags.url) rec.url = flags.url;
+  if (!rec.retrieved) rec.retrieved = fs.statSync(input).mtime.toISOString();
+  if (!rec.etag || !rec.lastModified) {
+    if (!flags.noProvenance) {
+      throw new Error('no ETag / Last-Modified for the input: download with `curl -D <file>.headers`, '
+        + 'or pass --etag and --last-modified (--no-provenance to go on without)');
+    }
+    rec.unrecorded = true;
+  }
+  return rec;
 }
 
 /** Where the output may go: local-sources/, or anywhere outside the checkout. */
@@ -185,30 +646,48 @@ function outputDir(given) {
 }
 
 function main(args) {
-  const outAt = args.indexOf('--out');
-  const input = args.find((a, i) => !a.startsWith('--') && !(outAt >= 0 && i === outAt + 1));
+  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url'];
+  const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+  const input = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
   if (!input) {
-    console.error('usage: node scripts/antiochian-convert.js <file.rtf> [--out <dir>]');
+    console.error('usage: node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force] '
+      + '[--date YYYY-MM-DD | --year YYYY] [--etag … --last-modified …] [--url …] [--no-provenance]');
     return 2;
   }
-  const dir = outputDir(outAt >= 0 ? args[outAt + 1] : null);
-  const html = /\.html?$/i.test(input)
-    ? fs.readFileSync(input, 'utf8')
-    : execFileSync('textutil', ['-convert', 'html', '-stdout', path.resolve(input)],
-        { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  const propers = toPropers(html, path.basename(input));
-  const file = path.join(dir, propers.jurisdiction, propers.service, `${propers.date}.json`);
+  if (!/\.rtf$/i.test(input)) throw new Error('give the RTF: the PDF carries only the music links');
+  const dir = outputDir(flag('--out'));
+  const record = provenance(input, {
+    etag: flag('--etag'), lastModified: flag('--last-modified'), url: flag('--url'),
+    noProvenance: args.includes('--no-provenance'),
+  });
+  const propers = toPropers(fs.readFileSync(input), path.basename(input), {
+    date: flag('--date'), year: flag('--year') ? +flag('--year') : null, input: record,
+  });
+  const name = `${propers.date}${propers.variant ? `.${propers.variant}` : ''}.json`;
+  const file = path.join(dir, propers.jurisdiction, propers.service, name);
   const check = checkPropers(propers);
   if (check.errors.length) throw new Error(check.errors.join('; '));
   // A day's file may hold antiphons added by hand: do not overwrite it.
   if (fs.existsSync(file) && !args.includes('--force')) {
-    throw new Error(`${file} exists; pass --force to replace it`);
+    let was = null;
+    try { was = JSON.parse(fs.readFileSync(file, 'utf8'))._input; } catch { /* unreadable: say only that it exists */ }
+    const changed = was && was.sha256 && was.sha256 !== record.sha256
+      ? ` (the Guide's file changed: ETag ${was.etag} → ${record.etag})` : '';
+    throw new Error(`${file} exists${changed}; pass --force to replace it`);
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(propers, null, 2) + '\n');
   console.log(file);
+  if (propers.headerDate && propers.headerDate !== propers.date) {
+    console.log(`  note: the header says ${propers.headerDate}; keyed on the file name (${propers.date})`);
+  }
+  if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
+  if (propers.file.duplicate) console.log('  note: the name marks a duplicate or draft upload');
+  if (record.unrecorded) console.log('  WARNING: no ETag / Last-Modified recorded for this input');
   console.log(`  covered: ${check.covered.join(', ')}`);
   console.log(`  still OCA text: ${check.uncovered.join(', ')}`);
+  console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
+  if (propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);
   return 0;
 }
 
@@ -217,4 +696,4 @@ if (require.main === module) {
   catch (err) { console.error(`antiochian-convert: ${err.message}`); process.exitCode = 1; }
 }
 
-module.exports = { toPropers, paragraphs, outputDir };
+module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance };

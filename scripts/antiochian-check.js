@@ -31,6 +31,11 @@ function checkPropers(file) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(file.date || '')) errors.push('"date" is not YYYY-MM-DD');
   if (!file.jurisdiction) errors.push('no "jurisdiction"');
   if (!file._source) errors.push('no "_source": every text must say where it came from');
+  // Same-name Guide files are re-uploaded with changed text: say which upload.
+  const input = file._input;
+  if (input !== undefined && (!input || !input.etag || !input.lastModified)) {
+    warnings.push('no ETag / Last-Modified for the Guide file it was converted from');
+  }
 
   const ids = new Set(), covered = [], keptOnly = [], mixed = [];
   for (const [name, entries] of Object.entries(sections)) {

@@ -204,7 +204,7 @@ drift:check's 4 warnings (pre-existing):
   architecture; its output is projects/antiochian-liturgy/RESEARCH-all-services.md.
   Read that before planning Antiochian work. Since GL-057 the code no longer
   reads the 12-12 demo's env bundle or preview token (?preview=demo opens
-  nothing); the two leftover Railway variables can simply be deleted.
+  nothing); both Railway variables were deleted 12-18 (GL-023).
 - Myrrh-bearers credit: "used with their permission" was dropped from the
   parish sheet (5bc501b). If the permission requires a visible credit, restore
   it (churches.js `myrrhbearers`) or add a credits line. Ryan's call.
@@ -339,9 +339,6 @@ Questions for Ryan (not lanes):
 - Myrrh-bearers: does their permission require a visible credit?
 - Refresh the CLAUDE_CODE_OAUTH_TOKEN repo secret; top up API credits for the
   weekly LLM judge (or turn it off).
-- Delete the Antiochian demo's two leftover Railway variables (the gzip env
-  bundle and JURISDICTION_PREVIEW_TOKEN), production and staging: unread
-  since GL-057, but the bundle still holds licensed text.
 - Keep, reframe or drop each "Longer horizon" item; the Antiochian research
   feeds the first two.
 - M30 needs an OCA Matins order for 02-02.

@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -397,6 +398,13 @@ function handle(req, res, ctx) {
       // Tag blocks whose text came from the overlay (for dev-mode attribution).
       tagBlocksWithOverlay(blocks, 'kneeling-vespers', translation);
 
+      // A jurisdiction's own variables for this date: the hook every service
+      // route runs (GL-072). assembleForDate has already run the you/your
+      // pass, so the file's blocks get it here.
+      let jurisdictionPropers;
+      ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+        { translation, service: 'kneeling-vespers', date, youYour: pronoun === 'yy' }));
+
       const season = calendarEntry.liturgicalContext?.season || 'pentecostarion';
       const dow    = calendarEntry.dayOfWeek || null;
       const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date)
@@ -422,6 +430,7 @@ function handle(req, res, ctx) {
         commemorations,
         ...attributionField(blocks),
         blocks,
+        ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
       })();
 

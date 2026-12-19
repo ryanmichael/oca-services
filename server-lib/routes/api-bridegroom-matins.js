@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -99,6 +100,12 @@ function handle(req, res, ctx) {
         tagBlocksWithOverlay(blocks, svc, translation);
       }
 
+      // A jurisdiction's own variables for this date: the hook every
+      // service route runs (GL-072). Before the you/your pass.
+      let jurisdictionPropers;
+      ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+        { translation, service: 'bridegroom-matins', date }));
+
       if (pronoun === 'yy') {
         for (const block of blocks) {
           if (block.text)  block.text  = applyYouYour(block.text);
@@ -120,6 +127,7 @@ function handle(req, res, ctx) {
         liturgicalLabel: NIGHT_NAMES[night] || 'Holy Week',
         ...attributionField(blocks),
         blocks,
+        ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
 
 }

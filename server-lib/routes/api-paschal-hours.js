@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -85,6 +86,12 @@ function handle(req, res, ctx) {
       // Before pronoun substitution, which would defeat the string match.
       tagBlocksWithOverlay(blocks, 'paschal-hours', translation);
 
+      // A jurisdiction's own variables for this date: the hook every
+      // service route runs (GL-072). Before the you/your pass.
+      let jurisdictionPropers;
+      ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+        { translation, service: 'paschal-hours', date }));
+
       if (pronoun === 'yy') {
         for (const block of blocks) {
           if (block.text)  block.text  = applyYouYour(block.text);
@@ -113,6 +120,7 @@ function handle(req, res, ctx) {
         liturgicalLabel: NAMES[dow] || 'Bright Week',
         ...attributionField(blocks),
         blocks,
+        ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
 
 }

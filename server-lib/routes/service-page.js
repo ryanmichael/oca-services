@@ -2,6 +2,8 @@
 
 const { injectShareMeta } = require('../_shared/share-meta');
 const { buildVespersEntryOverride } = require('../_shared/vespers-entry-override');
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
+const { attributionFor, attributionHtml } = require('../overlays/attribution');
 
 const fs   = require('fs');
 const path = require('path');
@@ -141,7 +143,11 @@ function handle(req, res, ctx) {
         return;
       }
 
-      const { blocks, calendarEntry, serviceTitle, tone } = assembleResult;
+      const { calendarEntry, serviceTitle, tone } = assembleResult;
+      // The same jurisdiction propers /api/service applies, through the same
+      // hook (GL-072), so this page never shows a different Vespers.
+      const { blocks } = applyServicePropers(assembleResult.blocks,
+        { translation, service: 'vespers', date, youYour: pronoun === 'yy' });
       const pronounLabel = pronoun === 'yy' ? ' (You/Your)' : ' (Thee/Thy)';
       const isGenerated  = calendarEntry._meta?.generated;
       const toneLabel    = tone ? ` · Tone ${tone}` : '';
@@ -173,8 +179,21 @@ function handle(req, res, ctx) {
         pathAndQuery: req.url,
       }).replace('<body>', '<body>' + backBar + warningBanner);
 
+      // A licensed text's notice follows the service (GL-067), as on the
+      // format=html sheet (render/service-page.js), e.g. after a
+      // jurisdiction's Vespers propers swapped in above (GL-072). The LAST
+      // </body>: the sheet's own print script quotes an earlier one.
+      const notice = attributionHtml(attributionFor(blocks));
+      let page = injected;
+      const end = page.lastIndexOf('</body>');
+      if (notice && end !== -1) {
+        page = page.slice(0, end)
+          + `<div style="padding:16px 40px 32px;font-style:italic;font-size:10pt;">${notice}</div>`
+          + page.slice(end);
+      }
+
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(injected);
+      res.end(page);
       })().catch(err => {
         console.error('/service async error:', err);
         if (!res.headersSent) {

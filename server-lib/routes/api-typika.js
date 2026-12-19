@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -105,6 +106,12 @@ function handle(req, res, ctx) {
     tagBlocksWithOverlay(blocks, 'typika',  translation);
     tagBlocksWithOverlay(blocks, 'vespers', translation);
 
+    // A jurisdiction's own Typika variables for this date: the hook every
+    // service route runs (GL-072). Before the you/your pass.
+    let jurisdictionPropers;
+    ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+      { translation, service: 'typika', date }));
+
     if (pronoun === 'yy') {
       for (const b of blocks) {
         if (b.text)  b.text  = applyYouYour(b.text);
@@ -151,6 +158,7 @@ function handle(req, res, ctx) {
       style,
       ...attributionField(blocks),
       blocks,
+      ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
     }));
   })().catch(err => {
     console.error('Typika route error:', err);

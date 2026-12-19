@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -99,23 +100,34 @@ function handle(req, res, ctx) {
           const namespace = (prefix, blocks) =>
             blocks.map(b => b.id ? { ...b, id: `${prefix}-${b.id}` } : b);
 
+          // Each part takes the jurisdiction propers its own route would
+          // (GL-072), applied before its ids are namespaced: Paschal Matins is
+          // /api/matins of Pascha, the Hours /api/paschal-hours, the Liturgy
+          // /api/liturgy. The you/your pass below covers the new blocks.
+          const jurisdictionPropers = [];
+          const propersFor = (service, blocks) => {
+            const applied = applyServicePropers(blocks, { translation, service, date });
+            if (applied.jurisdictionPropers) jurisdictionPropers.push(applied.jurisdictionPropers);
+            return applied.blocks;
+          };
+
           // ── Part 1: Midnight Office ──
           allBlocks.push(serviceTitle(1, 'The Midnight Office'));
           const moBlocks = assembleMidnightOffice(fx('midnight-office', midnightOfficeFixed));
           tagBlocksWithOverlay(moBlocks, 'midnight-office', translation);
-          allBlocks.push(...namespace('mo', moBlocks));
+          allBlocks.push(...namespace('mo', propersFor('midnight-office', moBlocks)));
 
           // ── Part 2: Paschal Matins ──
           allBlocks.push(serviceTitle(2, 'Paschal Matins'));
           const matinsBlocks = assemblePaschalMatins(fx('paschal-matins', paschalMatinsFixed));
           tagBlocksWithOverlay(matinsBlocks, 'paschal-matins', translation);
-          allBlocks.push(...namespace('pm', matinsBlocks));
+          allBlocks.push(...namespace('pm', propersFor('matins', matinsBlocks)));
 
           // ── Part 3: Paschal Hours ──
           allBlocks.push(serviceTitle(3, 'The Paschal Hours'));
           const hoursBlocks = assemblePaschalHours(fx('paschal-hours', paschalHoursFixed));
           tagBlocksWithOverlay(hoursBlocks, 'paschal-hours', translation);
-          allBlocks.push(...namespace('ph', hoursBlocks));
+          allBlocks.push(...namespace('ph', propersFor('paschal-hours', hoursBlocks)));
 
           // ── Part 4: Paschal Liturgy ──
           allBlocks.push(serviceTitle(4, 'The Paschal Divine Liturgy'));
@@ -130,7 +142,7 @@ function handle(req, res, ctx) {
             const litBlocks = assembleLiturgy(calendarEntry, getLiturgyFixed(translation), reqSources,
               { rubrics: overlayRubrics });
             tagBlocksWithOverlay(litBlocks, 'liturgy', translation);
-            allBlocks.push(...namespace('pl', litBlocks));
+            allBlocks.push(...namespace('pl', propersFor('liturgy', litBlocks)));
           }
 
           // Pronoun switching
@@ -155,6 +167,7 @@ function handle(req, res, ctx) {
             liturgicalLabel: 'The Holy Pascha — Resurrection of Christ',
             ...attributionField(allBlocks),
             blocks:          allBlocks,
+            ...(jurisdictionPropers.length ? { jurisdictionPropers } : {}),
           }));
         } catch (err) {
           console.error('pascha-collection error:', err);

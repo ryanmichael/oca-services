@@ -26,6 +26,14 @@
 //                             may be shown, e.g. "antiochian". The store is
 //                             read ONLY for a jurisdiction listed here.
 //
+// `<service>` is the propers name the service catalog declares
+// (server-lib/search/service-catalog.js `propers`: vespers, matins, liturgy,
+// typika, presanctified, …) and `<YYYY-MM-DD>` the date the request names —
+// for Vespers the civil evening it is sung. Every service route applies them
+// through `applyServicePropers` (GL-072), so one file reaches the API, the
+// HTML page and every service that contains that part (the Vigil's Vespers
+// half reads the same `vespers` file /api/service does).
+//
 // Fails closed: an unlisted jurisdiction, no store, no file for the date or an
 // unreadable file all leave the OCA render unchanged, and findJurisdictionPropers
 // says which (the Liturgy response carries it as jurisdictionPropers.status).
@@ -192,5 +200,70 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   return { blocks: out, report };
 }
 
+/**
+ * THE post-assembly step every service route runs (GL-072): a jurisdiction's
+ * own variables for this service and date, swapped in whole-section.
+ *
+ *   service — the propers name the service catalog declares for it
+ *             (server-lib/search/service-catalog.js `propers`); a name the
+ *             catalog does not list throws, so a route cannot read files no
+ *             one knows to write.
+ *   date    — the date the request names (for Vespers, the civil evening it
+ *             is sung). A part of a longer service passes the date its own
+ *             route would: the Vigil's Matins is /api/matins of the next day.
+ *
+ * Run it on the blocks as assembled, BEFORE ids are namespaced (a file's
+ * `keep` names the block id its own route emits), and before provenance and
+ * the you/your pass, as /api/liturgy always has. The swapped-in blocks are
+ * credited to their document here (attribution.js stampPropers, GL-067), so
+ * every route's 'OCA' provenance fallback skips them and its
+ * `attributionField(blocks)` prints the notice.
+ *
+ *   youYour — the assembler has ALREADY run the you/your pass on `blocks`
+ *             (assembleForDate does, for Vespers): convert the file's new
+ *             blocks too, so one service is never in two registers. A route
+ *             that converts after this hook leaves it false.
+ *
+ * Returns { blocks, jurisdictionPropers, unapplied }.
+ *   jurisdictionPropers — the report when a file applied, else null.
+ *   unapplied — for a non-OCA jurisdiction with no usable file,
+ *               { jurisdiction, status, applied: false } (status from
+ *               findJurisdictionPropers); else null. /api/liturgy returns it
+ *               so a missing date is never silent; the other routes leave it
+ *               out, so their render is byte-identical without a file.
+ * Without a file `blocks` is the SAME array. An assembler's `_warnings` list
+ * rides over onto a new array.
+ */
+function applyServicePropers(blocks, { translation, service, date, youYour = false,
+                                       env = process.env, strict = false } = {}) {
+  const { PROPERS_NAMES } = require('../search/service-catalog');
+  if (!PROPERS_NAMES.has(service)) {
+    throw new Error(`applyServicePropers: '${service}' is not a propers name in the service catalog`);
+  }
+  const none = { blocks, jurisdictionPropers: null, unapplied: null };
+  const jur = jurisdictionOf(translation);
+  if (!jur || jur === 'oca') return none;
+  const { propers, status } = findJurisdictionPropers(jur, service, date, { env });
+  if (!propers) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };
+  const applied = applyJurisdictionPropers(blocks, propers, { strict });
+  const kept = new Set(blocks);
+  if (youYour) {
+    const { applyYouYour } = require('../assemble/pronouns');
+    for (const b of applied.blocks) {
+      if (kept.has(b)) continue;
+      if (b.text)  b.text  = applyYouYour(b.text);
+      if (b.label) b.label = applyYouYour(b.label);
+    }
+  }
+  require('./attribution').stampPropers(applied.blocks, jur);
+  if (blocks._warnings) applied.blocks._warnings = blocks._warnings;
+  return {
+    blocks: applied.blocks,
+    jurisdictionPropers: { jurisdiction: jur, status, applied: true, header: propers.header || null,
+                           service, date, ...applied.report },
+    unapplied: null,
+  };
+}
+
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
-                   jurisdictionStoreStatus, nextSundays, isPublic };
+                   applyServicePropers, jurisdictionStoreStatus, nextSundays, isPublic };

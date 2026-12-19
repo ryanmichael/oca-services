@@ -6,6 +6,7 @@ const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { buildDismissalSpec } = require('../sources/dismissal-spec');
+const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -83,6 +84,10 @@ function handle(req, res, ctx) {
         }
         // Before pronoun substitution, which would defeat the string match.
         tagBlocksWithOverlay(blocks, 'paschal-matins', translation);
+        // The `matins` propers of the day, as on every other day (GL-072).
+        let jurisdictionPropers;
+        ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+          { translation, service: 'matins', date }));
         if (pronoun === 'yy') {
           for (const block of blocks) {
             if (block.text)  block.text  = applyYouYour(block.text);
@@ -101,6 +106,7 @@ function handle(req, res, ctx) {
           season,
           ...attributionField(blocks),
           blocks,
+          ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
         }));
         return;
       }
@@ -178,6 +184,12 @@ function handle(req, res, ctx) {
         return;
       }
 
+      // A jurisdiction's own Matins variables for this date: the hook every
+      // service route runs (GL-072). Before the you/your pass.
+      let jurisdictionPropers;
+      ({ blocks, jurisdictionPropers } = applyServicePropers(blocks,
+        { translation, service: 'matins', date }));
+
       if (pronoun === 'yy') {
         for (const block of blocks) {
           if (block.text)  block.text  = applyYouYour(block.text);
@@ -202,6 +214,7 @@ function handle(req, res, ctx) {
         style,
         ...attributionField(blocks),
         blocks,
+        ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
       })();
 

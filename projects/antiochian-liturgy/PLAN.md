@@ -23,6 +23,7 @@ Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 o
 8. **Any date**: HTM corpus licence, then a go/no-go ruling, lectionary, private corpus store, engine. May never open.
 
 ## Gates that hold everything
+- Production store: Railway volume at `/data` (GL-056 ruled 12-18); set up in GL-121 after GL-057.
 - GL-033: which parish, who checks each week, which antiphons.
 - The HTM-labelled texts already in the repo (OCA side): its own ruling ticket.
 

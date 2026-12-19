@@ -62,3 +62,12 @@ test('every variable section is one the Liturgy assembler emits', () => {
     .map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
   for (const name of VARIABLE_SECTIONS) assert.ok(src.includes(`'${name}'`), name);
 });
+
+// Same-name Guide files change yearly: a converted file says which upload.
+test('a converted file without the input ETag / Last-Modified is warned', () => {
+  const f = good();
+  f._input = { file: 'x.rtf', sha256: 'a', etag: null, lastModified: null, unrecorded: true };
+  assert.deepStrictEqual(checkPropers(f).warnings, ['no ETag / Last-Modified for the Guide file it was converted from']);
+  f._input = { file: 'x.rtf', sha256: 'a', etag: '"e"', lastModified: 'Thu, 17 Dec 1998 10:00:00 GMT' };
+  assert.deepStrictEqual(checkPropers(f).warnings, []);
+});

@@ -2,6 +2,7 @@
 
 const makeBlock = require('../_shared/make-block');
 const { provenanceOf } = require('../_shared/provenance');
+const { srcOf } = require('./src-field');
 
 /**
  * Prayers of Thanksgiving After Holy Communion — Appendix II.
@@ -109,7 +110,7 @@ function _litPrayersOfThanksgiving(f, rubrics = {}, opts = {}) {
       blocks.push(makeBlock('pot-close-rubric', section, 'rubric', null, closing.rubric));
     }
     blocks.push(makeBlock('pot-close-troparion', section, 'hymn', 'choir', closing.text,
-      { tone: closing.tone ?? null, ...provenanceOf(closing) }));
+      { tone: closing.tone ?? null, ...provenanceOf(closing), src: srcOf(closing) }));
   }
 
   return blocks;

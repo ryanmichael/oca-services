@@ -2,6 +2,7 @@
 
 const makeBlock = require('../_shared/make-block');
 const { provenanceOf } = require('../_shared/provenance');
+const { srcOf } = require('./src-field');
 const mustGet   = require('../_shared/must-get');
 
 function _litPreCommunion(isBasil, f, opts = {}) {
@@ -122,12 +123,13 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       const stripped = primaryText.replace(TRAILING_ALLELUIA, '');
       primaryText = /[.!?]$/.test(stripped) ? stripped : `${stripped}!`;
     }
-    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', primaryText, provenanceOf(communionHymn)));
+    blocks.push(makeBlock('ch-text', section, 'hymn', 'choir', primaryText,
+      { ...provenanceOf(communionHymn), src: srcOf(communionHymn) }));
     if (communionHymn.secondary) {
       const sec = communionHymn.secondary;
       if (sec.label)
         blocks.push(makeBlock('ch-2-label', section, 'rubric', null, sec.label));
-      blocks.push(makeBlock('ch-2-text', section, 'hymn', 'choir', sec.text, provenanceOf(sec)));
+      blocks.push(makeBlock('ch-2-text', section, 'hymn', 'choir', sec.text, { ...provenanceOf(sec), src: srcOf(sec) }));
     }
   }
   // While the clergy commune, the parish's standing set comes FIRST, then any
@@ -153,7 +155,7 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
         blocks.push(makeBlock(`${prefix}-dox-${i + 1}`, section, 'doxology', 'choir', h.doxology, prov));
       } else if (h && h.text) {
         blocks.push(makeBlock(`${prefix}-${i + 1}`, section, 'hymn', 'choir', h.text,
-          h.tone ? { tone: h.tone, ...prov } : prov));
+          h.tone ? { tone: h.tone, ...prov, src: srcOf(h) } : { ...prov, src: srcOf(h) }));
       }
     });
   });
@@ -174,7 +176,7 @@ function _litCommunionHymn(communionHymn, spec, f, rubrics = {}) {
       }
       if (!h || !h.text) return;
       blocks.push(makeBlock(`ch-season-${i + 1}`, section, 'hymn', 'choir', h.text,
-        { ...(h.tone ? { tone: h.tone } : {}), ...provenanceOf(pch) }));
+        { ...(h.tone ? { tone: h.tone } : {}), ...provenanceOf(pch), src: srcOf(h) }));
     });
   }
 
@@ -283,7 +285,8 @@ function _litPostCommunion(spec, f) {
     return [
       makeBlock('pcb-priest',   section, 'prayer',   'priest', pc.priest),
       makeBlock('we-have-seen', section, 'hymn',     'choir',  spec.weHaveSeen,
-        { source: spec.weHaveSeenSource || 'unknown' }),
+        { source: spec.weHaveSeenSource || 'unknown',
+          src: spec[Symbol.for('gladsomelight.src.weHaveSeen')] }),
     ];
   }
   return [

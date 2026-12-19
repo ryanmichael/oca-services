@@ -22,6 +22,42 @@ const { pickPrincipalByOrthocalOrder,
         loadOrthocalForDate }  = require('./menaion-principal');
 const { GREAT_FEAST_VARIANTS } = require('./propers');
 const { matinsGloryEntryOn }   = require('./movable-commemorations');
+const { srcOf, srcAt, srcOfItem, withSrc, withSrcOf } = require('./src-address');
+
+// ── Source addresses (GL-134) ────────────────────────────────────────────────
+// The spec objects built below copy hymn texts out of stamped variable-source
+// nodes and Menaion rows. A copied OBJECT carries its node's address
+// (withSrcOf). Two shapes need more, both read by assemblers/matins.js:
+//   FIELD_SRC — a spec object whose string fields come from different nodes
+//     (the Sunday canon's `{ irmos }` per ode, a prokeimenon's refrain):
+//     { field: address }.
+//   ITEM_SRC — an array concatenated from several source arrays whose items
+//     are bare strings (a merged canon's troparia): one address per index.
+// Both are Symbol-keyed like the address itself: spread-copied, invisible to
+// JSON and to Object.keys, so the spec renders exactly as before.
+const FIELD_SRC = Symbol.for('gladsomelight.src.fields');
+const ITEM_SRC  = Symbol.for('gladsomelight.src.items');
+function withFieldSrc(obj, field, src) {
+  if (!obj || typeof obj !== 'object' || !src) return obj;
+  const map = { ...(obj[FIELD_SRC] || {}), [field]: src };
+  Object.defineProperty(obj, FIELD_SRC, { value: map, enumerable: true, configurable: true, writable: true });
+  return obj;
+}
+/** Address of item i of an array: its own, a recorded one, or the array's + i. */
+function itemSrcOf(arr, i) {
+  if (!Array.isArray(arr)) return null;
+  return srcOf(arr[i]) || arr[ITEM_SRC]?.[i] || srcOfItem(arr, i);
+}
+/** Concatenate arrays, keeping every item's address. */
+function concatWithSrc(...arrays) {
+  const out = [];
+  const srcs = [];
+  for (const a of arrays) {
+    (a || []).forEach((x, i) => { out.push(x); srcs.push(itemSrcOf(a, i)); });
+  }
+  Object.defineProperty(out, ITEM_SRC, { value: srcs, enumerable: true, configurable: true, writable: true });
+  return out;
+}
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -96,8 +132,8 @@ function _buildGreatFeastMatinsStub(feastKey, season, date) {
     _stubNote: `Festal Matins propers for ${variant.label} are a known content gap; serving troparion + kontakion only.`,
   };
 
-  if (trop) spec.troparion = { text: trop.text, tone: trop.tone, label: variant.label };
-  if (kont) spec.kontakion = { text: kont.text, tone: kont.tone, label: variant.label };
+  if (trop) spec.troparion = withSrcOf({ text: trop.text, tone: trop.tone, label: variant.label }, trop);
+  if (kont) spec.kontakion = withSrcOf({ text: kont.text, tone: kont.tone, label: variant.label }, kont);
   if (variant.prokeimenon) spec.prokeimenon = variant.prokeimenon;
 
   if (spec.troparion) spec.finalTroparion = spec.troparion;
@@ -122,11 +158,13 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
   const sedalion = [];
   if (matins.sessionalHymns?.afterKathisma2?.[0]) {
     const h = matins.sessionalHymns.afterKathisma2[0];
-    sedalion[0] = { text: h.text, tone, source: 'octoechos', label: 'Sessional Hymn' };
+    sedalion[0] = withSrc({ text: h.text, tone, source: 'octoechos', label: 'Sessional Hymn' },
+      itemSrcOf(matins.sessionalHymns.afterKathisma2, 0));
   }
   if (matins.sessionalHymns?.afterKathisma3?.[0]) {
     const h = matins.sessionalHymns.afterKathisma3[0];
-    sedalion[1] = { text: h.text, tone, source: 'octoechos', label: 'Sessional Hymn' };
+    sedalion[1] = withSrc({ text: h.text, tone, source: 'octoechos', label: 'Sessional Hymn' },
+      itemSrcOf(matins.sessionalHymns.afterKathisma3, 0));
   }
 
   // ── Antiphons of Degrees ──────────────────────────────────────────────
@@ -142,17 +180,17 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
   }
 
   // ── Prokeimenon ───────────────────────────────────────────────────────
-  const prokeimenon = matins.prokeimenon ? {
+  const prokeimenon = matins.prokeimenon ? withSrcOf({
     refrain: matins.prokeimenon.refrain,
     verse: matins.prokeimenon.verse,
     tone,
-  } : null;
+  }, matins.prokeimenon) : null;
 
   // ── Canon irmoi + troparia → canon spec ──────────────────────────────
   const canonSpec = { tone };
   if (matins.canonIrmoi) {
     for (const [odeStr, irmosText] of Object.entries(matins.canonIrmoi)) {
-      canonSpec[`ode${odeStr}`] = { irmos: irmosText };
+      canonSpec[`ode${odeStr}`] = withFieldSrc({ irmos: irmosText }, 'irmos', srcAt(matins.canonIrmoi, [odeStr]));
     }
   }
   if (matins.canonTroparia) {
@@ -166,28 +204,30 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
   const kontakionRaw = vespers?.kontakion || oct.sunday?.liturgy?.kontakion;
   if (kontakionRaw) {
     canonSpec.kontakion = typeof kontakionRaw === 'object'
-      ? kontakionRaw : { text: kontakionRaw, tone };
+      ? kontakionRaw
+      : withSrc({ text: kontakionRaw, tone },
+          vespers?.kontakion ? srcAt(vespers, ['kontakion']) : srcAt(oct, ['sunday', 'liturgy', 'kontakion']));
   }
 
   const matinsSource = matins._source || 'oca-parma-stsergius';
 
   // ── Post-Gospel sticheron ─────────────────────────────────────────────
-  const postGospelSticheron = matins.postGospelSticheron ? {
+  const postGospelSticheron = matins.postGospelSticheron ? withSrc({
     text: matins.postGospelSticheron,
     tone: 6, // always Tone 6
     source: 'octoechos',
     _source: matinsSource,
-  } : null;
+  }, srcAt(matins, ['postGospelSticheron'])) : null;
 
   // ── Lauds stichera ───────────────────────────────────────────────────
   const lauds = matins.laudsStichera ? {
     read: false,
     tone,
-    stichera: matins.laudsStichera.map(s => ({
+    stichera: matins.laudsStichera.map((s, i) => withSrc({
       text: s.text,
       verse: s.verse,
       tone,
-    })),
+    }, itemSrcOf(matins.laudsStichera, i))),
   } : null;
 
   // ── Build spec ────────────────────────────────────────────────────────
@@ -202,11 +242,14 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
   };
 
   if (troparionText) {
-    spec.troparion = { text: troparionText, tone };
+    spec.troparion = withSrc({ text: troparionText, tone }, srcAt(vespers, ['troparion']));
   }
 
   if (antiphonsText) {
-    spec.antiphons = { text: antiphonsText, tone, _source: matinsSource };
+    // One block joins all three antiphons (with "Antiphon N" headings): the
+    // address is the antiphonsOfDegrees node it is built from.
+    spec.antiphons = withSrc({ text: antiphonsText, tone, _source: matinsSource },
+      srcAt(matins, ['antiphonsOfDegrees']));
   }
 
   if (prokeimenon) {
@@ -229,20 +272,20 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
 
     // Exapostilarion + theotokion
     spec.exapostilaria = [
-      {
+      withSrc({
         text: eothinonData.exapostilarion,
         tone: eothinonData.tone,
         label: `Eothinon ${eothinonNum}`,
         source: 'eothinon',
         _source: eothinonData._source,
-      },
-      ...(eothinonData.theotokion ? [{
+      }, srcAt(eothinonData, ['exapostilarion'])),
+      ...(eothinonData.theotokion ? [withSrc({
         text: eothinonData.theotokion,
         tone: eothinonData.tone,
         label: 'Theotokion',
         source: 'eothinon',
         _source: eothinonData._source,
-      }] : []),
+      }, srcAt(eothinonData, ['theotokion']))] : []),
     ];
 
     // Post-Gospel sticheron is tone-6 fixed (from Octoechos), not eothinon-specific
@@ -252,12 +295,12 @@ function _buildSundayMatinsFromOctoechos(tone, season, menaionData, date, source
 
     // Lauds doxastikon (the eothinon sticheron sung after "Glory..." at Lauds)
     if (lauds && eothinonData.doxastikon) {
-      lauds.doxastikon = {
+      lauds.doxastikon = withSrc({
         text: eothinonData.doxastikon,
         tone: eothinonData.tone,
         author: `Eothinon ${eothinonNum}`,
         _source: eothinonData._source,
-      };
+      }, srcAt(eothinonData, ['doxastikon']));
     }
   } else {
     // No eothinon data (Triodion period or missing data)
@@ -328,12 +371,12 @@ function _overlaySundayDefaults(spec, tone, season, date, sources) {
       const matinsSource = octMatins._source || 'oca-parma-stsergius';
       const eothinonNum  = date ? getEothinon(date) : null;
       const eothinonData = eothinonNum ? sources.eothinon?.[String(eothinonNum)] : null;
-      const eothinonDoxastikon = eothinonData?.doxastikon ? {
+      const eothinonDoxastikon = eothinonData?.doxastikon ? withSrc({
         text:    eothinonData.doxastikon,
         tone:    eothinonData.tone,
         author:  `Eothinon ${eothinonNum}`,
         _source: eothinonData._source,
-      } : null;
+      }, srcAt(eothinonData, ['doxastikon'])) : null;
 
       if (!spec.lauds) {
         // No Lauds at all from the menaion path — synthesize the whole section
@@ -341,7 +384,7 @@ function _overlaySundayDefaults(spec, tone, season, date, sources) {
         spec.lauds = {
           read: false,
           tone,
-          stichera: stichera.map(s => ({ text: s.text, verse: s.verse, tone })),
+          stichera: stichera.map((s, i) => withSrc({ text: s.text, verse: s.verse, tone }, itemSrcOf(stichera, i))),
           _source: matinsSource,
         };
         if (eothinonDoxastikon) spec.lauds.doxastikon = eothinonDoxastikon;
@@ -349,7 +392,7 @@ function _overlaySundayDefaults(spec, tone, season, date, sources) {
         // Lauds exists but stichera are missing (menaion supplied only a
         // doxastikon). Restore the resurrection-stichera blend without
         // disturbing the saint's doxastikon / theotokion.
-        spec.lauds.stichera = stichera.map(s => ({ text: s.text, verse: s.verse, tone }));
+        spec.lauds.stichera = stichera.map((s, i) => withSrc({ text: s.text, verse: s.verse, tone }, itemSrcOf(stichera, i)));
         if (!spec.lauds.tone) spec.lauds.tone = tone;
         if (!spec.lauds._source) spec.lauds._source = matinsSource;
       }
@@ -362,12 +405,12 @@ function _overlaySundayDefaults(spec, tone, season, date, sources) {
   if (!spec.postGospelSticheron) {
     const text = octMatins?.postGospelSticheron;
     if (text) {
-      spec.postGospelSticheron = {
+      spec.postGospelSticheron = withSrc({
         text,
         tone:    6,
         source:  'octoechos',
         _source: octMatins._source || 'oca-parma-stsergius',
-      };
+      }, srcAt(octMatins, ['postGospelSticheron']));
     }
   }
 }
@@ -400,42 +443,43 @@ function _applyCrossSundayOverlay(spec) {
       odeSpec.troparia = odeSpec.troparia || [];
       const ccTroparia = [];
       (ode.troparia || []).forEach((text, i) => {
-        const trop = { canon: 'crossOfTheStudite', text, tone: cc.tone };
+        const trop = withSrc({ canon: 'crossOfTheStudite', text, tone: cc.tone }, itemSrcOf(ode.troparia, i));
         if (i === 0 && ode.irmos) {
           trop._irmos = ode.irmos;
           trop._irmosTone = cc.tone;
+          withFieldSrc(trop, '_irmos', srcAt(ode, ['irmos']));
         }
         ccTroparia.push(trop);
       });
       if (ode.theotokion) {
-        ccTroparia.push({
+        ccTroparia.push(withSrc({
           canon: 'crossOfTheStudite',
           text: ode.theotokion,
           tone: cc.tone,
           type: 'theotokion',
-        });
+        }, srcAt(ode, ['theotokion'])));
       }
-      odeSpec.troparia = odeSpec.troparia.concat(ccTroparia);
+      odeSpec.troparia = concatWithSrc(odeSpec.troparia, ccTroparia);
     }
   }
 
   // Cross kontakion + ikos (placed after Ode 6 by the canon assembler)
   spec.canon = spec.canon || {};
   if (ov.kontakion) {
-    spec.canon.kontakion = {
+    spec.canon.kontakion = withSrcOf({
       text: ov.kontakion.text,
       tone: ov.kontakion.tone,
       label: ov.kontakion._label,
       _source: ov.kontakion._source,
-    };
+    }, ov.kontakion);
   }
   if (ov.ikos) {
-    spec.canon.ikos = {
+    spec.canon.ikos = withSrcOf({
       text: ov.ikos.text,
       tone: ov.ikos.tone,
       label: ov.ikos._label,
       _source: ov.ikos._source,
-    };
+    }, ov.ikos);
   }
 
   // Cross exapostilarion at Glory + Theotokion at Both now —
@@ -443,20 +487,20 @@ function _applyCrossSundayOverlay(spec) {
   if (ov.exapostilarion) {
     spec.exapostilaria = spec.exapostilaria || [];
     if (ov.exapostilarion.glory) {
-      spec.exapostilaria.push({
+      spec.exapostilaria.push(withSrcOf({
         text: ov.exapostilarion.glory.text,
         label: 'Glory — ' + (ov.exapostilarion.glory._label || 'Exapostilarion of the Cross'),
         source: 'triodion',
         _source: ov.exapostilarion._source,
-      });
+      }, ov.exapostilarion.glory));
     }
     if (ov.exapostilarion.bothNow) {
-      spec.exapostilaria.push({
+      spec.exapostilaria.push(withSrcOf({
         text: ov.exapostilarion.bothNow.text,
         label: 'Both now — ' + (ov.exapostilarion.bothNow._label || 'Theotokion'),
         source: 'triodion',
         _source: ov.exapostilarion._source,
-      });
+      }, ov.exapostilarion.bothNow));
     }
   }
 
@@ -465,38 +509,38 @@ function _applyCrossSundayOverlay(spec) {
   // added at Both now.
   if (ov.laudsStichera && spec.lauds) {
     const cross = ov.laudsStichera;
-    spec.lauds.stichera = (spec.lauds.stichera || []).concat(
-      (cross.stichera || []).map(st => ({
+    spec.lauds.stichera = concatWithSrc(spec.lauds.stichera || [],
+      (cross.stichera || []).map(st => withSrcOf({
         text: st.text,
         tone: st.tone,
         verse: st.verse,
         _source: cross._source,
-      }))
+      }, st))
     );
     if (cross.doxastikon) {
-      spec.lauds.doxastikon = {
+      spec.lauds.doxastikon = withSrcOf({
         text: cross.doxastikon.text,
         tone: cross.doxastikon.tone,
         author: cross.doxastikon._label || 'Doxastikon of the Cross',
         _source: cross._source,
-      };
+      }, cross.doxastikon);
     }
     if (cross.theotokion) {
-      spec.lauds.theotokion = {
+      spec.lauds.theotokion = withSrcOf({
         text: cross.theotokion.text,
         tone: cross.theotokion.tone,
         label: cross.theotokion._label || 'Theotokion',
         _source: cross._source,
-      };
+      }, cross.theotokion);
     }
   }
 
   // Cross troparion sung after the Great Doxology.
   if (ov.troparionAfterDoxology) {
-    spec.troparionAfterDoxology = {
+    spec.troparionAfterDoxology = withSrcOf({
       text: ov.troparionAfterDoxology.text,
       tone: ov.troparionAfterDoxology.tone,
-    };
+    }, ov.troparionAfterDoxology);
   }
 
   // Veneration of the Cross — stichera after the Great Doxology + troparion.
@@ -505,17 +549,17 @@ function _applyCrossSundayOverlay(spec) {
     spec.venerationStichera = {
       section: v.section || 'Veneration of the Cross',
       rubric: v.rubric,
-      stichera: (v.stichera || []).map(s => ({
+      stichera: (v.stichera || []).map(s => withSrcOf({
         text: s.text,
         tone: s.tone,
         label: s.label || s.author || s._label,
         _source: v._source,
-      })).concat(v.closingSticheron ? [{
+      }, s)).concat(v.closingSticheron ? [withSrcOf({
         text: v.closingSticheron.text,
         tone: v.closingSticheron.tone,
         label: v.closingSticheron.label,
         _source: v._source,
-      }] : []),
+      }, v.closingSticheron)] : []),
       closingRubric: v.closingRubric,
     };
   }
@@ -541,12 +585,12 @@ function _applyMovableGlory(spec, entry, mo, dy, dateStr, dow, sources) {
     ? sources?.octoechos?.[`tone${trop.tone}`]?.saturday?.vespers?.dismissalTheotokion
     : null;
   if (trop && theotokion?.text && spec.troparion) {
-    spec.gloryTroparion = { text: trop.text, tone: trop.tone, label: comm.title };
-    spec.nowTheotokion  = {
+    spec.gloryTroparion = withSrcOf({ text: trop.text, tone: trop.tone, label: comm.title }, trop);
+    spec.nowTheotokion  = withSrcOf({
       text:  theotokion.text,
       tone:  theotokion.tone || trop.tone,
       label: theotokion.label || 'Resurrectional Dismissal Theotokion',
-    };
+    }, theotokion);
   }
   if (kont && spec.canon) {
     if (spec.canon.kontakion) {
@@ -555,7 +599,7 @@ function _applyMovableGlory(spec, entry, mo, dy, dateStr, dow, sources) {
         label: spec.canon.kontakion.label || 'Resurrectional Kontakion',
       };
     }
-    spec.canon.kontakion = { text: kont.text, tone: kont.tone, label: comm.title };
+    spec.canon.kontakion = withSrcOf({ text: kont.text, tone: kont.tone, label: comm.title }, kont);
     delete spec.canon.ikos;
   }
 }
@@ -581,6 +625,7 @@ function _mergeAfterFeastCanon(saintCanon) {
   for (const [k, v] of Object.entries(saintCanon)) {
     if (k === 'afterfeastOf' || k === 'tone' || AFTERFEAST_CANON_ODES.includes(k)) continue;
     merged[k] = v;
+    if (typeof v === 'string') withFieldSrc(merged, k, srcAt(saintCanon, [k]));
   }
 
   for (const ode of AFTERFEAST_CANON_ODES) {
@@ -589,16 +634,13 @@ function _mergeAfterFeastCanon(saintCanon) {
     if (!fOde.irmos && !sOde.troparia?.length) continue;
 
     const mergedOde = {};
-    if (fOde.irmos)  mergedOde.irmos  = fOde.irmos;
-    if (sOde.irmos2) mergedOde.irmos2 = sOde.irmos2;
-    if (sOde.irmos3) mergedOde.irmos3 = sOde.irmos3;
+    if (fOde.irmos)  { mergedOde.irmos  = fOde.irmos;  withFieldSrc(mergedOde, 'irmos',  srcAt(fOde, ['irmos'])); }
+    if (sOde.irmos2) { mergedOde.irmos2 = sOde.irmos2; withFieldSrc(mergedOde, 'irmos2', srcAt(sOde, ['irmos2'])); }
+    if (sOde.irmos3) { mergedOde.irmos3 = sOde.irmos3; withFieldSrc(mergedOde, 'irmos3', srcAt(sOde, ['irmos3'])); }
 
-    mergedOde.troparia = [
-      ...(fOde.troparia || []),
-      ...(sOde.troparia || []),
-    ];
+    mergedOde.troparia = concatWithSrc(fOde.troparia || [], sOde.troparia || []);
 
-    if (fOde.katavasia) mergedOde.katavasia = fOde.katavasia;
+    if (fOde.katavasia) { mergedOde.katavasia = fOde.katavasia; withFieldSrc(mergedOde, 'katavasia', srcAt(fOde, ['katavasia'])); }
     // Saint's sessional hymn takes precedence; fall back to feast's
     const sedalen = sOde.sedalenAfterOde3 || fOde.sedalenAfterOde3;
     if (sedalen) mergedOde.sedalenAfterOde3 = sedalen;
@@ -733,7 +775,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     if (principal?.hasTroparion) {
       const trop = principal.troparia.find(t => t.type === 'troparion');
       if (trop) {
-        spec.troparion = { text: trop.text, tone: trop.tone, label: principal.title };
+        spec.troparion = withSrcOf({ text: trop.text, tone: trop.tone, label: principal.title }, trop);
       }
     }
 
@@ -741,7 +783,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     if (principal) {
       const kont = principal.troparia.find(t => t.type === 'kontakion');
       if (kont) {
-        spec.kontakion = { text: kont.text, tone: kont.tone, label: principal.title };
+        spec.kontakion = withSrcOf({ text: kont.text, tone: kont.tone, label: principal.title }, kont);
       }
     }
 
@@ -840,7 +882,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     // the saint's, and the Sunday prokeimenon follows the Octoechos cycle.
     const oct = sources?.octoechos?.[`tone${tone}`]?.sunday?.matins?.prokeimenon;
     if (oct) {
-      spec.prokeimenon = { refrain: oct.refrain, verse: oct.verse, tone };
+      spec.prokeimenon = withSrcOf({ refrain: oct.refrain, verse: oct.verse, tone }, oct);
     }
   }
 
@@ -874,6 +916,9 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     for (const [k, v] of Object.entries(srcCanon)) {
       if (k === 'tone' || k === 'author') continue;
       canonSpec[k] = v;
+      if (typeof v === 'string') {
+        withFieldSrc(canonSpec, k, srcCanon[FIELD_SRC]?.[k] || srcAt(srcCanon, [k]));
+      }
     }
     // Sessional hymns after Ode 3 (matins-level overrides canon-level)
     if (mat.sessionalHymns) {
@@ -906,13 +951,13 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     // primary form falls through to spec.exapostilarion unchanged.
     if (mat.exapostilarion.glory) {
       const { glory, ...primary } = mat.exapostilarion;
-      spec.exapostilaria = [primary, {
+      spec.exapostilaria = [primary, withSrcOf({
         text: glory.text,
         tone: glory.tone,
         label: glory.label || ('Glory — ' + (glory._label || 'Exapostilarion')),
         melody: glory.melody,
         _source: glory._source,
-      }];
+      }, glory)];
     } else {
       spec.exapostilarion = mat.exapostilarion;
     }

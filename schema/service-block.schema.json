@@ -70,6 +70,14 @@
     "sourceRef": {
       "type": "string",
       "description": "Assembler-added: where within `source` the text was read — a file or table key (`daily-propers.json`, `great-feast-variants.json#pascha`, `<stack>/seasonal-communion-hymns.json#key`), a parish variant (`parish-variant:…`, `seasonal-layer:…`) or `temple-patron`. Attribution only: unlike `_source` it is NOT a translation-gap signal. Set by the Divine Liturgy builder (server-lib/sources/liturgy-from-orthocal.js)."
+    },
+    "src": {
+      "type": "object",
+      "description": "Assembler-added (GL-134): the source address of a variable block's text — the slot a translation layer replaces. `{ kind: 'node', file: '<path under variable-sources/>', path: [...] }` for a JSON node; `{ kind: 'row', table: 'stichera'|'troparia'|'general_menaion'|'blocks', ...positional key }` for an oca.db row; `{ kind: 'code', file, name }` for a hymn written into a module. The address of the BASE slot, also when a parish layer replaced its text. Metadata only. See server-lib/sources/src-address.js.",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["node", "row", "code"] }
+      }
     }
   },
 

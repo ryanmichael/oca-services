@@ -3,6 +3,7 @@
 const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
 const { provenanceOf } = require('../_shared/provenance');
+const { fieldSrc, itemSrc } = require('./src-field');
 
 // Hard-coded English fallbacks for the readings flow. Used only if the
 // `readings` slice is missing from liturgy-fixed.json (or stripped by an
@@ -45,9 +46,9 @@ function _litProkeimenon(prok) {
   const blocks = [
     makeBlock('prok-rubric', section, 'prayer', 'deacon',
       (prok.label ? `The prokeimenon in Tone ${prok.tone}: ${prok.label}` : `The prokeimenon in Tone ${prok.tone}.`)),
-    makeBlock('prok-refrain',  section, 'hymn',  'choir',  prok.refrain, { tone: prok.tone, ...prov }),
-    makeBlock('prok-verse',    section, 'verse',  'reader', `V. ${prok.verse}`, prov),
-    makeBlock('prok-refrain2', section, 'hymn',  'choir',  prok.refrain, { tone: prok.tone, ...prov }),
+    makeBlock('prok-refrain',  section, 'hymn',  'choir',  prok.refrain, { tone: prok.tone, ...prov, src: fieldSrc(prok, 'refrain') }),
+    makeBlock('prok-verse',    section, 'verse',  'reader', `V. ${prok.verse}`, { ...prov, src: fieldSrc(prok, 'verse') }),
+    makeBlock('prok-refrain2', section, 'hymn',  'choir',  prok.refrain, { tone: prok.tone, ...prov, src: fieldSrc(prok, 'refrain') }),
   ];
   // Co-celebrated saint's prokeimenon: rubric + refrain (no verse, per OCA layout).
   if (prok.secondary) {
@@ -55,7 +56,7 @@ function _litProkeimenon(prok) {
     blocks.push(makeBlock('prok-2-rubric', section, 'rubric', null,
       `Tone ${sec.tone} Prokeimenon (${sec.label || ''}):`));
     blocks.push(makeBlock('prok-2-refrain', section, 'hymn', 'choir', sec.refrain,
-      { tone: sec.tone, ...provenanceOf(sec) }));
+      { tone: sec.tone, ...provenanceOf(sec), src: fieldSrc(sec, 'refrain') }));
   }
   return blocks;
 }
@@ -120,7 +121,7 @@ function _litAlleluia(alleluia, f) {
       { tone: alleluia.tone }),
   ];
   (alleluia.verses || []).forEach((v, i) => {
-    blocks.push(makeBlock(`all-v${i}`, section, 'verse', 'reader', `V. ${v}`, prov));
+    blocks.push(makeBlock(`all-v${i}`, section, 'verse', 'reader', `V. ${v}`, { ...prov, src: itemSrc(alleluia, 'verses', v) }));
     blocks.push(makeBlock(`all-r${i}`, section, 'hymn',  'choir', r.alleluia));
   });
   // Co-celebrated saint's alleluia verse(s) follow in the saint's tone.
@@ -129,7 +130,7 @@ function _litAlleluia(alleluia, f) {
     blocks.push(makeBlock('all-2-rubric', section, 'rubric', null,
       `Tone ${sec.tone}${sec.label ? ` (${sec.label})` : ''}:`));
     (sec.verses || []).forEach((v, i) => {
-      blocks.push(makeBlock(`all-2-v${i}`, section, 'verse', 'reader', `V. ${v}`, provenanceOf(sec)));
+      blocks.push(makeBlock(`all-2-v${i}`, section, 'verse', 'reader', `V. ${v}`, { ...provenanceOf(sec), src: itemSrc(sec, 'verses', v) }));
       blocks.push(makeBlock(`all-2-r${i}`, section, 'hymn', 'choir', r.alleluia));
     });
   }

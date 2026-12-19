@@ -41,6 +41,7 @@ const path = require('path');
 
 const { deepMergeOverlay }    = require('../overlays/cascade');
 const { resolveExtendsChain } = require('../overlays/extends-chain');
+const { stampNodes }          = require('./src-address');
 
 const ROOT             = path.resolve(__dirname, '..', '..');
 const VARIABLE_SOURCES = path.join(ROOT, 'variable-sources');
@@ -89,11 +90,15 @@ function loadVariableSourceJSON(relPath, stack) {
     mergeCache.set(cacheKey, null);
     return null;
   }
+  // Source addresses (GL-134): metadata under a Symbol key, which the merge
+  // below carries (object spread) and JSON.stringify never sees.
+  stampNodes(base, relPath.replace(/\\/g, '/'));
 
   let merged = base;
   if (stack) {
     for (const id of chainFor(stack)) {
       const overlay = readJSON(path.join(TRANSLATIONS_DIR, id, relPath));
+      if (overlay) stampNodes(overlay, `translations/${id}/${relPath.replace(/\\/g, '/')}`);
       if (overlay) merged = deepMergeOverlay(merged, overlay);
     }
   }

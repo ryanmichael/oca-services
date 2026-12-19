@@ -14,6 +14,12 @@ const {
   SATURDAY_GREAT_VESPERS_PROKEIMENON,
   vespersDailyProkeimenon,
 } = require('../vespers-shared');
+const { withSrc } = require('../../server-lib/sources/src-address');
+const { VERSE_SRC } = require('../../assemblers/_shared/verse-src');
+
+// Source address (GL-134) of a text written into this file rather than read
+// from a variable source: a translation layer cannot reach it until it moves.
+const CODE_SRC = (name) => ({ kind: 'code', file: 'calendar/generators/holy-week.js', name });
 
 /**
  * Generates a Holy Week day entry.
@@ -94,40 +100,40 @@ function generateHolyWeekDay(dateStr, dow, litKey) {
         readings: [
           {
             order: 1, book: 'Exodus', pericope: '33:11–23', label: 'First Reading',
-            prokeimenon: {
+            prokeimenon: withSrc({
               tone: 4,
               refrain: 'They divide my garments among them, and for my raiment they cast lots.',
               verses: [{ text: 'My God, My God, look upon me! Why hast Thou forsaken me?' }],
               psalmRef: 'Ps. 21:18',
-            },
+            }, CODE_SRC('burialVespers.readings.1.prokeimenon')),
           },
           {
             order: 2, book: 'Job', pericope: '42:12–17', label: 'Second Reading',
-            prokeimenon: {
+            prokeimenon: withSrc({
               tone: 4,
               refrain: 'Judge, O Lord, those who wrong me; fight against those who fight against me!',
               verses: [{ text: 'They rewarded me evil for good; My soul is forlorn.' }],
               psalmRef: 'Ps. 34:1',
-            },
+            }, CODE_SRC('burialVespers.readings.2.prokeimenon')),
           },
           { order: 3, book: 'Isaiah', pericope: '52:13–54:1', label: 'Third Reading' },
         ],
         epistle: {
           book: 'I Corinthians', pericope: '1:18–2:2',
-          prokeimenon: {
+          prokeimenon: withSrc({
             tone: 6,
             refrain: 'They have laid me in the depths of the pit, in the regions dark and deep.',
             verses: [{ text: 'O Lord God of my salvation, I call for help by day; I cry out in the night before Thee.' }],
             psalmRef: 'Ps. 87:6',
-          },
-          alleluia: {
+          }, CODE_SRC('burialVespers.epistle.prokeimenon')),
+          alleluia: withSrc({
             tone: 1,
             verses: [
               { text: 'Save me, O God; for the waters have come up to my soul.' },
               { text: 'They gave me gall for food, and in my thirst they gave me vinegar to drink.' },
               { text: 'Let their eyes be darkened, so that they cannot see!' },
             ],
-          },
+          }, CODE_SRC('burialVespers.epistle.alleluia')),
         },
         gospel: {
           book: 'Matthew/Luke/John',
@@ -196,11 +202,11 @@ function generateHolyWeekDay(dateStr, dow, litKey) {
           slots: [
             { position: 1, source: 'triodion', key: `${triKey}.aposticha.stichera.0`, tone: 2, label: 'Automelon' },
             { position: 2, source: 'triodion', key: `${triKey}.aposticha.stichera.1`, tone: 2, label: 'Automelon',
-              verse: 'The Lord is King; He is robed in majesty!' },
+              verse: 'The Lord is King; He is robed in majesty!', [VERSE_SRC]: CODE_SRC('aposticha.verse') },
             { position: 3, source: 'triodion', key: `${triKey}.aposticha.stichera.2`, tone: 2, label: 'Automelon',
-              verse: 'For He has established the world, so that it shall never be moved.' },
+              verse: 'For He has established the world, so that it shall never be moved.', [VERSE_SRC]: CODE_SRC('aposticha.verse') },
             { position: 4, source: 'triodion', key: `${triKey}.aposticha.stichera.3`, tone: 2, label: 'Automelon',
-              verse: 'Holiness befits Thy house, O Lord, forevermore!' },
+              verse: 'Holiness befits Thy house, O Lord, forevermore!', [VERSE_SRC]: CODE_SRC('aposticha.verse') },
           ],
           glory: { source: 'triodion', key: `${triKey}.aposticha.gloryNow`, tone: 5, combinesGloryNow: true, label: 'Doxastichon' },
         },
@@ -253,9 +259,9 @@ function generateHolyWeekDay(dateStr, dow, litKey) {
           slots: [
             { position: 1, source: 'triodion', key: `${triKey}.aposticha.stichera.0`, tone: 8 },
             { position: 2, source: 'triodion', key: `${triKey}.aposticha.stichera.1`, tone: 8,
-              verse: 'Out of the mouths of babes and infants Thou hast fashioned perfect praise!' },
+              verse: 'Out of the mouths of babes and infants Thou hast fashioned perfect praise!', [VERSE_SRC]: CODE_SRC('aposticha.verse') },
             { position: 3, source: 'triodion', key: `${triKey}.aposticha.stichera.2`, tone: 8,
-              verse: 'O Lord, our Lord, how glorious is Thy Name in all the earth!' },
+              verse: 'O Lord, our Lord, how glorious is Thy Name in all the earth!', [VERSE_SRC]: CODE_SRC('aposticha.verse') },
           ],
           glory: { source: 'triodion', key: `${triKey}.aposticha.gloryNow`, tone: 6, combinesGloryNow: true, label: 'Glory and Now' },
         },

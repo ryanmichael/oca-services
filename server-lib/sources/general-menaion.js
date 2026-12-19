@@ -1,5 +1,7 @@
 'use strict';
 
+const { withSrc, rowSrc } = require('./src-address');
+
 const { openDb } = require('../cache/sqlite');
 
 // A rank or office. Never a person's name, so it may always be stripped from
@@ -217,7 +219,7 @@ function getGeneralMenaionTexts(saintType, title) {
         // renders "Glory…, Now…: Theotokion" when no distinct week Theotokion.
         return rows
           .filter(r => r.order !== 91)
-          .map(r => ({
+          .map(r => withSrc({
             order:    r.order === 90 ? 0 : r.order + 1,
             section:  r.section,
             tone:     r.tone,
@@ -225,7 +227,9 @@ function getGeneralMenaionTexts(saintType, title) {
             text:     sub(r.text),
             verse:    r.verse ? sub(r.verse) : null,
             dbSource: 'stSergius-general',
-          }));
+          // Source address (GL-134): the row as stored (its own order, before
+          // the remap above), and the name put in for "(name)".
+          }, rowSrc('general_menaion', { saintType: r.saint_type, section: r.section, order: r.order, name: shortName })));
       }
     }
     return null;

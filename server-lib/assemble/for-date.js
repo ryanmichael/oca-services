@@ -36,6 +36,11 @@ function appointedResurrectionCount(sundayIso) {
 }
 const { getGeneralMenaionTexts }                  = require('../sources/general-menaion');
 const { buildDbSource }                           = require('../sources/db-source');
+const { withSrcOf, srcOf, srcOfItem }             = require('../sources/src-address');
+const { VERSE_SRC }                               = require('../../assemblers/_shared/verse-src');
+// A General-Menaion row's own Aposticha verse (GL-134): the row's address,
+// naming its `verse` field rather than its text.
+const verseOfRow = (row) => { const a = srcOf(row); return a ? { ...a, field: 'verse' } : null; };
 const { PENTECOSTARION_SUNDAY_OVERRIDES, DAY_PATRONS, GREAT_FEAST_VARIANTS, MENAION_APOSTICHA_VERSES } = require('../sources/propers');
 const LIC_REPEAT_PATTERNS = require('../../variable-sources/lic-repeat-patterns.json');
 const { buildDismissalSpec }                      = require('../sources/dismissal-spec');
@@ -110,8 +115,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       lic.now = null;
       // Suppress generic Menaion injection (which would pull May-31 Hermias).
       calendarEntry.vespers.isPentecostarionSunday = true;
-      const autoSlot = { lordICall: { hymns: stichera.map(s => ({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) })) } };
-      if (dox) autoSlot.lordICall.glory = { text: dox.text, tone: dox.tone, label: dox.label };
+      const autoSlot = { lordICall: { hymns: stichera.map(s => (withSrcOf({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) }, s))) } };
+      if (dox) autoSlot.lordICall.glory = withSrcOf({ text: dox.text, tone: dox.tone, label: dox.label }, dox);
       menaionOverride = { ...sources.menaion, auto: { ...(sources.menaion.auto || {}), [date]: autoSlot } };
     }
   }
@@ -309,7 +314,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
 
     if (primary) {
       const troparion = primary.troparia.find(t => t.type === 'troparion');
-      const autoSlot  = { troparion: { text: troparion.text, tone: troparion.tone, label: primary.title } };
+      const autoSlot  = { troparion: withSrcOf({ text: troparion.text, tone: troparion.tone, label: primary.title }, troparion) };
 
       // Afterfeast/forefeast troparion for the Now-and-ever slot. When a saint
       // outranks the feast-cycle commemoration (so the feast is NOT the
@@ -347,18 +352,18 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       const windowTakesGlory = feastCycleTrop && !windowTakesNow;
 
       if (windowTakesNow) {
-        autoSlot.feastTroparion = {
+        autoSlot.feastTroparion = withSrcOf({
           text:  feastCycleTrop.text,
           tone:  feastCycleTrop.tone,
           label: feastCycleComm.title,
-        };
+        }, feastCycleTrop);
       }
       if (windowTakesGlory) {
-        autoSlot.troparion = {
+        autoSlot.troparion = withSrcOf({
           text:  feastCycleTrop.text,
           tone:  feastCycleTrop.tone,
           label: feastCycleComm.title,
-        };
+        }, feastCycleTrop);
       }
 
       // The mirror case: the window IS the principal, and a co-commemoration
@@ -389,7 +394,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         const coTrop = co?.troparia.find(t => t.type === 'troparion');
         autoSlot.feastTroparion = { ...autoSlot.troparion };
         if (coTrop) {
-          autoSlot.troparion = { text: coTrop.text, tone: coTrop.tone, label: co.title };
+          autoSlot.troparion = withSrcOf({ text: coTrop.text, tone: coTrop.tone, label: co.title }, coTrop);
         } else {
           windowCombinesGloryNow = true;
         }
@@ -406,7 +411,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         const coTrop = co?.troparia.find(t => t.type === 'troparion');
         autoSlot.feastTroparion = { ...autoSlot.troparion };
         if (coTrop) {
-          autoSlot.troparion = { text: coTrop.text, tone: coTrop.tone, label: co.title };
+          autoSlot.troparion = withSrcOf({ text: coTrop.text, tone: coTrop.tone, label: co.title }, coTrop);
         } else {
           windowCombinesGloryNow = true;
         }
@@ -658,7 +663,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // Fallback (no pattern authored) doubles the LEADING stichera in
           // place, so a repeat always sits adjacent to its original and the
           // sequence never goes backwards. See audit rule D20-vespers-lic-repeat-monotonic.
-          const push = (s) => hymns.push({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) });
+          const push = (s) => hymns.push(withSrcOf({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) }, s));
           const [pmm, pdd] = adjustedMD();
           const patternKey = `${String(pmm).padStart(2, '0')}-${String(pdd).padStart(2, '0')}`;
           const patternEntry = LIC_REPEAT_PATTERNS[patternKey];
@@ -709,7 +714,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         }
 
         if (!autoSlot.lordICall) {
-          autoSlot.lordICall = { hymns: licStichera.map(s => ({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) })) };
+          autoSlot.lordICall = { hymns: licStichera.map(s => (withSrcOf({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) }, s))) };
         }
 
         if (licGlory) {
@@ -764,7 +769,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             );
             if (licNowOwn) {
               lic.now = { source: 'menaion', provenance: provOf(licNowOwn.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.now`, tone: licNowOwn.tone, label: 'Theotokion' };
-              autoSlot.lordICall.now = { text: licNowOwn.text, tone: licNowOwn.tone, label: licNowOwn.label };
+              autoSlot.lordICall.now = withSrcOf({ text: licNowOwn.text, tone: licNowOwn.tone, label: licNowOwn.label }, licNowOwn);
             } else if (nowTone && eve) {
               lic.now = {
                 source: 'octoechos',
@@ -796,7 +801,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
               s => s.section === 'lordICall' && s.order === -1 && s.groupRole !== 'stavrotheotokion');
             if (own) {
               lic.now = { source: 'menaion', provenance: provOf(own.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.now`, tone: own.tone, label: 'Theotokion' };
-              autoSlot.lordICall.now = { text: own.text, tone: own.tone, label: own.label };
+              autoSlot.lordICall.now = withSrcOf({ text: own.text, tone: own.tone, label: own.label }, own);
             }
           }
           if (!lic.now && lic.glory?.combinesGloryNow && lic.glory.source === 'octoechos') {
@@ -816,7 +821,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
                 && (crossDay || s.groupRole !== 'stavrotheotokion'));
             if (own) {
               lic.now = { source: 'menaion', provenance: provOf(own.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.now`, tone: own.tone, label: 'Theotokion' };
-              autoSlot.lordICall.now = { text: own.text, tone: own.tone, label: own.label };
+              autoSlot.lordICall.now = withSrcOf({ text: own.text, tone: own.tone, label: own.label }, own);
             }
           }
           // The Glory slot used to take `sticheraLabel` unconditionally — the
@@ -843,7 +848,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             if (autoSlot.lordICall) delete autoSlot.lordICall.now;
           }
           lic.glory = { source: 'menaion', provenance: provOf(licGlory.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.glory`, tone: licGlory.tone, label: gloryOwner?.title || sticheraLabel, combinesGloryNow: !lic.now };
-          autoSlot.lordICall.glory = { text: licGlory.text, tone: licGlory.tone, label: licGlory.label };
+          autoSlot.lordICall.glory = withSrcOf({ text: licGlory.text, tone: licGlory.tone, label: licGlory.label }, licGlory);
         } else if (isWeekdayInjection && !isGreatVespers && !isVigilFeast && !lic.glory && !lic.now) {
           // A simple weekday saint with NO doxastikon of his own. The books
           // print one combined "Glory… now and ever…" over the Theotokion —
@@ -870,7 +875,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
               && (crossDay || s.groupRole !== 'stavrotheotokion'));
           if (own) {
             lic.glory = { source: 'menaion', provenance: provOf(own.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.glory`, tone: own.tone, label: 'Theotokion', combinesGloryNow: true };
-            autoSlot.lordICall.glory = { text: own.text, tone: own.tone, label: own.label };
+            autoSlot.lordICall.glory = withSrcOf({ text: own.text, tone: own.tone, label: own.label }, own);
           } else if (weekTone && eve) {
             lic.glory = {
               source: 'octoechos',
@@ -957,7 +962,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
 
       if (apostStichera.length > 0 || apostGlory) {
         autoSlot.aposticha = {
-          hymns: apostStichera.map(s => ({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) })),
+          hymns: apostStichera.map(s => (withSrcOf({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) }, s))),
         };
 
         const apost = calendarEntry.vespers.aposticha;
@@ -987,7 +992,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
                 key:      `auto.${date}.aposticha.hymns.${i}`,
                 tone:     s.tone,
                 label:    sticheraLabel,
-                ...(i >= 1 && verses?.[i - 1] ? { verse: verses[i - 1] } : {}),
+                ...(i >= 1 && verses?.[i - 1] ? { verse: verses[i - 1], [VERSE_SRC]: srcOfItem(verses, i - 1) } : {}),
               });
             });
           }
@@ -1010,12 +1015,13 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             key:      `auto.${date}.aposticha.hymns.${i}`,
             tone:     s.tone,
             label:    sticheraLabel,
-            ...(i >= 1 && feastVerses?.[i - 1] ? { verse: feastVerses[i - 1] }
+            ...(i >= 1 && feastVerses?.[i - 1] ? { verse: feastVerses[i - 1], [VERSE_SRC]: srcOfItem(feastVerses, i - 1) }
               // The General Menaion prints its own Aposticha verses ("Precious
               // in the sight of the Lord…", "Blessed is the man…") on the rows.
               // Used on the patron's day only for now (Tyler 11-30 packet prints
               // exactly these); widening it reshapes every GM-fallback day.
-              : (i >= 1 && templePrincipal && s.verse) ? { verse: s.verse } : {}),
+              // (GL-134: the row's verse is addressed by its row, field `verse`.)
+              : (i >= 1 && templePrincipal && s.verse) ? { verse: s.verse, [VERSE_SRC]: verseOfRow(s) } : {}),
           }));
           // Add repeatPrevious placeholders only when fewer than 3 stichera are available
           while (apost.slots.length < 3) {
@@ -1082,7 +1088,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             // Label stays structural; aposticha.js lets an explicit "(for X)"
             // row label name it ("For the Circumcision").
             apost.now = { source: 'menaion', provenance: provOf(greatFeastOwnNow.dbSource) || menaionProvenance, key: `auto.${date}.aposticha.now`, tone: greatFeastOwnNow.tone, label: 'Theotokion' };
-            autoSlot.aposticha.now = { text: greatFeastOwnNow.text, tone: greatFeastOwnNow.tone, label: greatFeastOwnNow.label };
+            autoSlot.aposticha.now = withSrcOf({ text: greatFeastOwnNow.text, tone: greatFeastOwnNow.tone, label: greatFeastOwnNow.label }, greatFeastOwnNow);
           } else if (isSaturdayInjection && !isGreatFeast) {
             // A Stavrotheotokion (Theotokion at the Cross) belongs to Wed/Fri, the
             // days that commemorate the Crucifixion — never to a Sunday, whose
@@ -1102,7 +1108,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
               // "the venerable martyr" descriptor printing over a Theotokion on
               // 2026-11-27).
               apost.now = { source: 'menaion', provenance: provOf(apostNow.dbSource) || menaionProvenance, key: `auto.${date}.aposticha.now`, tone: apostNow.tone, label: 'Theotokion' };
-              autoSlot.aposticha.now = { text: apostNow.text, tone: apostNow.tone, label: apostNow.label };
+              autoSlot.aposticha.now = withSrcOf({ text: apostNow.text, tone: apostNow.tone, label: apostNow.label }, apostNow);
             } else {
               // Slavic rubric: aposticha Theotokion follows the tone of the
               // saint's doxastichon (Glory tone), not the week tone. All 8
@@ -1147,11 +1153,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
                 tone:   apostNowWeekday.tone,
                 label:  'Theotokion',
               };
-              autoSlot.aposticha.now = {
+              autoSlot.aposticha.now = withSrcOf({
                 text:  apostNowWeekday.text,
                 tone:  apostNowWeekday.tone,
                 label: apostNowWeekday.label,
-              };
+              }, apostNowWeekday);
             } else {
               const eve = VESPERS_SUNG_EVE[calendarEntry.dayOfWeek] || calendarEntry.dayOfWeek;
               apost.now = {
@@ -1162,7 +1168,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
               };
             }
           }
-          autoSlot.aposticha.glory = { text: apostGlory.text, tone: apostGlory.tone, label: apostGlory.label };
+          autoSlot.aposticha.glory = withSrcOf({ text: apostGlory.text, tone: apostGlory.tone, label: apostGlory.label }, apostGlory);
         }
         // If no doxastichon, the calendar entry's Aposticha stands as shipped.
         // On a weekday that is `glory: null` + a `now` Theotokion — NOT a
@@ -1196,7 +1202,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           }));
 
           autoSlot.litya = {
-            hymns: lityaStichera.map(s => ({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) })),
+            hymns: lityaStichera.map(s => (withSrcOf({ text: s.text, tone: s.tone, label: s.label, commemorationId: s.commemorationId, provenance: provOf(s.dbSource) }, s))),
           };
 
           if (lityaGlory) {
@@ -1207,11 +1213,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             // a missing Theotokion row there is a data gap, not a combined slot.
             const lityaGloryClaimsNow = !lityaNow && !!calendarEntry.liturgicalContext?.greatFeast;
             litya.glory = { source: 'menaion', provenance: provOf(lityaGlory.dbSource) || menaionProvenance, key: `auto.${date}.litya.glory`, tone: lityaGlory.tone, label: sticheraLabel, combinesGloryNow: lityaGloryClaimsNow };
-            autoSlot.litya.glory = { text: lityaGlory.text, tone: lityaGlory.tone, label: lityaGlory.label };
+            autoSlot.litya.glory = withSrcOf({ text: lityaGlory.text, tone: lityaGlory.tone, label: lityaGlory.label }, lityaGlory);
           }
           if (lityaNow) {
             litya.now = { source: 'menaion', provenance: provOf(lityaNow.dbSource) || menaionProvenance, key: `auto.${date}.litya.now`, tone: lityaNow.tone, label: sticheraLabel };
-            autoSlot.litya.now = { text: lityaNow.text, tone: lityaNow.tone, label: lityaNow.label };
+            autoSlot.litya.now = withSrcOf({ text: lityaNow.text, tone: lityaNow.tone, label: lityaNow.label }, lityaNow);
           }
         }
       }
@@ -1399,7 +1405,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         const auto = menaionOverride?.auto || {};
         const day  = auto[date] || {};
         menaionOverride = { ...menaionOverride, auto: { ...auto, [date]: {
-          ...day, aposticha: { ...(day.aposticha || {}), now: { text: hymn.text, tone: hymn.tone, label: hymn.label } },
+          ...day, aposticha: { ...(day.aposticha || {}), now: withSrcOf({ text: hymn.text, tone: hymn.tone, label: hymn.label }, hymn) },
         } } };
       } else {
         console.warn(`aposticha.now menaionRef did not resolve for ${date}; using the fallback`);

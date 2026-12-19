@@ -4,6 +4,7 @@ const path = require('path');
 const fs   = require('fs');
 
 const { loadVariableSourceJSON } = require('./variable-source-overlay');
+const { withSrc, srcIn, srcAt, srcOf, srcOfItem } = require('./src-address');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -342,8 +343,10 @@ function loadBlendParts(parts, stack) {
       const itemTone  = (typeof t === 'object' && t.tone) ? t.tone : part.tone;
       const genre     = (typeof t === 'object' && t.label) ? t.label : gluedGenre;
       const itemLabel = genre ? `${part.label} (${genre})` : part.label;
-      out.push({ tone: itemTone, label: itemLabel, source: 'feast', text,
-        cue: genreCue(genre) || part.cue || CUE.generic });
+      // Source address (GL-134): the troparion's place in the ode as stored
+      // (`ofCanon` and `chosen` are filtered copies, so index the original).
+      out.push(withSrc({ tone: itemTone, label: itemLabel, source: 'feast', text,
+        cue: genreCue(genre) || part.cue || CUE.generic }, srcIn(t, ode.troparia)));
     }
   }
   return out;
@@ -364,7 +367,7 @@ function buildBlendedBeatitudes(dateStr, tone, beatData, stack) {
 
   const out = [];
   pushTroparia(out, beatData.troparia.slice(0, blend.octoechosTroparia),
-    tone, 'octoechos', 'Beatitude', octoechosCue(false));
+    tone, 'octoechos', 'Beatitude', octoechosCue(false), beatData.troparia);
   out.push(...feast);
   return out;
 }
@@ -471,7 +474,7 @@ function buildBeatitudesTroparia(isSunday, tone, srcs, dateStr, feastCanonName, 
       // the last being the Theotokion → exactly "on 10"). Drop the Octoechos
       // Glory+Theotokion (always the trailing two of the flat shape) and append
       // the feast troparia so the render's Glory/Now slots land on the feast set.
-      pushTroparia(out, beatData.troparia.slice(0, -2), tone, 'octoechos', 'Beatitude', octoechosCue(false));
+      pushTroparia(out, beatData.troparia.slice(0, -2), tone, 'octoechos', 'Beatitude', octoechosCue(false), beatData.troparia);
       pushTroparia(out, override.ode3?.troparia, override.tone ?? tone, 'feast', 'For the Fathers', 'Troparion of the Fathers');
       pushTroparia(out, override.ode6?.troparia, override.tone ?? tone, 'feast', 'For the Fathers', 'Troparion of the Fathers');
       return out;
@@ -511,21 +514,26 @@ function buildOdes(spineOde3, spineOde6, tone, spineSrc, feastOde3, feastOde6) {
 function appendOde(out, spine, tone, spineSrc, feast, odeLabel) {
   if (!spine) return;
   if (spine.irmos) {
-    out.push({ tone, label: `Irmos of ${odeLabel}`, source: spineSrc, text: spine.irmos, cue: CUE.generic });
+    out.push(withSrc({ tone, label: `Irmos of ${odeLabel}`, source: spineSrc, text: spine.irmos, cue: CUE.generic },
+      srcAt(spine, ['irmos'])));
   }
   pushTroparia(out, spine.troparia, tone, spineSrc, `Troparion of ${odeLabel}`, CUE.generic);
   if (feast) {
     pushTroparia(out, feast.troparia, tone, 'feast', `Troparion of ${odeLabel} (feast)`, CUE.generic);
   }
   if (spine.theotokion) {
-    out.push({ tone, label: `Theotokion of ${odeLabel}`, source: spineSrc, text: spine.theotokion, cue: CUE.theotokion });
+    out.push(withSrc({ tone, label: `Theotokion of ${odeLabel}`, source: spineSrc, text: spine.theotokion, cue: CUE.theotokion },
+      srcAt(spine, ['theotokion'])));
   }
 }
 
 /** `cue` names what the troparia are (see CUE above): a string for the whole
  *  group, or `(index, count) => string` when the name depends on position.
  *  A genre the book records on the item itself wins; absent both, generic. */
-function pushTroparia(out, troparia, tone, source, label, cue) {
+// `origin`: the stored array `troparia` was sliced from, when it was (every
+// caller slices from 0, so `i` is the stored index), so a bare-string
+// troparion is addressed by its own position even when the same text repeats.
+function pushTroparia(out, troparia, tone, source, label, cue, origin) {
   if (!Array.isArray(troparia)) return;
   troparia.forEach((t, i) => {
     const text = typeof t === 'string' ? t : t?.text;
@@ -535,8 +543,8 @@ function pushTroparia(out, troparia, tone, source, label, cue) {
     const itemLabel = ownLabel || label;
     const groupCue  = typeof cue === 'function' ? cue(i, troparia.length) : cue;
     if (text && text.trim()) {
-      out.push({ tone, label: itemLabel, source, text,
-        cue: genreCue(ownLabel) || groupCue || CUE.generic });
+      out.push(withSrc({ tone, label: itemLabel, source, text,
+        cue: genreCue(ownLabel) || groupCue || CUE.generic }, srcOf(t) || srcOfItem(origin || troparia, i)));
     }
   });
 }

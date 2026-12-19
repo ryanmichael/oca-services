@@ -5,7 +5,7 @@ An Antiochian parish opens Gladsome Light and gets every service it serves, in t
 
 ## Where it stands (2026-12-19)
 - **Research done:** `RESEARCH-parity.md` (verdict, findings, phases) with full notes in `research/`; `RESEARCH-all-services.md` (12-14) for sources and architecture.
-- **Permission (12-19):** full permission from the Archdiocese AND HTM: HTM's whole library and the Archdiocese's texts, any date, stored and converted, on condition that every page states "All rights and permissions owned by Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery." We keep our offered terms: non-commercial, private store, never in git (NOTES.md 12-19). GL-032, GL-116, GL-117 done.
+- **Permission (12-19):** full permission from the Archdiocese AND HTM: HTM's whole library and the Archdiocese's texts, any date, stored and converted, for free ministry, with one rights footnote at the end of each booklet: "All rights and permissions owned by Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery." We keep our offered terms: non-commercial, private store, never in git (NOTES.md 12-19). GL-032, GL-116, GL-117 done.
 - **Code (12-19):** on production: the converter, check script and private store (GL-055), the deletion/missing-keep tests (GL-061), the Psalter and Matins overlays and the 8 bypassing fixed-text files in the cascade (GL-073, GL-079, GL-085). Building: GL-057, GL-058, GL-060, GL-067, GL-072.
 - The 12-13 demo is no longer served anywhere (GL-023 done 12-18).
 
@@ -66,8 +66,8 @@ The 12-19 grant makes Phase 8 the main road, not a last option. **Exit (GL-115):
 
 | Step | Ticket | Who | Waits for |
 |---|---|---|---|
-| Rights notice, exact wording | GL-122 | agent | — |
-| Notice on the 5 HTM texts on the OCA side (closes GL-054) | GL-123 | agent | GL-122 |
+| Rights footnote, once at the end of each booklet | GL-122 | agent | — |
+| Footnote also for the 5 HTM texts on the OCA side (closes GL-054) | GL-123 | agent | GL-122 |
 | Ask HTM for digital files | GL-124 | Ryan | — |
 | Archive fetcher (mocked HTTP) | GL-125 | agent | — |
 | Harvest the archive locally | GL-126 | Claude | GL-125 |
@@ -82,9 +82,9 @@ The 12-19 grant makes Phase 8 the main road, not a last option. **Exit (GL-115):
 
 **Critical path:** GL-127 (note) → GL-119 → GL-128 → GL-130. The converters (Phases 1–3) feed the corpus, so they stay first. First payoff: GL-131, so a late Guide week no longer means OCA text. Then Phases 4–5 (weekday feasts, Lent) render from the corpus instead of waiting for files.
 
-**What the archive will not give:** ordinary weekdays outside Lent (the Guide posts nothing on 144 days a year), most weekday saints, and English Holy Week (bilingual PDF only). GL-129 counts it; GL-132 decides HTM files, keying from print, or Guide-only, per book. Still separate permissions: AHOS (Baptism, GL-111); GOARCH's saints-and-readings header (the engine uses our own calendar instead).
+**What the archive will not give (a sourcing question, not permission: all of HTM's and the Archdiocese's texts are licensed for free ministry):** ordinary weekdays outside Lent (the Guide posts nothing on 144 days a year), most weekday saints, and English Holy Week (bilingual PDF only). GL-129 counts it; GL-132 decides HTM files, keying from print, or Guide-only, per book. Only one text in the plan is another publisher's: AHOS's Baptism book (GL-111). The engine uses our own calendar, not the Guide's GOARCH-supplied saints header.
 
-**Rules that hold:** licensed text never in git; tests and CI use synthetic fixtures; agents never fetch real files; the oracle and coverage outputs carry keys and counts, never text; every page with these texts shows the rights notice.
+**Rules that hold:** licensed text never in git; tests and CI use synthetic fixtures; agents never fetch real files; the oracle and coverage outputs carry keys and counts, never text; each booklet or service page with these texts ends with one rights footnote (never per section).
 
 ## Approach
 Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 of 18 parish sheets sampled are those files verbatim. Fixed texts come from the Archdiocese's books, typed into a git-ignored overlay. Licensed text never enters git; it lives in a private store (ruling under GL-031). Since 12-19 the whole HTM library is licensed: an any-date engine on the shared assembler, fed by a private corpus, is the road past the Guide's coverage (see "Corpus and any date").

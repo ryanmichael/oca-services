@@ -15,7 +15,7 @@ An Antiochian parish opens Gladsome Light and gets every service it serves, in t
 **Critical path:** GL-033 (parish) and GL-059 (books) → GL-062/065/066 and GL-063 → GL-070. Code is not the bottleneck: agents finish Rounds 1–2 within days; the books' delivery and the parish answer set the date of the first Antiochian Sunday (earliest: mid-January 2027).
 
 ### Round 1: in flight (agents)
-GL-057 store code, GL-058 private fixed-text root, GL-060 Liturgy converter (all shapes), GL-067 attribution, GL-072 propers on every route. Then **GL-121 (Claude)**: the Railway volume on staging and production, right after GL-057 merges.
+GL-057 store code, GL-058 private fixed-text root, GL-060 Liturgy converter (all shapes), GL-067 attribution, GL-072 propers on every route. Then **GL-121 (Claude)**: the Railway volume on staging and production (done 12-19).
 
 ### Round 2: code, no input needed (agent-ok now; each starts when its dependency merges)
 | Ticket | What | Waits for |
@@ -43,7 +43,7 @@ Converters are built from the inventory with synthetic fixtures; at review Claud
 Fixed text is licensed: Claude types it from photos or the books into the git-ignored overlay, never into git.
 
 ### Claude (services lane)
-- GL-121 volume; review and merge each round's train; GL-093 design note (whole-order jurisdiction files) before any agent builds it, since Lent and Holy Week rest on it.
+- ~~GL-121 volume~~ (done 12-19); review and merge each round's train; GL-093 design note (whole-order jurisdiction files) before any agent builds it, since Lent and Holy Week rest on it.
 - GL-070 turn-on with Ryan: put the first month of files on the volume, set `JURISDICTION_PUBLIC=antiochian`, check the render with the parish's checker, write the weekly runbook.
 
 ### Ryan, in one sitting
@@ -71,7 +71,8 @@ Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 o
 8. **Any date**: HTM corpus licence, then a go/no-go ruling, lectionary, private corpus store, engine. May never open.
 
 ## Gates that hold everything
-- Production store: Railway volume at `/data` (GL-056 ruled 12-18); set up in GL-121 after GL-057.
+- Production store: Railway volume at `/data` (GL-056 ruled 12-18), **set up 12-19 (GL-121)** on oca-services, staging (`oca-services-volume`) and production (`oca-services-volume-DgkR`), 5 GB each, `JURISDICTION_PROPERS_DIR=/data/jurisdiction-propers` on both; `JURISDICTION_PUBLIC` unset (GL-070). Every deploy now has a few seconds of downtime (a service with a volume cannot overlap deploys). Staging holds ONE synthetic file (`antiochian/liturgy/2026-12-20.json`, placeholder text) that answers `not-public`; production's store is empty.
+- How files reach the volume: the server fetches each week's Guide file from the Archdiocese's public file store and converts it in place (storing permitted since 12-18), so nobody uploads by hand; the fetch is GL-069/GL-070's work. Until then, by hand: `railway ssh -s oca-services -e <env> "<cmd>"` (a single quoted command; pipe a file in as base64, since the CLI joins arguments).
 - GL-033: which parish, who checks each week, which antiphons.
 - The HTM-labelled texts already in the repo (OCA side): its own ruling ticket.
 

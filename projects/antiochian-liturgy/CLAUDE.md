@@ -1,11 +1,12 @@
 # Project: Antiochian Liturgy
 
 **Goal:** Grow the one-date Antiochian Divine Liturgy demo into something an Antiochian parish can use every Sunday, without ever putting licensed texts in this public repo.
-**Status:** parked for a future sprint · started 2026-12-13 · branch: staging (cut a lane worktree when the sprint starts)
+**Status:** active (agent rounds) · started 2026-12-13 · branch: staging (cut a lane worktree when the sprint starts)
 
 ## Context boundary
 In scope: the jurisdiction-propers path, which swaps whole Liturgy sections per jurisdiction and date. That covers the `antiochian` overlays and the two text sources: git-ignored `local-sources/` (dev) and the private store (`JURISDICTION_PROPERS_DIR`, a Railway volume at `/data/jurisdiction-propers`, served only when `JURISDICTION_PUBLIC` lists the jurisdiction). The env-var bundle and the `?preview=` token were removed in GL-057.
-Out of scope: the OCA base texts, the Tyler parish overlay, and the fixed-text cascade (`fixed-texts/translations/` beyond the two `antiochian*` overlays). Leave all of these alone.
+Also in scope since 2026-12-19 (`design/any-date.md`): the seams the any-date work rides: the private fixed root (GL-058), the variable-source overlays (GL-119), the Menaion layer mechanism (GL-133, shared with Tyler's Raphaela layer: its render must stay byte-identical), and block source addresses (GL-134).
+Out of scope: the OCA base texts and the Tyler parish overlay's content. Leave them alone; any shared-code change proves base and Tyler renders unchanged with a year diff.
 
 ## THE rule: licensed text never enters git
 The texts come from AOCANA's Online Liturgical Guide. They carry Holy Transfiguration Monastery translations that the Archdiocese uses with permission, "not for redistribution", and the GitHub repo is **public**.

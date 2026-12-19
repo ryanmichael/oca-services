@@ -44,7 +44,7 @@ Fixed text is licensed: Claude types it from photos or the books into the git-ig
 
 ### Claude (services lane)
 - ~~GL-121 volume~~ (done 12-19); review and merge each round's train; GL-093 design note (whole-order jurisdiction files) before any agent builds it, since Lent and Holy Week rest on it.
-- GL-127 design note (any date on the shared assembler) before any engine ticket; GL-126 harvest of the Guide archive once GL-125 merges.
+- ~~GL-127 design note~~ (done 12-19); GL-126 harvest of the Guide archive once GL-125 merges.
 - GL-070 turn-on with Ryan: put the first month of files on the volume, set `JURISDICTION_PUBLIC=antiochian`, check the render with the parish's checker, write the weekly runbook.
 
 ### Ryan, in one sitting
@@ -62,7 +62,7 @@ Phases 4–7 (weekday feasts, Lent, Holy Week, dateless): their tickets stay wit
 ## Corpus and any date (from 2026-12-19)
 The 12-19 grant makes Phase 8 the main road, not a last option. **Exit (GL-115):** an Antiochian parish opens any date in 2028 and gets Antiochian Vespers and Liturgy with no section left OCA, and on every archived Guide date the engine matches the Guide section by section.
 
-**Approach.** Not a second engine: the shared assembler reads an Antiochian text source and Antiochian rule knobs (design note GL-127 decides; GL-117 GO). Text comes from a private corpus filled first from the Archdiocese's own archive (about 8,570 Guide files, continuous since 2018-02-17: Sundays, Saturday and Wednesday Vespers, Presanctified, feasts, movable sets), then from HTM's books for what the Guide never publishes. The archive is also the test: each archived date is a published right answer. A current Guide file always wins over the engine for its date.
+**Approach** (design note `design/any-date.md`, GL-127 done 12-19): no second engine and no second database. The shared assembler takes Antiochian rules as manifest rubric knobs, fixed text from GL-058's private root, Octoechos/Triodion/Pentecostarion text as private variable-source overlays (GL-119), and Menaion text as a private Raphaela-shaped layer (GL-133). Layers are filled by aligning each archived Guide file with our render of the same date (GL-134 gives every block its source address). Text comes from a private corpus filled first from the Archdiocese's own archive (about 8,570 Guide files, continuous since 2018-02-17: Sundays, Saturday and Wednesday Vespers, Presanctified, feasts, movable sets), then from HTM's books for what the Guide never publishes. The archive is also the test: each archived date is a published right answer. A current Guide file always wins over the engine for its date.
 
 | Step | Ticket | Who | Waits for |
 |---|---|---|---|
@@ -71,16 +71,18 @@ The 12-19 grant makes Phase 8 the main road, not a last option. **Exit (GL-115):
 | Ask HTM for digital files | GL-124 | Ryan | — |
 | Archive fetcher (mocked HTTP) | GL-125 | agent | — |
 | Harvest the archive locally | GL-126 | Claude | GL-125 |
-| Design note: shared assembler + text source + oracle | GL-127 | Claude | — |
-| Private corpus store | GL-119 | agent | GL-127 |
-| Decompose Guide files into corpus rows | GL-128 | agent | GL-119, converters GL-060/074/080, GL-127 |
+| ~~Design note~~ (done 12-19) | GL-127 | Claude | — |
+| Private root for variable-source overlays | GL-119 | agent | GL-058 |
+| Menaion layers by name, private, `add` entries | GL-133 | agent | — |
+| Source address `src` on every variable block | GL-134 | agent | — |
+| Fill the layers by aligning Guide files with renders | GL-128 | agent | GL-119, GL-133, GL-134, converters GL-060/074/080 |
 | Coverage report (keys only) | GL-129 | agent | GL-128 |
-| Oracle scorecard over the archive | GL-130 | agent | GL-128, GL-127 |
-| Engine rule tickets (split from GL-120), lectionary GL-118 | GL-120 | agents | GL-127 |
-| Corpus fallback for a missing week (status `corpus`) | GL-131 | agent | GL-130 score |
+| Oracle scorecard, leave-one-out | GL-130 | agent | GL-128, GL-134 |
+| Rule knobs, one per oracle finding (umbrella); lectionary GL-118 | GL-120 | agents | GL-130 |
+| Serve from the corpus: complete and over threshold only | GL-131 | agent | GL-130 |
 | How to fill the gaps, per book | GL-132 | Ryan | GL-129, GL-124 |
 
-**Critical path:** GL-127 (note) → GL-119 → GL-128 → GL-130. The converters (Phases 1–3) feed the corpus, so they stay first. First payoff: GL-131, so a late Guide week no longer means OCA text. Then Phases 4–5 (weekday feasts, Lent) render from the corpus instead of waiting for files.
+**Critical path:** GL-133 + GL-134 + GL-119 (after GL-058) → GL-128 → GL-130 → GL-131. The converters (Phases 1–3) feed the corpus, so they stay first. First payoff: GL-131, so a late Guide week no longer means OCA text. Then Phases 4–5 (weekday feasts, Lent) render from the corpus instead of waiting for files.
 
 **What the archive will not give (a sourcing question, not permission: all of HTM's and the Archdiocese's texts are licensed for free ministry):** ordinary weekdays outside Lent (the Guide posts nothing on 144 days a year), most weekday saints, and English Holy Week (bilingual PDF only). GL-129 counts it; GL-132 decides HTM files, keying from print, or Guide-only, per book. Only one text in the plan is another publisher's: AHOS's Baptism book (GL-111). The engine uses our own calendar, not the Guide's GOARCH-supplied saints header.
 

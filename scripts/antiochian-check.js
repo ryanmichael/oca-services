@@ -11,6 +11,16 @@
 // an entry's `text`.
 //
 // Exit 1 on an error. A section still on OCA text is a warning, not an error.
+//
+//   node scripts/antiochian-check.js --upcoming [--http <server>]
+//
+// The next 4 Sundays against a server's store (GL-069): reads the server's
+// /healthz/propers, where the server renders each Sunday's Liturgy and applies
+// that date's file. Reports, by name only: a Sunday with no file, a section
+// the file has that did not apply (the render has no such section, or a kept
+// block is gone), and each variable section that still shows OCA text. The
+// verification report prints the same lines. Default server: this checkout's
+// dev server. Exit 1 on a missing file, an unapplied section or a file error.
 
 const fs = require('fs');
 
@@ -71,9 +81,109 @@ function checkPropers(file) {
   return { errors, warnings, covered, mixed, uncovered };
 }
 
+/** What a RENDERED Liturgy made of a propers file: { notApplied, partlyApplied,
+ *  stillOca, partlyOca }. `blocks` is the render after the file was applied,
+ *  `report` applyJurisdictionPropers' report. Measured on the render, not read
+ *  off the file: a section counts as the jurisdiction's only when its blocks
+ *  came from the file. Names and ids only, never a block's text. */
+function checkRendered({ jurisdiction, file, blocks, report }) {
+  const sections = (file && typeof file.sections === 'object' && file.sections) || {};
+  const notApplied = [...((report && report.skipped) || [])];
+  const missing = new Set((report && report.missingKeeps) || []);
+  const partlyApplied = [];
+  const ownIds = new Set();
+  for (const [name, entries] of Object.entries(sections)) {
+    if (!Array.isArray(entries)) continue;
+    for (const e of entries) if (e && !e.keep && !e.keepPrefix && e.id) ownIds.add(e.id);
+    if (notApplied.includes(name)) continue;
+    const lost = entries.filter(e => e && ((e.keep && missing.has(e.keep))
+      || (e.keepPrefix && missing.has(`${e.keepPrefix}*`)))).map(e => e.keep || `${e.keepPrefix}*`);
+    if (lost.length) partlyApplied.push({ section: name, missingKeeps: lost });
+  }
+  const tag = `${jurisdiction}-propers`;
+  const own = b => b.source === tag || ownIds.has(b.id);
+  const stillOca = [], partlyOca = [];
+  for (const s of VARIABLE_SECTIONS) {
+    const inSection = (blocks || []).filter(b => b && b.section === s);
+    if (!inSection.length) continue;
+    const n = inSection.filter(own).length;
+    if (!n) stillOca.push(s);
+    else if (n < inSection.length) partlyOca.push(s);
+  }
+  return { notApplied, partlyApplied, stillOca, partlyOca };
+}
+
+/** One Sunday's finding. `peeked` = peekJurisdictionPropers' { propers, status };
+ *  `rendered` = { blocks, report } with the file applied, or { error }. */
+function checkDate(jurisdiction, date, peeked, rendered) {
+  const out = { date, file: peeked.status, ok: false, errors: [], warnings: [],
+                notApplied: [], partlyApplied: [], stillOca: null, partlyOca: [] };
+  if (!peeked.propers) {
+    if (peeked.status === 'unreadable') out.errors.push('the file is not readable JSON');
+    return out;   // no file: everything is OCA (stillOca null = all)
+  }
+  const c = checkPropers(peeked.propers);
+  out.errors.push(...c.errors);
+  out.warnings.push(...c.warnings);
+  if (peeked.propers.date && peeked.propers.date !== date) out.errors.push(`"date" says ${peeked.propers.date}, the file is named for ${date}`);
+  if (rendered.error) out.errors.push(`render failed: ${rendered.error}`);
+  else Object.assign(out, checkRendered({ jurisdiction, file: peeked.propers, ...rendered }));
+  out.ok = !out.errors.length && !out.notApplied.length && !out.partlyApplied.length;
+  return out;
+}
+
+/** The lines a person reads: names, dates and counts only. */
+function formatUpcoming(result) {
+  const L = [];
+  const jurs = Object.entries((result && result.jurisdictions) || {});
+  if (!jurs.length) return ['no jurisdiction propers to check (no store, nothing listed public)'];
+  for (const [jur, j] of jurs) {
+    L.push(`${jur}: ${j.withFile}/${j.dates.length} of the next Sundays have a file` +
+      `${j.public ? '' : ' (not public: the site does not serve them yet)'}`);
+    for (const d of j.dates) {
+      if (d.file === 'no-file' || d.file === 'no-store') {
+        L.push(`  ${d.date}  MISSING FILE (${d.file})`);
+      } else {
+        L.push(`  ${d.date}  ${d.ok ? 'ok' : 'PROBLEM'} (${d.file})`);
+      }
+      d.notApplied.forEach(s => L.push(`    NOT APPLIED: ${s} (the render has no such section)`));
+      d.partlyApplied.forEach(p => L.push(`    NOT APPLIED IN FULL: ${p.section} (kept block gone: ${p.missingKeeps.join(', ')})`));
+      if (d.stillOca && d.stillOca.length) L.push(`    still OCA text: ${d.stillOca.join(', ')}`);
+      if (d.partlyOca.length) L.push(`    partly OCA (kept blocks): ${d.partlyOca.join(', ')}`);
+      d.errors.forEach(e => L.push(`    ERROR: ${e}`));
+      d.warnings.forEach(w => L.push(`    warning: ${w}`));
+    }
+  }
+  return L;
+}
+
+/** Any finding that must be fixed before the Sunday (stillOca is a warning). */
+const hasProblems = result => Object.values((result && result.jurisdictions) || {})
+  .some(j => j.dates.some(d => !d.ok));
+
+async function upcoming(argv) {
+  const i = argv.indexOf('--http');
+  const base = i >= 0 ? argv[i + 1] : require('../test/_shared/port-offset.js').devBaseUrl();
+  const url = `${String(base).replace(/\/$/, '')}/healthz/propers`;
+  let result;
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    result = await r.json();
+  } catch (err) {
+    console.error(`cannot read ${url}: ${err.message}`);
+    return 2;
+  }
+  console.log(`propers check, next Sundays (${url})`);
+  formatUpcoming(result).forEach(l => console.log(l));
+  return hasProblems(result) ? 1 : 0;
+}
+
 function main(paths) {
+  if (paths[0] === '--upcoming') return upcoming(paths.slice(1));
   if (!paths.length) {
     console.error('usage: node scripts/antiochian-check.js <file.json> [...]');
+    console.error('       node scripts/antiochian-check.js --upcoming [--http <server>]');
     return 2;
   }
   let failed = 0;
@@ -96,6 +206,8 @@ function main(paths) {
   return failed ? 1 : 0;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+if (require.main === module) {
+  Promise.resolve(main(process.argv.slice(2))).then(code => { process.exitCode = code; });
+}
 
-module.exports = { checkPropers, VARIABLE_SECTIONS };
+module.exports = { checkPropers, checkRendered, checkDate, formatUpcoming, hasProblems, VARIABLE_SECTIONS };

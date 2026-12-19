@@ -121,8 +121,10 @@ const die = (msg) => { console.error(`FATAL: ${msg}`); process.exit(1); };
 
   // ── outputs ──────────────────────────────────────────────────────────────
   printSummary(model);
+  const propers = await propersCheck(args.http);
   fs.mkdirSync(path.dirname(args.out), { recursive: true });
-  fs.writeFileSync(args.out, require('./lib/verification-html').renderHtml(model));
+  fs.writeFileSync(args.out, require('./lib/verification-html').renderHtml(model)
+    .replace('</main>', `${propersHtml(propers)}</main>`));
   console.log(`\nReport: ${path.relative(ROOT, args.out)}`);
   if (args.prompt) {
     const text = V.promptText(model.prompt, { parish: model.parishName, asOf: args.asOf,
@@ -137,6 +139,31 @@ const die = (msg) => { console.error(`FATAL: ${msg}`); process.exit(1); };
   if (e instanceof M.VerificationError) die(e.message);
   console.error(e.stack || e); process.exit(1);
 });
+
+// ── jurisdiction propers, next 4 Sundays (GL-069) ─────────────────────────
+// The server's own check (/healthz/propers, scripts/antiochian-check.js):
+// a Sunday with no file, a section that did not apply, what is still OCA.
+// Names only. Not a gate and not in the model or the page's snapshot: a
+// server without the route or the store just says so.
+async function propersCheck(http) {
+  const C = require('./antiochian-check');
+  let lines;
+  try {
+    const r = await fetch(`${http.replace(/\/$/, '')}/healthz/propers`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    lines = C.formatUpcoming(await r.json());
+  } catch (e) {
+    lines = [`unavailable (${e.message})`];
+  }
+  console.log('\njurisdiction propers, next Sundays:');
+  lines.forEach(l => console.log(`  ${l}`));
+  return lines;
+}
+
+function propersHtml(lines) {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return `<h2>Jurisdiction propers, next Sundays</h2><pre class="propers-check">${lines.map(esc).join('\n')}</pre>`;
+}
 
 function printSummary(m) {
   // checked + partly (! wording unconfirmed, ~ changed since checked) / total

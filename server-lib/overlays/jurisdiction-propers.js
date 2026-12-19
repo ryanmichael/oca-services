@@ -124,6 +124,20 @@ function findJurisdictionPropers(jurisdiction, service, date, { env = process.en
   return stored.file ? { propers: stored.file, status: 'store' } : { propers: null, status: stored.error };
 }
 
+/** The file a date WOULD use once the jurisdiction is public: the same lookup
+ *  as findJurisdictionPropers without the JURISDICTION_PUBLIC gate. For the
+ *  propers check (GL-069), which reports a file's section names before the
+ *  church is turned on. Never serve what this returns.
+ *  { propers, status }: status local | store | no-store | no-file | unreadable | invalid */
+function peekJurisdictionPropers(jurisdiction, service, date, { env = process.env } = {}) {
+  if (!KEY_OK(jurisdiction, service, date)) return { propers: null, status: 'invalid' };
+  const local = readPropers(DIR, jurisdiction, service, date);
+  if (local.file) return { propers: local.file, status: 'local' };
+  if (!env.JURISDICTION_PROPERS_DIR) return { propers: null, status: 'no-store' };
+  const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date);
+  return stored.file ? { propers: stored.file, status: 'store' } : { propers: null, status: stored.error };
+}
+
 /** The file for the date, or null (see findJurisdictionPropers for why). */
 function loadJurisdictionPropers(jurisdiction, service, date, opts) {
   return findJurisdictionPropers(jurisdiction, service, date, opts).propers;
@@ -266,4 +280,5 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
 }
 
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
-                   applyServicePropers, jurisdictionStoreStatus, nextSundays, isPublic };
+                   applyServicePropers, jurisdictionStoreStatus, nextSundays, isPublic,
+                   peekJurisdictionPropers, LOCAL_DIR: DIR };

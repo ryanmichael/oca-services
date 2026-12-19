@@ -2,6 +2,12 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-19 — GL-069: propers check for the next 4 Sundays
+- The deployed server checks its own store: `/healthz/propers` renders each of the next 4 Sundays' Liturgy in-process (the same `/api/liturgy` route) and applies that date's file. Per jurisdiction and Sunday it reports a **missing file**, a section in the file that **did not apply** (the render has no such section, or a kept block is gone), and each variable section **still OCA**, measured on the render. Names, dates and block ids only; no text, no path.
+- It covers a jurisdiction that is not public yet (a store directory): the file is applied only to be measured, the site still serves OCA. So the report can be read before GL-070 turns the church on.
+- Read it: `node scripts/antiochian-check.js --upcoming --http https://gladsomelight.org` (exit 1 on a missing file, an unapplied section or a file error; still-OCA is a warning). `npm run report:verification` prints the same lines and adds them to its HTML report.
+- Not in CI: CI cannot see the Railway volume. Not in `/healthz` itself: that stays a few stat calls for uptime monitors.
+
 ## 2026-12-19 — Full permission (Archdiocese AND HTM)
 - **Reply to our 12-19 letters (Ryan):** both the Archdiocese and HTM give **full permission**: HTM's whole library (Menaion, Octoechos, Triodion, Pentecostarion, Horologion, Psalter) and the Archdiocese's texts, **any date**, stored and converted, on one condition: every page states their rights in their words: "All rights and permissions owned by Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery."
 - **Ryan, later 12-19:** "We have free use of all as long as we use for free ministry, which we are." The rights note is **one general footnote at the end of the booklet, not in every section** (GL-122).

@@ -182,9 +182,11 @@ function boot() {
 
   const matinsFixed = loadOrExit('Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/matins-fixed.json');
-    // Registered so a parish layer can override Matins-only keys (the Passion
-    // Gospels dismissal reads matins-fixed directly). No translation overlay on
-    // disk carries a matins-fixed.json, so the earlier drift pass loses nothing.
+    // Registered so a translation or parish layer can override Matins-only
+    // keys: /api/matins, /api/vigil and the Passion Gospels all resolve it
+    // through getOverlayFixed('matins', …) (GL-079). Drift for an overlay's
+    // matins keys is checked when the cascade first merges it (warnUnknownKeys),
+    // so registering after validateAllTranslations() loses nothing.
     registerBaseFixed('matins', t);
     console.log('Matins fixed texts loaded.');
     return t;

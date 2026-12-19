@@ -180,7 +180,12 @@ function handle(req, res, ctx) {
       };
 
       try {
-        const matinsBlocks = assembleMatins(matinsDay, matinsFixed, vespersFixedResolved, reqSources,
+        // The Matins half reads its own texts through the overlay cascade, as
+        // /api/matins does (GL-079).
+        const matinsFixedResolved = translation
+          ? (getOverlayFixed('matins', translation) || matinsFixed)
+          : matinsFixed;
+        const matinsBlocks = assembleMatins(matinsDay, matinsFixedResolved, vespersFixedResolved, reqSources,
           { rubrics: overlayRubrics });
         allBlocks.push(serviceTitle(2, 'Matins'));
         allBlocks.push(...namespace('mt', matinsBlocks));

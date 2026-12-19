@@ -158,7 +158,13 @@ function handle(req, res, ctx) {
         const vespersFixedResolved = translation
           ? (getOverlayFixed('vespers', translation) || fixedTexts)
           : fixedTexts;
-        blocks = assembleMatins(calendarDay, matinsFixed, vespersFixedResolved, reqSources, { rubrics: overlayRubrics });
+        // Matins' own texts (Six Psalms, Polyeleos, Gospel versicles…) cascade
+        // too: 'matins' is a registered base, so a translation or parish overlay
+        // carrying matins-fixed keys must reach the assembler (GL-079).
+        const matinsFixedResolved = translation
+          ? (getOverlayFixed('matins', translation) || matinsFixed)
+          : matinsFixed;
+        blocks = assembleMatins(calendarDay, matinsFixedResolved, vespersFixedResolved, reqSources, { rubrics: overlayRubrics });
       } catch (err) {
         console.error('assembleMatins error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });

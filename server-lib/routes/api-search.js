@@ -9,6 +9,7 @@ const { nextOccurrence } = require('../search/next-occurrence');
 const { feastService } = require('../search/feast-service');
 const { visitorToday } = require('../search/visitor-today');
 const { paschaOffsetSelect } = require('../sources/paschal-commemorations');
+const { searchLayer } = require('../sources/jurisdiction-calendar');
 
 const MAX_SAINTS = 40;
 
@@ -87,9 +88,16 @@ function handle(req, res, ctx) {
             WHERE title LIKE ?
             ORDER BY month, day, id
           `).all(`%${query}%`)
-            .map(row => ({ title: row.title, feastDate: nextOccurrence(row, today, style) }))
-            .filter(row => row.feastDate)
-            .sort((a, b) => (a.feastDate < b.feastDate ? -1 : a.feastDate > b.feastDate ? 1 : 0));
+            .map(row => ({ title: row.title, month: row.month, day: row.day, feastDate: nextOccurrence(row, today, style) }))
+            .filter(row => row.feastDate);
+          // A jurisdiction's calendar layer (GL-090): an OCA row it keeps on
+          // another day goes there, and its own saints are found too.
+          const layer = searchLayer(rubrics, style);
+          if (layer) {
+            for (const row of rows) row.feastDate = layer.redate(row, row.feastDate, today);
+            rows.push(...layer.added(query, today, rows));
+          }
+          rows.sort((a, b) => (a.feastDate < b.feastDate ? -1 : a.feastDate > b.feastDate ? 1 : 0));
 
           const seen = new Set();
           for (const { title, feastDate } of rows) {

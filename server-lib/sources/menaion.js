@@ -300,7 +300,7 @@ function getMenaionDayList(month, day, opts = {}) {
       ORDER BY c.id`;
     // opts.date: serve the day's Triodion / Pentecostarion rows, not the ones
     // scraped onto this month-day (paschal-commemorations.js).
-    const rows = relocatePaschal(
+    let rows = relocatePaschal(
       relocateCommemorations(
         db.prepare(withTroparion.replace('%WHERE%', 'c.month = ? AND c.day = ?')).all(month, day),
         month, day, opts.weekday,
@@ -309,6 +309,13 @@ function getMenaionDayList(month, day, opts = {}) {
       paschaDistance(opts.date),
       d => db.prepare(withTroparion.replace('%WHERE%', 'c.pascha_offset = ?')).all(d),
       `${month}-${day}`);
+    // opts.rubrics.calendarLayer: a jurisdiction's own saints, moves and
+    // leading commemorations for opts.date (jurisdiction-calendar.js, GL-090).
+    // Before the temple patron: on his own day the patron still heads the list.
+    if (opts.rubrics?.calendarLayer && opts.date) {
+      const { layerRows } = require('./jurisdiction-calendar');
+      rows = layerRows(rows, opts.rubrics, opts.date, opts.style || 'new');
+    }
     if (rows.length === 0) return null;
     if (opts.temple) {
       const { applyTemplePrincipal } = require('./menaion-principal');
@@ -335,11 +342,14 @@ function getMenaionDayList(month, day, opts = {}) {
  * own Sunday, as the services do. The New Style list left it out until
  * 2026-12-19 and named the Forefathers on Monday 2027-12-13.
  */
-function getMenaionDayListOn(dateStr, { style = 'new', temple } = {}) {
+//
+// rubrics: the overlay's rubrics; its calendarLayer (GL-090) adds a
+// jurisdiction's own saints, moves and leading commemorations.
+function getMenaionDayListOn(dateStr, { style = 'new', temple, rubrics } = {}) {
   const civil = new Date(`${dateStr}T00:00:00Z`);
   const adj   = fixedFeastDate(civil, style);
   return getMenaionDayList(adj.getUTCMonth() + 1, adj.getUTCDate(), {
-    temple, date: dateStr, weekday: civil.getUTCDay(),
+    temple, date: dateStr, weekday: civil.getUTCDay(), rubrics, style,
   });
 }
 

@@ -5,6 +5,7 @@ const path = require('path');
 
 const { loadJSON }              = require('../_shared/load-json');
 const { generateCalendarEntry } = require('../../calendar-rules');
+const { layerRankOn }           = require('./jurisdiction-calendar');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -21,9 +22,24 @@ function getCalendarEntry(dateStr, style = 'new', opts = {}) {
   const calPath     = path.join(ROOT, 'variable-sources', 'calendar', `${dateStr}.json`);
   const handAuthored = fs.existsSync(calPath) ? loadJSON(`variable-sources/calendar/${dateStr}.json`) : null;
 
-  const generated = generateCalendarEntry(dateStr, style,
+  // A jurisdiction's calendar layer may appoint a Vigil, or Great Vespers with
+  // Litya, for a saint it keeps on this day (St Raphael on the Saturday before
+  // 8 November; Ignatius of Antioch): the same lift as a temple patron.
+  const layerRank  = layerRankOn(opts.rubrics, dateStr, style);
+  const templeDay  = isTemplePatronDay(dateStr, style, opts.rubrics);
+  let generated = generateCalendarEntry(dateStr, style,
     { skipVigil: serviceSetFor(dateStr, style, opts.rubrics)?.serviceType === 'dailyVespers',
-      elevateVigil: isTemplePatronDay(dateStr, style, opts.rubrics) });
+      elevateVigil: templeDay || layerRank != null });
+  // The layer's 'litya' rank is Great Vespers with Litya and no Matins joined
+  // to it (Ignatius of Antioch, Friday evening 2026-12-18), unless the day is
+  // a Vigil on its own account (its rank, or the temple patron).
+  if (layerRank === 'litya' && !templeDay && generated?.vespers?.serviceType === 'all-night-vigil') {
+    const { getFeastRank } = require('../../calendar-rules');
+    const own = getFeastRank(new Date(`${dateStr}T00:00:00Z`), style);
+    if (own !== 'vigil' && own !== 'greatFeast') {
+      generated = { ...generated, vespers: { ...generated.vespers, servedAlone: true } };
+    }
+  }
 
   if (generated && handAuthored) {
     // Merge: auto-generated base + hand-authored liturgy (and commemorations if present)

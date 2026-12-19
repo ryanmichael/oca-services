@@ -2,6 +2,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 const { getMenaionPatron } = require('../sources/menaion');
@@ -452,6 +453,8 @@ function handle(req, res, ctx) {
             }));
           }
         }
+        // A jurisdiction's own saints for the day (GL-090), before the patron.
+        commemorations = layerCommemorations(commemorations, overlayRubrics, date, style);
         // On the patron's own feast the header leads with him, as principal; the
         // day's other saints stay listed beneath. Tyler 12-04 showed Hotovitzky
         // in bold over St John (2026-11-30).

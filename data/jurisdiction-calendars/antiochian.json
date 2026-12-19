@@ -1,0 +1,56 @@
+{
+  "_about": "Antiochian commemoration overlay (GL-090). Names, dates, ranks and movable rules only: facts, no hymn text. Read by server-lib/sources/jurisdiction-calendar.js for the day list, the service headers, search and the Vigil/Litya predicate, when the translation's rubrics name this layer (`rubrics.calendarLayer`). Each entry cites its source; the codes are those of projects/antiochian-liturgy/research/other-services.md (§17 sources table, §22 calendar differences).",
+  "_sources": {
+    "CHART": "Antiochian Archdiocese, Liturgical Chart for 2026 (English), p.4 'Antiochian saints' list and the Sunday rows: https://www.antiochian.org/liturgicalinstructions/Liturgical%20Chart%20for%202026%20English.pdf",
+    "ST-RAPHAEL-VIGIL": "Online Liturgical Guide service text 'Raphael VIGIL.pdf' p.1: observed 'on the Saturday before the Synaxis of the Bodiless Powers of Heaven on November 8, which means that it may fall between November 1-7'",
+    "OLG-2026-11-07": "Online Liturgical Guide 2026, Sat 7 Nov: Vigil, Festal Orthros and Liturgy of St Raphael (day pages 4729-4730)",
+    "ST-IGNATIUS-2026": "Online Liturgical Guide service texts 'Dec 18 2026 VESP.pdf' and 'Dec 18 2026 LITART.pdf': Ignatius of Antioch moved from Sun 20 Dec (Sunday before the Nativity) to Sat 19 Dec 2026, Great Vespers with Litia on Friday evening"
+  },
+  "_unconfirmed": [
+    "CHART p.4 also gives St Raphael on 'July 18'; what that day is has not been confirmed (other-services.md UNCONFIRMED #11), so it is not entered."
+  ],
+  "_fields": {
+    "rule": "fixed {month, day} (the fixed-feast reckoning of the style) | saturdayBefore {month, day} (the Saturday strictly before that day) | sundayAfterPentecost {n} (Pascha + 49 + 7n)",
+    "onSunday": "'previousSaturday': when the rule lands on a Sunday the commemoration is kept on the Saturday before, and leaves that Sunday",
+    "matches": "case-insensitive pattern for the day's own row in oca.db, when the OCA calendar already keeps this saint on this date; with no row matching, `title` is added",
+    "lead": "true: heads the day's list (the day's principal); otherwise an existing row keeps its OCA place and an added one goes last",
+    "rank": "'vigil': All-Night Vigil on the eve | 'litya': Great Vespers with Litya on the eve, no Matins joined to it | absent: commemoration only, the day's service unchanged"
+  },
+  "entries": [
+    { "id": "ephraim-isaac-syrians",   "title": "Ephraim and Isaac the Syrians",       "rule": { "kind": "fixed", "month": 1,  "day": 28 }, "matches": "Ephraim the Syrian|Isaac the Syrian, Bishop of Nineveh", "cite": "CHART p.4" },
+    { "id": "cyrus-john",              "title": "Cyrus and John",                      "rule": { "kind": "fixed", "month": 1,  "day": 31 }, "matches": "Cyrus and John", "cite": "CHART p.4" },
+    { "id": "elian-of-homs",           "title": "Elian of Homs",                       "rule": { "kind": "fixed", "month": 2,  "day": 6 },  "matches": "Julian of Emesa", "cite": "CHART p.4 (Emesa is Homs; the OCA row names him Julian)" },
+    { "id": "meletius-of-antioch",     "title": "Meletius of Antioch",                 "rule": { "kind": "fixed", "month": 2,  "day": 12 }, "matches": "Meletius, Archbishop of Antioch", "cite": "CHART p.4" },
+    { "id": "raphael-of-brooklyn",     "title": "Raphael of Brooklyn",                 "rule": { "kind": "fixed", "month": 2,  "day": 27 }, "matches": "Raphael, Bishop of Brooklyn", "cite": "CHART p.4" },
+    { "id": "dorotheus-of-tyre",       "title": "Dorotheus of Tyre",                   "rule": { "kind": "fixed", "month": 6,  "day": 5 },  "matches": "Dorotheus, Bishop of Tyre", "cite": "CHART p.4" },
+    { "id": "all-saints-of-antioch",   "title": "All Saints of Antioch",               "rule": { "kind": "sundayAfterPentecost", "n": 2 }, "lead": true, "cite": "CHART p.4 ('All Saints of Antioch 2nd Sunday after Pentecost') and the CHART row for Sun 14 Jun 2026" },
+    { "id": "peter-and-paul",          "title": "Peter and Paul",                      "rule": { "kind": "fixed", "month": 6,  "day": 29 }, "matches": "Peter and Paul", "cite": "CHART p.4 ('founders of our Patriarchate')" },
+    { "id": "andrew-of-crete",         "title": "Andrew of Crete",                     "rule": { "kind": "fixed", "month": 7,  "day": 4 },  "matches": "Andrew, Archbishop of Crete", "cite": "CHART p.4" },
+    { "id": "pancratius",              "title": "Pancratius",                          "rule": { "kind": "fixed", "month": 7,  "day": 9 },  "matches": "Pancratius", "cite": "CHART p.4" },
+    { "id": "joseph-of-damascus",      "title": "Joseph of Damascus",                  "rule": { "kind": "fixed", "month": 7,  "day": 10 }, "matches": "Joseph, and his companions, of Damascus", "cite": "CHART p.4" },
+    { "id": "nicholas-habib-khasha",   "title": "Nicholas and Habib Khasha",           "rule": { "kind": "fixed", "month": 7,  "day": 16 }, "matches": "Khasha", "cite": "CHART p.4" },
+    { "id": "john-and-simeon",         "title": "John and Simeon",                     "rule": { "kind": "fixed", "month": 7,  "day": 21 }, "matches": "Simeon of Emessa", "cite": "CHART p.4" },
+    { "id": "simeon-stylite",          "title": "Simeon the Stylite",                  "rule": { "kind": "fixed", "month": 9,  "day": 1 },  "matches": "Simeon Stylites, the Elder", "cite": "CHART p.4" },
+    { "id": "babylas",                 "title": "Babylas",                             "rule": { "kind": "fixed", "month": 9,  "day": 4 },  "matches": "Babylas, Bishop of Antioch", "cite": "CHART p.4" },
+    { "id": "thecla",                  "title": "Thecla",                              "rule": { "kind": "fixed", "month": 9,  "day": 24 }, "matches": "Thekla|Thecla", "cite": "CHART p.4" },
+    { "id": "ananias-romanos",         "title": "Ananias and Romanos",                 "rule": { "kind": "fixed", "month": 10, "day": 1 },  "matches": "Apostle Ananias|Romanus the Melodist", "cite": "CHART p.4" },
+    { "id": "cyprian-justina",         "title": "Cyprian and Justina",                 "rule": { "kind": "fixed", "month": 10, "day": 2 },  "matches": "Cyprian, Virgin Martyr Justina", "cite": "CHART p.4" },
+    { "id": "pelagia",                 "title": "Pelagia",                             "rule": { "kind": "fixed", "month": 10, "day": 8 },  "matches": "Pelagia", "cite": "CHART p.4" },
+    { "id": "lucian",                  "title": "Lucian",                              "rule": { "kind": "fixed", "month": 10, "day": 15 }, "matches": "Lucian the Presbyter of Antioch", "cite": "CHART p.4" },
+    { "id": "luke",                    "title": "Luke",                                "rule": { "kind": "fixed", "month": 10, "day": 18 }, "matches": "Apostle and Evangelist Luke", "cite": "CHART p.4" },
+    { "id": "abercius",                "title": "Abercius",                            "rule": { "kind": "fixed", "month": 10, "day": 22 }, "matches": "Averkios|Abercius", "cite": "CHART p.4" },
+    { "id": "arethas",                 "title": "Arethas",                             "rule": { "kind": "fixed", "month": 10, "day": 24 }, "matches": "Arethas", "cite": "CHART p.4" },
+    { "id": "stephen-the-melodist",    "title": "Stephen the Melodist",                "rule": { "kind": "fixed", "month": 10, "day": 28 }, "matches": "Stephen the Hymnographer|Stephen the Melodist", "cite": "CHART p.4" },
+    { "id": "abramius-mary",           "title": "Abramius and Mary",                   "rule": { "kind": "fixed", "month": 10, "day": 29 }, "matches": "Abramius the Recluse, and his niece", "cite": "CHART p.4" },
+    { "id": "cosmas-damian-of-asia",   "title": "Cosmas and Damian of Asia",           "rule": { "kind": "fixed", "month": 11, "day": 1 },  "matches": "Cosmas and Damian", "cite": "CHART p.4 and the CHART row for Sun 1 Nov 2026" },
+    { "id": "raphael-of-brooklyn-november", "title": "Saint Raphael, Bishop of Brooklyn", "rule": { "kind": "saturdayBefore", "month": 11, "day": 8 }, "lead": true, "rank": "vigil", "matches": "Raphael, Bishop of Brooklyn", "cite": "CHART p.4 ('also first Saturday in November'); ST-RAPHAEL-VIGIL; OLG-2026-11-07" },
+    { "id": "galaction-episteme",      "title": "Galaction and Episteme",              "rule": { "kind": "fixed", "month": 11, "day": 5 },  "matches": "Galaction", "cite": "CHART p.4" },
+    { "id": "john-chrysostom",         "title": "John Chrysostom",                     "rule": { "kind": "fixed", "month": 11, "day": 13 }, "matches": "John Chrysostom", "cite": "CHART p.4" },
+    { "id": "barlaam",                 "title": "Barlaam",                             "rule": { "kind": "fixed", "month": 11, "day": 19 }, "matches": "Martyr Barlaam of Caesarea", "cite": "CHART p.4" },
+    { "id": "peter-the-hesychast",     "title": "Peter the Hesychast",                 "rule": { "kind": "fixed", "month": 11, "day": 25 }, "matches": "Peter the Hesychast", "cite": "CHART p.4" },
+    { "id": "james-the-persian",       "title": "James the Persian",                   "rule": { "kind": "fixed", "month": 11, "day": 27 }, "matches": "James the Persian", "cite": "CHART p.4" },
+    { "id": "john-of-damascus-barbara", "title": "John of Damascus and Barbara",       "rule": { "kind": "fixed", "month": 12, "day": 4 },  "matches": "John of Damascus|Greatmartyr Barbara", "cite": "CHART p.4" },
+    { "id": "ignatius-of-antioch",     "title": "Hieromartyr Ignatius the God-Bearer, Bishop of Antioch", "rule": { "kind": "fixed", "month": 12, "day": 20 }, "onSunday": "previousSaturday", "lead": true, "rank": "litya", "matches": "Ignatius the God-Bearer, Bishop of Antioch", "cite": "CHART p.4; ST-IGNATIUS-2026 (the only year in hand with 20 Dec on a Sunday)" },
+    { "id": "marcellus",               "title": "Marcellus",                           "rule": { "kind": "fixed", "month": 12, "day": 29 }, "matches": "Marcellus", "cite": "CHART p.4" }
+  ]
+}

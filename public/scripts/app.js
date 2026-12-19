@@ -1072,6 +1072,22 @@ function calShift(dir) {
   });
 }
 
+/**
+ * The service key a day opens from the calendar, or null when it has none: the
+ * evening's Vespers or Vigil, else the last service the day lists (Great
+ * Thursday's Passion Gospels, Great Saturday's Vesperal Liturgy). It reads the
+ * week list's own rows, so the calendar can't offer a row that isn't there or
+ * call a day empty that has one. Until 2026-12-19 it asked for Great or Daily
+ * Vespers only, and every All-Night Vigil read "NO SERVICE".
+ * Test: test/contracts/calendar-day-service.test.js
+ */
+function calendarService(day) {
+  if (!day) return null;
+  const keys = getServiceRows(day).filter(r => r.available).map(r => r.key);
+  return keys.find(k => k === 'vigil' || k === 'greatVespers' || k === 'dailyVespers')
+    || keys[keys.length - 1] || null;
+}
+
 function renderWeek(sunday) {
   const today    = todayStr();
   const monthSet = new Set();
@@ -1089,7 +1105,7 @@ function renderWeek(sunday) {
 
     const dayObj  = calDayCache[ds] || null;
     const isToday = ds === today;
-    const hasSvc  = dayObj && (dayObj.services.greatVespers || dayObj.services.dailyVespers);
+    const hasSvc  = !!calendarService(dayObj);
 
     let cls = 'cal-week-day';
     if (hasSvc)  cls += ' has-svc';
@@ -1118,10 +1134,7 @@ function renderWeek(sunday) {
   document.querySelectorAll('.cal-week-day.has-svc').forEach(cell => {
     cell.addEventListener('click', () => {
       const date = cell.dataset.date;
-      const dayObj = calDayCache[date];
-      const svc = dayObj?.services?.allNightVigil ? 'vigil'
-                : dayObj?.services?.greatVespers  ? 'greatVespers'
-                : 'dailyVespers';
+      const svc  = calendarService(calDayCache[date]);
       closeCal();
       setTimeout(() => pickResult(date, svc), 280);
     });
@@ -1137,7 +1150,7 @@ function renderWeek(sunday) {
   rows.innerHTML = weekFeasts.map(({ ds, day, mo, dayObj, hasSvc }) => {
     const label = dayObj.liturgicalLabel || dayObj.feast || dayObj.displayDay;
     const abbr  = `${MONTH_ABBR[mo]} ${day}`;
-    const svc   = dayObj.services.greatVespers ? 'greatVespers' : 'dailyVespers';
+    const svc   = calendarService(dayObj) || '';
     const cls   = hasSvc ? 'css-row' : 'css-row unavail';
     return `<button class="${cls}" data-date="${ds}" data-svc="${svc}">
       <span class="css-date">${abbr}</span>

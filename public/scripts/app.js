@@ -360,7 +360,7 @@ async function fetchService(date, svcType) {
 }
 
 async function fetchSearch(query) {
-  const res = await fetch(`/api/search?q=${encodeURIComponent(query)}${translationParam()}${styleParam()}`);
+  const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&today=${todayStr()}${translationParam()}${styleParam()}`);
   if (!res.ok) throw new Error(`/api/search failed: ${res.status}`);
   return res.json();
 }

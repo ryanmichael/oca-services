@@ -6,9 +6,21 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { searchServices } = require('../search/service-catalog');
 const choirAssets        = require('../search/choir-assets');
 const { nextOccurrence } = require('../search/next-occurrence');
+const { feastService } = require('../search/feast-service');
 const { paschaOffsetSelect } = require('../sources/paschal-commemorations');
 
 const MAX_SAINTS = 40;
+
+/**
+ * The visitor's date. UTC turns over in the American evening, the hour of
+ * Vespers, when tonight's service would already count as yesterday's. The
+ * client sends its own date; anything over a day from the server's is ignored.
+ */
+function visitorToday(asked) {
+  const utc = new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asked || '')) return utc;
+  return Math.abs(Date.parse(asked) - Date.parse(utc)) <= 24 * 60 * 60 * 1000 ? asked : utc;
+}
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -61,12 +73,13 @@ function handle(req, res, ctx) {
       const translation = resolveTranslation(q);
       const style       = resolveStyle(q, translation);
       const rubrics     = getOverlayRubrics(translation);
+      const today       = visitorToday(q.today);
 
       // Services first: the catalog answers "is there a Presanctified / a
       // Panikhida / a Vigil?" with the next date it is served (or a form).
       let services = [];
       try {
-        services = searchServices(query, ctx, { style, sources, rubrics });
+        services = searchServices(query, ctx, { style, sources, rubrics, from: new Date(`${today}T12:00:00Z`) });
       } catch (err) {
         console.error('/api/search services error:', err);
       }
@@ -75,7 +88,6 @@ function handle(req, res, ctx) {
       try {
         const db = openDb();
         if (db) {
-          const today = new Date().toISOString().slice(0, 10);
           // Date every match before cutting the list, soonest first, so the
           // cut drops the most distant ones and a title held on several days
           // (an Afterfeast) is listed at the nearest.
@@ -96,18 +108,8 @@ function handle(req, res, ctx) {
             if (seen.has(key)) continue;
             seen.add(key);
 
-            // A Sunday feast opens on its eve: Great Vespers is Saturday night.
-            const date = new Date(`${feastDate}T12:00:00Z`);
-            let serviceDate = feastDate;
-            if (date.getUTCDay() === 0) {
-              const sat = new Date(date);
-              sat.setUTCDate(sat.getUTCDate() - 1);
-              serviceDate = sat.toISOString().slice(0, 10);
-            }
-
-            const entry = getCalendarEntry(serviceDate, style, { rubrics });
-            const svcType = entry?.vespers?.serviceType || null;
-            const hasService = !!(svcType);
+            const date    = new Date(`${feastDate}T12:00:00Z`);
+            const service = feastService(feastDate, today, ctx, { style, sources, rubrics });
 
             // The feast's own date, with the year when it is not this one —
             // as resultDate() in app.js labels the services above it.
@@ -115,13 +117,13 @@ function handle(req, res, ctx) {
             if (feastDate.slice(0, 4) !== today.slice(0, 4)) label.year = 'numeric';
 
             results.push({
-              id:          serviceDate,
+              id:          feastDate,
               title,
-              dateStr:     serviceDate,
+              dateStr:     service ? service.dateStr : feastDate,
               feastDate,
-              svcType:     svcType || 'greatVespers',
+              svcType:     service ? service.svcType : null,
               displayDate: date.toLocaleDateString('en-US', label),
-              available:   hasService,
+              available:   !!service,
             });
           }
         }

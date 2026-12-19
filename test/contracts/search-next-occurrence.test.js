@@ -9,8 +9,8 @@
  * so an Old Calendar visitor got New Calendar dates.
  *
  *   INV-1  Every result falls on or after today and within a year, on its own
- *          month-day; a Sunday feast opens on its Saturday eve. Whatever the
- *          year. FALSIFIED BY: a hard-coded year.
+ *          month-day, whatever the year. FALSIFIED BY: a hard-coded year.
+ *          (Which service it opens: search-feast-service.test.js.)
  *   INV-2  The label carries the year when, and only when, it is not this one.
  *   INV-3  A movable row (pascha_offset, or the weekday registry) is dated
  *          where the services sing it, not on the month-day it was scraped on.
@@ -18,7 +18,7 @@
  *   INV-4  February 29 waits for the next leap year; a feast today is today.
  *   INV-5  Style reaches both the date and the calendar entry, from ?style= or
  *          from the texts' own calendar. FALSIFIED BY: dropping `style` from
- *          nextOccurrence() or from getCalendarEntry().
+ *          nextOccurrence() or from feastService().
  *   INV-6  Results run soonest first, and the 40-row cut drops the furthest.
  *   INV-7  The client's fetchSearch sends translationParam() and styleParam().
  *
@@ -38,7 +38,7 @@ const { boot, dispatch } = require(path.join(ROOT, 'server-lib'));
 const { openDb } = require(path.join(ROOT, 'server-lib', 'cache', 'sqlite'));
 const { nextOccurrence } = require(path.join(ROOT, 'server-lib', 'search', 'next-occurrence'));
 const { getMenaionRanked } = require(path.join(ROOT, 'server-lib', 'sources', 'menaion'));
-const { getCalendarEntry } = require(path.join(ROOT, 'server-lib', 'sources', 'calendar'));
+const { feastService } = require(path.join(ROOT, 'server-lib', 'search', 'feast-service'));
 const { MOVABLE_COMMEMORATIONS } = require(path.join(ROOT, 'server-lib', 'sources', 'movable-commemorations'));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,21 +68,16 @@ describe('search: saints and feasts on their next occurrence', () => {
   });
   afterEach(() => mock.timers.reset());
 
-  it('INV-1: never past, within a year, on its own month-day, Sunday → Saturday eve', async () => {
+  it('INV-1: never past, within a year, on its own month-day', async () => {
     const own = new Map(rows.filter(r => /nicholas/i.test(r.title))
       .map(r => [r.title, `${String(r.month).padStart(2, '0')}-${String(r.day).padStart(2, '0')}`]));
     for (const today of ['2026-12-19', '2027-07-01', '2031-01-01']) {
       const saints = await search(today, 'q=Nicholas');
       assert.ok(saints.length >= 10, `${today}: the probe found ${saints.length} rows`);
-      let shifted = 0;
       for (const s of saints) {
         assert.ok(s.feastDate >= today && s.feastDate <= plus(today, 366), `${today}: ${s.title} → ${s.feastDate}`);
         assert.equal(s.feastDate.slice(5), own.get(s.title), s.title);
-        const sunday = dow(s.feastDate) === 0;
-        shifted += sunday;
-        assert.equal(s.dateStr, sunday ? plus(s.feastDate, -1) : s.feastDate, `${today}: ${s.title}`);
       }
-      assert.ok(shifted > 0, `${today}: no Sunday feast exercised the shift`);
     }
   });
 
@@ -133,16 +128,16 @@ describe('search: saints and feasts on their next occurrence', () => {
 
   it('INV-5: the calendar style governs the date and the service', async () => {
     const myra = (list) => list.find(s => /Archbishop of Myra in Lycia/.test(s.title));
-    const type = (date, style) => getCalendarEntry(date, style).vespers.serviceType;
     const today = '2026-12-10';
     const date  = '2026-12-19';   // December 6, Old Style
-    assert.notEqual(type(date, 'old'), type(date, 'new'), 'the probe date must tell the styles apart');
+    const opens = (style) => feastService(date, today, ctx, { style, sources: ctx.sources });
+    assert.notDeepEqual(opens('old'), opens('new'), 'the probe date must tell the styles apart');
 
     assert.equal(myra(await search(today, 'q=Nicholas')).feastDate, '2027-12-06');
     for (const params of ['style=old', 'translation=serbian']) {
       const s = myra(await search(today, `q=Nicholas&${params}`));
       assert.equal(s.feastDate, date, params);
-      assert.equal(s.svcType, type(date, 'old'), params);
+      assert.deepEqual({ dateStr: s.dateStr, svcType: s.svcType }, opens('old'), params);
     }
   });
 
@@ -163,10 +158,10 @@ describe('search: saints and feasts on their next occurrence', () => {
     const end = src.indexOf('\n}\n', start);
     assert.ok(start !== -1 && end > start, 'fetchSearch not found — did app.js get restructured?');
     let asked = null;
-    const fetchSearch = new Function('fetch', 'translationParam', 'styleParam',
+    const fetchSearch = new Function('fetch', 'translationParam', 'styleParam', 'todayStr',
       `return (${src.slice(start, end + 2)})`)(
       async (url) => { asked = url; return { ok: true, json: async () => ({}) }; },
-      () => '&translation=serbian', () => '&style=old');
+      () => '&translation=serbian', () => '&style=old', () => '2026-12-19');
     await fetchSearch('St Nicholas');
     const q = new URL(asked, 'http://localhost').searchParams;
     assert.deepEqual([q.get('q'), q.get('translation'), q.get('style')], ['St Nicholas', 'serbian', 'old']);

@@ -7,7 +7,7 @@ An Antiochian parish opens Gladsome Light and gets every service it serves, in t
 - **Research done:** `RESEARCH-parity.md` (verdict, findings, phases) with full notes in `research/`; `RESEARCH-all-services.md` (12-14) for sources and architecture.
 - **Permission:** the Archdiocese granted display only (Ryan, 12-14; NOTES.md). HTM's permission is still needed for the HTM translations inside the Guide's files, and storing and converting is not yet covered (GL-032).
 - **Code:** `jurisdiction-propers.js` (on staging) swaps Liturgy sections from a per-date file. Branch `claude/antiochian-liturgy-p1` (unmerged) adds the converter, a check script and a private store.
-- **Live problem:** production still serves the 12-13 demo at `?preview=demo` (GL-023).
+- The 12-13 demo is no longer served anywhere (GL-023 done 12-18).
 
 ## Approach
 Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 of 18 parish sheets sampled are those files verbatim. Fixed texts come from the Archdiocese's books, typed into a git-ignored overlay. Licensed text never enters git; it lives in a private store (ruling under GL-031). An any-date engine is a last, optional phase that needs an HTM corpus licence.
@@ -23,7 +23,6 @@ Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 o
 8. **Any date**: HTM corpus licence, then a go/no-go ruling, lectionary, private corpus store, engine. May never open.
 
 ## Gates that hold everything
-- GL-023: delete the demo's Railway variables (live now).
 - GL-032: record the Archdiocese grant; ask it about storing and converting; ask HTM.
 - GL-033: which parish, who checks each week, which antiphons.
 - The HTM-labelled texts already in the repo (OCA side): its own ruling ticket.

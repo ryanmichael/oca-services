@@ -5,7 +5,7 @@ A running log, newest first. Record decisions **with the reason**, and record de
 ## 2026-12-18
 - **Permission (Ryan, 12-18):** the written permission reported on 12-14 came from the **Archdiocese** and covers **display only**. Not yet recorded: the grantor's name, date, exact wording, attribution required. Not covered: HTM's translations inside the Guide's files (the Archdiocese uses them under its own HTM permission, which does not pass to us; *Society of the Holy Transfiguration Monastery v. Archbishop Gregory of Denver*, 1st Cir. 2012), and storing or converting the files (ask the Archdiocese whether display includes them).
 - Parity research done: `RESEARCH-parity.md` and `research/`. Phase plan in `PLAN.md`; tickets under GL-031 and the later phase milestones.
-- Production still serves the 12-13 demo at `?preview=demo` (checked 12-18). GL-023 open.
+- The demo is no longer served: both `JURISDICTION_*` Railway variables were deleted on staging and production and both redeployed (18:35); `?preview=demo` returns OCA only on both (GL-023 done). A CLI variable delete does not redeploy, and a dashboard delete needs its staged change deployed.
 - Branch `claude/antiochian-liturgy-p1` (`0704dae`: the 12-14 converter, check script and private store, and the 12-14 entry below) merged into staging 12-18 (GL-055). Reviewed on a trial merge: Liturgy and Vespers renders 2026-11-29..2027-01-31 identical for base, Tyler and Antiochian (both demo files applied on both sides); 14/14 tests, 5 falsifications each failed a test. `JURISDICTION_PUBLIC` and `JURISDICTION_PROPERS_DIR` are set on neither Railway environment, so the merge exposes nothing new.
 
 ## 2026-12-14

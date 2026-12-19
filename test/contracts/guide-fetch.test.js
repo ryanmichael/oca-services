@@ -20,7 +20,8 @@
  *   INV-6  Default pacing: no two requests start under ~500 ms apart.
  *   INV-7  A target inside the git work tree that is not git-ignored is
  *          refused before anything is created; local-sources/ and a directory
- *          outside the checkout are accepted.
+ *          outside the checkout are accepted, also with GIT_DIR set (a git
+ *          hook): FALSIFIED BY dropping `env: GIT_ENV` from git().
  *   INV-8  A blob name that would climb out of the target is refused.
  *   INV-9  --list-only prints counts per family / type / year and never a
  *          byte of a file; it sends no blob request.
@@ -346,6 +347,18 @@ describe('INV-7 the target must be outside git or git-ignored', () => {
     assert.equal(checkTarget(local), local);
     const outside = path.join(os.tmpdir(), 'gl125-outside', 'x');
     assert.equal(checkTarget(outside), outside);
+  });
+  it('decides the same inside a git hook (GIT_DIR set), as in the pre-push of a promote', () => {
+    const { execFileSync } = require('node:child_process');
+    const probe = `const {checkTarget}=require(${JSON.stringify(SCRIPT)});` +
+      `for (const t of process.argv.slice(1)) { try { checkTarget(t); console.log('ok'); } catch { console.log('refused'); } }`;
+    const local = path.join(ROOT, 'local-sources', 'antiochian', 'guide-raw');
+    const bad = path.join(ROOT, 'test', 'fixtures', 'gl125-must-not-exist');
+    const gitDir = execFileSync('git', ['-C', ROOT, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8' }).trim();
+    const out = execFileSync(process.execPath, ['-e', probe, local, bad], {
+      encoding: 'utf8', env: { ...process.env, GIT_DIR: gitDir },
+    }).trim().split('\n');
+    assert.deepEqual(out, ['ok', 'refused']);
   });
 });
 

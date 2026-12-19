@@ -263,8 +263,14 @@ function countSelection(selected) {
 
 class UsageError extends Error {}
 
+// Git's own variables (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE...) are dropped:
+// inside a git hook GIT_DIR is set, and git then takes `-C <cwd>` as the top
+// of the work tree, so every target looked like a repository root and was
+// refused (the full pre-push of a promote, 2026-12-19).
+const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+
 function git(cwd, args) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: GIT_ENV });
 }
 
 /**

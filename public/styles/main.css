@@ -577,15 +577,20 @@ body.dev-mode .src-tag { display: inline; }
   text-align: center; color: var(--text); margin-bottom: 12px;
 }
 .svc-rule { height: 1px; background: var(--gold); margin: 20px 0; }
-/* Attribution notice for a licensed text (GL-067): after the service, in
-   iron-gall, italic and smaller. Never hidden in print: the booklet
-   and the Parish Book carry it on paper too. */
-.attribution-sec { margin-top: 36px; }
-.attribution-notice {
-  font-style: italic; font-size: .82em; line-height: 1.45;
-  color: var(--ink-2); text-align: center;
-  max-width: 34em; margin: 0 auto;
+/* Rights footnote for a licensed text (GL-067, GL-122): once per document,
+   after the last service, in small type under a short rule; not a section.
+   Never hidden in print: the booklet and the Parish Book carry it on paper. */
+.attribution-footnote { padding-top: 32px; }
+.attribution-footnote::before {
+  content: ''; display: block; width: 6em; margin-bottom: 6px;
+  border-top: 1px solid var(--ink-2);
 }
+.attribution-notice {
+  font-size: .72em; line-height: 1.4; color: var(--ink-2); margin: 0;
+}
+/* The print surfaces' `#bk-root *` reset outranks the two rules above. */
+#bk-root .attribution-footnote { padding-top: 24px; }
+#bk-root .attribution-footnote::before { margin-bottom: 4px; }
 .rubric {
   font-family: 'EB Garamond', serif; font-size: 14px; font-style: italic;
   color: var(--rubric); margin-bottom: 8px; line-height: 1.6;

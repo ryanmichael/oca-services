@@ -6,7 +6,8 @@
 // render that carries one of its texts says so: the block is stamped
 // `attribution: '<jurisdiction>'` with a `provenance` naming its source (never
 // "OCA"), and the response carries the notice, which the page, the booklet and
-// the Parish Book print after the service (public/scripts/renderer.js).
+// the Parish Book print ONCE, as a footnote after the document's last service
+// (public/scripts/renderer.js; GL-122).
 //
 // Two ways a licensed text reaches a render:
 //   propers  a jurisdiction's own variable sections for a date, swapped in by
@@ -18,19 +19,16 @@
 //            them is the parish's wording, not the licensed book's, so only
 //            the deepest NON-parish overlay of the jurisdiction counts.
 //
-// THE WORDING LIVES HERE, ONCE. `notice` is a PLACEHOLDER until Ryan files the
-// written grants' attribution wording (GL-032, projects/antiochian-liturgy/
-// NOTES.md). Changing it is a one-line edit to `notice`; set `placeholder`
-// false at the same time.
+// THE WORDING LIVES HERE, ONCE: the grantors' own (the 12-19 grant from the
+// Archdiocese and HTM, projects/antiochian-liturgy/NOTES.md; GL-122). Tests
+// import it; no surface rewords it.
 
 const { loadOverlayManifest } = require('./manifest');
 const { resolveExtendsChain } = require('./extends-chain');
 
 const NOTICES = {
   antiochian: {
-    // PLACEHOLDER (GL-067): replace with the grants' own wording once filed.
-    notice: 'Antiochian service texts are used by permission of the Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery, Brookline, Massachusetts. Not for sale.',
-    placeholder: true,
+    notice: 'All rights and permissions owned by Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery.',
     // Provenance labels, by how the text arrived.
     propersLabel: 'Antiochian Online Liturgical Guide',
     fixedLabel:   'Antiochian pew book',
@@ -105,7 +103,7 @@ function attributionFor(blocks) {
     const j = b && b.attribution;
     const n = noticeFor(j);
     if (!n) continue;
-    if (!by.has(j)) by.set(j, { jurisdiction: j, notice: n.notice, placeholder: !!n.placeholder, sources: [] });
+    if (!by.has(j)) by.set(j, { jurisdiction: j, notice: n.notice, sources: [] });
     const s = by.get(j).sources;
     if (b.provenance && !s.includes(b.provenance)) s.push(b.provenance);
   }
@@ -118,13 +116,17 @@ function attributionField(blocks) {
   return a ? { attribution: a } : {};
 }
 
-/** The notice as static HTML, for the server-rendered sheet (format=html).
- *  The browser surfaces use renderer.js's twin; both print `notice` only. */
+/** The footnote as static HTML, for the server-rendered sheet (format=html):
+ *  one per document, after the service, never a section. The browser
+ *  surfaces use renderer.js's twin; both print `notice` only, verbatim. */
 function attributionHtml(attribution) {
   if (!attribution || !attribution.length) return '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  return attribution.map(a =>
-    `<div class="attribution-notice" data-jurisdiction="${esc(a.jurisdiction)}"><p>${esc(a.notice)}</p></div>`).join('');
+  const seen = new Set();
+  const list = attribution.filter(a => a && a.notice && !seen.has(a.jurisdiction) && seen.add(a.jurisdiction));
+  if (!list.length) return '';
+  return '<footer class="attribution-footnote">' + list.map(a =>
+    `<p class="attribution-notice" data-jurisdiction="${esc(a.jurisdiction)}">${esc(a.notice)}</p>`).join('') + '</footer>';
 }
 
 module.exports = {

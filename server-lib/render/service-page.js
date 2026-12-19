@@ -27,10 +27,12 @@ function renderServiceHTML(res, blocks, title, date, pronoun) {
          <ul style="margin:4px 0 0 16px;padding:0;">${uniqueWarnings.map(m => `<li>${m}</li>`).join('')}</ul>
        </div>`
     : '';
-  // A licensed text's notice follows the service (GL-067), as on the page.
+  // A licensed text's rights footnote, once, after the service (GL-067,
+  // GL-122): small type under a short rule, as on the page. Not a section.
   const notice = attributionHtml(attributionFor(blocks));
   const noticeHtml = notice
-    ? `<div style="padding:16px 40px 32px;font-style:italic;font-size:10pt;">${notice}</div>`
+    ? `<div style="padding:24px 40px 32px;font-size:8.5pt;line-height:1.4;">`
+      + `<div style="width:6em;border-top:1px solid currentColor;margin-bottom:6px;"></div>${notice}</div>`
     : '';
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   let page = html.replace('<body>', '<body>' + backBar + warningBanner);

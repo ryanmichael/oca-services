@@ -33,7 +33,7 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
-const PORT = offsetPort(3190);
+const PORT = offsetPort(3083); // distinct: 3190 is propers-check (port-ledger)
 let serverProcess;
 
 function get(urlPath) {

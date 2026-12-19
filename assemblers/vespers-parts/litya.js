@@ -2,6 +2,7 @@
 
 const makeBlock                  = require('../_shared/make-block');
 const { resolveSource, resolveFixedRef, deepGet } = require('../_shared/resolve');
+const { srcOf, srcIn } = require('../../server-lib/sources/src-address');
 
 function assembleLitya(lityaSpec, fixedTexts, sources) {
   const section = 'The Litya';
@@ -37,7 +38,8 @@ function assembleLitya(lityaSpec, fixedTexts, sources) {
         blocks.push(makeBlock(
           `litya-hymn-${hymnIdx}`, section, 'hymn', 'choir', hymn.text,
           { tone: slot.tone || hymn.tone, source: slot.source, label: slot.label || hymn.label,
-            provenance: slot.provenance || hymn.provenance }
+            provenance: slot.provenance || hymn.provenance,
+            src: srcIn(hymn, sourceTexts.hymns) || srcOf(hymn) }
         ));
         hymnIdx++;
       }
@@ -52,7 +54,7 @@ function assembleLitya(lityaSpec, fixedTexts, sources) {
         lityaSpec.glory.combinesGloryNow ? fixedTexts.doxology.gloryNow : fixedTexts.doxology.gloryOnly));
       blocks.push(makeBlock('litya-glory-hymn', section, 'hymn', 'choir',
         glorySource.text, { tone: lityaSpec.glory.tone || glorySource.tone, source: lityaSpec.glory.source, label: lityaSpec.glory.label || glorySource.label,
-          provenance: lityaSpec.glory.provenance || glorySource.provenance }));
+          provenance: lityaSpec.glory.provenance || glorySource.provenance, src: srcOf(glorySource) }));
     }
   }
 
@@ -64,7 +66,7 @@ function assembleLitya(lityaSpec, fixedTexts, sources) {
         lityaSpec.now.combinesGloryNow ? fixedTexts.doxology.gloryNow : fixedTexts.doxology.nowOnly));
       blocks.push(makeBlock('litya-now-hymn', section, 'hymn', 'choir',
         nowSource.text, { tone: lityaSpec.now.tone || nowSource.tone, source: lityaSpec.now.source, label: lityaSpec.now.label || nowSource.label,
-          provenance: lityaSpec.now.provenance || nowSource.provenance }));
+          provenance: lityaSpec.now.provenance || nowSource.provenance, src: srcOf(nowSource) }));
     }
   }
 

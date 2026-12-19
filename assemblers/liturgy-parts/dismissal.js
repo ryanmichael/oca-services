@@ -3,6 +3,7 @@
 const makeBlock = require('../_shared/make-block');
 const warnings  = require('../_shared/warnings');
 const { provenanceOf } = require('../_shared/provenance');
+const { srcOf, fieldSrc } = require('./src-field');
 
 function _litDismissalTroparia(isBasil, f, feastTroparia) {
   const section  = 'Dismissal Troparia';
@@ -15,7 +16,7 @@ function _litDismissalTroparia(isBasil, f, feastTroparia) {
     const blocks = [];
     feastTroparia.troparia.forEach((t, i) => {
       if (t.rubric) blocks.push(makeBlock(`dt-trop-rubric-${i}`, section, 'rubric', null, t.rubric));
-      blocks.push(makeBlock(`dt-trop-${i}`, section, 'hymn', 'choir', t.text, { tone: t.tone, ...provenanceOf(t) }));
+      blocks.push(makeBlock(`dt-trop-${i}`, section, 'hymn', 'choir', t.text, { tone: t.tone, ...provenanceOf(t), src: srcOf(t) }));
     });
     (feastTroparia.kontakia || []).forEach((k, i) => {
       if (k.connector) {
@@ -26,7 +27,7 @@ function _litDismissalTroparia(isBasil, f, feastTroparia) {
       }
       if (k.rubric) blocks.push(makeBlock(`dt-kont-rubric-${i}`, section, 'rubric', null, k.rubric));
       blocks.push(makeBlock(`dt-kont-${i}`, section, 'hymn', 'choir', k.text,
-        { tone: k.tone, ...provenanceOf(k, k.theotokion ? null : 'unknown') }));
+        { tone: k.tone, ...provenanceOf(k, k.theotokion ? null : 'unknown'), src: srcOf(k) }));
     });
     return blocks;
   }
@@ -36,13 +37,13 @@ function _litDismissalTroparia(isBasil, f, feastTroparia) {
     const ft = feastTroparia.troparion;
     const blocks = [
       makeBlock('dt-rubric', section, 'rubric', null, ft.rubric || `Troparion, Tone ${ft.tone}:`),
-      makeBlock('dt-trop',   section, 'hymn',   'choir', ft.text, { tone: ft.tone, ...provenanceOf(ft) }),
+      makeBlock('dt-trop',   section, 'hymn',   'choir', ft.text, { tone: ft.tone, ...provenanceOf(ft), src: srcOf(ft) }),
     ];
     if (feastTroparia.kontakion) {
       const fk = feastTroparia.kontakion;
       blocks.push(
         makeBlock('dt-glory',  section, 'doxology', null, gloryNow),
-        makeBlock('dt-kont',   section, 'hymn',     'choir', fk.text, { tone: fk.tone, ...provenanceOf(fk) }),
+        makeBlock('dt-kont',   section, 'hymn',     'choir', fk.text, { tone: fk.tone, ...provenanceOf(fk), src: srcOf(fk) }),
       );
     }
     return blocks;
@@ -107,9 +108,10 @@ function _litDismissal(dismissalSpec, isBasil, isPaschalPeriod, liturgyFixed) {
   const dtProv = { source: dismissalSpec.theotokosSource || 'unknown' };
   if (dt && typeof dt === 'object' && dt.hymn) {
     if (dt.priestCue) blocks.push(makeBlock('dis-theos', section, 'prayer', 'priest', dt.priestCue));
-    blocks.push(makeBlock('dis-mag', section, 'response', 'choir', dt.hymn, dtProv));
+    blocks.push(makeBlock('dis-mag', section, 'response', 'choir', dt.hymn, { ...dtProv, src: fieldSrc(dt, 'hymn') }));
   } else if (typeof dt === 'string' && dt.length > 0) {
-    blocks.push(makeBlock('dis-mag', section, 'response', 'choir', dt, dtProv));
+    blocks.push(makeBlock('dis-mag', section, 'response', 'choir', dt,
+      { ...dtProv, src: fieldSrc(dismissalSpec, 'dismissalTheotokos') }));
   } else if (isPaschalPeriod && liturgyFixed && liturgyFixed['megalynarion-paschal']) {
     blocks.push(makeBlock('dis-mag-paschal', section, 'response', 'choir', liturgyFixed['megalynarion-paschal']));
   }

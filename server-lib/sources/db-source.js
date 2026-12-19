@@ -7,6 +7,13 @@
 const { openDb }              = require('../cache/sqlite');
 const { getLiturgicalKey }    = require('../../calendar-rules');
 const { deduplicateBySource } = require('../../oca-psalter');
+const { withSrc, rowSrc, srcOf } = require('./src-address');
+
+/** Source address of a `blocks` row (GL-134): its positional key. */
+const blockSrc = (b) => (b && b.section != null && b.block_order != null
+  ? rowSrc('blocks', { key: b.liturgical_key || b.date, pronoun: b.pronoun, service: b.service,
+                       section: b.section, order: b.block_order, file: b.source_filename || null })
+  : null);
 
 const SECTION_LABELS = {
   lordICall : 'Lord, I Have Cried',
@@ -102,21 +109,23 @@ function transformSectionBlocks(section, blocks) {
     if (b.type === 'now_marker')   { continue; }
     if (b.type !== 'hymn')         { continue; }
 
-    if (b.position === 'glory') { glory = { text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }; continue; }
-    if (b.position === 'now')   { now   = { text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }; nows.push(now); continue; }
+    if (b.position === 'glory') { glory = withSrc({ text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }, blockSrc(b)); continue; }
+    if (b.position === 'now')   { now   = withSrc({ text: b.text, tone: b.tone, label: b.label, ...(b.source_filename && { provenance: 'OCA' }) }, blockSrc(b)); nows.push(now); continue; }
 
     // lordICall only: skip the opening refrain (appears before any psalm verse)
     // Only applies when verse blocks exist — sparse data has no refrain block.
     if (section === 'lordICall' && !seenVerse && hasVerseBlocks) continue;
 
-    hymns.push({
+    hymns.push(withSrc({
       text: b.text, tone: b.tone, label: b.label,
       category: categorizeHymn(b.label),
       ...(b.source_filename && { provenance: 'OCA' }),
-    });
+    }, blockSrc(b)));
   }
 
-  return {
+  // The section's own `text` is an alias of hymns[0] (idiomelon pattern), so it
+  // answers with hymns[0]'s address.
+  return withSrc({
     text:  hymns[0]?.text  ?? null,
     tone:  hymns[0]?.tone  ?? null,
     label: hymns[0]?.label ?? null,
@@ -125,7 +134,7 @@ function transformSectionBlocks(section, blocks) {
     ...(glory ? { glory } : {}),
     ...(now   ? { now }   : {}),
     ...(nows.length ? { nows } : {}),
-  };
+  }, srcOf(hymns[0]));
 }
 
 /**
@@ -153,6 +162,7 @@ function buildDbSource(date, pronoun) {
     const rows = litKey
       ? db.prepare(`
           SELECT b.section, b.block_order, b.type, b.tone, b.label, b.verse_number, b.position, b.text,
+                 b.liturgical_key, b.date, b.pronoun, b.service,
                  sf.filename AS source_filename
           FROM blocks b LEFT JOIN source_files sf ON b.source_file_id = sf.id
           WHERE b.liturgical_key = ? AND b.pronoun = ? AND b.service IN ('vespers', 'other', 'liturgy')
@@ -160,6 +170,7 @@ function buildDbSource(date, pronoun) {
         `).all(litKey, pronoun)
       : db.prepare(`
           SELECT b.section, b.block_order, b.type, b.tone, b.label, b.verse_number, b.position, b.text,
+                 b.liturgical_key, b.date, b.pronoun, b.service,
                  sf.filename AS source_filename
           FROM blocks b LEFT JOIN source_files sf ON b.source_file_id = sf.id
           WHERE b.date = ? AND b.pronoun = ? AND b.service IN ('vespers', 'other', 'liturgy')

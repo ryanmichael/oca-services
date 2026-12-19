@@ -4,6 +4,8 @@ const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
 const warnings  = require('../_shared/warnings');
 const { provenanceOf } = require('../_shared/provenance');
+const { srcIn, withSrcOf } = require('../../server-lib/sources/src-address');
+const { srcOf, fieldSrc } = require('./src-field');
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -20,14 +22,17 @@ function _litFeastAntiphon(antiphon, sectionName, prefix) {
   const prov = provenanceOf(antiphon);
   if (antiphon.verses) {
     antiphon.verses.forEach((v, i) => {
-      blocks.push(makeBlock(`${prefix}-v${i}`, sectionName, 'verse', 'choir', v, prov));
-      blocks.push(makeBlock(`${prefix}-r${i}`, sectionName, 'response', 'choir', antiphon.refrain, prov));
+      blocks.push(makeBlock(`${prefix}-v${i}`, sectionName, 'verse', 'choir', v,
+        { ...prov, src: srcIn(v, antiphon.verses) }));
+      blocks.push(makeBlock(`${prefix}-r${i}`, sectionName, 'response', 'choir', antiphon.refrain,
+        { ...prov, src: fieldSrc(antiphon, 'refrain') }));
     });
   }
   if (antiphon.glory) {
     blocks.push(makeBlock(`${prefix}-glory`, sectionName, 'doxology', 'choir', antiphon.glory));
     blocks.push(makeBlock(`${prefix}-grefrain`, sectionName, 'response', 'choir',
-      antiphon.gloryRefrain || antiphon.refrain, prov));
+      antiphon.gloryRefrain || antiphon.refrain,
+      { ...prov, src: fieldSrc(antiphon, antiphon.gloryRefrain ? 'gloryRefrain' : 'refrain') }));
   }
   return blocks;
 }
@@ -124,7 +129,7 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
   const tropExtra  = (t) => {
     // An untagged troparion is a variable text we cannot trace: 'unknown',
     // never '' (which read as "no source" and dropped out of every count).
-    const x = { tone: t.tone, label: t.label, ...provenanceOf(t) };
+    const x = { tone: t.tone, label: t.label, ...provenanceOf(t), src: srcOf(t) };
     if (printCues) x.print = { cue: t.cue || 'Troparion' };
     return x;
   };
@@ -150,14 +155,14 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
   const tropList = [];
   for (const group of beatitudesSpec.troparia) {
     if (group.text) {
-      tropList.push({
+      tropList.push(withSrcOf({
         tone:   group.tone,
         label:  group.label || '',
         source: group.source || '',
         _source: group._source,
         text:   group.text,
         cue:    group.cue,
-      });
+      }, group));
     } else {
       // Group declares a count but no text — flag once for surfacing in
       // `blocks._warnings`. In production the placeholder text is suppressed

@@ -1,6 +1,14 @@
 'use strict';
 
 const { openDb }              = require('../cache/sqlite');
+const { withSrc, rowSrc }     = require('./src-address');
+
+// Source addresses (GL-134): a stichera row by (commemoration, section,
+// order), a troparia row by (commemoration, type, pronoun). Metadata under a
+// Symbol key; every spread below (splitPodoben, applyToStichera, the
+// multi-saint renumbering in for-date.js) carries it. See src-address.js.
+const sticheronSrc = (commId, s) => rowSrc('stichera', { commemoration: commId, section: s.section, order: s.order });
+const troparionSrc = (commId, t) => rowSrc('troparia', { commemoration: commId, type: t.type, pronoun: t.pronoun || 'tt' });
 const { deduplicateBySource } = require('../../oca-psalter');
 const {
   applyToStichera, applyToTroparia, overridesFrom,
@@ -74,14 +82,14 @@ function getSticheraDay(month, day, opts = {}) {
       if (!byComm[row.id]) {
         byComm[row.id] = { id: row.id, title: row.title, rank: row.rank, stichera: [] };
       }
-      byComm[row.id].stichera.push({
+      byComm[row.id].stichera.push(withSrc({
         section:   row.section,
         order:     row.order,
         tone:      row.tone,
         label:     row.label,
         text:      row.text,
         groupRole: row.group_role,
-      });
+      }, sticheronSrc(row.id, row)));
     }
     const ovr = overridesFrom(opts, month, day);
     return Object.values(byComm).map(c => ({
@@ -166,13 +174,13 @@ function getMenaionRanked(month, day, opts = {}) {
     const tropariaMap  = {};
     const sticheraMap  = {};
     for (const t of tropRows) {
-      (tropariaMap[t.commemoration_id] ??= []).push(splitPodoben(t));
+      (tropariaMap[t.commemoration_id] ??= []).push(splitPodoben(withSrc(t, troparionSrc(t.commemoration_id, t))));
     }
     for (const s of stRows) {
-      (sticheraMap[s.commemoration_id] ??= []).push({
+      (sticheraMap[s.commemoration_id] ??= []).push(withSrc({
         order: s.order, section: s.section, tone: s.tone, label: s.label, text: s.text,
         groupRole: s.group_role, dbSource: s.dbSource,
-      });
+      }, sticheronSrc(s.commemoration_id, s)));
     }
     // A registered movable Sunday sings some rows only on part of its window
     // (the Holy Fathers' Forefeast stichera from 12-20), and one that
@@ -329,7 +337,8 @@ function getMenaionDay(month, day, opts = {}) {
       title:    c.title,
       rank:     c.rank,
       tone:     c.tone,
-      troparia: applyToTroparia(ovr, month, day, c, getTroparia.all(c.id).map(splitPodoben)),
+      troparia: applyToTroparia(ovr, month, day, c,
+        getTroparia.all(c.id).map(t => splitPodoben(withSrc(t, troparionSrc(c.id, t))))),
     }));
   } catch (err) {
     console.error('getMenaionDay error:', err.message);
@@ -359,7 +368,8 @@ function getMenaionPatron(commemorationId) {
     if (rows.length === 0) return null;
     const out = { troparion: null, kontakion: null };
     for (const r of rows.map(splitPodoben)) {
-      out[r.type] = { tone: r.tone, text: r.text, ...(r.podoben ? { podoben: r.podoben } : {}) };
+      out[r.type] = withSrc({ tone: r.tone, text: r.text, ...(r.podoben ? { podoben: r.podoben } : {}) },
+        troparionSrc(commemorationId, { type: r.type, pronoun: 'tt' }));
     }
     return out;
   } catch (err) {
@@ -421,10 +431,10 @@ function getLeavetakingFeastStichera(month, day, comm, opts = {}) {
     const rows = db.prepare(`
       SELECT "order", section, tone, label, text, group_role, source AS dbSource
       FROM stichera WHERE commemoration_id = ? ORDER BY section, "order"
-    `).all(host.id).map(s => ({
+    `).all(host.id).map(s => withSrc({
       order: s.order, section: s.section, tone: s.tone, label: s.label, text: s.text,
       groupRole: s.group_role, dbSource: s.dbSource,
-    }));
+    }, sticheronSrc(host.id, s)));
     const deduped = deduplicateBySource(rows, s => `${s.section}:${s.order}`, 'dbSource');
     const ovr = overridesFrom(opts, fm, fd);
     return { id: host.id, title: host.title, stichera: applyToStichera(ovr, fm, fd, host, deduped) };
@@ -459,11 +469,11 @@ function getMenaionHymn({ month, day, title, section, order } = {}, opts = {}) {
     `).all(month, day, `${title}%`, section, order);
     if (rows.length !== 1) return null;
     const r = rows[0];
-    const row = { order: r.order, section: r.section, tone: r.tone, label: r.label, text: r.text,
-                  groupRole: r.group_role, dbSource: r.dbSource };
+    const row = withSrc({ order: r.order, section: r.section, tone: r.tone, label: r.label, text: r.text,
+                  groupRole: r.group_role, dbSource: r.dbSource }, sticheronSrc(r.commId, r));
     const [out] = applyToStichera(overridesFrom(opts, month, day), month, day,
       { id: r.commId, title: r.title }, [row]);
-    return { text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource };
+    return withSrc({ text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource }, sticheronSrc(r.commId, r));
   } catch (err) {
     console.error('getMenaionHymn error:', err.message);
     return null;

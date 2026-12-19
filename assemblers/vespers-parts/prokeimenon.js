@@ -2,6 +2,18 @@
 
 const makeBlock         = require('../_shared/make-block');
 const { resolveSource } = require('../_shared/resolve');
+const { srcAt, srcOf }  = require('../../server-lib/sources/src-address');
+
+// Source address (GL-134) of a field of a prokeimenon node: its refrain (a
+// bare string, addressed through its parent) or one of its verses. A node
+// written into a generator carries a 'code' address, which names the file
+// and so stands for every field in it.
+const at = (node, ...keys) => {
+  if (!node) return null;
+  const own = srcOf(node);
+  if (own && own.kind === 'code') return own;
+  return srcAt(node, keys);
+};
 
 function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
   const section = 'Evening Prokeimenon';
@@ -18,15 +30,16 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
       blocks.push(makeBlock('prok-announce', section, 'rubric', 'deacon',
         `The great prokeimenon in Tone ${prokText.tone}.`));
       blocks.push(makeBlock('prok-refrain', section, 'hymn', 'choir',
-        prokText.refrain, { tone: prokText.tone }));
+        prokText.refrain, { tone: prokText.tone, src: at(prokText, 'refrain') }));
       prokText.verses.forEach((verse, i) => {
-        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text));
+        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text,
+          { src: at(prokText, 'verses', i) }));
         blocks.push(makeBlock(`prok-refrain-rep-${i}`, section, 'hymn', 'choir',
-          prokText.refrain, { tone: prokText.tone }));
+          prokText.refrain, { tone: prokText.tone, src: at(prokText, 'refrain') }));
       });
       // Great prokeimenon ends with a final full repetition of the refrain
       blocks.push(makeBlock('prok-refrain-final', section, 'hymn', 'choir',
-        prokText.refrain, { tone: prokText.tone }));
+        prokText.refrain, { tone: prokText.tone, src: at(prokText, 'refrain') }));
     }
   } else if (prokeimenonSpec.pattern === 'lentenWithReadings') {
     for (const entry of prokeimenonSpec.entries) {
@@ -39,12 +52,13 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
         ));
         blocks.push(makeBlock(
           `prok-refrain-${entry.order}`, section, 'hymn', 'choir', prokText.refrain,
-          { tone }
+          { tone, src: at(prokText, 'refrain') }
         ));
         prokText.verses.forEach((verse, i) => {
-          blocks.push(makeBlock(`prok-${entry.order}-v${i}`, section, 'verse', 'deacon', verse.text));
+          blocks.push(makeBlock(`prok-${entry.order}-v${i}`, section, 'verse', 'deacon', verse.text,
+            { src: at(prokText, 'verses', i) }));
           blocks.push(makeBlock(`prok-${entry.order}-refrain-rep-${i}`, section, 'hymn', 'choir',
-            prokText.refrain, { tone }));
+            prokText.refrain, { tone, src: at(prokText, 'refrain') }));
         });
         if (entry.reading) {
           const pericope = prokText.pericope || entry.reading.pericope;
@@ -91,11 +105,12 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
         blocks.push(makeBlock(`prok-${rdg.order}-announce`, section, 'rubric', 'deacon',
           `The prokeimenon in Tone ${rp.tone}.`));
         blocks.push(makeBlock(`prok-${rdg.order}-refrain`, section, 'hymn', 'choir', rp.refrain,
-          { tone: rp.tone }));
+          { tone: rp.tone, src: at(rp, 'refrain') }));
         rp.verses.forEach((v, i) => {
-          blocks.push(makeBlock(`prok-${rdg.order}-v${i}`, section, 'verse', 'deacon', v.text));
+          blocks.push(makeBlock(`prok-${rdg.order}-v${i}`, section, 'verse', 'deacon', v.text,
+            { src: at(rp, 'verses', i) }));
           blocks.push(makeBlock(`prok-${rdg.order}-refrain-rep-${i}`, section, 'hymn', 'choir', rp.refrain,
-            { tone: rp.tone }));
+            { tone: rp.tone, src: at(rp, 'refrain') }));
         });
       }
       blocks.push(makeBlock(`lesson-announce-${rdg.order}`, section, 'rubric', 'deacon', 'Wisdom.'));
@@ -112,11 +127,12 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
       blocks.push(makeBlock('ep-prok-announce', section, 'rubric', 'deacon',
         `The prokeimenon in Tone ${epProk.tone}.`));
       blocks.push(makeBlock('ep-prok-refrain', section, 'hymn', 'choir', epProk.refrain,
-        { tone: epProk.tone }));
+        { tone: epProk.tone, src: at(epProk, 'refrain') }));
       epProk.verses.forEach((v, i) => {
-        blocks.push(makeBlock(`ep-prok-v${i}`, section, 'verse', 'deacon', v.text));
+        blocks.push(makeBlock(`ep-prok-v${i}`, section, 'verse', 'deacon', v.text,
+          { src: at(epProk, 'verses', i) }));
         blocks.push(makeBlock(`ep-prok-refrain-rep-${i}`, section, 'hymn', 'choir', epProk.refrain,
-          { tone: epProk.tone }));
+          { tone: epProk.tone, src: at(epProk, 'refrain') }));
       });
       blocks.push(makeBlock('ep-announce', section, 'rubric', 'deacon', 'Wisdom.'));
       blocks.push(makeBlock('ep-reader', section, 'rubric', 'reader',
@@ -131,7 +147,8 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
       blocks.push(makeBlock('alleluia-refrain', section, 'hymn', 'choir',
         'Alleluia, alleluia, alleluia!', { tone: al.tone }));
       al.verses.forEach((v, i) => {
-        blocks.push(makeBlock(`alleluia-v${i}`, section, 'verse', 'deacon', v.text));
+        blocks.push(makeBlock(`alleluia-v${i}`, section, 'verse', 'deacon', v.text,
+          { src: at(al, 'verses', i) }));
         blocks.push(makeBlock(`alleluia-refrain-rep-${i}`, section, 'hymn', 'choir',
           'Alleluia, alleluia, alleluia!', { tone: al.tone }));
       });
@@ -155,10 +172,11 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
     // Soul Saturday: Alleluia with two verses in place of the prokeimenon
     const alleluia = sources.prokeimena?.soulSaturday;
     if (alleluia) {
-      blocks.push(makeBlock('prok-alleluia', section, 'hymn', 'choir', alleluia.refrain, { tone: alleluia.tone }));
+      blocks.push(makeBlock('prok-alleluia', section, 'hymn', 'choir', alleluia.refrain, { tone: alleluia.tone, src: at(alleluia, 'refrain') }));
       alleluia.verses.forEach((verse, i) => {
-        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text));
-        blocks.push(makeBlock(`prok-alleluia-rep-${i}`, section, 'hymn', 'choir', alleluia.refrain, { tone: alleluia.tone }));
+        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text,
+          { src: at(alleluia, 'verses', i) }));
+        blocks.push(makeBlock(`prok-alleluia-rep-${i}`, section, 'hymn', 'choir', alleluia.refrain, { tone: alleluia.tone, src: at(alleluia, 'refrain') }));
       });
     }
   } else {
@@ -169,10 +187,12 @@ function assembleProkeimenon(prokeimenonSpec, fixedTexts, sources) {
       blocks.push(makeBlock('prok-announce', section, 'rubric', 'deacon',
         `The prokeimenon in Tone ${prokText.tone}.`));
       blocks.push(makeBlock('prok-refrain', section, 'hymn', 'choir', prokText.refrain,
-        { tone: prokText.tone }));
+        { tone: prokText.tone, src: at(prokText, 'refrain') }));
       prokText.verses.forEach((verse, i) => {
-        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text));
-        blocks.push(makeBlock(`prok-refrain-rep-${i}`, section, 'hymn', 'choir', prokText.refrain));
+        blocks.push(makeBlock(`prok-v${i}`, section, 'verse', 'deacon', verse.text,
+          { src: at(prokText, 'verses', i) }));
+        blocks.push(makeBlock(`prok-refrain-rep-${i}`, section, 'hymn', 'choir', prokText.refrain,
+          { src: at(prokText, 'refrain') }));
       });
     }
   }

@@ -3,6 +3,7 @@
 const makeBlock = require('../_shared/make-block');
 const mustGet   = require('../_shared/must-get');
 const { provenanceOf } = require('../_shared/provenance');
+const { srcOf } = require('./src-field');
 
 function _litMegalynarion(megalynarionSpec, isBasil, f) {
   const section = 'Hymn to the Theotokos';
@@ -11,7 +12,7 @@ function _litMegalynarion(megalynarionSpec, isBasil, f) {
   if (typeof megalynarionSpec === 'object' && megalynarionSpec?.text) {
     // Feast-specific megalynarion (irmos of the 9th ode)
     text = megalynarionSpec.text;
-    prov = provenanceOf(megalynarionSpec);
+    prov = { ...provenanceOf(megalynarionSpec), src: srcOf(megalynarionSpec) };
   } else if (megalynarionSpec === 'basil-liturgy' || isBasil) {
     text = mustGet(f, 'megalynarion-basil', { scope: section });
   } else {

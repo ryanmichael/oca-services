@@ -2,6 +2,7 @@
 
 const makeBlock         = require('../_shared/make-block');
 const { resolveSource } = require('../_shared/resolve');
+const { srcOf }         = require('../../server-lib/sources/src-address');
 
 function assembleEpitaphion(epitaphionSpec, sources) {
   const section = 'Epitaphion Procession';
@@ -13,7 +14,7 @@ function assembleEpitaphion(epitaphionSpec, sources) {
 
   if (ep.venerationHymn) {
     blocks.push(makeBlock('epi-hymn', section, 'hymn', 'choir', ep.venerationHymn.text,
-      { tone: ep.venerationHymn.tone, label: ep.venerationHymn.label }));
+      { tone: ep.venerationHymn.tone, label: ep.venerationHymn.label, src: srcOf(ep.venerationHymn) }));
   }
 
   if (ep.venerationRefrains) {

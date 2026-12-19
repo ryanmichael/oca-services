@@ -10,6 +10,31 @@ const { assembleGreatLitany,
 const { assembleKathismaReading }            = require('./vespers-parts/kathisma');
 const assembleTroparia                       = require('./common-parts/troparia');
 const assembleDismissal                      = require('./common-parts/dismissal');
+const { srcOf, srcAt, srcOfItem }            = require('../server-lib/sources/src-address');
+
+// ── Source addresses (GL-134) ────────────────────────────────────────────────
+// Every variable hymn block carries `src`, where its text came from (see
+// server-lib/sources/src-address.js). The spec (server-lib/sources/
+// matins-spec.js) hands most hymns over as stamped nodes or rows; two extra
+// Symbol-keyed maps it sets cover the rest: FIELD_SRC for a string field that
+// came from somewhere other than its object's own node, ITEM_SRC for an array
+// concatenated from several sources.
+const FIELD_SRC = Symbol.for('gladsomelight.src.fields');
+const ITEM_SRC  = Symbol.for('gladsomelight.src.items');
+/** Address of a hymn object's `text`. */
+const hymnSrc = (h) => srcOf(h);
+/** Address of a string field of `obj` (a bare-string hymn held by key). */
+function fieldSrc(obj, field) {
+  if (!obj || typeof obj !== 'object') return null;
+  const v = obj[field];
+  if (v && typeof v === 'object') return srcOf(v);
+  return obj[FIELD_SRC]?.[field] || srcAt(obj, [field]);
+}
+/** Address of item i of an array of hymns (objects or bare strings). */
+function itemSrc(arr, i) {
+  if (!Array.isArray(arr)) return null;
+  return srcOf(arr[i]) || arr[ITEM_SRC]?.[i] || srcOfItem(arr, i);
+}
 
 /**
  * Assembles the regular Matins (Orthros) service for a given calendar day.
@@ -173,12 +198,12 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     const section = 'Troparia';
     const ft = spec.feastTroparion;
     const st = spec.troparion;
-    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', ft.text, { tone: ft.tone, label: ft.label }));
-    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', ft.text, { tone: ft.tone }));
+    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', ft.text, { tone: ft.tone, label: ft.label, src: hymnSrc(ft) }));
+    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', ft.text, { tone: ft.tone, src: hymnSrc(ft) }));
     tropBlocks.push(S('trop-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
-    tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', st.text, { tone: st.tone, label: st.label }));
+    tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', st.text, { tone: st.tone, label: st.label, src: hymnSrc(st) }));
     tropBlocks.push(S('trop-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
-    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', ft.text, { tone: ft.tone }));
+    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', ft.text, { tone: ft.tone, src: hymnSrc(ft) }));
   } else if (spec.gloryTroparion && spec.nowTheotokion && spec.troparion) {
     // Sunday with a movable commemoration at the Glory (the Fathers' Sundays,
     // matins-spec.js _applyMovableGlory): Resurrection ×2 → Glory: the
@@ -187,21 +212,21 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     const rt = spec.troparion;
     const gt = spec.gloryTroparion;
     const nt = spec.nowTheotokion;
-    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', rt.text, { tone: rt.tone, label: rt.label }));
-    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', rt.text, { tone: rt.tone }));
+    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', rt.text, { tone: rt.tone, label: rt.label, src: hymnSrc(rt) }));
+    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', rt.text, { tone: rt.tone, src: hymnSrc(rt) }));
     tropBlocks.push(S('trop-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
-    tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', gt.text, { tone: gt.tone, label: gt.label }));
+    tropBlocks.push(S('trop-saint', section, 'hymn', 'choir', gt.text, { tone: gt.tone, label: gt.label, src: hymnSrc(gt) }));
     tropBlocks.push(S('trop-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
-    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', nt.text, { tone: nt.tone, label: nt.label }));
+    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', nt.text, { tone: nt.tone, label: nt.label, src: hymnSrc(nt) }));
   } else if (spec.troparion) {
     // Simple case: single troparion repeated ×3 (e.g. great feast)
     const section = 'Troparia';
     const t = spec.troparion;
-    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', t.text, { tone: t.tone, label: t.label }));
+    tropBlocks.push(S('trop-1', section, 'hymn', 'choir', t.text, { tone: t.tone, label: t.label, src: hymnSrc(t) }));
     tropBlocks.push(S('trop-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
-    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', t.text, { tone: t.tone }));
+    tropBlocks.push(S('trop-2', section, 'hymn', 'choir', t.text, { tone: t.tone, src: hymnSrc(t) }));
     tropBlocks.push(S('trop-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
-    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', t.text, { tone: t.tone }));
+    tropBlocks.push(S('trop-3', section, 'hymn', 'choir', t.text, { tone: t.tone, src: hymnSrc(t) }));
   }
   // On a Sunday with no Great Feast the resurrectional troparion governs and
   // spec.tone (the tone of the week) is already right; elsewhere the troparion
@@ -263,7 +288,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       if (spec.sedalion && spec.sedalion[k]) {
         const sed = spec.sedalion[k];
         blocks.push(S(`sedalen-${k}`, `Kathisma ${k + 1}`, 'hymn', 'choir',
-          sed.text, { tone: sed.tone, source: sed.source, label: sed.label }));
+          sed.text, { tone: sed.tone, source: sed.source, label: sed.label, src: itemSrc(spec.sedalion, k) }));
       }
     }
   }
@@ -291,15 +316,17 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     if (spec.magnification) {
       const mag = spec.magnification;
       const magTone = mag.tone;
-      blocks.push(S('magnification', section, 'hymn', 'choir', mag.refrain, { tone: magTone, label: 'Magnification' }));
+      const magRefrainSrc = fieldSrc(mag, 'refrain');
+      blocks.push(S('magnification', section, 'hymn', 'choir', mag.refrain, { tone: magTone, label: 'Magnification', src: magRefrainSrc }));
       // Accept either `psalmVerses: [{ text, ref }]` (Annunciation-style) or
       // `verses: ["...", "..."]` (Pentecost/Ascension/Dormition-style).
       const verses = mag.psalmVerses
         ? mag.psalmVerses.map(v => v.text || v)
         : (mag.verses || []);
+      const verseList = mag.psalmVerses || mag.verses || [];
       for (let i = 0; i < verses.length; i++) {
-        blocks.push(S(`mag-v${i}`, section, 'verse', 'reader', verses[i]));
-        blocks.push(S(`mag-r${i}`, section, 'hymn', 'choir', mag.refrain, { tone: magTone }));
+        blocks.push(S(`mag-v${i}`, section, 'verse', 'reader', verses[i], { src: itemSrc(verseList, i) }));
+        blocks.push(S(`mag-r${i}`, section, 'hymn', 'choir', mag.refrain, { tone: magTone, src: magRefrainSrc }));
       }
     }
 
@@ -339,13 +366,13 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   // ── 9. Hypakoë (Sundays only) ──────────────────────────────────────────────
   if (isSunday && spec.hypakoë) {
     blocks.push(S('hypakoë', 'Hypakoë', 'hymn', 'choir', spec.hypakoë.text,
-      { tone: spec.hypakoë.tone, source: 'octoechos' }));
+      { tone: spec.hypakoë.tone, source: 'octoechos', src: hymnSrc(spec.hypakoë) }));
   }
 
   // ── 10. Antiphons of Degrees (Sundays only) ────────────────────────────────
   if (isSunday && spec.antiphons) {
     blocks.push(S('antiphons', 'Antiphons of Degrees', 'hymn', 'choir', spec.antiphons.text,
-      { tone: spec.antiphons.tone, source: 'octoechos', _source: spec.antiphons._source }));
+      { tone: spec.antiphons.tone, source: 'octoechos', _source: spec.antiphons._source, src: hymnSrc(spec.antiphons) }));
   }
 
   // ── 10b. Sessional hymn after Polyeleios (Triodion overlays, etc.) ─────────
@@ -357,20 +384,20 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     }
     (s.stichera || []).forEach((st, i) => {
       if (st.verse) {
-        blocks.push(S(`shap-v${i}`, section, 'verse', 'reader', `V. ${st.verse}`));
+        blocks.push(S(`shap-v${i}`, section, 'verse', 'reader', `V. ${st.verse}`, { src: fieldSrc(st, 'verse') }));
       }
       blocks.push(S(`shap-${i}`, section, 'hymn', 'choir', st.text,
-        { tone: st.tone, _source: s._source }));
+        { tone: st.tone, _source: s._source, src: itemSrc(s.stichera, i) }));
     });
     if (s.glory) {
       blocks.push(S('shap-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
       blocks.push(S('shap-glory-hymn', section, 'hymn', 'choir', s.glory.text,
-        { tone: s.glory.tone, _source: s._source }));
+        { tone: s.glory.tone, _source: s._source, src: hymnSrc(s.glory) }));
     }
     if (s.bothNow) {
       blocks.push(S('shap-bn', section, 'doxology', null, vespersFixed.doxology.nowOnly));
       blocks.push(S('shap-bn-hymn', section, 'hymn', 'choir', s.bothNow.text,
-        { tone: s.bothNow.tone, label: s.bothNow.label || s.bothNow._label, _source: s._source }));
+        { tone: s.bothNow.tone, label: s.bothNow.label || s.bothNow._label, _source: s._source, src: hymnSrc(s.bothNow) }));
     }
   }
 
@@ -383,12 +410,12 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       blocks.push(S('mat-prok-intro', section, 'prayer', 'deacon',
         matinsFixed.prokeimenon.intro));
       blocks.push(S('mat-prok-refrain', section, 'hymn', 'choir', prok.refrain,
-        { tone: prok.tone, _source: prok._source }));
+        { tone: prok.tone, _source: prok._source, src: fieldSrc(prok, 'refrain') }));
       if (prok.verse) {
         blocks.push(S('mat-prok-verse', section, 'verse', 'reader', prok.verse,
-          { _source: prok._source }));
+          { _source: prok._source, src: fieldSrc(prok, 'verse') }));
         blocks.push(S('mat-prok-refrain-2', section, 'hymn', 'choir', prok.refrain,
-          { tone: prok.tone, _source: prok._source }));
+          { tone: prok.tone, _source: prok._source, src: fieldSrc(prok, 'refrain') }));
       }
     }
 
@@ -464,7 +491,8 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       blocks.push(S('pg-sticheron', section, 'hymn', 'choir',
         spec.postGospelSticheron.text,
         { tone: spec.postGospelSticheron.tone, source: spec.postGospelSticheron.source,
-          label: spec.postGospelSticheron.author, _source: spec.postGospelSticheron._source }));
+          label: spec.postGospelSticheron.author, _source: spec.postGospelSticheron._source,
+          src: hymnSrc(spec.postGospelSticheron) }));
     }
 
     // Petition: "Save, O God, Thy people…" + Exclamation
@@ -486,9 +514,9 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   // ── 16. Kontakion + Ikos (after Ode 6, but placed here if canon is stubbed) ─
   if (spec.kontakion && !spec.canon) {
     blocks.push(S('kontakion', 'Kontakion', 'hymn', 'choir', spec.kontakion.text,
-      { tone: spec.kontakion.tone, label: spec.kontakion.label }));
+      { tone: spec.kontakion.tone, label: spec.kontakion.label, src: hymnSrc(spec.kontakion) }));
     if (spec.ikos) {
-      blocks.push(S('ikos', 'Kontakion', 'hymn', 'reader', spec.ikos.text));
+      blocks.push(S('ikos', 'Kontakion', 'hymn', 'reader', spec.ikos.text, { src: hymnSrc(spec.ikos) }));
     }
   }
 
@@ -497,7 +525,8 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     const section = 'Exapostilarion';
     spec.exapostilaria.forEach((ex, i) => {
       blocks.push(S(`exapost-${i}`, section, 'hymn', 'choir', ex.text,
-        { tone: ex.tone, label: ex.melody || ex.label, source: ex.source, _source: ex._source }));
+        { tone: ex.tone, label: ex.melody || ex.label, source: ex.source, _source: ex._source,
+          src: itemSrc(spec.exapostilaria, i) }));
     });
   } else if (spec.exapostilarion) {
     // Single exapostilarion (possibly repeated)
@@ -506,7 +535,8 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     const count = ex.repeat || 1;
     for (let i = 0; i < count; i++) {
       blocks.push(S(`exapost-${i}`, section, 'hymn', 'choir', ex.text,
-        { tone: ex.tone, label: i === 0 ? (ex.label || ex.melody) : null, source: ex.source, _source: ex._source }));
+        { tone: ex.tone, label: i === 0 ? (ex.label || ex.melody) : null, source: ex.source, _source: ex._source,
+          src: hymnSrc(ex) }));
     }
   }
 
@@ -525,18 +555,19 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     if (laudsSpec.stichera) {
       laudsSpec.stichera.forEach((st, i) => {
         if (st.verse) {
-          blocks.push(S(`lauds-verse-${i}`, section, 'verse', 'reader', `V. ${st.verse}`));
+          blocks.push(S(`lauds-verse-${i}`, section, 'verse', 'reader', `V. ${st.verse}`,
+            { src: fieldSrc(st, 'verse') }));
         }
         if (st.repeat) {
           // Repeat previous sticheron
           const prev = laudsSpec.stichera[i - 1];
           if (prev) {
             blocks.push(S(`lauds-hymn-${i}`, section, 'hymn', 'choir', prev.text,
-              { tone: prev.tone || laudsSpec.tone }));
+              { tone: prev.tone || laudsSpec.tone, src: itemSrc(laudsSpec.stichera, i - 1) }));
           }
         } else if (st.text) {
           blocks.push(S(`lauds-hymn-${i}`, section, 'hymn', 'choir', st.text,
-            { tone: st.tone || laudsSpec.tone, label: st.melody }));
+            { tone: st.tone || laudsSpec.tone, label: st.melody, src: itemSrc(laudsSpec.stichera, i) }));
         }
       });
     }
@@ -549,14 +580,16 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
         : vespersFixed.doxology.gloryNow;
       blocks.push(S('lauds-glory', section, 'doxology', null, gloryText));
       blocks.push(S('lauds-doxastikon', section, 'hymn', 'choir', laudsSpec.doxastikon.text,
-        { tone: laudsSpec.doxastikon.tone, label: laudsSpec.doxastikon.author, _source: laudsSpec.doxastikon._source }));
+        { tone: laudsSpec.doxastikon.tone, label: laudsSpec.doxastikon.author, _source: laudsSpec.doxastikon._source,
+          src: hymnSrc(laudsSpec.doxastikon) }));
     }
 
     // Both now + Theotokion (e.g. Cross Sunday's "Most blessed art thou…")
     if (laudsSpec.theotokion) {
       blocks.push(S('lauds-bothnow', section, 'doxology', null, vespersFixed.doxology.nowOnly));
       blocks.push(S('lauds-theotokion', section, 'hymn', 'choir', laudsSpec.theotokion.text,
-        { tone: laudsSpec.theotokion.tone, label: laudsSpec.theotokion.label, _source: laudsSpec.theotokion._source }));
+        { tone: laudsSpec.theotokion.tone, label: laudsSpec.theotokion.label, _source: laudsSpec.theotokion._source,
+          src: hymnSrc(laudsSpec.theotokion) }));
     }
   }
 
@@ -585,7 +618,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     if (spec.troparionAfterDoxology) {
       blocks.push(S('trop-after-dox', 'Great Doxology', 'hymn', 'choir',
         spec.troparionAfterDoxology.text,
-        { tone: spec.troparionAfterDoxology.tone }));
+        { tone: spec.troparionAfterDoxology.tone, src: hymnSrc(spec.troparionAfterDoxology) }));
     } else if (isSunday) {
       // Default: odd tones → "Today salvation", even tones → "Having risen"
       const tone = spec.tone || 4;
@@ -608,13 +641,14 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       }
       (v.stichera || []).forEach((s, i) => {
         blocks.push(S(`ven-${i}`, section, 'hymn', 'choir', s.text,
-          { tone: s.tone, label: s.label || s.author, _source: s._source }));
+          { tone: s.tone, label: s.label || s.author, _source: s._source, src: itemSrc(v.stichera, i) }));
       });
       if (v.glory) {
         blocks.push(S('ven-glory', section, 'doxology', null,
           vespersFixed.doxology.gloryNow));
         blocks.push(S('ven-glory-hymn', section, 'hymn', 'choir', v.glory.text,
-          { tone: v.glory.tone, label: v.glory.label || v.glory.author, _source: v.glory._source }));
+          { tone: v.glory.tone, label: v.glory.label || v.glory.author, _source: v.glory._source,
+            src: hymnSrc(v.glory) }));
       }
       if (v.closingRubric) {
         blocks.push(S('ven-closing', section, 'rubric', null, v.closingRubric));
@@ -640,10 +674,11 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       if (ap.stichera) {
         ap.stichera.forEach((st, i) => {
           if (st.verse) {
-            blocks.push(S(`apost-verse-${i}`, section, 'verse', 'reader', st.verse));
+            blocks.push(S(`apost-verse-${i}`, section, 'verse', 'reader', st.verse,
+              { src: fieldSrc(st, 'verse') }));
           }
           blocks.push(S(`apost-hymn-${i}`, section, 'hymn', 'choir', st.text,
-            { tone: st.tone, source: st.source, label: st.label }));
+            { tone: st.tone, source: st.source, label: st.label, src: itemSrc(ap.stichera, i) }));
         });
       }
       if (ap.glory) {
@@ -653,12 +688,13 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
         const gloryText = ap.now ? vespersFixed.doxology.gloryOnly : vespersFixed.doxology.gloryNow;
         blocks.push(S('apost-glory', section, 'doxology', null, gloryText));
         blocks.push(S('apost-glory-hymn', section, 'hymn', 'choir', ap.glory.text,
-          { tone: ap.glory.tone, source: ap.glory.source, label: ap.glory.author }));
+          { tone: ap.glory.tone, source: ap.glory.source, label: ap.glory.author, src: hymnSrc(ap.glory) }));
       }
       if (ap.now) {
         blocks.push(S('apost-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
         blocks.push(S('apost-now-hymn', section, 'hymn', 'choir', ap.now.text,
-          { tone: ap.now.tone, source: ap.now.source, label: ap.now.author || ap.now.label || 'Theotokion' }));
+          { tone: ap.now.tone, source: ap.now.source, label: ap.now.author || ap.now.label || 'Theotokion',
+            src: hymnSrc(ap.now) }));
       }
     }
 
@@ -676,10 +712,10 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     // ── Troparion (Apolytikon — after aposticha path) ─────────────────────
     if (spec.finalTroparion) {
       blocks.push(S('final-trop', 'Closing Prayers', 'hymn', 'choir', spec.finalTroparion.text,
-        { tone: spec.finalTroparion.tone, label: spec.finalTroparion.label }));
+        { tone: spec.finalTroparion.tone, label: spec.finalTroparion.label, src: hymnSrc(spec.finalTroparion) }));
     } else if (spec.troparion) {
       blocks.push(S('final-trop', 'Closing Prayers', 'hymn', 'choir', spec.troparion.text,
-        { tone: spec.troparion.tone, label: spec.troparion.label }));
+        { tone: spec.troparion.tone, label: spec.troparion.label, src: hymnSrc(spec.troparion) }));
     }
 
     // ── Augmented Litany (after troparion in aposticha path) ─────────────
@@ -739,11 +775,11 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
       const emitTroparion = (t, i) => {
         if (t.refrain) {
           blocks.push(S(`canon-ode${odeNum}-ref-${i}`, section, 'verse', 'reader',
-            t.refrain));
+            t.refrain, { src: fieldSrc(t, 'refrain') }));
         }
         const label = t.type === 'theotokion' ? 'Theotokion' : undefined;
         blocks.push(S(`canon-ode${odeNum}-trop-${i}`, section, 'hymn', 'choir',
-          t.text || t, { tone: t.tone || tone, source: t.source, label }));
+          t.text || t, { tone: t.tone || tone, source: t.source, label, src: itemSrc(tropList, i) }));
       };
 
       if (isTwoCanonOde) {
@@ -751,7 +787,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
         blocks.push(S(`canon-ode${odeNum}-c1-hdr`, section, 'rubric', null,
           `Ode ${odeNum} — First Canon`));
         blocks.push(S(`canon-ode${odeNum}-irmos`, section, 'hymn', 'choir',
-          odeData.irmos, { tone, label: 'Irmos' }));
+          odeData.irmos, { tone, label: 'Irmos', src: fieldSrc(odeData, 'irmos') }));
         tropList.forEach((t, i) => {
           if (t.canon === 'secondCanon' || t.canon === 'thirdCanon') return;
           emitTroparion(t, i);
@@ -762,7 +798,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
           `Ode ${odeNum} — Second Canon`));
         const tone2 = odeData.tone2 || canonSpec._secondCanonTone || tone;
         blocks.push(S(`canon-ode${odeNum}-irmos2`, section, 'hymn', 'choir',
-          odeData.irmos2, { tone: tone2, label: 'Irmos' }));
+          odeData.irmos2, { tone: tone2, label: 'Irmos', src: fieldSrc(odeData, 'irmos2') }));
         tropList.forEach((t, i) => {
           if (t.canon !== 'secondCanon') return;
           emitTroparion(t, i);
@@ -774,7 +810,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
             `Ode ${odeNum} — Third Canon`));
           const tone3 = odeData.tone3 || canonSpec._thirdCanonTone || tone;
           blocks.push(S(`canon-ode${odeNum}-irmos3`, section, 'hymn', 'choir',
-            odeData.irmos3, { tone: tone3, label: 'Irmos' }));
+            odeData.irmos3, { tone: tone3, label: 'Irmos', src: fieldSrc(odeData, 'irmos3') }));
           tropList.forEach((t, i) => {
             if (t.canon !== 'thirdCanon') return;
             emitTroparion(t, i);
@@ -785,7 +821,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
         // Irmos
         if (odeData.irmos) {
           blocks.push(S(`canon-ode${odeNum}-irmos`, section, 'hymn', 'choir',
-            odeData.irmos, { tone, label: `Ode ${odeNum} — Irmos` }));
+            odeData.irmos, { tone, label: `Ode ${odeNum} — Irmos`, src: fieldSrc(odeData, 'irmos') }));
         }
         // Second-canon irmos (e.g., Pentecost: 1st canon Tone 7 + 2nd canon Tone 4)
         // Kept for back-compat with data that supplies irmos2 but no per-troparion
@@ -793,7 +829,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
         if (odeData.irmos2) {
           const tone2 = odeData.tone2 || canonSpec._secondCanonTone || tone;
           blocks.push(S(`canon-ode${odeNum}-irmos2`, section, 'hymn', 'choir',
-            odeData.irmos2, { tone: tone2, label: `Ode ${odeNum} — Irmos (2nd Canon)` }));
+            odeData.irmos2, { tone: tone2, label: `Ode ${odeNum} — Irmos (2nd Canon)`, src: fieldSrc(odeData, 'irmos2') }));
         }
 
         // Troparia (if provided)
@@ -814,7 +850,7 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
                   'Canon of the Cross by St Theodore the Studite'));
                 if (t._irmos) {
                   blocks.push(S(`canon-ode${odeNum}-cross-studite-irmos`, section, 'hymn', 'choir',
-                    t._irmos, { tone: t._irmosTone || tone, label: 'Irmos' }));
+                    t._irmos, { tone: t._irmosTone || tone, label: 'Irmos', src: fieldSrc(t, '_irmos') }));
                 }
               }
               prevCanon = t.canon;
@@ -832,13 +868,13 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
       if (odeData.katavasia) {
         const katTone = odeData.katavasiaTone || canonSpec._katavasiaTone || tone;
         blocks.push(S(`canon-ode${odeNum}-katav`, section, 'hymn', 'choir',
-          odeData.katavasia, { tone: katTone, label: 'Katavasia' }));
+          odeData.katavasia, { tone: katTone, label: 'Katavasia', src: fieldSrc(odeData, 'katavasia') }));
       }
 
       // Megalynarion for Ode 9 (great feasts)
       if (odeNum === 9 && odeData.megalynarion) {
         blocks.push(S('canon-ode9-mega', section, 'hymn', 'choir',
-          odeData.megalynarion, { label: 'Megalynarion' }));
+          odeData.megalynarion, { label: 'Megalynarion', src: fieldSrc(odeData, 'megalynarion') }));
       }
     } else {
       blocks.push(S(`canon-ode${odeNum}-rubric`, section, 'rubric', null,
@@ -863,7 +899,8 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
       const hymns = Array.isArray(sed) ? sed : [sed];
       hymns.forEach((h, i) => {
         blocks.push(S(`canon-sed3-${i}`, section, 'hymn', 'choir', h.text,
-          { tone: h.tone, label: h.label || 'Sessional Hymn', source: h.source }));
+          { tone: h.tone, label: h.label || 'Sessional Hymn', source: h.source,
+            src: Array.isArray(sed) ? itemSrc(sed, i) : hymnSrc(h) }));
       });
     }
 
@@ -874,21 +911,22 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
     if (odeNum === 3 && canonSpec.kontakionAfterOde3) {
       const k = canonSpec.kontakionAfterOde3;
       blocks.push(S('canon-kontakion-ode3', 'Kontakion', 'hymn', 'choir',
-        k.text, { tone: k.tone, label: k.label }));
+        k.text, { tone: k.tone, label: k.label, src: hymnSrc(k) }));
       if (k.ikos) {
         // Accept both authored shapes: bare string or { text: ... } object.
         const ikosText = typeof k.ikos === 'string' ? k.ikos : k.ikos.text;
-        blocks.push(S('canon-ikos-ode3', 'Kontakion', 'hymn', 'reader', ikosText));
+        blocks.push(S('canon-ikos-ode3', 'Kontakion', 'hymn', 'reader', ikosText, { src: fieldSrc(k, 'ikos') }));
       }
     }
 
     // Kontakion + Ikos after Ode 6
     if (odeNum === 6 && canonSpec.kontakion) {
       blocks.push(S('canon-kontakion', 'Kontakion', 'hymn', 'choir',
-        canonSpec.kontakion.text, { tone: canonSpec.kontakion.tone, label: canonSpec.kontakion.label }));
+        canonSpec.kontakion.text, { tone: canonSpec.kontakion.tone, label: canonSpec.kontakion.label,
+          src: hymnSrc(canonSpec.kontakion) }));
       if (canonSpec.ikos) {
         const ikosText = typeof canonSpec.ikos === 'string' ? canonSpec.ikos : canonSpec.ikos.text;
-        blocks.push(S('canon-ikos', 'Kontakion', 'hymn', 'reader', ikosText));
+        blocks.push(S('canon-ikos', 'Kontakion', 'hymn', 'reader', ikosText, { src: fieldSrc(canonSpec, 'ikos') }));
       }
     }
 

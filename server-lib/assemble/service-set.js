@@ -15,16 +15,21 @@
  * `{ ref: { comm, type } }` into the day's DB rows, or an inline
  * `{ text, tone, label }`. Returns { text, tone, label } or null.
  */
+const { withSrcOf, srcOfItem } = require('../sources/src-address');
+const { VERSE_SRC } = require('../../assemblers/_shared/verse-src');
+
+// Source addresses (GL-134): an inline hymn answers with its node in
+// menaion-service-sets.json, a referenced one with its DB row.
 function resolveHymn(entry, comms) {
   if (!entry) return null;
-  if (!entry.ref) return entry.text ? { text: entry.text, tone: entry.tone, label: entry.label } : null;
+  if (!entry.ref) return entry.text ? withSrcOf({ text: entry.text, tone: entry.tone, label: entry.label }, entry) : null;
   const { comm, section, order, type } = entry.ref;
   const c = (comms || []).find(x => (x.title || '').includes(comm));
   if (!c) return null;
   const row = type
     ? (c.troparia || []).find(t => t.type === type)
     : (c.stichera || []).find(s => s.section === section && s.order === order);
-  return row ? { text: row.text, tone: row.tone, label: row.label || c.title } : null;
+  return row ? withSrcOf({ text: row.text, tone: row.tone, label: row.label || c.title }, row) : null;
 }
 
 /**
@@ -96,7 +101,7 @@ function applyServiceSet(set, vespers, autoSlot, comms, date, apostVerses, weekT
     ap.slots = hymns.map((h, i) => ({
       position: i + 1, source: 'menaion', provenance: prov,
       key: `auto.${date}.aposticha.hymns.${i}`, tone: h.tone, label: h.label,
-      ...(i >= 1 && verses?.[i - 1] ? { verse: verses[i - 1] } : {}),
+      ...(i >= 1 && verses?.[i - 1] ? { verse: verses[i - 1], [VERSE_SRC]: srcOfItem(verses, i - 1) } : {}),
     }));
     ap.glory = glory ? { source: 'menaion', provenance: prov, key: `auto.${date}.aposticha.glory`,
       tone: glory.tone, label: glory.label, combinesGloryNow: apGloryNow } : null;

@@ -2,6 +2,7 @@
 
 const makeBlock         = require('../_shared/make-block');
 const { resolveSource } = require('../_shared/resolve');
+const { srcOf }         = require('../../server-lib/sources/src-address');
 
 /**
  * Cross-family helper: renders a troparia stack (vespers / matins / liturgy /
@@ -62,7 +63,8 @@ function assembleTroparia(tropariaSpec, sources, opts = {}) {
       blocks.push(makeBlock(
         `troparion-${slot.position || slot.order || 1}${repeats > 1 ? `-${r + 1}` : ''}`,
         section, 'hymn', 'choir', entry.text,
-        { tone: entry.tone || slot.tone, source: slot.source || tropariaSpec.source, label: entry.label || slot.label, provenance: slot.provenance || entry.provenance }
+        { tone: entry.tone || slot.tone, source: slot.source || tropariaSpec.source, label: entry.label || slot.label, provenance: slot.provenance || entry.provenance,
+          src: srcOf(entry) }
       ));
     }
   }

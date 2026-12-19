@@ -5,6 +5,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 const { getMenaionPatron } = require('../sources/menaion');
+const { withSrcOf } = require('../sources/src-address');
 const { isTemplePatronDay } = require('../sources/calendar');
 const { applyPractice }    = require('../practice');
 const { applyWeekdayKontakiaShape } = require('../_shared/weekday-kontakia');
@@ -208,13 +209,13 @@ function handle(req, res, ctx) {
           if (!feastOnly && Array.isArray(lit.troparia)) {
             const patron = getMenaionPatron(overlayRubrics.temple.commemorationId);
             if (patron?.troparion) {
-              const patronTrop = {
+              const patronTrop = withSrcOf({
                 tone: patron.troparion.tone,
                 rubric: `Troparion of the Patron of the Temple, ${overlayRubrics.temple.title}, Tone ${patron.troparion.tone}:`,
                 text: patron.troparion.text,
                 // The patron's own Menaion row (getMenaionPatron reads the DB).
                 source: 'menaion', sourceRef: 'temple-patron',
-              };
+              }, patron.troparion);
               const d = new Date(date + 'T12:00:00Z');
               const isSundayLocal = d.getUTCDay() === 0;
               let resIdx = isSundayLocal
@@ -238,12 +239,12 @@ function handle(req, res, ctx) {
               }
             }
             if (patron?.kontakion) {
-              patronKontakion = {
+              patronKontakion = withSrcOf({
                 tone: patron.kontakion.tone,
                 rubric: `Kontakion of the Patron of the Temple, ${overlayRubrics.temple.title}, Tone ${patron.kontakion.tone}:`,
                 text: patron.kontakion.text,
                 source: 'menaion', sourceRef: 'temple-patron',
-              };
+              }, patron.kontakion);
             }
             // Weekday patronal feast: the Sunday restructure below never runs,
             // so the kontakion has to be placed here or it is lost.

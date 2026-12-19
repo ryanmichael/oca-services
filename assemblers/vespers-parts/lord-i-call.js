@@ -3,6 +3,7 @@
 const { labelSubject, preferRowLabel, isFeastWindowTitle, preferRowLabelInFeastWindow, printedLabel, namesSubjectExplicitly } = require('../_shared/hymn-label');
 const makeBlock          = require('../_shared/make-block');
 const { resolveSource }  = require('../_shared/resolve');
+const { srcOf, srcIn }   = require('../../server-lib/sources/src-address');
 
 /**
  * Assembles Lord I Call stichera from the calendar day's lordICall spec.
@@ -54,7 +55,9 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
       const hymnIdx = extra > 0 && i < extra ? 0 : i - Math.max(0, extra);
       const hymn = hymns[hymnIdx] || null;
       if (hymn) {
-        verseMap[verseNum] = { hymn, slot };
+        // Source address (GL-134): the hymn's own, or for a bare-string hymn
+        // the source array's address plus its index.
+        verseMap[verseNum] = { hymn, slot, src: srcIn(hymn, sourceTexts.hymns) || srcIn(hymn, slot.appendHymns) };
       }
     });
   }
@@ -125,7 +128,7 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
       `V. (${verse.number}) ${verse.text}`
     ));
     if (verseMap[verse.number]) {
-      const { hymn, slot } = verseMap[verse.number];
+      const { hymn, slot, src } = verseMap[verse.number];
       blocks.push(makeBlock(
         `lic-hymn-v${verse.number}`, section, 'hymn', 'choir', hymn.text,
         // Mixed slot (see mixedSlots above) → the sticheron's own label; every
@@ -140,7 +143,7 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
           label: mixedSlots.has(slot) ? printedLabel(preferRowLabel(hymn.label, slot.label), hymn.label, slot.label)
             : isFeastWindowTitle(slot.label) ? printedLabel(preferRowLabelInFeastWindow(hymn.label, slot.label), hymn.label, slot.label)
             : slot.label,
-          provenance: slot.provenance || hymn.provenance }
+          provenance: slot.provenance || hymn.provenance, src }
       ));
     }
   }
@@ -183,7 +186,7 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
           : isFeastWindowTitle(glorySpec.label)
             ? printedLabel(preferRowLabelInFeastWindow(glorySource.label, glorySpec.label, { explicitOnly: true }), glorySource.label, glorySpec.label)
           : glorySpec.label,
-        provenance: glorySpec.provenance || glorySource.provenance }
+        provenance: glorySpec.provenance || glorySource.provenance, src: srcOf(glorySource) }
     ));
   }
 
@@ -214,7 +217,8 @@ function assembleLordICall(lordICallSpec, fixedTexts, sources) {
         ? printedLabel(preferRowLabel(nowSource.label, lordICallSpec.now.label), nowSource.label, lordICallSpec.now.label)
         : lordICallSpec.now.label;
       blocks.push(makeBlock('lic-now-hymn', section, 'hymn', 'choir', nowSource.text,
-        { tone: lordICallSpec.now.tone, source: lordICallSpec.now.source, label: nowHymnLabel, provenance: lordICallSpec.now.provenance || nowSource.provenance }
+        { tone: lordICallSpec.now.tone, source: lordICallSpec.now.source, label: nowHymnLabel, provenance: lordICallSpec.now.provenance || nowSource.provenance,
+          src: srcOf(nowSource) }
       ));
     }
   }

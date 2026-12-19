@@ -3,6 +3,8 @@
 const { labelSubject, preferRowLabel, printedLabel, forSubject } = require('../_shared/hymn-label');
 const makeBlock                    = require('../_shared/make-block');
 const { resolveSource, deepGet }   = require('../_shared/resolve');
+const { srcOf, srcOfItem }         = require('../../server-lib/sources/src-address');
+const { VERSE_SRC }                = require('../_shared/verse-src');
 
 function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
   // A sticheron whose own label names a DIFFERENT commemoration than the slot's
@@ -106,7 +108,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
       }
       if (idiomelon) {
         blocks.push(makeBlock(`apost-repeat-${i}`, section, 'hymn', 'choir',
-          idiomelon.text, { tone: idiomelon.tone, source: idiomelon.source, provenance: idiomelon.provenance }));
+          idiomelon.text, { tone: idiomelon.tone, source: idiomelon.source, provenance: idiomelon.provenance, src: idiomelon.src }));
       }
       continue;
     }
@@ -136,8 +138,8 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     if (slot.position === 1) {
       // First sticheron — no preceding verse, just the hymn
       blocks.push(makeBlock(`apost-idiomelon`, section, 'hymn', 'choir',
-        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov }));
-      idiomelon = { text: sourceObj.text, tone: effTone, source: slotSource, provenance: prov };
+        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov, src: srcOf(sourceObj) }));
+      idiomelon = { text: sourceObj.text, tone: effTone, source: slotSource, provenance: prov, src: srcOf(sourceObj) };
     } else {
       // Subsequent stichera — verse then hymn
       // Prefer explicit verse from slot spec (e.g. Holy Friday), fall back to fixed verse table
@@ -147,11 +149,15 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
       const verseIndex = slot.verseIndex ?? slot.position - 2;
       const verseText = slot.noVerse ? null : (slot.verse || verseTexts[verseIndex]);
       if (verseText) {
+        // Source address of a proper verse (GL-134); the fixed verse tables
+        // are fixed text and carry none.
+        const verseSrc = slot.verse ? (slot[VERSE_SRC] || null)
+          : (feastVerses ? srcOfItem(verseTexts, verseIndex) : null);
         blocks.push(makeBlock(`apost-verse-${i}`, section, 'verse', 'reader',
-          `V. ${verseText}`));
+          `V. ${verseText}`, { src: verseSrc }));
       }
       blocks.push(makeBlock(`apost-hymn-${i}`, section, 'hymn', 'choir',
-        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov }));
+        sourceObj.text, { tone: effTone, source: slotSource, label: numberedLabel(slot, sourceObj), provenance: prov, src: srcOf(sourceObj) }));
     }
   }
 
@@ -175,7 +181,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     }
     if (glorySource) {
       blocks.push(makeBlock('apost-glory-hymn', section, 'hymn', 'choir',
-        withAppended(glorySource.text, apostichaSpec.glory.appendKey, fixedTexts), { tone: glorySource.tone || apostichaSpec.glory.tone, source: glorySrc, label: preferOwn(glorySource.label, apostichaSpec.glory.label), provenance: apostichaSpec.glory.provenance || glorySource.provenance }));
+        withAppended(glorySource.text, apostichaSpec.glory.appendKey, fixedTexts), { tone: glorySource.tone || apostichaSpec.glory.tone, source: glorySrc, label: preferOwn(glorySource.label, apostichaSpec.glory.label), provenance: apostichaSpec.glory.provenance || glorySource.provenance, src: srcOf(glorySource) }));
     }
   }
 
@@ -211,7 +217,7 @@ function assembleAposticha(apostichaSpec, calendarDay, fixedTexts, sources) {
     blocks.push(makeBlock('apost-now-label', section, 'doxology', null, nowLabel));
     if (nowSource) {
       blocks.push(makeBlock('apost-now-hymn', section, 'hymn', 'choir',
-        withAppended(nowSource.text, apostichaSpec.now.appendKey, fixedTexts), { tone: nowSource.tone || apostichaSpec.now.tone, source: nowSrc, label: preferOwnAtNow(nowSource.label, apostichaSpec.now.label), provenance: apostichaSpec.now.provenance || nowSource.provenance }));
+        withAppended(nowSource.text, apostichaSpec.now.appendKey, fixedTexts), { tone: nowSource.tone || apostichaSpec.now.tone, source: nowSrc, label: preferOwnAtNow(nowSource.label, apostichaSpec.now.label), provenance: apostichaSpec.now.provenance || nowSource.provenance, src: srcOf(nowSource) }));
     }
   }
 

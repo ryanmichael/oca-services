@@ -151,10 +151,29 @@ function splitTone(h) {
 
 /** The heading's kind, or null for a heading this converter does not know. */
 function classify(text) {
-  const h = fuzz(normHeading(text));
+  // A melody printed after the heading: "APOLYTIKION OF X IN TONE THREE (**melody**)".
+  const mel = /\s*\(\s*\*\*\s*(.+?)\s*\*\*\s*\)\s*$/.exec(text);
+  const raw = mel ? text.slice(0, mel.index) : text;
+  // "THE EPISTLE (For St. George)": the reading's attribution, printed in the heading.
+  const fr = /\s*\(\s*(For\b[^)]*?)\s*\)\s*$/i.exec(raw);
+  const h = fuzz(normHeading(raw));
   const { title, tone } = splitTone(h);
-  const k = (kind, extra = {}) => ({ kind, heading: title, tone, ...extra });
+  const k = (kind, extra = {}) => ({ kind, heading: title, tone, ...(mel ? { melody: mel[1] } : {}), ...extra });
   let m;
+  // Notes and sermons, printed for the clergy: never sung.
+  if (/^(?:A )?(?:SPECIAL )?NOTES? (?:ON|FOR|ABOUT|REGARDING)\b/.test(title)) return k('note');
+  if (/\b(?:SERMON|HOMILY)\b/.test(title)) return k('note');
+  // A sub-title or byline under a note heading ("As done on …", "By Fr. …"):
+  // the parser accepts it only under a note.
+  if (/^AS (?:IS )?DONE\b|^BY (?:FR|FATHER|ST|SAINT|METROPOLITAN|ARCHBISHOP|BISHOP)\b/.test(title)) return k('subtitle');
+  // The memorial Trisagion that follows the Liturgy on Soul Saturdays
+  // (after "Blessed be the Name of the Lord"): its own service, not the
+  // Little Entrance troparia or the Liturgy's Trisagion hymn.
+  if (/\bTRISAGION\b/.test(title) && !/\bANTI-? ?TRISAGION\b/.test(title)
+    && /\b(?:SOULS?|DEPARTED|MEMORIAL)\b/.test(title)) return k('memorial', { part: 'opening' });
+  if ((m = /^(?:THE )?(TROPARIA|LITANY|PRAYERS?) FOR THE DEPARTED$/.exec(title))) {
+    return k('memorial', { part: m[1].toLowerCase() });
+  }
   if (/^VARIOUS ARRANGEMENTS OF\b/.test(title)) return k('paschalOpening');
   if ((m = /^(?:THE )?(FIRST|SECOND|THIRD) ANTIPHON\b/.exec(title))) {
     return k('antiphon', { n: ['FIRST', 'SECOND', 'THIRD'].indexOf(m[1]) + 1 });
@@ -170,10 +189,12 @@ function classify(text) {
     return k('apolytikion', { role: /\bRESURRECTIONAL\b/.test(title) ? 'resurrection' : 'proper' });
   }
   if (/\bKONTAKION\b/.test(title)) return k('kontakion');
-  if (/^(?:THE )?EPISTLE(?: READING)?$/.test(title)) return k('epistle');
-  if (/^(?:THE )?(?:HOLY )?GOSPEL(?: READING)?$/.test(title)) return k('gospel');
+  const reading = fr ? title.replace(/\s*\(FOR\b[^)]*\)$/, '') : title;
+  const forLine = fr ? { for: fr[1] } : {};
+  if (/^(?:THE )?EPISTLE(?: READING)?$/.test(reading)) return k('epistle', forLine);
+  if (/^(?:THE )?(?:HOLY )?GOSPEL(?: READING)?$/.test(reading)) return k('gospel', forLine);
   if (/^(?:THE )?(?:GREAT )?DISMISSAL$/.test(title)) return k('dismissal');
-  if (/^PROCESSION OF THE (?:HOLY |PRECIOUS )?CROSS\b/.test(title)) return k('note');
+  if (/^(?:THE )?PROCESSION OF THE (?:HOLY |PRECIOUS )?CROSS\b/.test(title)) return k('note');
   if (/^NOTES?$|^PRONUNCIATION GUIDE$/.test(title)) return k('note');
   return null;
 }
@@ -257,14 +278,23 @@ function parse(paras) {
     if (p.heading) {
       const c = classify(t);
       if (!c) throw new Error(`unknown heading "${normHeading(t)}"`);
+      if (c.kind === 'subtitle') {
+        // "As done on …" / "By Fr. …" under a note's heading: a line of the note.
+        if (!g || g.kind !== 'note') throw new Error(`unknown heading "${normHeading(t)}"`);
+        g.items.push({ type: 'hymn', text: t, closed: true });
+        continue;
+      }
+      if (c.kind === 'memorial' && !seen.has('gospel')) {
+        throw new Error(`"${normHeading(t)}" before the readings: this shape is not built`);
+      }
       const key = c.kind === 'antiphon' ? `antiphon${c.n}` : c.kind;
       if (ONCE.has(c.kind) && seen.has(key)) {
         throw new Error(`a second ${c.kind === 'antiphon' ? `antiphon ${c.n}` : c.kind}: this shape is not built`);
       }
       seen.add(key);
       inNotice = false;
-      g = { ...c, items: [], melody: null, label: null, at: t };
-      if (c.kind === 'epistle' || c.kind === 'gospel') Object.assign(g, { verses: [], title: null, lines: [], for: null });
+      g = { ...c, items: [], melody: c.melody || null, label: null, at: t };
+      if (c.kind === 'epistle' || c.kind === 'gospel') Object.assign(g, { verses: [], title: null, lines: [], for: c.for || null });
       d.groups.push(g);
       if (c.kind === 'apolytikion') d.troparia.push(g);
       continue;
@@ -290,6 +320,7 @@ function parse(paras) {
     }
     if (g.kind === 'epistle' || g.kind === 'gospel') readingLine(g, p, line, d);
     else if (g.kind === 'dismissal') dismissalLine(g, p, line, d);
+    else if (g.kind === 'memorial') memorialLine(g, p, line, d);
     else if (HYMN_KINDS.has(g.kind)) {
       const moved = hymnLine(g, p, line, d);
       if (moved) g = moved;
@@ -350,6 +381,30 @@ function pushRefrain(g, text, p) {
   g.items.push({ type: 'refrain', text: words, ...(variable && text.trim() ? { variable } : {}) });
 }
 
+/**
+ * The memorial Trisagion after a Soul Saturday Liturgy: troparia, litany,
+ * prayer. One item per paragraph; a petition printed without its speaker
+ * ("Again we pray …" after "Deacon: …") keeps the speaker before it.
+ */
+function memorialLine(g, p, line, d) {
+  const items = g.items;
+  const last = items[items.length - 1];
+  switch (line.kind) {
+    case 'speaker': items.push({ type: 'speaker', speaker: line.speaker, text: line.text }); return;
+    case 'doxology': items.push({ type: 'doxology', text: line.text }); return;
+    case 'repeat':
+      if (last) last.repeat = line.text; else d.instructions.push({ after: g.at, text: p.text });
+      return;
+    case 'instruction': d.instructions.push({ after: g.at, text: line.text }); return;
+    default:
+      if (last && last.type === 'speaker' && g.part === 'litany') {
+        items.push({ type: 'speaker', speaker: last.speaker, text: line.text });
+      } else if (last && last.type === 'speaker' && last.speaker === 'choir') {
+        items.push({ type: 'speaker', speaker: 'choir', text: line.text });
+      } else items.push({ type: 'hymn', text: line.text });
+  }
+}
+
 function readingLine(r, p, line, d) {
   const t = p.text;
   if (!r.title) {
@@ -390,6 +445,25 @@ function addPatronSlots(item, p) {
       item.slots.push({ name: 'patron', text: words });
     }
   }
+}
+
+/**
+ * One paragraph → [refrain, verse], split at the end of its first sentence:
+ * a full stop (a refrain may carry a "!" inside it: "Alpha, O beta! Gamma."),
+ * else "!" or "?", followed by a capital. Null when there is no such end.
+ */
+function splitProkeimenon(t) {
+  const ends = [];
+  const re = /([.!?])["”’']?\s+(?=["“‘']?\p{Lu})/gu;
+  let m;
+  while ((m = re.exec(t))) {
+    if (m[1] === '.' && /\b(?:St|Ss|Sts|Mt|Ps|cf)$/.test(t.slice(0, m.index))) continue;   // "St. Paul"
+    ends.push({ at: m.index + m[0].length, stop: m[1] === '.' });
+  }
+  const cut = ends.find(e => e.stop) || ends[0];
+  if (!cut) return null;
+  const parts = [t.slice(0, cut.at).trim(), t.slice(cut.at).trim()];
+  return parts.every(Boolean) ? parts : null;
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
@@ -447,9 +521,20 @@ function toPropers(rtf, filename, opts = {}) {
     }
   }
   need(epistle && epistle.title && epistle.lines.length, 'the Epistle');
-  need(epistle.verses.length === 2, 'two prokeimenon lines');
+  // Half the Guide's files print the prokeimenon as ONE italic paragraph:
+  // refrain and verse as two sentences.
+  const prokSplit = epistle.verses.length === 1 ? splitProkeimenon(epistle.verses[0]) : null;
+  const prok = prokSplit || epistle.verses;
+  need(prok.length === 2, 'two prokeimenon lines');
   need(gospel && gospel.title && gospel.lines.length, 'the Gospel');
-  need(dismissal && dismissal.items.length && dismissal.items[0].speaker === 'priest', 'the dismissal');
+  need(dismissal && dismissal.items.length, 'the dismissal');
+  // Some files print the whole ending under "THE GREAT DISMISSAL": "Let us
+  // pray to the Lord", the blessing, "Glory to Thee, O Christ …". The base
+  // sings those in its own Closing Doxology, so the Dismissal starts at the
+  // priest's "May … Christ our true God"; the lines before it are kept, unplaced.
+  const proper = dismissal.items.findIndex(l => l.speaker === 'priest' && /^May\b/i.test(l.text));
+  const dismissalLead = proper > 0 ? dismissal.items.splice(0, proper) : [];
+  need(dismissal.items[0].speaker === 'priest', 'the dismissal');
 
   const block = (id, type, speaker, text, extra = {}) => ({ id, type, speaker, text, ...extra });
   const label = (x) => `${titleCase(x.heading)}${x.tone ? `, Tone ${x.tone}` : ''}:`;
@@ -529,7 +614,7 @@ function toPropers(rtf, filename, opts = {}) {
       ...after,
     ];
   };
-  const [refrain, verse] = epistle.verses;
+  const [refrain, verse] = prok;
   sections.Prokeimenon = [
     block('j-prok-refrain', 'hymn', 'choir', refrain),
     block('j-prok-verse', 'verse', 'reader', verse),
@@ -568,6 +653,18 @@ function toPropers(rtf, filename, opts = {}) {
   // The Guide prints the Amen only after the closing prayer; the first one is ours.
   sections.Dismissal.splice(1, 0, { keep: 'dis-amen' });
 
+  // The memorial Trisagion is a service of its own after the Liturgy: kept
+  // whole, in order, but placed in no Liturgy section.
+  const mems = groups('memorial');
+  const memorial = mems.length ? {
+    after: 'Blessed be the Name of the Lord',
+    placed: false,
+    blocks: mems.flatMap((x, i) => [
+      block(`j-mem-rubric-${i}`, 'rubric', null, label(x)),
+      ...itemBlocks(x, `j-mem-${i}`),
+    ]),
+  } : null;
+
   const notes = [...groups('note'), ...groups('paschalOpening')].map(x => ({
     heading: titleCase(x.heading), lines: x.items.map(it => it.text),
   }));
@@ -591,8 +688,15 @@ function toPropers(rtf, filename, opts = {}) {
       troparion: d.patronTroparion,
       dismissal: dismissal.items.some(l => l.slots.length > 0),
     },
+    prokeimenon: { from: prokSplit ? 'one paragraph, split at its first sentence' : 'two paragraphs' },
     instructions: d.instructions,
     notes,
+    memorial,
+    dismissalLead: dismissalLead.length ? {
+      placed: false, why: 'the base sings these in its Closing Doxology',
+      blocks: dismissalLead.map((l, i) => block(`j-dis-lead-${i}`,
+        l.speaker === 'choir' || l.speaker === 'people' ? 'response' : 'prayer', l.speaker, l.text)),
+    } : null,
     sections,
   };
 }
@@ -645,6 +749,8 @@ function outputDir(given) {
   return dir;
 }
 
+const wasSplit = (propers) => /one paragraph/.test(propers.prokeimenon.from);
+
 function main(args) {
   const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url'];
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -687,6 +793,8 @@ function main(args) {
   console.log(`  covered: ${check.covered.join(', ')}`);
   console.log(`  still OCA text: ${check.uncovered.join(', ')}`);
   console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
+  if (wasSplit(propers)) console.log('  note: the prokeimenon was one paragraph, split at its first sentence');
+  if (propers.memorial) console.log(`  memorial Trisagion after the Liturgy: ${propers.memorial.blocks.length} blocks, kept but placed in no section`);
   if (propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);
   return 0;
 }
@@ -696,4 +804,4 @@ if (require.main === module) {
   catch (err) { console.error(`antiochian-convert: ${err.message}`); process.exitCode = 1; }
 }
 
-module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance };
+module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon };

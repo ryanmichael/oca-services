@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs     = require('node:fs');
 const os     = require('node:os');
 const path   = require('node:path');
-const { toPropers, nameInfo, dateFor, classify, outputDir, provenance } =
+const { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon } =
   require('../../scripts/antiochian-convert');
 const { readRtf } = require('../../scripts/lib/rtf-paragraphs');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
@@ -21,6 +21,7 @@ const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdic
 const {
   run, para, doc, SMALL, H, HCAPS, C, CI, P, I, LI, REFRAIN, ROW, ARABIC, READINGS,
   ordinarySunday, greatFeast, paschal, lentenBasil, crossSunday, annunciation, bilingual,
+  saintWeekday, soulSaturday, withNotes, SUB, SPK,
 } = require('../fixtures/antiochian/read-files');
 
 const texts = (entries) => entries.map(e => e.text || `keep ${e.keep || e.keepPrefix}`);
@@ -33,6 +34,10 @@ const ALL = () => [
   ['Cross Sunday', convert(crossSunday(), 'Mar 15 1998 READ.rtf')],
   ['Annunciation', convert(annunciation(), 'Mar 25 READ.rtf', { year: 1998 })],
   ['bilingual', convert(bilingual(), 'Jan 03 1999 Bilingual READ.rtf')],
+  ['saint weekday', convert(saintWeekday(), 'Apr 22 1999 READ.rtf')],
+  ['Soul Saturday', convert(soulSaturday(), 'Feb 13 1999 READ.rtf')],
+  ['Soul Saturday, no opening heading', convert(soulSaturday({ opening: false }), 'Feb 13 1999 READ.rtf')],
+  ['notes and a sermon', convert(withNotes(), 'Nov 25 1999 READ.rtf')],
 ];
 
 // ── The RTF reader ────────────────────────────────────────────────────────────
@@ -170,7 +175,8 @@ test('Cross Sunday: anti-trisagion, koinonikon, the procession pointer is a note
   assert.deepStrictEqual(texts(f.sections.Trisagion), ['The Anti-Trisagion Hymn:', 'cross anti-trisagion words',
     'keep tris-peace', 'keep tris-peace-resp']);
   assert.deepStrictEqual(texts(f.sections['Communion Hymn']), ['Koinonikon (Communion Hymn) for the Cross:', 'cross koinonikon words']);
-  assert.deepStrictEqual(f.notes, [{ heading: 'Procession of the Holy Cross', lines: [] }]);
+  assert.deepStrictEqual(f.notes, [{ heading: 'Procession of the Holy Cross',
+    lines: ['As done on the Third Sunday of Synthetic Lent'] }], 'the sub-title is a line of the note');
   assert.ok(!JSON.stringify(f.sections).includes('procession file'));
 });
 
@@ -191,6 +197,82 @@ test('bilingual: the English column only, no Arabic anywhere in the output', () 
     'english apolytikion words\nenglish apolytikion line two\nenglish apolytikion line three']);
   assert.deepStrictEqual(texts(f.sections.Dismissal), ['english dismissal words', 'keep dis-amen', 'Amen.']);
   assert.ok(!/[؀-ۿ]/.test(JSON.stringify(f)), 'no Arabic text');
+});
+
+test('saint weekday: one prokeimenon paragraph split at its first full stop, (For …) in the reading headings, melody in a heading', () => {
+  const f = convert(saintWeekday(), 'Apr 22 1999 READ.rtf');
+  assert.deepStrictEqual(texts(f.sections.Prokeimenon), ['Refrain words, O placeholder! More refrain words.',
+    'Verse words follow here.', 'Refrain words, O placeholder! More refrain words.']);
+  assert.deepStrictEqual(f.sections.Prokeimenon.map(b => [b.type, b.speaker]),
+    [['hymn', 'choir'], ['verse', 'reader'], ['hymn', 'choir']]);
+  assert.match(f.prokeimenon.from, /one paragraph/);
+  assert.match(convert(ordinarySunday()).prokeimenon.from, /two paragraphs/);
+  const ep = f.sections['Epistle Reading'], gos = f.sections['Gospel Reading'];
+  assert.deepStrictEqual(texts(ep), ['keep ep-wisdom', '1:2-3', 'The reading from the Acts of nobody.', 'keep ep-attend',
+    'weekday epistle body', 'keep ep-peace', 'keep ep-peace-r'], 'one Epistle: the heading\'s (For …) is not a second reading');
+  assert.strictEqual(ep[2].for, 'For St. Nobody');
+  assert.strictEqual(gos.find(b => b.id === 'j-gos-title').for, 'For St. Nobody');
+  assert.deepStrictEqual(f.instructions.map(i => i.text), ['(NOTE: A synthetic note about the verse.)']);
+  assert.ok(!JSON.stringify(f.sections).includes('synthetic note'), 'the (NOTE: …) line is not read out');
+  assert.deepStrictEqual(texts(f.sections.Troparia), ['Apolytikion of St. Nobody, Tone 3:', 'weekday apolytikion words']);
+  assert.strictEqual(f.sections.Troparia[1].melody, 'melody words');
+  assert.deepStrictEqual(texts(f.sections['Communion Hymn']),
+    ['Koinonikon (Communion Hymn) for St. Nobody, Tone 8:', 'weekday koinonikon words']);
+});
+
+test('prokeimenon split: a full stop before a "!", abbreviations, no sentence end', () => {
+  assert.deepStrictEqual(splitProkeimenon('Alpha beta. Gamma delta.'), ['Alpha beta.', 'Gamma delta.']);
+  assert.deepStrictEqual(splitProkeimenon('Alpha, O beta! Gamma delta. Epsilon zeta.'), ['Alpha, O beta! Gamma delta.', 'Epsilon zeta.']);
+  assert.deepStrictEqual(splitProkeimenon('Alpha beta! Gamma delta!'), ['Alpha beta!', 'Gamma delta!']);
+  assert.deepStrictEqual(splitProkeimenon('Alpha of St. Beta here. Gamma.'), ['Alpha of St. Beta here.', 'Gamma.']);
+  assert.strictEqual(splitProkeimenon('alpha beta gamma'), null);
+  assert.strictEqual(splitProkeimenon('Alpha beta. gamma delta'), null, 'a verse starts with a capital');
+});
+
+test('Soul Saturday: the memorial Trisagion after the Liturgy is kept whole and placed in NO Liturgy section', () => {
+  for (const opening of [true, false]) {
+    const f = convert(soulSaturday({ opening }), 'Feb 13 1999 READ.rtf');
+    // The Little Entrance troparia are the apolytikion and the patron slot only.
+    assert.deepStrictEqual(texts(f.sections.Troparia), ['Apolytikion of Souls Saturday, Tone 8:', 'souls apolytikion words',
+      'Now sing the hymn of the patron of this place.']);
+    assert.deepStrictEqual(texts(f.sections['Communion Hymn']),
+      ['Koinonikon (Communion Hymn) for Souls Saturday, Tone 8:', 'souls koinonikon words']);
+    assert.ok(!/memorial|petition|lead /.test(JSON.stringify(f.sections)), 'no memorial or ending line in any section');
+    assert.strictEqual(f.memorial.placed, false);
+    assert.deepStrictEqual(f.memorial.blocks.map(b => [b.type, b.speaker, b.text]), [
+      ...(opening ? [['rubric', null, 'Souls Saturday Trisagion:']] : []),
+      ['rubric', null, 'Troparia for the Departed, Tone 4:'],
+      ['hymn', 'choir', 'first memorial troparion'], ['hymn', 'choir', 'second memorial troparion'],
+      ['doxology', 'choir', 'Glory placeholder.'], ['hymn', 'choir', 'third memorial troparion'],
+      ['rubric', null, 'The Litany for the Departed:'],
+      ['prayer', 'deacon', 'first petition words'], ['prayer', 'deacon', 'second petition words'],
+      ['response', 'choir', 'choir answer words'],
+      ['rubric', null, 'The Prayer for the Departed:'],
+      ['prayer', 'priest', 'memorial prayer words'], ['response', 'choir', 'Amen.'],
+      ['response', 'choir', 'closing memorial words. (thrice)']]);
+    // "THE GREAT DISMISSAL" printed with the whole ending: the Dismissal starts at "May …".
+    assert.deepStrictEqual(texts(f.sections.Dismissal), ['May theta, by the prayers of iota.', 'keep dis-amen',
+      'Through kappa.', 'Amen.']);
+    assert.deepStrictEqual(f.dismissalLead.blocks.map(b => [b.speaker, b.text]),
+      [['deacon', 'lead petition words'], ['choir', 'lead answer words'], ['priest', 'lead blessing words']]);
+    assert.strictEqual(f.dismissalLead.placed, false);
+  }
+  assert.strictEqual(convert(ordinarySunday()).memorial, null);
+  assert.strictEqual(convert(ordinarySunday()).dismissalLead, null);
+});
+
+test('notes and sermons: kept as notes, never sung, wherever they are printed', () => {
+  const f = convert(withNotes(), 'Nov 25 1999 READ.rtf');
+  assert.deepStrictEqual(f.notes, [
+    { heading: '"Synthetic Title!" a Sermon for a Synthetic Day',
+      lines: ['By Fr. Nobody Placeholder', '+ first sermon words\n+ second sermon words'] },
+    { heading: 'Special Note on the Synthetic Fast', lines: ['fast note words'] }]);
+  assert.deepStrictEqual(texts(f.sections['Gospel Reading']).slice(-2), ['gospel body', 'keep gos-end'],
+    'the sermon after the Gospel is not part of it');
+  assert.deepStrictEqual(texts(f.sections.Dismissal).slice(-1), ['Amen.'], 'the note after the dismissal is not part of it');
+  assert.ok(!/sermon|Nobody Placeholder|fast note/i.test(JSON.stringify(f.sections)));
+  assert.deepStrictEqual(texts(f.sections['Communion Hymn']),
+    ['Koinonikon (Communion Hymn) for Thursdays, Tone 8:', 'day koinonikon words']);
 });
 
 test('every keep in every shape names a block the Liturgy emits', () => {
@@ -240,6 +322,15 @@ test('a missing part or an unbuilt shape stops the run, without echoing text', (
   assert.throws(() => convert(strayLine), (e) => /the Epistle: a line before/.test(e.message) && !/stray/.test(e.message));
   const presan = ordinarySunday().replace('Divine Liturgy Variables on', 'Presanctified Divine Liturgy Variables on');
   assert.throws(() => convert(presan), /Presanctified/);
+  const noSentence = saintWeekday().replace('O placeholder! More refrain words. Verse words', 'o placeholder, more refrain words, verse words');
+  assert.throws(() => convert(noSentence, 'Apr 22 1999 READ.rtf'), /missing: two prokeimenon lines/, 'one paragraph with no sentence end');
+  const memorialEarly = soulSaturday().replace(H('APOLYTIKION OF SOULS SATURDAY IN TONE EIGHT'), H('TROPARIA FOR THE DEPARTED IN TONE FOUR'));
+  assert.throws(() => convert(memorialEarly, 'Feb 13 1999 READ.rtf'), /"TROPARIA FOR THE DEPARTED IN TONE FOUR" before the readings/,
+    'departed troparia at the Little Entrance: not guessed');
+  const strayByline = ordinarySunday().replace(H('THE GOSPEL'), `${SUB('By Fr. Nobody Placeholder')}${H('THE GOSPEL')}`);
+  assert.throws(() => convert(strayByline), /unknown heading "BY FR. NOBODY PLACEHOLDER"/, 'a byline only under a note');
+  const noMay = soulSaturday().replace(SPK('Priest', run('May theta, by the prayers of iota.')), '');
+  assert.throws(() => convert(noMay, 'Feb 13 1999 READ.rtf'), /missing: the dismissal/, 'no "May …" line: the deacon\'s lead is not a dismissal');
   const bareRefrain = greatFeast().replace(REFRAIN(run('first refrain words')), '');
   assert.throws(() => convert(bareRefrain, 'Aug 06 READ.rtf', { year: 1999 }), /bare refrain/);
 });
@@ -300,6 +391,18 @@ test('headings: case, quotes, dashes, & and misspellings read as the keyword; to
   assert.strictEqual(classify('APOLYTIKION OF A IN THE FOURTH TONE').tone, 4);
   assert.strictEqual(classify('APOLYTIKION OF A IN THE PLAGAL OF THE SECOND TONE').tone, 6);
   assert.strictEqual(classify('THE GREAT LITANY'), null);
+  assert.strictEqual(classify('THE LITANY FOR THE DEPARTED').kind, 'memorial');
+  assert.strictEqual(classify('SOULS SATURDAY TRISAGION').kind, 'memorial');
+  assert.strictEqual(classify('THE ANTI-TRISAGION HYMN').kind, 'trisagion', 'not the memorial');
+  assert.strictEqual(classify('THE TRISAGION'), null);
+  assert.deepStrictEqual([classify('THE EPISTLE (For St. Nobody)').kind, classify('THE EPISTLE (For St. Nobody)').for],
+    ['epistle', 'For St. Nobody']);
+  assert.strictEqual(classify('THE GOSPEL (For the Saturday before X)').for, 'For the Saturday before X');
+  assert.strictEqual(classify('THE EPISTLE (AND MORE)'), null);
+  assert.strictEqual(classify('**SPECIAL NOTE ON THE X**').kind, 'note');
+  assert.strictEqual(classify('A HOMILY FOR X').kind, 'note');
+  assert.strictEqual(classify('APOLYTIKION OF X IN TONE THREE (**a melody**)').melody, 'a melody');
+  assert.strictEqual(classify('APOLYTIKION OF X IN TONE THREE (**a melody**)').tone, 3);
 });
 
 test('licensed output never lands in the checkout outside local-sources/', () => {

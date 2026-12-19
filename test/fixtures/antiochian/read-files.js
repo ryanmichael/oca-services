@@ -129,7 +129,8 @@ const crossSunday = () => doc(
   H('THE ANTI–TRISAGION HYMN'), P('cross anti-trisagion words'),
   ...READINGS(),
   H('KOINONIKON (COMMUNION HYMN) FOR THE CROSS'), P('cross koinonikon words'),
-  SUB('Procession of the Holy Cross'), I('See the procession file.'),
+  SUB('Procession of the Holy Cross'), SUB('As done on the Third Sunday of Synthetic Lent'),     // a sub-title of the note
+  I('See the procession file.'),
   ...DISMISSAL, ...COPYRIGHT);
 
 const annunciation = () => doc(
@@ -156,10 +157,69 @@ const bilingual = () => doc(
   ROW('Priest: english dismissal words', ARABIC), ROW('Choir: Amen.', ARABIC),
   ...COPYRIGHT);
 
+// ── Shapes found when the 57 files of 2026 were converted (review, 12-19) ─────
+
+/** A saint's weekday: "(For …)" printed IN the reading headings, a melody after
+ *  a heading, a centred (NOTE: …) line and ONE prokeimenon paragraph holding
+ *  refrain and verse as two sentences (the refrain carries a "!" inside it). */
+const saintWeekday = () => doc(
+  TITLE('Divine Liturgy Variables on Thursday, April 22, 1999'), TITLE('Synthetic Weekday'),
+  H('APOLYTIKION OF ST. NOBODY IN TONE THREE (**melody words**)'), P('weekday apolytikion words'),
+  H('KONTAKION OF THE SYNTHETIC WEEK IN TONE EIGHT'), P('weekday kontakion words'),
+  H('THE EPISTLE (For St. Nobody)'), C('(NOTE: A synthetic note about the verse.)'),
+  CI('Refrain words, O placeholder! More refrain words. Verse words follow here.'),
+  CB('The reading from the Acts of nobody. (1:2-3)'), P('weekday epistle body'),
+  H('THE GOSPEL (For St. Nobody)'), CB('The reading from the Gospel of nobody. (4:5)'), P('weekday gospel body'),
+  H('KOINONIKON (COMMUNION HYMN) FOR ST. NOBODY IN TONE EIGHT'), C('weekday koinonikon words'),
+  ...DISMISSAL, ...COPYRIGHT);
+
+/** A Soul Saturday: after the koinonikon, the memorial Trisagion (its own
+ *  service: troparia, litany, prayer), then the whole ending under "THE GREAT
+ *  DISMISSAL". `opening: false` drops the "… TRISAGION" heading (some files
+ *  start at the troparia). */
+const soulSaturday = ({ opening = true } = {}) => doc(
+  TITLE('Divine Liturgy Variables on Saturday, February 13, 1999'), TITLE('Synthetic Saturday of Souls'),
+  H('APOLYTIKION OF SOULS SATURDAY IN TONE EIGHT'), P('souls apolytikion words'),
+  LI('Now sing the hymn of the patron of this place.'),
+  H('KONTAKION FOR THE DEPARTED IN TONE EIGHT'), P('souls kontakion words'),
+  ...READINGS(),
+  H('KOINONIKON (COMMUNION HYMN) FOR SOULS SATURDAY IN TONE EIGHT'), C('souls koinonikon words'),
+  LI('After the usual blessing, a memorial service follows.'),
+  ...(opening ? [H('SOULS SATURDAY TRISAGION'), I('A synthetic rubric about the memorial table.')] : []),
+  H('TROPARIA FOR THE DEPARTED IN TONE FOUR'), P('first memorial troparion'), P('second memorial troparion'),
+  GLORY('Glory placeholder.'), P('third memorial troparion'),
+  H('THE LITANY FOR THE DEPARTED'), SPK('Deacon', run('first petition words')),
+  I('The choir answers each petition.'), P('second petition words'), SPK('Choir', run('choir answer words')),
+  H('THE PRAYER FOR THE DEPARTED'), SPK('Priest', run('memorial prayer words')), SPK('Choir', run('Amen.')),
+  P('closing memorial words. (thrice)'),
+  H('THE GREAT DISMISSAL'),
+  SPK('Deacon', run('lead petition words')), SPK('Choir', run('lead answer words')),
+  SPK('Priest', run('lead blessing words')),
+  SPK('Priest', run('May theta, by the prayers of iota.')),
+  SPK('Priest', run('Through kappa.')), SPK('Choir', run('Amen.')),
+  ...COPYRIGHT);
+
+/** Notes for the clergy after the readings and after the dismissal: a sermon
+ *  (bold 14 pt heading and byline) and a special note (** in the heading). */
+const withNotes = () => doc(
+  TITLE('Divine Liturgy Variables on Thursday, November 25, 1999'), TITLE('Synthetic Thanksgiving'),
+  H('APOLYTIKION FOR THE SYNTHETIC DAY IN TONE THREE'), P('day apolytikion words'),
+  H('KONTAKION OF THE SYNTHETIC DAY IN TONE THREE'), P('day kontakion words'),
+  ...READINGS(),
+  LI('If pastors wish, a synthetic sermon may be read.'),
+  SUB('“Synthetic Title!” A Sermon for a Synthetic Day'), SUB('By Fr. Nobody Placeholder'),
+  P('+ first sermon words'), P('+ second sermon words'),
+  LI('The service continues as usual.'),
+  H('KOINONIKON (COMMUNION HYMN) FOR THURSDAYS IN TONE EIGHT'), P('day koinonikon words'),
+  ...DISMISSAL,
+  H('**SPECIAL NOTE ON THE SYNTHETIC FAST**'), P('fast note words'),
+  ...COPYRIGHT);
+
 module.exports = {
   // builders
   esc, run, para, doc, TITLE, SMALL, H, HCAPS, SUB, C, CB, CI, P, I, LI, MELODY, SPK, NOTICE,
   VERSE, REFRAIN, GLORY, ROW, ARABIC, READINGS, DISMISSAL, COPYRIGHT,
   // one file per shape
   ordinarySunday, greatFeast, paschal, lentenBasil, crossSunday, annunciation, bilingual,
+  saintWeekday, soulSaturday, withNotes,
 };

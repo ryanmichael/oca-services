@@ -13,6 +13,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
@@ -54,6 +55,28 @@ describe('service catalog', () => {
       assert.ok(!matches(s, 'nicholas'), `${s.key} must not match a saint name`);
       assert.ok(!matches(s, 'x'), 'single char never matches');
     }
+  });
+
+  it('INV-6: each suggestion button on the search page sits under the right heading', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+    const queries = (id) => {
+      const start = html.indexOf(`id="${id}"`);
+      assert.notEqual(start, -1, `#${id} missing`);
+      const rest = html.slice(start);
+      const end = rest.search(/<!--|id="(?!hint-)[a-z-]+"/);
+      return [...rest.slice(0, end).matchAll(/data-query="([^"]+)"/g)].map(m => m[1]);
+    };
+    const services = queries('hint-services');
+    const saints = queries('hint-saints');
+    assert.ok(services.length && saints.length, 'both groups have buttons');
+    // A special service is one off the ordinary cycle, and every button must find one.
+    const ordinary = new Set(['greatVespers', 'dailyVespers', 'allNightVigil', 'matins', 'liturgy', 'typika']);
+    for (const q of services) {
+      const hits = SERVICE_CATALOG.filter(s => s.searchable !== false && matches(s, q));
+      assert.ok(hits.length, `"${q}" finds no service`);
+      assert.deepEqual(hits.filter(s => ordinary.has(s.key)).map(s => s.key), [], `"${q}" finds an ordinary service`);
+    }
+    for (const q of ['Baptism', 'Memorial']) assert.ok(services.includes(q), `${q} has no date, so it must be offered here`);
   });
 
   describe('over HTTP', () => {

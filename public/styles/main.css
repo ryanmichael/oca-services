@@ -705,6 +705,7 @@ body.dev-mode .src-tag { display: inline; }
   font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .2em;
   color: var(--muted); margin-bottom: 16px;
 }
+.hint-group + .hint-group { margin-top: 28px; }
 .hint-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .hint-tag {
   font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: .1em;
@@ -995,7 +996,7 @@ body.dev-mode .src-tag { display: inline; }
   .search-content { display: flex; flex-direction: column; }
   .search-input-wrap { padding: 20px 20px 16px; }
   #search-input { font-size: 19px; }
-  .search-hint-area { margin-top: auto; padding: 0 20px 32px; }
+  .search-hint-area { margin-top: auto; padding: 20px 20px 32px; }
   .hint-tag { padding: 10px 16px; font-size: 10px; }
   .search-results-area { padding-bottom: 40px; }
   .results-eyebrow { padding: 16px 20px 10px; }

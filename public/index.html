@@ -274,7 +274,8 @@
 
     <!-- Hint tags (idle state) -->
     <div class="search-hint-area" id="search-hint">
-      <div class="hint-label">SUGGESTIONS</div>
+      <div class="hint-group" id="hint-saints">
+      <div class="hint-label">SAINTS &amp; FEASTS</div>
       <div class="hint-tags">
         <button class="hint-tag" data-query="Anthony">Anthony</button>
         <button class="hint-tag" data-query="Nicholas">Nicholas</button>
@@ -282,8 +283,22 @@
         <button class="hint-tag" data-query="George">George</button>
         <button class="hint-tag" data-query="John">John</button>
         <button class="hint-tag" data-query="Nativity">Nativity</button>
+      </div>
+      </div>
+      <!-- Services off the weekly cycle. Each button must find a service by
+           name in service-catalog.js (test/contracts/service-catalog.test.js). -->
+      <div class="hint-group" id="hint-services">
+      <div class="hint-label">SPECIAL SERVICES</div>
+      <div class="hint-tags">
+        <button class="hint-tag" data-query="Baptism">Baptism</button>
         <button class="hint-tag" data-query="Memorial">Memorial</button>
+        <button class="hint-tag" data-query="Royal Hours">Royal Hours</button>
         <button class="hint-tag" data-query="Presanctified">Presanctified</button>
+        <button class="hint-tag" data-query="Bridegroom Matins">Bridegroom Matins</button>
+        <button class="hint-tag" data-query="Pascha">Pascha</button>
+        <button class="hint-tag" data-query="Kneeling Vespers">Kneeling Vespers</button>
+        <button class="hint-tag" data-query="Akathist">Akathist</button>
+      </div>
       </div>
     </div>
 

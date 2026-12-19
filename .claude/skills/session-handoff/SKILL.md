@@ -7,13 +7,9 @@ description: Write an end-of-session handoff memory file plus its one-line MEMOR
 
 A handoff is the load-bearing artifact that lets the next session start without re-deriving today's work. The failure mode is a handoff that reads well but omits the one fact that unblocks tomorrow — the final commit SHA, the coordination landmine, or the queued-but-unstarted item. This skill enforces the shape that has worked (`project_session_handoff_*` — ~25 prior files).
 
-## Default mode: DRAFT, THEN CONFIRM
+## Default mode: WRITE, THEN SHOW
 
-Produce the full file body + the proposed `MEMORY.md` index line and show them. **Do not write files** until the user says "save" / "go ahead." Handoffs are cheap to get wrong and expensive to have wrong, so a glance-review first is worth it.
-
-Draft output ends with:
-
-> Ready to save. Reply "save" to write the memory file + MEMORY.md line, or tell me what to add/cut.
+Ryan, 2026-12-19: no approval step. Gather the real state (below), write the memory file and the `MEMORY.md` index line directly, then show the path, the index line and the handoff body so he can correct it after the fact. Only draft-and-wait if he asks for a draft.
 
 ## Before drafting — gather the real state (don't reconstruct from memory)
 

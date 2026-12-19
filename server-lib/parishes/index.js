@@ -191,7 +191,10 @@ function buildRubrics(row, rubricPicks = {}, practiceEntries = []) {
     // the parish set it, whereas the typed-column fallback is NOT NULL DEFAULT 0
     // and cannot tell a deliberate 0 from "never configured".
     // Found 2026-08-29; see docs/backlog-2026-08-29-vespers-liturgy-review.md N5.
-    const keepExplicitDefault = explicitPick && def.tristate === true;
+    // `keepExplicitDefault` (menaion.textSource, GL-133): a jurisdiction
+    // overlay may set a non-default value, and a parish's explicit default
+    // must reach the merged rubrics to override it.
+    const keepExplicitDefault = explicitPick && (def.tristate === true || def.keepExplicitDefault === true);
     if (!keepExplicitDefault && isDefault(value, def.default)) continue;
     setDottedKey(r, def.namespace, value);
   }

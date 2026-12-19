@@ -1,7 +1,7 @@
 'use strict';
 
 const { openDb }              = require('../cache/sqlite');
-const { withSrc, rowSrc }     = require('./src-address');
+const { withSrc, withSrcOf, rowSrc } = require('./src-address');
 
 // Source addresses (GL-134): a stichera row by (commemoration, section,
 // order), a troparia row by (commemoration, type, pronoun). Metadata under a
@@ -212,9 +212,11 @@ function getMenaionRanked(month, day, opts = {}) {
       );
     }
 
-    // Parish overrides substitute in place — they never add or remove a hymn,
-    // so hasTroparion/hasStichera and every ranking decision below are
-    // unaffected by whether a parish has picked one.
+    // Parish picks and the Raphaela layer substitute in place — they never
+    // add or remove a hymn, so hasTroparion/hasStichera and every ranking
+    // decision below are unaffected by them. A layer's `add` entries (GL-133:
+    // an Antiochian hymn the base has no row for) do add one, and count as
+    // the commemoration's own: the flags are read AFTER the overrides apply.
     const ovr = overridesFrom(opts, month, day);
     // A movable commemoration moved here from the month-day it is stored on
     // (`storedOn`, movable-commemorations.js) takes the overrides addressed
@@ -226,6 +228,8 @@ function getMenaionRanked(month, day, opts = {}) {
     const enriched = comms.map((c) => {
       const [om, od] = c.storedOn || [month, day];
       const ov = c.storedOn ? overridesFrom(opts, om, od, `${month}-${day}`) : ovr;
+      const troparia = applyToTroparia(ov, om, od, c, tropariaMap[c.id] ?? []);
+      const stichera = applyToStichera(ov, om, od, c, sticheraMap[c.id] ?? []);
       return {
         id:           c.id,
         title:        c.title,
@@ -233,10 +237,10 @@ function getMenaionRanked(month, day, opts = {}) {
         tone:         c.tone,
         saint_type:   c.saint_type,
         paschaOffset: c.pascha_offset ?? null,
-        troparia:     applyToTroparia(ov, om, od, c, tropariaMap[c.id] ?? []),
-        stichera:     applyToStichera(ov, om, od, c, sticheraMap[c.id] ?? []),
-        hasTroparion: (tropariaMap[c.id] ?? []).some(t => t.type === 'troparion'),
-        hasStichera:  !!(sticheraMap[c.id]?.length),
+        troparia,
+        stichera,
+        hasTroparion: troparia.some(t => t.type === 'troparion'),
+        hasStichera:  stichera.length > 0,
       };
     });
 
@@ -471,9 +475,10 @@ function getMenaionHymn({ month, day, title, section, order } = {}, opts = {}) {
     const r = rows[0];
     const row = withSrc({ order: r.order, section: r.section, tone: r.tone, label: r.label, text: r.text,
                   groupRole: r.group_role, dbSource: r.dbSource }, sticheronSrc(r.commId, r));
+    // `adds: false`: this reads ONE named row; a layer's added hymn is not it.
     const [out] = applyToStichera(overridesFrom(opts, month, day), month, day,
-      { id: r.commId, title: r.title }, [row]);
-    return withSrc({ text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource }, sticheronSrc(r.commId, r));
+      { id: r.commId, title: r.title }, [row], { adds: false });
+    return withSrcOf({ text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource }, out);
   } catch (err) {
     console.error('getMenaionHymn error:', err.message);
     return null;

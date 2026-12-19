@@ -12,8 +12,15 @@ const { assembleGreatLitany }                 = require('./vespers-parts/litanie
  * Burial procession around the church. Content from
  * fixed-texts/lamentations-fixed.json with shared texts from
  * vespers-fixed.json.
+ *
+ * @param {Object} f            - lamentations fixed texts (translation-resolved)
+ * @param {Object} vespersFixed - translation-resolved vespers-fixed
+ * @param {Object} [opts]
+ * @param {Object} [opts.midnightOfficeFixed] - translation-resolved
+ *        midnight-office-fixed (the Canon of Holy Saturday is shared with the
+ *        Midnight Office). Falls back to the base file.
  */
-function assembleLamentations(f, vespersFixed) {
+function assembleLamentations(f, vespersFixed, opts = {}) {
   warnings.reset();
   const blocks = [];
   const S = (id, section, type, speaker, text, extras) =>
@@ -225,7 +232,7 @@ function assembleLamentations(f, vespersFixed) {
   // ── Canon of Holy Saturday (Tone 6) ────────────────────────────────────────
   // Full canon text sourced from midnight-office-fixed.json (same canon)
   {
-    const moFixed = require('../fixed-texts/midnight-office-fixed.json');
+    const moFixed = opts.midnightOfficeFixed || require('../fixed-texts/midnight-office-fixed.json');
     const canon = moFixed.canon;
     const odes = ['ode1', 'ode3', 'ode4', 'ode5', 'ode6', 'ode7', 'ode8', 'ode9'];
     const odeNames = { ode1:'Ode I', ode3:'Ode III', ode4:'Ode IV', ode5:'Ode V',

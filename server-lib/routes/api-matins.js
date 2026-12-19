@@ -71,13 +71,16 @@ function handle(req, res, ctx) {
       if (season === 'brightWeek') {
         let blocks;
         try {
-          blocks = assemblePaschalMatins(paschalMatinsFixed);
+          // Through the translation cascade (GL-085). No overlay → the base.
+          blocks = assemblePaschalMatins(getOverlayFixed('paschal-matins', translation) || paschalMatinsFixed);
         } catch (err) {
           console.error('assemblePaschalMatins error:', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: err.message }));
           return;
         }
+        // Before pronoun substitution, which would defeat the string match.
+        tagBlocksWithOverlay(blocks, 'paschal-matins', translation);
         if (pronoun === 'yy') {
           for (const block of blocks) {
             if (block.text)  block.text  = applyYouYour(block.text);

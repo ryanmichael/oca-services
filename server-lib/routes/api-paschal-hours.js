@@ -67,15 +67,21 @@ function handle(req, res, ctx) {
         return;
       }
 
+      // Through the translation cascade (GL-085). No overlay → the base.
+      const translation = resolveTranslation(q);
+
       let blocks;
       try {
-        blocks = assemblePaschalHours(paschalHoursFixed);
+        blocks = assemblePaschalHours(getOverlayFixed('paschal-hours', translation) || paschalHoursFixed);
       } catch (err) {
         console.error('assemblePaschalHours error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
         return;
       }
+
+      // Before pronoun substitution, which would defeat the string match.
+      tagBlocksWithOverlay(blocks, 'paschal-hours', translation);
 
       if (pronoun === 'yy') {
         for (const block of blocks) {

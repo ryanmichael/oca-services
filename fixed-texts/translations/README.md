@@ -9,6 +9,7 @@ fixed-texts/translations/<id>/
   manifest.json          # required — describes the overlay
   liturgy-fixed.json     # optional — sparse overrides for the Divine Liturgy
   presanctified-fixed.json   # (future) sparse overrides for Presanctified
+  psalter-fixed.json     # optional — whole psalms, by number (see "The Psalter" below)
   …
 ```
 
@@ -76,6 +77,24 @@ Include **only the keys that differ** from the layer above. Everything else is i
 **Arrays are replaced, not merged.** If you need to override one element of an array, include the whole array. (Future enhancement: per-index array overrides if it becomes painful.)
 
 **Keys starting with `_` are stripped at merge time.** Use `_note`, `_source`, etc. for inline metadata that documents your overlay without polluting the merged output.
+
+## The Psalter (`psalter-fixed.json`)
+
+The Psalter (`fixed-texts/psalter.json`, read through `oca-psalter.js`) cascades like any other service file, with one difference: **a psalm is replaced whole, by number** — never deep-merged. Every service that reads the Psalter follows the overlay: Matins (Six Psalms, kathismata, Psalm 50), the read kathisma at Daily Vespers and Presanctified, Panikhida, Royal Hours, Bridegroom Matins, the Passion Gospels and Lamentations (Psalm 118 verse by verse).
+
+```jsonc
+// fixed-texts/translations/<id>/psalter-fixed.json
+{
+  "_source": "edition, page range",
+  "50": { "number": 50, "title": "…superscription…", "verses": ["…title line(s)…", "verse 1", "verse 2", "…"] }
+}
+```
+
+- `verses` holds the superscription's line(s) first, exactly as `psalter.json` does, then one entry per verse. `title` must be the text of those line(s) (or `null` with no title lines): `psalmBody()` drops leading lines until their length reaches the title's.
+- **Keep the base's verse division** (LXX numbering, same count of body verses). Kathisma 17 slices Psalm 118 by verse number and Lamentations pairs its verses by index; the loader warns when the count differs.
+- A psalm whose `verses` is not an array of strings is not applied (warning logged; the base psalm renders).
+- Psalms held inline in other fixed-text files are NOT the Psalter and do not follow this file: Psalm 103 at Vespers (`vespers-fixed.json` `psalm103`), Psalm 33 (`vespers-fixed.json` `psalm33`, `liturgy-fixed.json` `psalm-33`, Presanctified), the Midnight Office's Psalm 50, and sung psalm verses (Lord I Call, Blessed is the Man, Lauds, prokeimena). Override those by key in the matching `<service>-fixed.json`.
+- The request's translation reaches the Psalter through a per-request scope opened by the router (`server-lib/overlays/request-translation.js`), so no assembler needs it passed in. Outside a request (scripts, unit tests) `getPsalter(id)` takes the overlay id explicitly.
 
 ## Examples
 

@@ -3,9 +3,9 @@
 ## Goal
 An Antiochian parish opens Gladsome Light and gets every service it serves, in the texts it sings, as an OCA parish does today. Not needed for any coming service (Ryan, 2026-12-18): parity is the goal, not a date.
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-19)
 - **Research done:** `RESEARCH-parity.md` (verdict, findings, phases) with full notes in `research/`; `RESEARCH-all-services.md` (12-14) for sources and architecture.
-- **Permission (12-18):** the Archdiocese AND HTM allow use of the service texts, including storing and converting them, provided we do not monetize (NOTES.md). GL-032 done.
+- **Permission (12-19):** full permission from the Archdiocese AND HTM: HTM's whole library and the Archdiocese's texts, any date, stored and converted, on condition that every page states "All rights and permissions owned by Antiochian Orthodox Christian Archdiocese of North America and of Holy Transfiguration Monastery." We keep our offered terms: non-commercial, private store, never in git (NOTES.md 12-19). GL-032, GL-116, GL-117 done.
 - **Code (12-19):** on production: the converter, check script and private store (GL-055), the deletion/missing-keep tests (GL-061), the Psalter and Matins overlays and the 8 bypassing fixed-text files in the cascade (GL-073, GL-079, GL-085). Building: GL-057, GL-058, GL-060, GL-067, GL-072.
 - The 12-13 demo is no longer served anywhere (GL-023 done 12-18).
 
@@ -44,21 +44,50 @@ Fixed text is licensed: Claude types it from photos or the books into the git-ig
 
 ### Claude (services lane)
 - ~~GL-121 volume~~ (done 12-19); review and merge each round's train; GL-093 design note (whole-order jurisdiction files) before any agent builds it, since Lent and Holy Week rest on it.
+- GL-127 design note (any date on the shared assembler) before any engine ticket; GL-126 harvest of the Guide archive once GL-125 merges.
 - GL-070 turn-on with Ryan: put the first month of files on the volume, set `JURISDICTION_PUBLIC=antiochian`, check the render with the parish's checker, write the weekly runbook.
 
 ### Ryan, in one sitting
 1. **GL-033:** the parish, who checks each week, and its antiphon practice.
 2. **GL-059:** buy the Divine Liturgy pew book (2024) and the Liturgikon. **GL-100:** order the Holy Week and Pascha book now as well; Phase 6 needs it before Lent (starts 15 March 2027).
 3. **GL-064:** ask the Archdiocese where parishes get the alleluia verses and whether the grant covers that book.
-4. **GL-067:** file the written grants (who signed, date, any attribution wording); the notice uses a placeholder until then.
-5. **GL-054:** rule whether HTM's grant covers the HTM texts already committed on the OCA side (committing to a public repo is republishing, not use).
-6. Optional now, since replies are slow: **GL-111** (AHOS, Baptism) and **GL-116** (HTM corpus licence, Phase 8).
+4. File who signed the 12-19 replies and the date in NOTES.md (keep the replies outside the repo). The wording is set: GL-122.
+5. ~~GL-054~~ ruled KEEP 12-19 under the full grant, with the notice (GL-123). Say if the grant does not extend to text already in the public repo.
+6. **GL-124:** ask HTM which books it can send as files (decides how fast the corpus fills). Optional: **GL-111** (AHOS, Baptism).
+7. Later: **GL-132**, how to fill each book's gaps, once GL-129 counts them.
 
 ### Not in this phase
-Phases 4–8 (weekday feasts, Lent, Holy Week, dateless, any date): their tickets stay without `agent-ok` until GL-093's design note and this phase's exit.
+Phases 4–7 (weekday feasts, Lent, Holy Week, dateless): their tickets stay without `agent-ok` until GL-093's design note and this phase's exit. Phase 8 no longer waits: its corpus track (below) runs alongside.
+
+## Corpus and any date (from 2026-12-19)
+The 12-19 grant makes Phase 8 the main road, not a last option. **Exit (GL-115):** an Antiochian parish opens any date in 2028 and gets Antiochian Vespers and Liturgy with no section left OCA, and on every archived Guide date the engine matches the Guide section by section.
+
+**Approach.** Not a second engine: the shared assembler reads an Antiochian text source and Antiochian rule knobs (design note GL-127 decides; GL-117 GO). Text comes from a private corpus filled first from the Archdiocese's own archive (about 8,570 Guide files, continuous since 2018-02-17: Sundays, Saturday and Wednesday Vespers, Presanctified, feasts, movable sets), then from HTM's books for what the Guide never publishes. The archive is also the test: each archived date is a published right answer. A current Guide file always wins over the engine for its date.
+
+| Step | Ticket | Who | Waits for |
+|---|---|---|---|
+| Rights notice, exact wording | GL-122 | agent | — |
+| Notice on the 5 HTM texts on the OCA side (closes GL-054) | GL-123 | agent | GL-122 |
+| Ask HTM for digital files | GL-124 | Ryan | — |
+| Archive fetcher (mocked HTTP) | GL-125 | agent | — |
+| Harvest the archive locally | GL-126 | Claude | GL-125 |
+| Design note: shared assembler + text source + oracle | GL-127 | Claude | — |
+| Private corpus store | GL-119 | agent | GL-127 |
+| Decompose Guide files into corpus rows | GL-128 | agent | GL-119, converters GL-060/074/080, GL-127 |
+| Coverage report (keys only) | GL-129 | agent | GL-128 |
+| Oracle scorecard over the archive | GL-130 | agent | GL-128, GL-127 |
+| Engine rule tickets (split from GL-120), lectionary GL-118 | GL-120 | agents | GL-127 |
+| Corpus fallback for a missing week (status `corpus`) | GL-131 | agent | GL-130 score |
+| How to fill the gaps, per book | GL-132 | Ryan | GL-129, GL-124 |
+
+**Critical path:** GL-127 (note) → GL-119 → GL-128 → GL-130. The converters (Phases 1–3) feed the corpus, so they stay first. First payoff: GL-131, so a late Guide week no longer means OCA text. Then Phases 4–5 (weekday feasts, Lent) render from the corpus instead of waiting for files.
+
+**What the archive will not give:** ordinary weekdays outside Lent (the Guide posts nothing on 144 days a year), most weekday saints, and English Holy Week (bilingual PDF only). GL-129 counts it; GL-132 decides HTM files, keying from print, or Guide-only, per book. Still separate permissions: AHOS (Baptism, GL-111); GOARCH's saints-and-readings header (the engine uses our own calendar instead).
+
+**Rules that hold:** licensed text never in git; tests and CI use synthetic fixtures; agents never fetch real files; the oracle and coverage outputs carry keys and counts, never text; every page with these texts shows the rights notice.
 
 ## Approach
-Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 of 18 parish sheets sampled are those files verbatim. Fixed texts come from the Archdiocese's books, typed into a git-ignored overlay. Licensed text never enters git; it lives in a private store (ruling under GL-031). An any-date engine is a last, optional phase that needs an HTM corpus licence.
+Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 of 18 parish sheets sampled are those files verbatim. Fixed texts come from the Archdiocese's books, typed into a git-ignored overlay. Licensed text never enters git; it lives in a private store (ruling under GL-031). Since 12-19 the whole HTM library is licensed: an any-date engine on the shared assembler, fed by a private corpus, is the road past the Guide's coverage (see "Corpus and any date").
 
 ## Phases (one milestone each in `.dg/`, label `antiochian-pN`)
 1. **Sunday Divine Liturgy** (GL-031): merge the branch, private store, converter for every Liturgy file shape, structure contracts (no Beatitudes, one kontakion, troparia order with patron, one Epistle), fixed text from the pew book, alleluia source, patron, hierarchs, attribution, all surfaces, CI check, turn the church on.
@@ -68,7 +97,7 @@ Render the Archdiocese's per-date Online Liturgical Guide files faithfully: 13 o
 5. **Great Lent**: whole-order jurisdiction files (services we don't build, reorders), Presanctified, Great Compline with St Andrew's Canon, Little Compline with the Akathist, Soul Saturdays, Forgiveness Vespers.
 6. **Holy Week and Pascha**: after the 2027 Holy Week book; every service, including the Lamentations reorder, Holy Unction and Agape Vespers.
 7. **Dateless services**: Trisagion for the departed, Baptism and Chrismation (AHOS permission), reader services.
-8. **Any date**: HTM corpus licence, then a go/no-go ruling, lectionary, private corpus store, engine. May never open.
+8. **Any date**: licensed 12-19, GO (GL-117). Corpus from the Guide archive then HTM's books, shared assembler with Antiochian knobs, lectionary, oracle against the archive. Runs alongside Phases 2–5.
 
 ## Gates that hold everything
 - Production store: Railway volume at `/data` (GL-056 ruled 12-18), **set up 12-19 (GL-121)** on oca-services, staging (`oca-services-volume`) and production (`oca-services-volume-DgkR`), 5 GB each, `JURISDICTION_PROPERS_DIR=/data/jurisdiction-propers` on both; `JURISDICTION_PUBLIC` unset (GL-070). Every deploy now has a few seconds of downtime (a service with a volume cannot overlap deploys). Staging holds ONE synthetic file (`antiochian/liturgy/2026-12-20.json`, placeholder text) that answers `not-public`; production's store is empty.

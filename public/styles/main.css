@@ -577,6 +577,15 @@ body.dev-mode .src-tag { display: inline; }
   text-align: center; color: var(--text); margin-bottom: 12px;
 }
 .svc-rule { height: 1px; background: var(--gold); margin: 20px 0; }
+/* Attribution notice for a licensed text (GL-067): after the service, in
+   iron-gall, italic and smaller. Never hidden in print: the booklet
+   and the Parish Book carry it on paper too. */
+.attribution-sec { margin-top: 36px; }
+.attribution-notice {
+  font-style: italic; font-size: .82em; line-height: 1.45;
+  color: var(--ink-2); text-align: center;
+  max-width: 34em; margin: 0 auto;
+}
 .rubric {
   font-family: 'EB Garamond', serif; font-size: 14px; font-style: italic;
   color: var(--rubric); margin-bottom: 8px; line-height: 1.6;

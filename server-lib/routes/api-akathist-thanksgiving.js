@@ -1,5 +1,7 @@
 'use strict';
 
+const { attributionField } = require('../overlays/attribution');
+
 const { routePronoun } = require('../overlays/route-pronoun');
 
 /**
@@ -75,6 +77,7 @@ function handle(req, res, ctx) {
     liturgicalLabel: subtitle,
     beginning,
     translation: translation || null,
+    ...attributionField(blocks),
     blocks,
   }));
 }

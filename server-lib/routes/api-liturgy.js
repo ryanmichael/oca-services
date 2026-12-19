@@ -13,6 +13,7 @@ const { activeSeasonalLayers, applySeasonalFixed,
 const { jurisdictionOf, findJurisdictionPropers,
         applyJurisdictionPropers } = require('../overlays/jurisdiction-propers');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
+const { stampPropers, attributionField } = require('../overlays/attribution');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -420,6 +421,11 @@ function handle(req, res, ctx) {
           }
         }
 
+        // A swapped section is credited to the document it came from, and the
+        // render carries the jurisdiction's attribution notice (GL-067). Before
+        // the fallback below, which would call it 'OCA'.
+        stampPropers(blocks, jurisdictionPropers && jurisdictionPropers.jurisdiction);
+
         // Whose English is each block — the same rule the Vespers route
         // applies (api-service.js): resolved from the stored text, falling
         // back to 'OCA' only for text the corpus index does not hold. For a
@@ -515,6 +521,9 @@ function handle(req, res, ctx) {
           seasonalLayers: seasonalLayers.map(l => ({ id: l.id, from: l.from, to: l.to })),
           style,
           ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
+          // The notice the page, booklet and Parish Book print after the
+          // service when it carries a licensed text (overlays/attribution.js).
+          ...attributionField(blocks),
           blocks,
         }));
       })().catch(err => {

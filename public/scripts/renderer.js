@@ -284,7 +284,29 @@
 
   // ─── Section grouping + full render ──────────────────────────────────────
 
+  // ─── Attribution notice (GL-067, features/attribution-notice.md) ─────────
+  // A render carrying a licensed text (the Antiochian Guide's propers, the
+  // pew book) prints its jurisdiction's notice after the service. The wording
+  // comes from the server (server-lib/overlays/attribution.js), never from
+  // here; `attribution` is the response's array, or a list of such arrays
+  // (choir prep: one per service). One notice per jurisdiction.
+  function renderAttribution(attribution) {
+    const seen = {};
+    const list = [].concat(attribution || []).reduce((a, x) => a.concat(x || []), [])
+      .filter(a => a && a.notice && !seen[a.jurisdiction] && (seen[a.jurisdiction] = true));
+    if (!list.length) return '';
+    return '<div class="svc-sec attribution-sec">' + list.map(a =>
+      `<div class="attribution-notice" data-jurisdiction="${esc(a.jurisdiction)}">${esc(a.notice)}</div>`
+    ).join('') + '</div>';
+  }
+
   function renderBlocks(blocks, opts) {
+    const html = renderBlocksBody(blocks, opts);
+    if (!blocks || blocks.length === 0 || !opts || !opts.attribution) return html;
+    return html + renderAttribution(opts.attribution);
+  }
+
+  function renderBlocksBody(blocks, opts) {
     if (!blocks || blocks.length === 0) {
       return '<div class="panel-loading">No content available.</div>';
     }
@@ -305,12 +327,12 @@
         const print = Object.assign({}, b.print); delete print.appendix;
         moved[t].push(Object.assign({}, b, { section: 'Appendix: ' + t, print }));
       }
-      let html = renderBlocks(inPlace, opts);
+      let html = renderBlocksBody(inPlace, opts);
       for (const t of titles) {
         // No gold rule: the appendix starts on a fresh page (booklet.js
         // paginate honours `.print-appendix`), so a rule would only strand
         // itself at the foot of the last page of the service.
-        html += renderBlocks(moved[t], opts)
+        html += renderBlocksBody(moved[t], opts)
           .replace('<div class="svc-sec">', `<div class="svc-sec print-appendix" data-appendix="${esc(t)}">`)
           .replace('<div class="svc-head">', `<div class="svc-head appendix-head" data-appendix="${esc(t)}">`);
       }
@@ -389,5 +411,6 @@
   }
 
   window.renderBlocks = renderBlocks;
+  window.renderAttribution = renderAttribution;
   window.filterForChoir = filterForChoir;
 })();

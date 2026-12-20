@@ -17,11 +17,13 @@ function ordinal(n) {
   return `${n}th`;
 }
 
-function getDayLabel(entry, dow, season, date) {
+// `date` is the civil date. `style` ('new' | 'old') moves only the fixed Great
+// Feasts; the Sunday numbering and the movable feasts follow civil Pascha.
+function getDayLabel(entry, dow, season, date, style = 'new') {
   // Great Feasts override every season's default label.
   if (date) {
     const d = date instanceof Date ? date : new Date(date + 'T12:00:00Z');
-    const feastKey = getGreatFeastKey(d);
+    const feastKey = getGreatFeastKey(d, style);
     if (feastKey && GREAT_FEAST_VARIANTS[feastKey]?.label) {
       return GREAT_FEAST_VARIANTS[feastKey].label;
     }

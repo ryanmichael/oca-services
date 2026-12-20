@@ -6,6 +6,7 @@
 
 const {
   calculatePascha,
+  fixedFeastDate,
   getLiturgicalSeason,
   getTone,
   isBridegroomMatins,
@@ -21,7 +22,7 @@ const {
 
 const { openDb }                  = require('../cache/sqlite');
 const { getCalendarEntry }        = require('../sources/calendar');
-const { getMenaionDayList }       = require('../sources/menaion');
+const { getMenaionDayListOn }     = require('../sources/menaion');
 const { GENERAL_MENAION_FALLBACK } = require('../sources/general-menaion');
 const { buildMatinsSpec }         = require('../sources/matins-spec');
 
@@ -108,8 +109,8 @@ function buildDashboardData(year, sources, style = 'new') {
 
   while (cur <= dec31) {
     const dateStr = cur.toISOString().slice(0, 10);
-    const [, mm, dd] = dateStr.split('-');
-    const dayKey = `${mm}-${dd}`;
+    // The Menaion's month-day, to match the DB counts: 13 days back on the Old Style.
+    const dayKey = fixedFeastDate(cur, style).toISOString().slice(5, 10);
     const dowIdx = cur.getUTCDay();
     const dowStr = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][dowIdx];
 
@@ -145,7 +146,7 @@ function buildDashboardData(year, sources, style = 'new') {
     // Feast name from Menaion DB
     let feast = null;
     try {
-      const dayList = getMenaionDayList(parseInt(mm), parseInt(dd), { date: dateStr });
+      const dayList = getMenaionDayListOn(dateStr, { style });
       if (dayList) feast = dayList.principal;
     } catch (_) {}
 

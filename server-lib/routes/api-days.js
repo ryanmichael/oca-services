@@ -17,7 +17,7 @@ function handle(req, res, ctx) {
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
-    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
+    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayListOn,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
     LITURGICAL_DAY_LABELS, DAY_PATRONS,
@@ -90,7 +90,7 @@ function handle(req, res, ctx) {
         const entry  = getCalendarEntry(dateStr, style, { rubrics });
         const season = entry ? (entry.liturgicalContext?.season || null) : null;
         const tone   = entry ? (entry.liturgicalContext?.tone ?? entry.vespers?.lordICall?.tone ?? null) : null;
-        const liturgicalLabel = entry ? getDayLabel(entry, dowStr, season, entry.date) : null;
+        const liturgicalLabel = entry ? getDayLabel(entry, dowStr, season, entry.date, style) : null;
 
         // Vespers date-shift: vespers served on this evening belongs to
         // the *next* liturgical day, so look up tomorrow's calendar entry.
@@ -101,7 +101,7 @@ function handle(req, res, ctx) {
         let feast = null;
         let commemorations = [];
         try {
-          const dayList = getMenaionDayList(mm, dd, { temple: rubrics?.temple, date: dateStr });
+          const dayList = getMenaionDayListOn(dateStr, { style, temple: rubrics?.temple });
           if (dayList) {
             feast          = dayList.principal;
             commemorations = dayList.commemorations;

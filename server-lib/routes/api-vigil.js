@@ -231,7 +231,7 @@ function handle(req, res, ctx) {
 
     const season          = calendarEntry.liturgicalContext?.season || null;
     const dow             = calendarEntry.dayOfWeek || null;
-    const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date);
+    const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
 
     for (const b of allBlocks) {
       if (!b.provenance) b.provenance = 'OCA';

@@ -20,7 +20,7 @@ function handle(req, res, ctx) {
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
-    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
+    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayListOn,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
     LITURGICAL_DAY_LABELS, DAY_PATRONS,
@@ -114,17 +114,12 @@ function handle(req, res, ctx) {
         { translation, service: 'vespers', date, youYour: pronoun === 'yy' });
       const season = calendarEntry.liturgicalContext?.season || null;
       const dow    = calendarEntry.dayOfWeek || null;
-      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date);
+      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
 
       // Use calendar entry commemorations if present; otherwise fall back to Menaion DB
       let commemorations = calendarEntry.commemorations || [];
       if (commemorations.length === 0) {
-        const [vy, vm, vd] = vespersDate.split('-').map(Number);
-        const civilDate    = new Date(Date.UTC(vy, vm - 1, vd));
-        const adj          = ctx.fixedFeastDate(civilDate, style);
-        const mm = adj.getUTCMonth() + 1;
-        const dd = adj.getUTCDate();
-        const dayList = getMenaionDayList(mm, dd, { date: vespersDate });
+        const dayList = getMenaionDayListOn(vespersDate, { style });
         if (dayList) {
           commemorations = dayList.commemorations.map((title, i) => ({
             title,

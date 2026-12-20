@@ -11,8 +11,11 @@
  *          on that date. FALSIFIED BY: sending the catalog key `allNightVigil`.
  *   INV-2  Vespers is always the evening BEFORE the feast, never its own.
  *          FALSIFIED BY: looking Vespers up on the feast's date.
- *   INV-3  An eve already past is not offered: the feast's day opens instead.
- *   INV-4  Great Friday, Great Saturday and Pascha open their own services.
+ *   INV-3  On the feast itself last night is not offered: its own day opens. A
+ *          feast wholly past opens as it was kept, from the eve.
+ *   INV-4  A day with a special service of its own opens that, not plain Daily
+ *          Vespers the night before: the Eve of the Nativity, Holy Week, Pascha,
+ *          the Day of the Spirit. FALSIFIED BY: ranking dailyVespers first.
  *   INV-5  The visitor's `today` decides, within a day of the server's; the
  *          client sends it.
  *
@@ -89,13 +92,21 @@ describe('search: a feast opens its own service', () => {
     assert.equal(on('2027-12-05').dateStr, '2027-12-05');
     assert.ok(VESPERS.has(on('2027-12-05').svcType));
     assert.deepEqual(on('2027-12-06'), { dateStr: '2027-12-06', svcType: 'liturgy' });
+    assert.deepEqual(on('2027-12-20'), on('2027-12-05'), 'a past feast opens from its eve');
   });
 
-  it('INV-4: Great Friday, Great Saturday and Pascha 2027', () => {
+  it('INV-4: the days with a special service of their own, 2027', () => {
     const at = (d) => feastService(d, '2027-01-01', ctx, { sources: ctx.sources });
-    assert.deepEqual(at('2027-04-30'), { dateStr: '2027-04-29', svcType: 'passionGospels' });
-    assert.deepEqual(at('2027-05-01'), { dateStr: '2027-04-30', svcType: 'lamentations' });
-    assert.deepEqual(at('2027-05-02'), { dateStr: '2027-05-02', svcType: 'paschaCollection' });
+    for (const [feast, dateStr, svcType] of [
+      ['2027-04-26', '2027-04-25', 'bridegroomMatins'],   // Holy Monday
+      ['2027-04-29', '2027-04-28', 'bridegroomMatins'],   // Great Thursday
+      ['2027-04-30', '2027-04-29', 'passionGospels'],     // Great Friday
+      ['2027-05-01', '2027-04-30', 'lamentations'],       // Great Saturday
+      ['2027-05-02', '2027-05-02', 'paschaCollection'],   // Pascha
+      ['2027-06-21', '2027-06-20', 'kneelingVespers'],    // Day of the Holy Spirit
+      ['2027-12-24', '2027-12-24', 'vesperalLiturgy'],    // Eve of the Nativity
+      ['2027-12-25', '2027-12-24', 'vigil'],              // the Nativity
+    ]) assert.deepEqual(at(feast), { dateStr, svcType }, feast);
   });
 
   it('INV-5: the visitor\'s evening counts, not UTC; a wild date is ignored', async () => {

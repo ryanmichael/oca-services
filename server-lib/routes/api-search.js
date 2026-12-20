@@ -7,20 +7,10 @@ const { searchServices } = require('../search/service-catalog');
 const choirAssets        = require('../search/choir-assets');
 const { nextOccurrence } = require('../search/next-occurrence');
 const { feastService } = require('../search/feast-service');
+const { visitorToday } = require('../search/visitor-today');
 const { paschaOffsetSelect } = require('../sources/paschal-commemorations');
 
 const MAX_SAINTS = 40;
-
-/**
- * The visitor's date. UTC turns over in the American evening, the hour of
- * Vespers, when tonight's service would already count as yesterday's. The
- * client sends its own date; anything over a day from the server's is ignored.
- */
-function visitorToday(asked) {
-  const utc = new Date().toISOString().slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(asked || '')) return utc;
-  return Math.abs(Date.parse(asked) - Date.parse(utc)) <= 24 * 60 * 60 * 1000 ? asked : utc;
-}
 
 function handle(req, res, ctx) {
   const url = req.url || '/';

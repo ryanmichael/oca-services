@@ -160,7 +160,7 @@ function formatWeekRange(startStr, endStr) {
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
 
 async function fetchDays(from, to) {
-  const res = await fetch(`/api/days?from=${from}&to=${to}${translationParam()}${styleParam()}`);
+  const res = await fetch(`/api/days?from=${from}&to=${to}&today=${todayStr()}${translationParam()}${styleParam()}`);
   if (!res.ok) throw new Error(`/api/days failed: ${res.status}`);
   return res.json();
 }
@@ -1073,17 +1073,20 @@ function calShift(dir) {
 }
 
 /**
- * The service key a day opens from the calendar, or null when it has none: the
- * evening's Vespers or Vigil, else the last service the day lists (Great
- * Thursday's Passion Gospels, Great Saturday's Vesperal Liturgy). It reads the
- * week list's own rows, so the calendar can't offer a row that isn't there or
- * call a day empty that has one. Until 2026-12-19 it asked for Great or Daily
- * Vespers only, and every All-Night Vigil read "NO SERVICE".
+ * The service key a DAY BOX opens, or null when the day has none: what is
+ * served on that date. Pascha's is the Pascha service; otherwise the evening's
+ * Vespers or Vigil, else the last service the day lists (Great Thursday's
+ * Passion Gospels, Great Saturday's Vesperal Liturgy). It reads the week list's
+ * own rows, so the calendar can't offer a row that isn't there or call a day
+ * empty that has one. Until 2026-12-19 it asked for Great or Daily Vespers
+ * only, and every All-Night Vigil read "NO SERVICE".
+ * The list below the boxes names feasts, so its rows open `day.feastService`.
  * Test: test/contracts/calendar-day-service.test.js
  */
 function calendarService(day) {
   if (!day) return null;
   const keys = getServiceRows(day).filter(r => r.available).map(r => r.key);
+  if (keys.includes('paschaCollection')) return 'paschaCollection';
   return keys.find(k => k === 'vigil' || k === 'greatVespers' || k === 'dailyVespers')
     || keys[keys.length - 1] || null;
 }
@@ -1118,7 +1121,7 @@ function renderWeek(sunday) {
       <span class="cwd-dot"></span>
     </div>`;
 
-    if (dayObj) weekFeasts.push({ ds, day, mo, dayObj, hasSvc });
+    if (dayObj) weekFeasts.push({ day, mo, dayObj });
   }
 
   document.getElementById('cal-week-strip').innerHTML = stripHtml;
@@ -1147,15 +1150,15 @@ function renderWeek(sunday) {
     return;
   }
 
-  rows.innerHTML = weekFeasts.map(({ ds, day, mo, dayObj, hasSvc }) => {
+  rows.innerHTML = weekFeasts.map(({ day, mo, dayObj }) => {
     const label = dayObj.liturgicalLabel || dayObj.feast || dayObj.displayDay;
     const abbr  = `${MONTH_ABBR[mo]} ${day}`;
-    const svc   = calendarService(dayObj) || '';
-    const cls   = hasSvc ? 'css-row' : 'css-row unavail';
-    return `<button class="${cls}" data-date="${ds}" data-svc="${svc}">
+    const svc   = dayObj.feastService;   // the feast named here, often the evening before
+    const cls   = svc ? 'css-row' : 'css-row unavail';
+    return `<button class="${cls}" data-date="${svc?.dateStr || ''}" data-svc="${svc?.svcType || ''}">
       <span class="css-date">${abbr}</span>
       <span class="css-name">${label}</span>
-      <span class="css-tag">${hasSvc ? 'VIEW \u2192' : 'NO SERVICE'}</span>
+      <span class="css-tag">${svc ? 'VIEW \u2192' : 'NO SERVICE'}</span>
     </button>`;
   }).join('');
 

@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * The service a saint or feast result opens in the week list, for /api/search.
+ * The service of a saint or feast, as a row of the week list: what a search
+ * result (/api/search) and a named day on the calendar page (/api/days) open.
  *
  * Returns the pair the client looks a row up by (`.svc-row[data-date][data-svc]`),
  * so it must name a service `/api/days` lists on that date, under the CLIENT's
@@ -20,14 +21,20 @@ const { SERVICE_CATALOG, dayContext } = require('./service-catalog');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Services of the feast that stand on the evening before it, best first. The
-// Passion Gospels and the Lamentations are the next day's Matins, and are what
-// is served on those two evenings whatever Vespers the day also lists.
-const ON_THE_EVE = ['passionGospels', 'lamentations', 'allNightVigil', 'greatVespers', 'dailyVespers'];
-// Services of the feast on its own date, best first. No Vespers here: that
-// evening is the next day's. (Burial Vespers is Great Friday's own.)
-const ON_THE_DAY = ['paschaCollection', 'vesperalLiturgy', 'liturgy', 'presanctified',
-  'burialVespers', 'bridegroomMatins', 'royalHours', 'matins'];
+// Where a feast's services stand, best first: on the EVE or on its own DAY.
+// A day's own special service outranks plain Daily Vespers the night before:
+// "Eve of the Nativity" is its Vesperal Liturgy, Holy Monday its Bridegroom
+// Matins. The Passion Gospels, the Lamentations and Bridegroom Matins are the
+// next day's Matins; Kneeling Vespers is the Vespers of the Day of the Spirit.
+// The DAY never offers Vespers: that evening is the next day's. (Burial Vespers
+// is Great Friday's own.)
+const RANKED = [
+  ['eve', 'passionGospels'], ['eve', 'lamentations'], ['eve', 'bridegroomMatins'], ['eve', 'kneelingVespers'],
+  ['eve', 'allNightVigil'], ['eve', 'greatVespers'],
+  ['day', 'paschaCollection'], ['day', 'vesperalLiturgy'],
+  ['eve', 'dailyVespers'],
+  ['day', 'liturgy'], ['day', 'presanctified'], ['day', 'burialVespers'], ['day', 'royalHours'], ['day', 'matins'],
+];
 
 const ROW_KEY = { allNightVigil: 'vigil' };
 const BY_KEY = new Map(SERVICE_CATALOG.map(s => [s.key, s]));
@@ -35,22 +42,20 @@ const BY_KEY = new Map(SERVICE_CATALOG.map(s => [s.key, s]));
 const noon = (dateStr) => new Date(`${dateStr}T12:00:00Z`);
 const dayBefore = (dateStr) => new Date(noon(dateStr).getTime() - DAY_MS).toISOString().slice(0, 10);
 
-function firstServed(keys, dateStr, ctx, { style, sources, rubrics }) {
-  const day = dayContext(ctx, noon(dateStr), style, sources, rubrics);
-  const key = keys.find(k => BY_KEY.get(k).isServed(day));
-  return key ? { dateStr, svcType: ROW_KEY[key] || key } : null;
-}
-
 /**
  * { dateStr, svcType } for a feast on `feastDate`, or null when nothing of its
- * own is served. An eve already past (before `today`) is skipped, so a feast
- * kept today opens on today's Liturgy or Matins.
+ * own is served. On the feast itself (`today`) last night's services are over,
+ * so it opens on today's. A feast wholly past opens as it was kept, eve first.
  */
 function feastService(feastDate, today, ctx, { style = 'new', sources = null, rubrics = null } = {}) {
-  const opts = { style, sources, rubrics };
-  const eve = dayBefore(feastDate);
-  return (eve >= today && firstServed(ON_THE_EVE, eve, ctx, opts))
-    || firstServed(ON_THE_DAY, feastDate, ctx, opts);
+  const at = (dateStr) => ({ dateStr, day: dayContext(ctx, noon(dateStr), style, sources, rubrics) });
+  const on = { day: at(feastDate), eve: feastDate === today ? null : at(dayBefore(feastDate)) };
+  for (const [when, key] of RANKED) {
+    if (on[when] && BY_KEY.get(key).isServed(on[when].day)) {
+      return { dateStr: on[when].dateStr, svcType: ROW_KEY[key] || key };
+    }
+  }
+  return null;
 }
 
 module.exports = { feastService };

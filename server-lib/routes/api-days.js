@@ -4,6 +4,8 @@ const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { servicesForDay } = require('../search/service-catalog');
+const { feastService } = require('../search/feast-service');
+const { visitorToday } = require('../search/visitor-today');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -72,7 +74,7 @@ function handle(req, res, ctx) {
         return;
       }
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = visitorToday(q.today);
       const MONTH_NAMES_FULL = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE',
                                 'JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
       const DOW_NAMES_UPPER  = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
@@ -123,6 +125,9 @@ function handle(req, res, ctx) {
           commemorations,
           liturgicalLabel,
           services,
+          // The service of the day NAMED above, for a list that offers the feast
+          // rather than the date: usually Vespers the evening before.
+          feastService: feastService(dateStr, today, ctx, { style, sources, rubrics }),
           // This evening's Vespers carries a Litya (after the parish's Litya
           // policy), so the list can name the row "Great Vespers with Litya"
           // as /api/service titles it. The Litya assembler emits its section

@@ -16,7 +16,9 @@
  *          is listed on the same date in both calendars. FALSIFIED BY: passing
  *          the shifted date as `date` in getMenaionDayListOn().
  *   INV-4  The weekday-registered Sundays (the Forefathers, the Fathers) are
- *          listed on the Old Style Sunday the services sing them.
+ *          listed on the Sunday the services sing them, in both calendars.
+ *          Until 2026-12-19 the New Style list kept them on a fixed date:
+ *          the Forefathers stood on Monday 2027-12-13.
  *          FALSIFIED BY: dropping `weekday` in getMenaionDayListOn().
  *   INV-5  Every route that names the day agrees: Vespers, Vigil, Liturgy,
  *          Typika, choir-prep, the dashboard.
@@ -121,7 +123,19 @@ describe('Old Style day names', () => {
     assert.match(oldDays.get('2027-06-20').liturgicalLabel, /Pentecost/);
   });
 
-  it('INV-4: the registered Sundays are listed on their Old Style Sunday only', () => {
+  it('INV-4: the registered Sundays are listed on their own Sunday only, in both calendars', async () => {
+    for (const [style, shift] of [['new', 0], ['old', -13]]) {
+      const days = await get(`/api/days?from=2026-01-01&to=2028-12-31&style=${style}`);
+      for (const e of MOVABLE_COMMEMORATIONS) {
+        const on   = days.filter(d => d.commemorations.includes(e.title)).map(d => d.date);
+        const want = days.filter(d => {
+          const [, m, day] = plus(d.date, shift).split('-').map(Number);
+          return d.dayOfWeek === 'sunday' && m === e.window.month && day >= e.window.from && day <= e.window.to;
+        }).map(d => d.date);
+        assert.ok(want.length >= 2, `${e.title} (${style}): ${want}`);
+        assert.deepEqual(on, want, `${e.title} (${style})`);
+      }
+    }
     for (const e of MOVABLE_COMMEMORATIONS) {
       const on = [...oldDays.values()].filter(d => d.commemorations.includes(e.title)).map(d => d.date);
       const want = nextOccurrence({ month: e.fixed[0], day: e.fixed[1], title: e.title }, '2027-01-01', 'old');

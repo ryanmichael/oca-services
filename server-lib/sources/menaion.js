@@ -327,15 +327,15 @@ function getMenaionDayList(month, day, opts = {}) {
  * the civil month-day instead, so Old Calendar visitors saw the New Calendar's
  * feasts (Theophany on their Christmas Eve). Found 2026-12-19.
  *
- * The weekday is passed only for the Old Style. A New Style list still names
- * the Forefathers on 12-13 whatever the weekday, though the services move
- * them: a separate defect, left alone here.
+ * The weekday puts the registered Sundays (movable-commemorations.js) on their
+ * own Sunday, as the services do. The New Style list left it out until
+ * 2026-12-19 and named the Forefathers on Monday 2027-12-13.
  */
 function getMenaionDayListOn(dateStr, { style = 'new', temple } = {}) {
   const civil = new Date(`${dateStr}T00:00:00Z`);
   const adj   = fixedFeastDate(civil, style);
   return getMenaionDayList(adj.getUTCMonth() + 1, adj.getUTCDate(), {
-    temple, date: dateStr, weekday: style === 'old' ? civil.getUTCDay() : undefined,
+    temple, date: dateStr, weekday: civil.getUTCDay(),
   });
 }
 

@@ -27,7 +27,7 @@ function handle(req, res, ctx) {
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
-    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
+    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayListOn,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
     LITURGICAL_DAY_LABELS, DAY_PATRONS,
@@ -439,11 +439,10 @@ function handle(req, res, ctx) {
         const season = calendarEntry.liturgicalContext?.season || null;
         const tone   = calendarEntry.liturgicalContext?.tone ?? null;
         const dow    = calendarEntry.dayOfWeek || null;
-        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date);
+        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
         let commemorations  = calendarEntry.commemorations || [];
         if (commemorations.length === 0) {
-          const [, mm, dd] = date.split('-').map(Number);
-          const dayList = getMenaionDayList(mm, dd, { date });
+          const dayList = getMenaionDayListOn(date, { style });
           if (dayList) {
             commemorations = dayList.commemorations.map((title, i) => ({
               title,

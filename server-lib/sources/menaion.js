@@ -1,6 +1,7 @@
 'use strict';
 
 const { openDb }              = require('../cache/sqlite');
+const { fixedFeastDate }      = require('../../calendar-rules');
 const { withSrc, rowSrc }     = require('./src-address');
 
 // Source addresses (GL-134): a stichera row by (commemoration, section,
@@ -274,6 +275,11 @@ function getMenaionRanked(month, day, opts = {}) {
  * "Glorification of … Hotovitzky" — the DB's first row — while every service
  * for that parish already led with St John of Damascus. Found 2026-12-03.
  */
+//
+// opts.weekday: move the weekday-registered Sundays (the Forefathers, the
+// Fathers) onto their own day, as getMenaionRanked does.
+// `month`/`day` are the Menaion's own. From a civil date, call
+// getMenaionDayListOn, which knows the calendar style.
 function getMenaionDayList(month, day, opts = {}) {
   let db;
   try {
@@ -291,7 +297,11 @@ function getMenaionDayList(month, day, opts = {}) {
     // opts.date: serve the day's Triodion / Pentecostarion rows, not the ones
     // scraped onto this month-day (paschal-commemorations.js).
     const rows = relocatePaschal(
-      db.prepare(withTroparion.replace('%WHERE%', 'c.month = ? AND c.day = ?')).all(month, day),
+      relocateCommemorations(
+        db.prepare(withTroparion.replace('%WHERE%', 'c.month = ? AND c.day = ?')).all(month, day),
+        month, day, opts.weekday,
+        (title, [m, d]) => db.prepare(withTroparion.replace('%WHERE%',
+          'c.title = ? AND c.month = ? AND c.day = ?')).get(title, m, d) || null),
       paschaDistance(opts.date),
       d => db.prepare(withTroparion.replace('%WHERE%', 'c.pascha_offset = ?')).all(d),
       `${month}-${day}`);
@@ -307,6 +317,26 @@ function getMenaionDayList(month, day, opts = {}) {
     return { principal: rows[0].title, commemorations: rows.map(r => r.title) };
   } catch { return null; }
   finally { db?.close(); }
+}
+
+/**
+ * getMenaionDayList for the civil date `dateStr` ('YYYY-MM-DD') in calendar
+ * `style`. The fixed saints are read on the Menaion month-day (13 days back on
+ * the Old Style); Pascha distance and weekday stay on the civil date. Every
+ * route that lists a day's commemorations goes through here: five of them read
+ * the civil month-day instead, so Old Calendar visitors saw the New Calendar's
+ * feasts (Theophany on their Christmas Eve). Found 2026-12-19.
+ *
+ * The weekday is passed only for the Old Style. A New Style list still names
+ * the Forefathers on 12-13 whatever the weekday, though the services move
+ * them: a separate defect, left alone here.
+ */
+function getMenaionDayListOn(dateStr, { style = 'new', temple } = {}) {
+  const civil = new Date(`${dateStr}T00:00:00Z`);
+  const adj   = fixedFeastDate(civil, style);
+  return getMenaionDayList(adj.getUTCMonth() + 1, adj.getUTCDate(), {
+    temple, date: dateStr, weekday: style === 'old' ? civil.getUTCDay() : undefined,
+  });
 }
 
 /**
@@ -526,6 +556,7 @@ module.exports = {
   getSticheraDay,
   getMenaionRanked,
   getMenaionDayList,
+  getMenaionDayListOn,
   getMenaionDay,
   getMenaionPatron,
   splitPodoben,

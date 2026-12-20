@@ -22,7 +22,7 @@ function handle(req, res, ctx) {
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
-    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
+    getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayListOn,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
     LITURGICAL_DAY_LABELS, DAY_PATRONS,
@@ -63,18 +63,17 @@ function handle(req, res, ctx) {
 
       // Determine available services (same logic as /api/days, single date)
       const d = new Date(date + 'T12:00:00Z');
-      const [, mm, dd] = date.split('-').map(Number);
       const dowIdx = d.getUTCDay();
       const dowStr = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][dowIdx];
       const entry  = getCalendarEntry(date, style);
       const season = entry ? (entry.liturgicalContext?.season || null) : null;
       const tone   = entry ? (entry.liturgicalContext?.tone ?? entry.vespers?.lordICall?.tone ?? null) : null;
-      const liturgicalLabel = entry ? getDayLabel(entry, dowStr, season, entry.date) : null;
+      const liturgicalLabel = entry ? getDayLabel(entry, dowStr, season, entry.date, style) : null;
 
       // Feast + commemorations
       let commemorations = [];
       try {
-        const dayList = getMenaionDayList(mm, dd, { temple: getOverlayRubrics(translation)?.temple, date });
+        const dayList = getMenaionDayListOn(date, { style, temple: getOverlayRubrics(translation)?.temple });
         if (dayList) commemorations = dayList.commemorations;
       } catch (_) {}
 

@@ -1,8 +1,10 @@
 # Feature: attribution notice and provenance for licensed texts
 
 **Status:** built 2026-12-18 (GL-067). Wording is the grantors' own, footnote
-once per document since 2026-12-19 (GL-122).
-**Contract test:** `test/contracts/attribution-notice.test.js`
+once per document since 2026-12-19 (GL-122). HTM's texts on the OCA side
+carry it since 2026-12-21 (GL-123).
+**Contract tests:** `test/contracts/attribution-notice.test.js`,
+`test/contracts/htm-granted-sources.test.js` (GL-123)
 **Code:** `server-lib/overlays/attribution.js` (the one place for the wording)
 
 ## Why
@@ -17,7 +19,9 @@ texts they were.
 ## What it does
 
 A jurisdiction whose texts we show by permission is listed in `NOTICES`
-(`server-lib/overlays/attribution.js`). Only `antiochian` is listed.
+(`server-lib/overlays/attribution.js`). Only `antiochian` is listed. Its
+notice is the 12-19 grant's, which covers Holy Transfiguration Monastery's
+texts too: see "Texts the grant covers on the OCA side" below.
 
 1. **Provenance, per block.** Each block carrying a licensed text gets
    `attribution: '<jurisdiction>'` and a `provenance` naming its source:
@@ -50,6 +54,52 @@ A jurisdiction whose texts we show by permission is listed in `NOTICES`
      from the frozen book's blocks);
    - the server-rendered sheet (`format=html`, `render/service-page.js`,
      via `attributionHtml`).
+
+## Texts the grant covers on the OCA side (GL-123)
+
+GL-054 found five HTM translations committed and served on the OCA side
+before the grant (`projects/antiochian-liturgy/research/repo-licence-audit.md`)
+and ruled KEEP, with the footnote. `GRANTED_SOURCES` in
+`server-lib/overlays/attribution.js` lists each **by its source label, never by
+its wording** (HTM's "Blessed is the Man" is word for word Jordanville's):
+
+| Source | Label kind | Where it is detected |
+|---|---|---|
+| Sunday Beatitudes, `variable-sources/octoechos.json` (`source: htm-octoechos-sunday-beatitudes`) and the copies in `variable-sources/calendar/*.json` | `label` | the block's `_source`/`source`, else the nearest labelled node on its `src` address (the label sits on the set, not each hymn) |
+| `MENAION_HYMN_OVERRIDES['Synaxis of All Saints']` (`_source: 'HTM-Boston'`), `server-lib/sources/liturgy-from-orthocal.js` | `label` | the block's `_source` |
+| `fixed-texts/variant-library/pre-communion-prayer.json` variant `htm` | `variant` | a parish overlay in the render's chain was built from that pick (`variantPicks` on the in-memory overlay, recorded by `buildParishOverlay`) and nothing above it replaced the slot |
+| `fixed-texts/variant-library/blessed-is-the-man.json` variant `htm-boston` | `variant` | as above (Tyler picks it: every Tyler Great Vespers with Kathisma I) |
+| `fixed-texts/translations/htm-boston/` (committed or private root) | `overlay` | the overlay is in the render's chain |
+
+They are credited under the grant's notice (`attribution: 'antiochian'`), so a
+render carrying both the Guide's text and one of these prints ONE footnote.
+For `variant` and `overlay` the label says which text is HTM's; its blocks
+are then found by its strings, minus any string a base fixed-text file
+already holds ("Alleluia", "Glory to the Father…"), in both registers, and
+paragraph by paragraph (the pre-Communion prayer prints one block per
+paragraph). `stampGrantedFixed` runs from `applyServicePropers` (every service
+route; Vespers tags no overlay text) and from `tagBlocksWithOverlay`.
+`stampGrantedLabels` runs when the notice is computed (`attributionFor`).
+
+A granted block's `provenance` is left as it was (the Synaxis hymns still read
+`OCA`): the provenance ratchet (`scripts/provenance-sweep.js`) fails a service
+whose claimed labels leave the parish's books. The notice's `sources` names
+the credit (`Holy Transfiguration Monastery`) and never lists `OCA`.
+
+Where it shows (year diff 2026-2027, every date-kind route, base and Tyler,
+JSON and `format=html`, 2026-12-21): Liturgy on 86 Sundays (all but Palm
+Sunday through Pentecost), base and Tyler; Typika on All Saints Sunday; Tyler
+Vespers on 123 evenings (every Saturday but Lazarus and Holy Saturday, plus
+Friday evenings that sing Kathisma I); Tyler Vigil on 10. Nothing else
+changed.
+
+**Not credited, pending a ruling (GL-138):** the scan also finds HTM labels on
+the base Beatitudes verses (`fixed-texts/liturgy-fixed.json`, printed at every
+base Liturgy), the Typika refrains (`fixed-texts/typika-fixed.json`) and the
+`septuagint` variants of `lic-psalm-140/141`. The test lists them as PENDING.
+Four Pentecostarion Sundays (2026-05-17/24, 2027-06-06/13) print Beatitudes
+labelled `stSergius-pentecostarion` whose words are HTM's; by label they are
+not credited.
 
 The "texts picker" (the parish sheet) has no per-section labels and lists the
 Antiochian Archdiocese as Coming. The per-section label a reader can see is
@@ -96,6 +146,23 @@ the booklet. The grant's wording replaces it.
 - **INV-9** (no browser) The renderer, handed two services' arrays, prints
   the wording verbatim once, as a footnote, after the last service.
 
+GL-123 (`htm-granted-sources.test.js`):
+
+- **PROV-1** Every HTM-labelled source in the repo (label fields of
+  variable-source and fixed-text JSON, translation overlay directories,
+  `source:`/`_source:` literals in server code, the DB's source columns) is
+  in `GRANTED_SOURCES` or in the test's PENDING list with a ticket. The scan
+  is the test's own. **PROV-2** No stale entries.
+- **HTM-1..6** The Octoechos Beatitudes (base, Tyler, the calendar copies),
+  All Saints, the two variants when picked (Jordanville's identical words are
+  not credited), the `htm-boston` overlay, a render with both Antiochian and
+  HTM text (one footnote), and the `format=html` sheet.
+
+Since GL-123 the two Sundays of `attribution-notice.test.js` carry the HTM
+credit in their base render; its "no notice" controls compare the notice's
+sources other than HTM's, and a weekday with no licensed text (2027-01-13)
+checks that no notice prints at all.
+
 Falsified 2026-12-18: removing `stampPropers` fails INV-1/2/4/7a-c; removing
 `stampLicensedFixed` fails INV-2/3/4; removing the insert's attribution fails
 INV-4/7c; dropping the `attribution` option at the app, booklet, insert or
@@ -107,6 +174,11 @@ the footnote wrapped as a `.svc-sec` fails INV-7a-e/9; `placeholder: true`
 restored fails INV-6; the paginator's footnote branch removed fails
 INV-7b-d; the sheet printing it twice fails INV-5.
 
+Falsified 2026-12-21 (GL-123): dropping each of the five `GRANTED_SOURCES`
+entries in turn fails PROV-1 and that source's HTM test; a new
+`_source: 'HTM …'` in a calendar file fails PROV-1; crediting a variant by
+its key instead of its picked id fails HTM-3 (Jordanville credited).
+
 ## Keep in sync
 
 - `server-lib/overlays/attribution.js`: the wording and the labels
@@ -114,3 +186,6 @@ INV-7b-d; the sheet printing it twice fails INV-5.
   source tag `stampPropers` keys on
 - a new route that renders fixed text calls `tagBlocksWithOverlay` and returns
   `...attributionField(blocks)`
+- a new HTM (or other granted) source: add it to `GRANTED_SOURCES`, or the
+  GL-123 test fails; `server-lib/parishes/index.js` must keep recording
+  `variantPicks` for the variant kind to work

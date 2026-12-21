@@ -14,9 +14,14 @@
 //   the entry. invalidateOverlayCaches() is exported so callers can also
 //   clear the cascade's merged-result cache for the affected overlay.
 
-const registry = new Map();  // overlayId → { manifest, data: { serviceName → obj }, updatedAt }
+const registry = new Map();  // overlayId → { manifest, data: { serviceName → obj }, variantPicks, updatedAt }
 
-function registerInMemoryOverlay(overlayId, { manifest, data }) {
+// `variantPicks` (optional): the variant-library picks the overlay's data was
+// built from, as [{ key, id }] (the canonical variant id). The data alone
+// cannot say which variant filled a slot: two variants may hold the same
+// words (HTM's and Jordanville's "Blessed is the Man"), so attribution.js
+// credits a licensed variant by this label (GL-123).
+function registerInMemoryOverlay(overlayId, { manifest, data, variantPicks }) {
   if (!overlayId || typeof overlayId !== 'string') {
     throw new Error('registerInMemoryOverlay: overlayId required (string)');
   }
@@ -26,7 +31,8 @@ function registerInMemoryOverlay(overlayId, { manifest, data }) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error(`registerInMemoryOverlay(${overlayId}): data must be { serviceName → obj }`);
   }
-  registry.set(overlayId, { manifest: manifest || null, data, updatedAt: Date.now() });
+  registry.set(overlayId, { manifest: manifest || null, data,
+    variantPicks: Array.isArray(variantPicks) ? variantPicks : [], updatedAt: Date.now() });
 }
 
 function getInMemoryOverlay(overlayId) {

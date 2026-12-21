@@ -124,6 +124,9 @@ function buildParishOverlay(row, picks, library, rubricPicks = {}, practice = {}
   // Variant picks slot into per-service overlay data at the library's
   // declared _target.path. Library schema enforces _target is present when
   // a file has variants; see fixed-texts/variant-library/CONTRACT.md.
+  // The picks, by label, ride along with the data (attribution.js credits a
+  // licensed variant by its key and canonical id, never by its words; GL-123).
+  const variantPicks = [];
   for (const pick of picks) {
     const lib = library[pick.variant_key];
     if (!lib) continue;
@@ -131,6 +134,7 @@ function buildParishOverlay(row, picks, library, rubricPicks = {}, practice = {}
     if (!v) continue;
     const t = lib.target;
     if (!t) continue;
+    variantPicks.push({ key: pick.variant_key, id: v.id });
     // Menaion-kind picks name a hymn in oca.db, which has no dotted key in
     // this cascade. They ride the rubrics bag instead — the assemblers already
     // thread `opts.rubrics` down to the Menaion read. See
@@ -143,7 +147,7 @@ function buildParishOverlay(row, picks, library, rubricPicks = {}, practice = {}
   const menaionOverrides = collectMenaionOverrides(library, picks, resolveVariant);
   if (menaionOverrides.length) manifest.rubrics.menaionOverrides = menaionOverrides;
 
-  return { manifest, data };
+  return { manifest, data, variantPicks };
 }
 
 function parseExtendsChain(row) {

@@ -212,6 +212,16 @@
         "vespers"
       ]
     },
+    "omitSaturdayKathisma": {
+      "label": "Omit “Blessed is the Man” on Saturday evening",
+      "description": "Saturday evening Great Vespers sings Kathisma 1, “Blessed is the Man”, after the Great Litany. When on, it and the Little Litany after it are left out and the Great Litany goes straight to Lord, I Call. An All-Night Vigil keeps it (the Antiochian vigil sheets print it). Antiochian practice: the Archdiocese's Saturday Vespers sheets print no Kathisma (projects/antiochian-liturgy/RESEARCH-all-services.md, “Great and Daily Vespers”). The weekday read Kathisma is the separate “Omit the read Kathisma” setting.",
+      "namespace": "vespers.omitSaturdayKathisma",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "greatVespers"
+      ]
+    },
     "prayersOfThanksgiving": {
       "label": "Prayers of Thanksgiving after the dismissal",
       "description": "After the dismissal, while the faithful venerate the cross and receive the priest's blessing, the reader says the Prayers of Thanksgiving after Holy Communion (Appendix II). Off by default; the service ends at the dismissal.",
@@ -273,6 +283,16 @@
       "default": false,
       "appliesTo": [
         "vespers"
+      ]
+    },
+    "licDailyMenaionUpToSix": {
+      "label": "Lord I Call — the saints take all six at Daily Vespers",
+      "description": "Weekday Daily Vespers sings 6 stichera at Lord I Have Cried. The OCA order splits them 3 Octoechos + 3 Menaion, which is the default here. When on and the day's Menaion holds six stichera (e.g. two commemorations with 3 each), all six are the Menaion's and the Octoechos drops out; with fewer the 3 + 3 split stays. Antiochian practice (projects/antiochian-liturgy/RESEARCH-all-services.md, “Great and Daily Vespers”). Saturday and feast-eve Great Vespers are unchanged.",
+      "namespace": "lordICall.dailyMenaionUpToSix",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "dailyVespers"
       ]
     },
     "greatVespersAloneOn": {

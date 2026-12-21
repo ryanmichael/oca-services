@@ -17,7 +17,8 @@ applies "mostly everywhere").
   nothing). The Little Litany after it goes too — the assembler already omits
   it whenever the Kathisma is empty, as the OCA rubric directs.
 - The **sung** "Blessed is the Man" (Kathisma 1) on Saturday evening is kept,
-  with its Little Litany.
+  with its Little Litany. Dropping that too is a separate knob,
+  `vespers.omitSaturdayKathisma` ([antiochian-vespers-structure.md](antiochian-vespers-structure.md)).
 - Matins kathismata are untouched.
 
 Off (default): unchanged output for every parish.

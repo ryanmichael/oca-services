@@ -5,11 +5,25 @@ const { resolveExtendsChain } = require('./extends-chain');
 
 const rubricsCache = new Map();
 
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Child wins key by key. A namespace object (`vespers`, `lordICall`) is
+ *  merged into the parent's rather than replacing it, so a parish that sets
+ *  `vespers.servesLitya` on top of a jurisdiction that sets
+ *  `vespers.omitReadKathisma` keeps both (GL-075). Arrays and scalars replace. */
+function mergeRubrics(parent, child) {
+  const out = { ...parent };
+  for (const [k, v] of Object.entries(child)) {
+    out[k] = (isPlainObject(v) && isPlainObject(out[k])) ? mergeRubrics(out[k], v) : v;
+  }
+  return out;
+}
+
 /** Resolves the merged `rubrics` object from an overlay's extends chain
- *  (parent-first, child wins). Returns an empty object when no overlay is
- *  active or none in the chain declares rubrics. Rubrics are parish-level
- *  rubrical preferences (e.g. omitCatechumensSeasons) that adjust assembler
- *  branching without changing any text. */
+ *  (parent-first, child wins, namespaces merged). Returns an empty object when
+ *  no overlay is active or none in the chain declares rubrics. Rubrics are
+ *  parish-level rubrical preferences (e.g. omitCatechumensSeasons) that adjust
+ *  assembler branching without changing any text. */
 function getOverlayRubrics(overlayId) {
   if (!overlayId) return {};
   if (rubricsCache.has(overlayId)) return rubricsCache.get(overlayId);
@@ -17,9 +31,7 @@ function getOverlayRubrics(overlayId) {
   let merged = {};
   for (const id of chain) {
     const m = loadOverlayManifest(id);
-    if (m?.rubrics && typeof m.rubrics === 'object' && !Array.isArray(m.rubrics)) {
-      merged = { ...merged, ...m.rubrics };
-    }
+    if (isPlainObject(m?.rubrics)) merged = mergeRubrics(merged, m.rubrics);
   }
   rubricsCache.set(overlayId, merged);
   return merged;
@@ -58,4 +70,4 @@ function invalidateOverlayRubrics(overlayId) {
   }
 }
 
-module.exports = { getOverlayRubrics, invalidateOverlayRubrics };
+module.exports = { getOverlayRubrics, invalidateOverlayRubrics, mergeRubrics };

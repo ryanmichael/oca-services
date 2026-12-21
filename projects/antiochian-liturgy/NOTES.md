@@ -2,6 +2,13 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-21 — Decision sitting (Ryan): Phase 1 on the Archdiocese default; letters first; harvest started
+- **GL-033, Phase 1 scope:** serve the **Archdiocese's common practice** now instead of waiting for a named parish. Metropolitan SABA is named; the diocesan bishop and the temple patron are **slots** a parish overlay fills later. Why: the parish was the only thing holding GL-062/065/066, and they hold GL-070. GL-062, GL-065 and GL-066 dropped their GL-033 dependency and are agent-ok.
+- **Ordinary-Sunday antiphons: refrains only**, no Beatitudes, exactly one kontakion. This is GL-062's contract. Why: it matches the Guide's files (49/49 Sundays), the 12-13 demo, and 18/18 parish sheets with no Beatitudes.
+- **Still open on GL-033, and needed before GL-070 turns the church on:** which parish, who checks the output each week, its pew-book edition, its patron, and who runs the weekly conversion.
+- **Books the Guide does not print: letters first.** One letter to the Archdiocese asks where the alleluia verses come from (GL-064), when the Holy Week book's 4th edition appears (GL-100), and whether the pew book, Liturgikon and Holy Week book can come as files (GL-059). A second letter asks HTM for digital files (GL-124). Print books are bought only for what cannot be sent. The drafts are git-ignored (`local-sources/antiochian/letters/`). Ryan sends them.
+- **GL-126:** Ryan approved downloading the rest of the Guide archive. The listing is 8,578 blobs; 4,513 are selected (one format per base name, RTF first). Counts follow when the run ends.
+
 ## 2026-12-21 — GL-076: the Litia and Artoklasia are one block before the Aposticha
 - Knob `vespers.litiaArtoklasia` (registry `litiaArtoklasia`, default off; on in the `antiochian` manifest's one `rubrics` block). Spec: `features/antiochian-litia-artoklasia.md`; contract `test/contracts/antiochian-litia-artoklasia.test.js` (synthetic only).
 - **On the render's own Litya days** the OCA's two parts become one section, `Litia and Artoklasia`, where the Litya stood (after the head-bowing prayer, before the Aposticha): the Litya's blocks unchanged, then "Rejoice, O Virgin" once (Tone 5), the prayer over the loaves, and the Ps 33 "Rich men" verse in Tone 7, clergy once and choir twice. No Blessing of Bread after the Troparia; a Vigil's hand-over to Matins is headed `Vigil Blessing`. Texts are the base's: only order and counts changed. The "Rich men" text is `liturgy-fixed.json` psalm-33 v10, copied to `vespers-fixed.json` `prayers.artoklasiaTroparion` (the Vespers Ps 33 body is another translation and has no such verse).

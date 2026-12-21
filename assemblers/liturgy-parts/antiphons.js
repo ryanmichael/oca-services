@@ -231,10 +231,61 @@ function _litBeatitudes(beatitudesSpec, f, opts = {}) {
   return blocks;
 }
 
+// ── Sunday antiphons sung as refrains only (rubric antiphons.sundayRefrainsOnly)
+//
+// The Antiochian Archdiocese's ordinary Sunday (GL-062; ruling GL-033,
+// 2026-12-21): no psalm verses, only the refrains; the Third Antiphon is the
+// resurrectional troparion of the tone, and there are no Beatitudes
+// (projects/antiochian-liturgy/RESEARCH-parity.md; research/liturgy-practice.md
+// A.2). The refrains are the typical antiphons' own fixed text, so a
+// translation overlay that rewords `typical-antiphon-1.refrain` rewords them
+// here too. A jurisdiction's propers file still replaces any of the three
+// sections whole.
+
+/** First Antiphon: its refrain, then "Glory… now and ever" and the refrain
+ *  again (the doxology moves to the Little Litany under
+ *  antiphons.gloryAfterLittleLitany, exactly as with the verses). */
+function _litRefrainAntiphon1(f, opts = {}) {
+  const section = 'First Antiphon';
+  const a = mustGet(f, 'typical-antiphon-1', { scope: section });
+  if (!a || !a.refrain) return [];
+  const blocks = [makeBlock('a1-r0', section, 'response', 'choir', a.refrain)];
+  if (a.glory && opts.rubrics?.antiphons?.gloryAfterLittleLitany !== true) {
+    blocks.push(makeBlock('a1-glory', section, 'doxology', 'choir', a.glory));
+    blocks.push(makeBlock('a1-grefrain', section, 'response', 'choir', a.gloryRefrain || a.refrain));
+  }
+  return blocks;
+}
+
+/** Second Antiphon: its Sunday refrain, then "Glory… now and ever"; the
+ *  "Only-begotten Son" that follows is pushed in liturgy.js, as always. */
+function _litRefrainAntiphon2(f) {
+  const section = 'Second Antiphon';
+  const a = mustGet(f, 'typical-antiphon-2', { scope: section });
+  if (!a || !a.refrain) return [];
+  const blocks = [makeBlock('a2-r0', section, 'response', 'choir', a.refrain)];
+  if (a.glory) blocks.push(makeBlock('a2-glory', section, 'doxology', 'choir', a.glory));
+  return blocks;
+}
+
+/** Third Antiphon: the resurrectional troparion of the tone, the same hymn
+ *  (and the same source) the Troparia open with. */
+function _litResurrectionalThirdAntiphon(trop) {
+  const section = 'Third Antiphon';
+  const blocks = [];
+  if (trop.rubric) blocks.push(makeBlock('a3-rubric', section, 'rubric', null, trop.rubric));
+  blocks.push(makeBlock('a3-trop', section, 'hymn', 'choir', trop.text,
+    { tone: trop.tone, ...provenanceOf(trop), src: srcOf(trop) }));
+  return blocks;
+}
+
 module.exports = {
   _litFeastAntiphon,
   _litTypicalAntiphon1,
   _litTypicalAntiphon2,
   _litLittleLitany,
   _litBeatitudes,
+  _litRefrainAntiphon1,
+  _litRefrainAntiphon2,
+  _litResurrectionalThirdAntiphon,
 };

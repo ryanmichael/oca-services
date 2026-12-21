@@ -840,8 +840,10 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     const troparionRaw  = srcs.octoechos?.[tk]?.saturday?.vespers?.troparion;
     const troparionText = typeof troparionRaw === 'object' ? troparionRaw?.text : troparionRaw;
     if (isSunday && troparionText) {
+      // `resurrection` marks it for the refrains-only Third Antiphon
+      // (rubric antiphons.sundayRefrainsOnly, assemblers/liturgy.js).
       troparia.push(withSrc({ tone, rubric: `Troparion of the Resurrection, Tone ${tone}:`, text: troparionText,
-                      source: 'octoechos' }, srcAt(srcs.octoechos, [tk, 'saturday', 'vespers', 'troparion'])));
+                      source: 'octoechos', resurrection: true }, srcAt(srcs.octoechos, [tk, 'saturday', 'vespers', 'troparion'])));
     }
 
     // Feast-window troparion (see feastCycleComm above) — sits between the

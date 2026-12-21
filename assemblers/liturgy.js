@@ -8,7 +8,8 @@ const VALID_CHERUBIC_OVERRIDES = new Set(['great-thursday', 'great-saturday']);
 
 const { _litOpeningDoxology, _litGreatLitany }                              = require('./liturgy-parts/opening');
 const { _litFeastAntiphon, _litTypicalAntiphon1, _litTypicalAntiphon2,
-        _litLittleLitany, _litBeatitudes }                                  = require('./liturgy-parts/antiphons');
+        _litLittleLitany, _litBeatitudes, _litRefrainAntiphon1,
+        _litRefrainAntiphon2, _litResurrectionalThirdAntiphon }             = require('./liturgy-parts/antiphons');
 const { _litSmallEntrance, _litEntranceHymn, _litPostAmbonRite,
         _litTroparia, _litKontakia }                                        = require('./liturgy-parts/entrance');
 const { _litTrisagion }                                                     = require('./liturgy-parts/trisagion');
@@ -26,6 +27,23 @@ const { _litThanksgiving, _litBlessedBeTheName,
         _litClosingDoxology, _litPsalm33 }                                  = require('./liturgy-parts/thanksgiving');
 const { _litDismissalTroparia, _litDismissal }                              = require('./liturgy-parts/dismissal');
 const { _litPrayersOfThanksgiving }                                        = require('./liturgy-parts/prayers-of-thanksgiving');
+
+/**
+ * Rubric `antiphons.sundayRefrainsOnly` (GL-062): does this day take the
+ * refrains-only antiphons? Only a Sunday on the typical antiphons (the caller
+ * has already taken the feast and Paschal branches) whose troparia open with
+ * the resurrectional troparion, which the Third Antiphon sings. A Sunday
+ * without one keeps the typical antiphons and the Beatitudes, with a warning:
+ * what its Third Antiphon would be is not ruled.
+ */
+function refrainsOnlySunday(calendarDay, spec, opts) {
+  if (opts.rubrics?.antiphons?.sundayRefrainsOnly !== true) return false;
+  if (calendarDay.dayOfWeek !== 'sunday') return false;
+  if ((spec.troparia || []).some(t => t.resurrection)) return true;
+  warnings.push({ source: 'spec', key: 'liturgy.troparia', scope: 'Third Antiphon',
+    detail: 'antiphons.sundayRefrainsOnly: no resurrectional troparion for the Third Antiphon; the typical antiphons and Beatitudes stay' });
+  return false;
+}
 
 /**
  * Assembles the complete Divine Liturgy for a given calendar day.
@@ -94,6 +112,22 @@ function assembleLiturgy(calendarDay, liturgyFixed, sources, opts = {}) {
       liturgyFixed['only-begotten-son']));
     blocks.push(..._litLittleLitany(liturgyFixed, 'exclamation2', 'ant2'));
     blocks.push(..._litBeatitudes(spec.beatitudes, liturgyFixed, opts));
+  } else if (refrainsOnlySunday(calendarDay, spec, opts)) {
+    // Rubric antiphons.sundayRefrainsOnly (Antiochian, GL-062): refrains in
+    // place of the typical psalms, the resurrectional troparion in place of
+    // the Beatitudes. See liturgy-parts/antiphons.js.
+    blocks.push(..._litRefrainAntiphon1(liturgyFixed, opts));
+    blocks.push(..._litLittleLitany(liturgyFixed, 'exclamation1', 'ant1'));
+    if (opts.rubrics?.antiphons?.gloryAfterLittleLitany === true
+        && liturgyFixed['antiphon-glory']) {
+      blocks.push(makeBlock('ant1-ll-glory', 'Little Litany', 'doxology', 'choir',
+        liturgyFixed['antiphon-glory']));
+    }
+    blocks.push(..._litRefrainAntiphon2(liturgyFixed));
+    blocks.push(makeBlock('only-begotten-son', 'Second Antiphon', 'hymn', 'choir',
+      liturgyFixed['only-begotten-son']));
+    blocks.push(..._litLittleLitany(liturgyFixed, 'exclamation2', 'ant2'));
+    blocks.push(..._litResurrectionalThirdAntiphon(spec.troparia.find(t => t.resurrection)));
   } else {
     blocks.push(..._litTypicalAntiphon1(liturgyFixed, opts));
     blocks.push(..._litLittleLitany(liturgyFixed, 'exclamation1', 'ant1'));

@@ -17,6 +17,9 @@
     "lordICall": {
       "dailyMenaionUpToSix": true
     },
+    "antiphons": {
+      "sundayRefrainsOnly": true
+    },
     "matins": {
       "omitPsalterKathismata": true,
       "canonKatavasiaeOnly": true,

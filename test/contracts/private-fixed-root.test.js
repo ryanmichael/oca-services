@@ -50,8 +50,10 @@ const { validatePrivateFixedTexts } = require(path.join(ROOT, 'server-lib', 'ove
 const { fixedTextRegistry } = require(path.join(ROOT, 'server-lib', 'overlays', 'registry'));
 
 const PRIVATE_ROOT_REL = 'local-sources';
-// A Sunday with no jurisdiction-propers file, so only fixed texts differ.
-const URL = '/api/liturgy?date=2027-01-10&format=json';
+// A weekday with no jurisdiction-propers file, so only fixed texts differ. (A
+// Sunday no longer qualifies: the antiochian manifest's Sunday antiphons,
+// antiphons.sundayRefrainsOnly, change its blocks with or without a file, GL-062.)
+const URL = '/api/liturgy?date=2027-01-14&format=json';
 const LEAF = 'we-have-seen';        // rendered verbatim, once, as block 'we-have-seen'
 const BLOCK = 'we-have-seen';
 const SENTINEL = (tag) => `GL058 SYNTHETIC PLACEHOLDER ${tag}`;

@@ -619,6 +619,24 @@ function toPropers(rtf, filename, opts = {}) {
     }
   }
 
+  // An ordinary Sunday's Third Antiphon (GL-062; ruling GL-033, 2026-12-21):
+  // the Guide prints no antiphons, and the parish sings the resurrectional
+  // apolytikion of the tone as the Third Antiphon, with no Beatitudes
+  // (RESEARCH-parity.md). The file prints that apolytikion under the
+  // apolytikia: written here too, in the file's own words, so the section is
+  // neither the OCA Beatitudes nor the OCA wording of the troparion. Only
+  // when the file prints NO antiphon: a file that prints some of them is a
+  // feast or Paschal shape, whose Third Antiphon is not the troparion (in the
+  // real corpus a Sunday file prints all three or none).
+  let thirdAntiphon = sections['Third Antiphon'] ? 'printed' : null;
+  if (!groups('antiphon').length && new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
+    const res = d.troparia.find(x => x.role === 'resurrection');
+    if (res) {
+      sections['Third Antiphon'] = headed(res, 'j-a3', 0);
+      thirdAntiphon = 'the resurrectional apolytikion';
+    }
+  }
+
   const entrance = one('entrance');
   if (entrance) sections['Entrance Hymn'] = headed(entrance, 'j-ent', 0, { verseSpeaker: 'priest' });
 
@@ -730,6 +748,9 @@ function toPropers(rtf, filename, opts = {}) {
       dismissal: dismissal.items.some(l => l.slots.length > 0),
     },
     prokeimenon: { from: prokSplit ? 'one paragraph, split at its first sentence' : 'two paragraphs' },
+    // Where the Third Antiphon came from: 'printed', 'the resurrectional
+    // apolytikion' (an ordinary Sunday), or null (the base's stays).
+    thirdAntiphon: { from: thirdAntiphon },
     instructions: d.instructions,
     notes,
     memorial,
@@ -836,6 +857,7 @@ function main(args) {
   console.log(`  covered: ${check.covered.join(', ')}`);
   console.log(`  still OCA text: ${check.uncovered.join(', ')}`);
   if (propers.patron) console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
+  if (propers.thirdAntiphon) console.log(`  Third Antiphon: ${propers.thirdAntiphon.from || 'not in the file (the base\'s stays)'}`);
   if (propers.fixed && Object.keys(propers.fixed).length) {
     console.log(`  fixed parts printed, kept but placed in no section: ${Object.keys(propers.fixed).join(', ')}`);
   }

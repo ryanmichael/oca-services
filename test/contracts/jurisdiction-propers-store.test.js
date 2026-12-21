@@ -10,7 +10,9 @@
  *   - the file's date: its Troparia replace the OCA Troparia IN PLACE, with no
  *     ?preview= (the token is gone);
  *   - another Sunday: the render is the file-less one, and the response says
- *     the jurisdiction had no file (not silent);
+ *     the jurisdiction had no file (not silent). The three antiphon sections
+ *     are left out of both comparisons: they follow the jurisdiction's rubric
+ *     antiphons.sundayRefrainsOnly with or without a file (GL-062);
  *   - /healthz: 1 of the next 4 Sundays has a file, and which are missing.
  * The closed side (JURISDICTION_PUBLIC unset) is church-list.test.js INV-19e;
  * the loader's every branch is jurisdiction-propers.test.js.
@@ -58,6 +60,13 @@ async function getJson(p) {
   assert.equal(r.status, 200, `${p} → ${r.status}`);
   return r.json();
 }
+// The antiphons follow the jurisdiction's own rubric with or without a file
+// (antiphons.sundayRefrainsOnly: refrains, the resurrectional troparion, no
+// Beatitudes; asserted in antiochian-liturgy-structure.test.js, GL-062), so the
+// block-for-block comparisons with the OCA leave those three sections out.
+const ANTIPHONS = new Set(['First Antiphon', 'Second Antiphon', 'Third Antiphon']);
+const outsideAntiphons = (blocks) => blocks.filter(b => !ANTIPHONS.has(b.section));
+
 const liturgy = (date, translation) =>
   getJson(`/api/liturgy?date=${date}&translation=${encodeURIComponent(translation)}`);
 
@@ -87,7 +96,8 @@ after(() => {
 describe('Jurisdiction propers: the private store', () => {
 
   it('INV-1: a listed jurisdiction gets its store file with no ?preview, Troparia replaced in place', async () => {
-    const [oca, ant] = await Promise.all([liturgy(WITH_FILE, 'oca'), liturgy(WITH_FILE, 'antiochian')]);
+    const [ocaR, antR] = await Promise.all([liturgy(WITH_FILE, 'oca'), liturgy(WITH_FILE, 'antiochian')]);
+    const oca = { blocks: outsideAntiphons(ocaR.blocks) }, ant = { ...antR, blocks: outsideAntiphons(antR.blocks) };
     const ocaIds = oca.blocks.map(b => b.id);
     const first = oca.blocks.findIndex(b => b.section === 'Troparia');
     assert.ok(first > 0, `${WITH_FILE}: the OCA render has no Troparia`);
@@ -95,6 +105,7 @@ describe('Jurisdiction propers: the private store', () => {
     expected.splice(first, 0, 'st-trop');
     assert.deepEqual(ant.blocks.map(b => b.id), expected,
       'the store file did not replace the Troparia, and only them, where the OCA Troparia sat');
+    assert.ok(antR.blocks.some(b => b.section === 'Third Antiphon'), 'the Antiochian render lost its Third Antiphon');
     const trop = ant.blocks[first];
     assert.equal(trop.text, SENTINEL);
     assert.equal(trop.section, 'Troparia');
@@ -107,7 +118,7 @@ describe('Jurisdiction propers: the private store', () => {
 
   it('INV-2: a Sunday with no file renders unchanged, and the response says there was no file', async () => {
     const [oca, ant] = await Promise.all([liturgy(WITHOUT_FILE, 'oca'), liturgy(WITHOUT_FILE, 'antiochian')]);
-    assert.deepEqual(ant.blocks.map(b => b.id), oca.blocks.map(b => b.id),
+    assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), outsideAntiphons(oca.blocks).map(b => b.id),
       `${WITHOUT_FILE}: with no file the Antiochian render must keep the OCA block order`);
     assert.ok(!ant.blocks.some(b => b.source === 'antiochian-propers' || b.text === SENTINEL));
     assert.deepEqual(ant.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'no-file', applied: false });

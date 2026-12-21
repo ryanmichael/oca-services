@@ -10,6 +10,20 @@
     ],
     "_source": "Great-martyr George. reference/scrape/2026-04-23.docx (OCA service texts for 2026-04-23), Aposticha: \"V. The righteous shall flourish like the palm tree, and grow like a cedar in Lebanon. (Ps. 91:11)\" before \"Thou hast borne the shield of Christ\", and \"V. As for the saints in His land, they are the noble, in whom is all my delight. (Ps. 15:3)\" before \"Thou wearest a crown of victory\". His three Aposticha stichera are on his commemoration (stichera, section aposticha, orders 1-3; GL-040). Read only where the Menaion Aposticha is sung in place of the Octoechos; a weekday that keeps the Octoechos Aposticha takes only his Glory. Added 2026-12-18 (GL-040)."
   },
+  "6-24": {
+    "apostichaVerses": [
+      "Blessed be the Lord God of Israel, for He has visited and redeemed His people.",
+      "And thou, child, shalt be called the prophet of the Most High."
+    ],
+    "_source": "Nativity of the Forerunner. reference/scrape/2026-06-24.docx (OCA service texts, files.oca.org 2026-0624-texts-tt.docx; 2022, 2023 and 2025 print the same), Aposticha: \"V. Blessed be the Lord God of Israel, for He has visited and redeemed His people. (Luke 1:68)\" before \"The Voice of the Word of grace has come\", and \"V. And thou, child, shalt be called the prophet of the Most High. (Luke 1:76)\" before \"Today John blossoms\". His three Tone 2 Aposticha idiomela and the Now (Theotokion, Tone 8) are on his commemoration (stichera, section aposticha, orders 1-3 and -1; storage/migrations/2026-12-21-gl140-forerunner-apostles-aposticha.sql). Added 2026-12-21 (GL-140)."
+  },
+  "6-29": {
+    "apostichaVerses": [
+      "Their proclamation has gone out into all the earth, and their words to the ends of the universe.",
+      "The heavens are telling the glory of God, and the firmament proclaims His handiwork."
+    ],
+    "_source": "Sts Peter and Paul. reference/scrape/2026-06-29.docx (OCA service texts, files.oca.org 2026-0629-texts-tt.docx; 2022 and 2023 print the same), Aposticha: \"V. Their proclamation has gone out into all the earth, and their words to the ends of the universe. (Ps. 18:4)\" before the second \"O glorious Apostle Paul\", and \"V. The heavens are telling the glory of God, and the firmament proclaims His handiwork. (Ps. 18:1)\" before \"Let us praise Peter and Paul\". Their three Tone 1 Aposticha idiomela (Andrew of Crete) and the Now (Theotokion, Tone 6) are on their commemoration (stichera, section aposticha, orders 1-3 and -1; storage/migrations/2026-12-21-gl140-forerunner-apostles-aposticha.sql). Added 2026-12-21 (GL-140)."
+  },
   "10-1": {
     "apostichaVerses": [
       "Hearken, O daughter, and see, and incline thine ear!",

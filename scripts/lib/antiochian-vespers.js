@@ -256,7 +256,7 @@ function instruction(g, line, d, ctx) {
   const items = g ? g.items : null;
   const last = items && items[items.length - 1];
   if (last) last.closed = true;
-  if (!ctx.litiaFile && /\bLiti[ay]\b/i.test(line.text)) {
+  if (!ctx.litiaFile && !ctx.orthros && /\bLiti[ay]\b/i.test(line.text)) {
     d.litiaPointer = { after: g ? g.at : null, at: d.groups.length - 1 };
   }
   if (g && g.part === 'troparia' && line.patron) {
@@ -308,7 +308,10 @@ function sticheraLine(g, p, line, d, ctx) {
       return;
     }
   }
-  const psalmZone = g.kind === 'lordICall' && !g.cur && !items.some(i => i.type === 'verse');
+  // Psalm lines printed before the first verse: Lord I have cried's (until
+  // the first source label), or a group that says so (the Orthros Praises).
+  const psalmZone = !items.some(i => i.type === 'verse')
+    && ((g.kind === 'lordICall' && !g.cur) || !!g.psalmsBeforeVerses);
   switch (line.kind) {
     case 'melody':
       if (g.cur) g.cur.melody = line.text; else g.melody = line.text;
@@ -973,4 +976,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
 }
 
 module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD,
+  // Shared with scripts/lib/antiochian-orthros.js (GL-080).
+  _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
+    label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },
   _bilingual: { bilingualEnglish, bilingualHeading, mojibake } };

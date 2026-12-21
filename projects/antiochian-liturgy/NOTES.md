@@ -28,6 +28,33 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - **Fuzz trap:** THEOTOKOS is two edits from THEOTOKION, so "APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS" was read as a theotokion. THEOTOKOS is now a protected word.
 - **Bilingual vs English, same evening:** the two editions' outputs agree section by section, except where the two print differently. They use different translations of some hymns and verses, the bilingual LITART prints the choir's answers as lines, and a few lines are split or joined differently.
 
+## 2026-12-19 — GL-080: the converter reads Orthros files
+- **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 4). No real ORTHROS file has been seen or downloaded. Code: `scripts/lib/antiochian-orthros.js`, called by `scripts/antiochian-convert.js` for an `ORTHROS` name. It reuses the GL-074 line readers. The branch carries GL-074 (merged in), so **merge GL-074 first**.
+- Output: `antiochian/matins/<date>.json`, which `/api/matins` reads (GL-072). Orthros is not date-shifted.
+- **Placed** (each base section is ONE run of blocks, so the whole-section swap lands it in place): God is the Lord (or Alleluia), Troparia (with the patron slot), Antiphons of Degrees, Matins Prokeimenon, Matins Gospel, Post-Gospel Stichera, Magnificat, Exapostilarion, Lauds, Great Doxology (the base's Doxology kept; the printed tone and the troparion after it), and for Daily Orthros the Aposticha, Closing Prayers and Dismissal.
+- **Unplaced, kept whole with `target`** (for GL-081): kathisma hymns, the polyeleos, hypakoe, kontakion and oikos, synaxarion, katavasiae, and the festal ninth ode.
+  - The base splits "Kathisma N" around its psalm sections.
+  - The base splits "Canon" around the litanies, kontakion and Magnificat.
+  - The base splits "Kontakion" between Ode 3 and Ode 6 on a day with two commemorations (2027-01-10, 01-12, 01-16, 08-01).
+  - The base has no Hypakoe or Synaxarion section.
+  - A whole-section swap MOVES these parts: it puts the new content at the section's first run.
+- Fixed parts go to `fixed` (GL-083): the opening, royal psalms, Six Psalms, litanies, Evlogetaria, "Let every breath", "Having beheld", Psalm 50, the Intercession, the Doxology text, Kathisma 17, and the Praises' psalm lines. A Soul Saturday's memorial Trisagion goes to `memorial`.
+- A Sunday file prints no dismissal (it runs into the Liturgy, GL-082), so the base Dismissal stays.
+- Real-server render (synthetic files under 2027 dates; no missing keeps; every replaced section contiguous). These sections were skipped because the base lacks them on that day: Antiphons of Degrees on 01-10 and 01-17; Lauds on Saturday 01-16; Magnificat, Exapostilarion and Lauds on Soul Saturday 03-06; Exapostilarion on 03-21 and 05-09. These are Antiochian structure questions for GL-081, not converter ones.
+- Refused, not guessed:
+  - an unknown heading;
+  - a full canon (`THE CANON OF`, `ODE ONE`; Holy Week, Phase 6);
+  - odes out of order or empty;
+  - Praises verses that skip or have no sticheron;
+  - a second Gospel;
+  - text after the Gospel's closing lines;
+  - an apolytikion between the kathisma hymns and the Doxology;
+  - a troparion after the Little Doxology;
+  - the memorial Trisagion before the Praises;
+  - Holy Week and reader's Orthros names;
+  - a non-Orthros title.
+- KATHISMA (the Psalter) and KATHISMATA (the hymns) are both fuzz keywords, so neither is ever read as the other. Fuzz reads RESURRECTION as RESURRECTIONAL, so "Having beheld" matches on BEHELD.
+
 ## 2026-12-19 — GL-074: the converter reads Vespers and Litia files
 - **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 1-2). No real VESP or LITART file has been seen: none is in `local-sources/`, and none was downloaded. Code: `scripts/lib/antiochian-vespers.js`, called by `scripts/antiochian-convert.js` from the file's TYPE suffix. Fixtures: `test/fixtures/antiochian/vesp-files.js` (synthetic). Test: `test/contracts/antiochian-vespers-convert.test.js`.
 - **VESP** (Great, Daily, Lenten Sunday, Sunday evening) → `antiochian/vespers/<civil evening>.json`, which the GL-072 hook already reads. The date is the file name's (the civil evening); `servedFor` is the next day, which the header names.

@@ -63,8 +63,8 @@
       "text": "Their proclamation has gone out into all the earth, and their words to the ends of the universe. Alleluia, Alleluia, Alleluia!"
     }
   },
-  "6-14": {
-    "_note": "Synaxis of All Saints of North America (2nd Sunday after Pentecost in the OCA). Adds the saints' prokeimenon and the saints' communion verse alongside the regular Sunday Tone 1 propers. Troparion/kontakion already come from the menaion DB (id 1196); not duplicated here.",
+  "pascha+63": {
+    "_note": "Synaxis of All Saints of North America (2nd Sunday after Pentecost in the OCA, Pascha + 63; a movable key, so it follows the Sunday: 2026-06-14, 2027-07-04, 2028-06-18. It was keyed \"6-14\", its 2026 date, until 2026-12-21, which sang it on Monday 2027-06-14). Adds the saints' prokeimenon and the saints' communion verse alongside the regular Sunday propers. Troparion/kontakion already come from the menaion DB (id 1196, pascha_offset 63); not duplicated here.",
     "prokeimenon": {
       "tone": 7,
       "label": "Synaxis of All Saints of North America",

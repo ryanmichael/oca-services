@@ -208,6 +208,75 @@ describe('Feature contract: paschal commemorations sing on their own day', () =>
     assert.deepEqual({ missing, leaked }, { missing: [], leaked: [] });
   });
 
+  it('INV-6: the scan reports the Synaxis of the Saints of North America if it loses its key', () => {
+    // Self-falsifying. The pre-fix DB (staging cd903a0) stored it on fixed
+    // 6-14 with no pascha_offset and BOTH scans passed — audit:movable-
+    // projection cannot see it (it has no `blocks` copy), and this scan's
+    // title list stopped at All Saints. Strip the key on a scratch copy.
+    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'paschal-na-')), 'oca.db');
+    fs.copyFileSync(DB_PATH, tmp);
+    const db = new DatabaseSync(tmp);
+    try {
+      const na = db.prepare("SELECT id FROM commemorations WHERE title = 'Synaxis of the Saints of North America'").get();
+      assert.ok(na, 'the Synaxis of the Saints of North America row is missing');
+      db.prepare('UPDATE commemorations SET pascha_offset = NULL WHERE id = ?').run(na.id);
+      const keys = scan(db).hits.map(h => h.key);
+      assert.ok(keys.includes(`B:${na.id}`), `unkeyed NA Synaxis not reported: ${keys}`);
+    } finally { db.close(); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); }
+  });
+
+  it('INV-7: the NA Synaxis keeps all its propers on the 2nd Sunday after Pentecost, and none on 6-14', async () => {
+    // Pascha + 63. Three keys moved together on 2026-12-21: the DB row (its
+    // troparion, kontakion, Vespers stichera), its Liturgy prokeimenon in
+    // cocelebrated-overlays.json, its Beatitudes canon in beatitudes.js. Each
+    // was keyed 6-14, so 2027 sang them on MONDAY 06-14 (eve: the Synaxis as
+    // principal of a weekday Vespers) and not on Sunday 07-04.
+    // FALSIFIED BY: the pre-fix DB + code (staging cd903a0) — 2027-07-04 and
+    // 2028-06-18 carry none of them; 2027-06-14 and 2028-06-14 carry the
+    // troparion and prokeimenon, 2027-06-13 eve the stichera.
+    const rows = keyedRows();
+    const na = textOf(rows, 'Synaxis of the Saints of North America');
+    assert.equal(na.off, 63, 'NA Synaxis is not keyed Pascha + 63');
+    const overlays = JSON.parse(fs.readFileSync(path.join(ROOT, 'variable-sources', 'cocelebrated-overlays.json'), 'utf8'));
+    const prok = Object.values(overlays).find(v => /North America/.test(v?.prokeimenon?.label || ''))?.prokeimenon;
+    assert.ok(prok, 'no NA Synaxis prokeimenon in cocelebrated-overlays.json');
+    const canon = JSON.parse(fs.readFileSync(path.join(ROOT, 'variable-sources', 'feast-canons', 'synaxis-na-saints.json'), 'utf8'));
+    const beat = sig(canon.ode3.troparia[0].text);
+    const db = new DatabaseSync(DB_PATH, { readOnly: true });
+    let lic;
+    try {
+      lic = db.prepare("SELECT text FROM stichera WHERE commemoration_id = ? AND section = 'lordICall' ORDER BY \"order\" DESC LIMIT 1").get(na.id).text;
+    } finally { db.close(); }
+
+    const propers = async (date) => {
+      const r = await get(`/api/liturgy?date=${date}&format=json`);
+      assert.equal(r.status, 200, `${date} liturgy`);
+      const hymns = sec => r.json.blocks.filter(b => b.section === sec && b.type === 'hymn').map(b => sig(b.text));
+      return {
+        troparion: hymns('Troparia').includes(sig(na.trop)),
+        kontakion: hymns('Kontakia').includes(sig(na.kont)),
+        beatitudes: hymns('Third Antiphon').includes(beat),
+        prokeimenon: hymns('Prokeimenon').includes(sig(prok.refrain)),
+      };
+    };
+    const eveSings = async (eve) => {
+      const r = await get(`/api/service?date=${eve}&format=json`);
+      assert.equal(r.status, 200, `${eve} eve`);
+      return r.json.blocks.filter(b => b.type === 'hymn').map(b => sig(b.text)).includes(sig(lic));
+    };
+    const all = { troparion: true, kontakion: true, beatitudes: true, prokeimenon: true };
+    const none = { troparion: false, kontakion: false, beatitudes: false, prokeimenon: false };
+    for (const y of [2026, 2027, 2028]) {
+      const own = isoOf(y, 63);
+      assert.deepEqual(await propers(own), all, `${own} (Pascha + 63)`);
+      assert.ok(await eveSings(isoOf(y, 62)), `${isoOf(y, 62)} eve lacks the NA Synaxis stichera`);
+    }
+    for (const [day, eve] of [['2027-06-14', '2027-06-13'], ['2028-06-14', '2028-06-13']]) {
+      assert.deepEqual(await propers(day), none, `${day} (not Pascha + 63)`);
+      assert.ok(!(await eveSings(eve)), `${eve} eve sings the NA Synaxis stichera`);
+    }
+  });
+
   it('INV-5: a fixed Great Feast keeps its own service when a movable day meets it', async () => {
     // The Annunciation falls on the 4th Saturday of Lent in 2028 and on the
     // Sunday of St Mary of Egypt in 2029. Without the guard in

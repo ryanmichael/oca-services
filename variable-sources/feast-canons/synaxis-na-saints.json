@@ -1,10 +1,10 @@
 {
   "_meta": {
     "feast": "Synaxis of All Saints of North America",
-    "date": "6-14",
+    "date": "Pascha+63 (2nd Sunday after Pentecost; 6-14 in 2026)",
     "tone": null,
     "_source": "OCA — https://www.oca.org/fs/commemoration-all-saints-north-america (Matins canon, Odes 3 and 6, verbatim). Register: 'tt' (transformed from OCA 'yy' source via scripts/yy-to-tt.js on 2026-06-19, with one hand-fix for 'didst provid' → 'didst provide'). Tone for the canon is not stated on the source page.",
-    "_note": "Used by the Liturgy Beatitudes (Third Antiphon) on Sun 6/14 via FEAST_BEATITUDES_OVERRIDES in server-lib/sources/beatitudes.js. Only Odes 3 and 6 are needed for the Beatitudes; the OCA page lists 4 troparia per ode but the Beatitudes layout uses 2 per ode (matching the existing Octoechos format), so the first two from each ode are populated here."
+    "_note": "Used by the Liturgy Beatitudes (Third Antiphon) on the 2nd Sunday after Pentecost via FEAST_BEATITUDES_MOVABLE[63] in server-lib/sources/beatitudes.js (keyed by fixed 6-14 until 2026-12-21). Only Odes 3 and 6 are needed for the Beatitudes; the OCA page lists 4 troparia per ode but the Beatitudes layout uses 2 per ode (matching the existing Octoechos format), so the first two from each ode are populated here."
   },
   "tone": null,
   "ode3": {

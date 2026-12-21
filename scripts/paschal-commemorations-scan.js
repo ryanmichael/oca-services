@@ -48,8 +48,9 @@ const { calculatePascha } = require(path.join(ROOT, 'calendar', 'computus'));
 const { isMovableCommemoration } = require(path.join(ROOT, 'server-lib', 'sources', 'movable-commemorations'));
 
 // Days from Pascha: the Sunday of the Publican and the Pharisee is -70, the
-// Sunday of All Saints +56. The keyed rows live inside that span.
-const SPAN = { from: -70, to: 56 };
+// Sunday of All Saints +56, the Synaxis of the Saints of North America (the
+// 2nd Sunday after Pentecost) +63. The keyed rows live inside that span.
+const SPAN = { from: -70, to: 63 };
 
 // Titles that name a Triodion / Pentecostarion day (rule B). Lexical by
 // necessity — a brand-new day has nothing structural to match — so rule A
@@ -67,6 +68,9 @@ const PASCHAL_TITLE = new RegExp([
   '^The Ascension of our Lord',
   '^Holy Pentecost',
   '^Synaxis of All Saints$',
+  // The 2nd Sunday after Pentecost in the OCA. Was on fixed 6-14 (its 2026
+  // date) until 2026-12-21: 2027 sang it on Monday 06-14, not Sunday 07-04.
+  '^Synaxis of (?:All )?(?:the )?Saints of North America',
   '^\\d+(?:st|nd|rd|th) (?:Sunday|Saturday) of Great Lent',
   '^Sunday of (?:the |Orthodoxy|Meatfare|Cheesefare|St )',
   '^Saturday of (?:Meatfare|Cheesefare)',

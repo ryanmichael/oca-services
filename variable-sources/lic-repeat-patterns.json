@@ -15,6 +15,22 @@
     "_source": "OCA service texts reference/scrape/2024-01-01.docx, Lord I Call"
   },
 
+  "06-24": {
+    "feast": "The Nativity of the Holy Glorious Prophet, Forerunner and Baptist John",
+    "totalSlots": 8,
+    "pattern": [1, 1, 2, 3, 4, 5, 6, 7],
+    "_note": "7 stichera, Tone 4: John the Monk x2 (1-2), Anatolius (3), then 4 under the Andrew of Crete heading (4-7). Only the first is doubled: stichos 7 is '(Repeat: \"John is born…\")'. Stichera 3 and 5-7 were stored by migration 2026-12-21-gl135-forerunner-lic-oca-stichera.sql (GL-135); before it the DB held 3 and the fallback sang 'John is born' four times. The 2024 file (reference/scrape/2024-06-24.docx) is the Pentecost-week combined service and prints only 4 of them, one per stichos v4..v1.",
+    "_source": "OCA service texts files.oca.org/service-texts/2026-0624-texts-tt.docx (reference/scrape/2026-06-24.docx); 2022, 2023 and 2025 print the same"
+  },
+
+  "06-29": {
+    "feast": "The Holy Glorious and All-Praised Leaders of the Apostles, Peter and Paul",
+    "totalSlots": 8,
+    "pattern": [1, 1, 1, 2, 2, 2, 3, 3],
+    "_note": "3 automela by Andrew Pyrrhus, Tone 2: 'With what wreaths of praise' (stichoi 8, 7, 6), 'How shall we worthily' (5, 4, 3), 'With what spiritual songs' (2, 1). The OCA file prints each '(Repeat: …)' in place; the Raphaela corpus (reference/raphaela/corpus/txt/June 29.txt) gives the same x3, x3, x2. Before GL-135 the fallback doubled the leading hymns (x4, x2, x2).",
+    "_source": "OCA service texts files.oca.org/service-texts/2026-0629-texts-tt.docx (reference/scrape/2026-06-29.docx)"
+  },
+
   "09-08": {
     "feast": "The Nativity of our Most Holy Lady the Theotokos and Ever-Virgin Mary",
     "totalSlots": 8,

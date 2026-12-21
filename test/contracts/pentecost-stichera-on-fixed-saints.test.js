@@ -22,15 +22,16 @@
  * Asserted by POSITION: every Lord I Call stichos hymn (v8..v1) and every
  * Aposticha hymn before "Now and ever" on those eves, in Vespers and the Vigil,
  * base and the Tyler parish config. On the two Vigil feasts each LIC stichos
- * must be one of the saint's own stichera (by opening, OCA or Raphaela
- * wording); on all three no LIC or Aposticha hymn may be a Pentecost text,
+ * v8..v1 must sing the saint's own sticheron that the book appoints for that
+ * stichos, repeats included (SCHEME below; by opening, OCA or Raphaela
+ * wording). On all three no LIC or Aposticha hymn may be a Pentecost text,
  * and no Aposticha hymn the saint's troparion or kontakion. INV-3 checks the
  * data, because some deleted rows (the Pentecost troparion, the reading
  * references, a prokeimenon) never rendered.
  *
- * What fills the emptied slots (the Aposticha stichera of both feasts, the
- * LIC repeat scheme) is awaiting a ruling on GL-135; this contract pins no
- * replacement.
+ * The Aposticha stichera of both feasts are still awaiting a ruling on GL-135
+ * (the slots hold only the Glory and the Now); this contract pins no
+ * replacement there.
  *
  * Run: node --test test/contracts/pentecost-stichera-on-fixed-saints.test.js
  */
@@ -126,26 +127,42 @@ const NOT_APOSTICHA = [
   /^1 Peter 1:3/i,
 ];
 
-// The saints' own Lord I Call stichera (OCA scrape wording; Tyler's Raphaela
-// layer wording), by opening.
-const OWN_LIC = {
-  forerunner: [
-    /^John is born/i,
-    /^Today the voice of the Word is born/i,
-    /^The (messenger|angel) of God.s Word comes forth/i,
-    /^Today the great Forerunner comes from the barren womb/i,
-  ],
-  apostles: [
-    /^(With )?what (wreaths|garlands) of (praise|song)/i,
-    /^How shall we worthily sing hymns to honor Peter and Paul/i,
-    /^(With )?what spiritual songs shall we/i,
-  ],
+// The saints' own Lord I Call stichera, by opening (OCA wording; Tyler's
+// Raphaela layer wording).
+const F = {
+  born:     /^John is born/i,
+  voice:    /^Today the voice of the Word is born/i,
+  angel:    /^The (messenger|angel) of God.s Word comes forth/i,
+  great:    /^Today the great Forerunner comes from the barren womb/i,
+  appears:  /^Today the (P|p)rophet and Forerunner appears from the womb/i,
+  wonder:   /^Most glorious wonder! Zachariah asked the (A|a)ngel/i,
+  praised:  /^(O )?John most praised/i,
+};
+const A = {
+  wreaths:  /^(With )?what (wreaths|garlands) of (praise|song)/i,
+  worthily: /^How shall we worthily sing hymns to honor Peter and Paul/i,
+  songs:    /^(With )?what spiritual songs shall we/i,
+};
+
+// Stichos v8..v1 as the book appoints them (GL-135 ruling 2, 2026-12-21:
+// each feast's own repeat scheme, not the fallback's doubling of the leading
+// hymns). Both are printed in OCA's own service texts, stichos by stichos:
+//   06-24 files.oca.org/service-texts/2026-0624-texts-tt.docx: 7 stichera,
+//     "John is born" sung at v8 and again at v7 "(Repeat)", the rest once.
+//   06-29 2026-0629-texts-tt.docx: 3 automela x3, x3, x2 (the Raphaela
+//     corpus prints the same "(3 times)", "(3 times)", "(twice)").
+// The scheme is variable-sources/lic-repeat-patterns.json 06-24 / 06-29; the
+// Forerunner's 4 missing stichera were stored by
+// storage/migrations/2026-12-21-gl135-forerunner-lic-oca-stichera.sql.
+const SCHEME = {
+  forerunner: [F.born, F.born, F.voice, F.angel, F.great, F.appears, F.wonder, F.praised],
+  apostles:   [A.wreaths, A.wreaths, A.wreaths, A.worthily, A.worthily, A.worthily, A.songs, A.songs],
 };
 
 const EVES = [
-  { md: '06-22', saint: 'Agrippina', own: null, services: ['vespers'] },
-  { md: '06-23', saint: 'Forerunner', own: OWN_LIC.forerunner, services: ['vespers', 'vigil'] },
-  { md: '06-28', saint: 'Peter and Paul', own: OWN_LIC.apostles, services: ['vespers', 'vigil'] },
+  { md: '06-22', saint: 'Agrippina', scheme: null, services: ['vespers'] },
+  { md: '06-23', saint: 'Forerunner', scheme: SCHEME.forerunner, services: ['vespers', 'vigil'] },
+  { md: '06-28', saint: 'Peter and Paul', scheme: SCHEME.apostles, services: ['vespers', 'vigil'] },
 ];
 const ENDPOINT = { vespers: '/api/service', vigil: '/api/vigil' };
 
@@ -187,12 +204,16 @@ describe('GL-135: no Pentecostarion hymn on the Forerunner, Peter and Paul or Ag
                   `${q}: ${b.id} in the Aposticha is not an Aposticha sticheron: "${norm(b.text).slice(0, 60)}"`);
               }
             }
-            // INV-1b: on the two Vigil feasts every stichos v8..v1 is the saint's own.
-            if (eve.own) {
+            // INV-1b: on the two Vigil feasts stichos v8..v1 sing the saint's own
+            // stichera in the book's order and repeat scheme, by POSITION.
+            if (eve.scheme) {
               assert.equal(lic.length, 8, `${q}: a Vigil-rank feast fills 8 stichoi`);
-              for (const b of lic) {
-                assert.ok(eve.own.some(re => re.test(norm(b.text))),
-                  `${q}: ${b.id} is not one of the ${eve.saint}'s own Lord I Call stichera: "${norm(b.text).slice(0, 60)}"`);
+              for (let n = 8; n >= 1; n--) {
+                const b = lic.find(x => new RegExp(`(^|-)lic-hymn-v${n}$`).test(x.id));
+                assert.ok(b, `${q}: no hymn at stichos v${n}`);
+                const want = eve.scheme[8 - n];
+                assert.match(norm(b.text), want,
+                  `${q}: stichos v${n} (${b.id}) should be ${want} per the ${eve.saint}'s repeat scheme, sings "${norm(b.text).slice(0, 60)}"`);
               }
             }
           });

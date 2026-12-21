@@ -4,7 +4,6 @@ const fs   = require('fs');
 const path = require('path');
 
 const { loadJSON }      = require('../_shared/load-json');
-const { tagProvenance } = require('../overlays/provenance');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -45,26 +44,9 @@ function loadSources() {
   // Load all available triodion files, keyed by each file's "key" field.
   // e.g. lent-soul-saturday-2.json has key "lent.soulSaturday2"
   //   → triodion.lent.soulSaturday2 = raw.vespers
-  const triodion = {};
-  const triodionDir = path.join(ROOT, 'variable-sources', 'triodion');
-  if (fs.existsSync(triodionDir)) {
-    for (const file of fs.readdirSync(triodionDir).filter(f => f.endsWith('.json'))) {
-      const raw = loadJSON(`variable-sources/triodion/${file}`);
-      const key = raw.key;
-      if (!key) { console.warn(`triodion/${file}: missing "key" field, skipping`); continue; }
-      // Navigate/create the nested path: "lent.soulSaturday2" → triodion.lent.soulSaturday2
-      const parts = key.split('.');
-      let cur = triodion;
-      for (let i = 0; i < parts.length - 1; i++) {
-        cur[parts[i]] ??= {};
-        cur = cur[parts[i]];
-      }
-      const sourceData = raw.vespers || raw;
-      // Tag all hymn objects with provenance so dev-mode shows the publisher
-      tagProvenance(sourceData, 'OCA');
-      cur[parts[parts.length - 1]] = sourceData;
-    }
-  }
+  // (triodion-overlay.js: the same build, per stack, for resolveTriodion.)
+  const { assembleTriodion } = require('./triodion-overlay');
+  const triodion = assembleTriodion(file => loadJSON(`variable-sources/triodion/${file}`));
 
   // 'db' source is populated in Step 2; include empty object now so the
   // assembler doesn't warn on unresolved db: references in generated entries.

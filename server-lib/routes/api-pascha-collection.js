@@ -29,7 +29,7 @@ function handle(req, res, ctx) {
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
-    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle, resolveOctoechos,
+    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle, resolveOctoechos, resolveTriodion,
     assembleForDate, applyYouYour, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -80,7 +80,8 @@ function handle(req, res, ctx) {
       const translation    = resolveTranslation(q);
       const overlayRubrics = getOverlayRubrics(translation);
       const style          = resolveStyle(q, translation);
-      const reqSources     = { ...sources, octoechos: resolveOctoechos(sources, translation) };
+      const reqSources     = { ...sources, octoechos: resolveOctoechos(sources, translation),
+                           triodion: resolveTriodion(sources, translation) };
       const fx = (name, base) => getOverlayFixed(name, translation) || base;
 
       (async () => {

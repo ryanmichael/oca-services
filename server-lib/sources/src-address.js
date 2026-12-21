@@ -91,24 +91,32 @@ function rowSrc(table, fields) {
  * The address of the value at a dotted `keyPath` inside `root` (the same walk
  * resolveSource does). An object at the end of the path answers with its own
  * address; a string leaf (a hymn stored as a bare string) answers with its
- * nearest addressed ancestor's, extended by the remaining path segments.
+ * nearest addressed ancestor's, extended by the remaining path segments. A
+ * string leaf whose parent records which of its keys a private layer set
+ * (KEY_LAYERS, markMerged) takes that key's mark, not the parent's: sibling
+ * hymns in one object (an ode's irmos and theotokion) are credited apart.
  */
 function srcAt(root, keyPath) {
   const parts = Array.isArray(keyPath) ? keyPath : String(keyPath).split('.');
   let cur = root;
   let near = srcOf(root);
   let rest = [];
+  let keyMark;                       // undefined: no per-key record for the last step
   for (const k of parts) {
     if (!isObj(cur)) return null;
+    const parent = cur;
     cur = cur[k];
     if (cur === undefined || cur === null) return null;
+    keyMark = (!isObj(cur) && parent[KEY_LAYERS]) ? (parent[KEY_LAYERS].get(String(k)) || null) : undefined;
     const own = srcOf(cur);
     if (own) { near = own; rest = []; } else rest.push(k);
   }
   if (!near) return null;
   if (!rest.length) return near;
   if (near.kind !== 'node') return null;
-  return { ...near, path: [...near.path, ...rest.map(k => (/^\d+$/.test(k) ? Number(k) : k))] };
+  const out = { ...near, path: [...near.path, ...rest.map(k => (/^\d+$/.test(k) ? Number(k) : k))] };
+  if (keyMark === undefined || rest.length !== 1) return out;
+  return keyMark ? withLayer(out, keyMark) : withoutLayer(out);
 }
 
 /**
@@ -149,4 +157,67 @@ function withLayer(src, layer) {
   return out;
 }
 
-module.exports = { SRC, LAYER, layerOf, withLayer, stampNodes, srcOf, withSrc, withSrcOf, rowSrc, srcAt, srcOfItem, srcIn };
+/** A copy of address `src` without a private-layer mark (src itself when it
+ *  has none). */
+function withoutLayer(src) {
+  if (!isObj(src) || !src[LAYER]) return src;
+  const { [LAYER]: _drop, ...rest } = src;
+  return rest;
+}
+
+/**
+ * Per-key private marks on an object (GL-119): Map(key → layer). Set on a
+ * merged object whose STRING leaves a private variable-source layer replaced,
+ * so srcAt credits that leaf and not its siblings. Symbol-keyed and
+ * non-enumerable-to-JSON like SRC; object spread copies the Map reference, so
+ * markMerged always writes a fresh Map (a cached parent merge stays as it was).
+ */
+const KEY_LAYERS = Symbol.for('gladsomelight.keyLayers');
+
+/** Mark every addressed node of a parsed private file as coming from `layer`.
+ *  Call after stampNodes. Returns the tree. */
+function markLayerTree(tree, layer) {
+  const walk = (v) => {
+    if (!isObj(v) || Object.isFrozen(v)) return;
+    if (v[SRC]) withSrc(v, withLayer(v[SRC], layer));
+    if (Array.isArray(v)) v.forEach(walk); else Object.values(v).forEach(walk);
+  };
+  walk(tree);
+  return tree;
+}
+
+/**
+ * After `merged = deepMergeOverlay(prev, overlay)`, record which text in
+ * `merged` the overlay set: `layer` for a private layer, null for a committed
+ * one (which clears a mark a private parent left on the same key). An object or
+ * array the overlay supplied whole is the overlay's own node and carries its
+ * own stamp; a replaced string leaf marks its container (the hymn object whose
+ * `text` it is) and its key (KEY_LAYERS, for srcAt). Numbers and booleans (a
+ * tone) are not text and leave the marks as they were. Only objects the merge
+ * created are written, never the base or a cached merge. Returns merged.
+ */
+function markMerged(merged, overlay, layer) {
+  if (!isObj(merged) || !isObj(overlay) || Array.isArray(overlay)) return merged;
+  let keys = null;
+  for (const [k, v] of Object.entries(overlay)) {
+    if (k.startsWith('_')) continue;
+    const m = merged[k];
+    if (isObj(v) && !Array.isArray(v) && isObj(m) && m !== v) { markMerged(m, v, layer); continue; }
+    if (typeof v !== 'string') continue;
+    if (!keys) keys = new Map(merged[KEY_LAYERS] || []);
+    if (layer) keys.set(k, layer); else keys.delete(k);
+  }
+  if (!keys || Object.isFrozen(merged)) return merged;
+  Object.defineProperty(merged, KEY_LAYERS, { value: keys, enumerable: true, configurable: true, writable: true });
+  const own = merged[SRC];
+  if (own) {
+    const still = [...keys.values()].find(Boolean) || null;
+    withSrc(merged, still ? withLayer(own, still) : withoutLayer(own));
+  }
+  return merged;
+}
+
+module.exports = {
+  SRC, LAYER, KEY_LAYERS, layerOf, withLayer, withoutLayer, markLayerTree, markMerged,
+  stampNodes, srcOf, withSrc, withSrcOf, rowSrc, srcAt, srcOfItem, srcIn,
+};

@@ -6,6 +6,7 @@
 module.exports = {
   ...require('./load'),
   ...require('./octoechos-overlay'),
+  ...require('./triodion-overlay'),
   ...require('./prokeimena-overlay'),
   ...require('./calendar'),
   ...require('./menaion'),

@@ -115,10 +115,150 @@ function listPrivateFixedFiles(env = process.env) {
   return out;
 }
 
+// ── Variable sources (GL-119) ─────────────────────────────────────────────
+//
+// The same root, for `variable-sources/`: an Antiochian Octoechos, Triodion,
+// Pentecostarion or feast-file node is a sparse overlay key, as a committed
+// `variable-sources/translations/<id>/<relPath>` file is, but licensed:
+//
+//   local  <repo>/local-sources/variable-sources/<overlay-id>/<relPath>
+//          PRIVATE_VARIABLE_SOURCES_DIR overrides the path (tests).
+//   store  $JURISDICTION_PROPERS_DIR/variable-sources/<overlay-id>/<relPath>
+//
+// `relPath` is the base file's path relative to `variable-sources/`
+// (`octoechos.json`, `triodion/lent-soul-saturday-2.json`). Read by the path
+// cascade (variable-source-overlay.js loadVariableSourceJSON), by
+// resolveOctoechos (octoechos-overlay.js) and by resolveTriodion
+// (triodion-overlay.js), each directly on top of the committed overlay of the
+// same id and below that id's children. Same guards as the fixed root: a
+// local file wins; a store file applies only when the overlay's jurisdiction
+// is in JURISDICTION_PUBLIC; an id that is not a committed overlay (no
+// fixed-texts/translations/<id>/ or in-memory parish) never applies, even when
+// a request names it; drift is reported at boot by key path, never text
+// (drift.js validatePrivateVariableSources). Every node a private file sets is
+// marked on its source address (src-address.js LAYER), so the block it becomes
+// is credited and the document carries the rights footnote (attribution.js).
+
+const DEFAULT_LOCAL_VS_DIR = path.join(ROOT, 'local-sources', 'variable-sources');
+
+function localPrivateVariableDir(env = process.env) {
+  return env.PRIVATE_VARIABLE_SOURCES_DIR || DEFAULT_LOCAL_VS_DIR;
+}
+
+function storePrivateVariableDir(env = process.env) {
+  return env.JURISDICTION_PROPERS_DIR ? path.join(env.JURISDICTION_PROPERS_DIR, 'variable-sources') : null;
+}
+
+/** A relPath safe to join under a root: relative, `/`-separated segments of
+ *  plain names, ending `.json`. Returns the normalized path or null. */
+function safeRelPath(relPath) {
+  if (typeof relPath !== 'string' || !relPath) return null;
+  const rel = relPath.replace(/\\/g, '/');
+  const parts = rel.split('/');
+  if (!/\.json$/.test(rel)) return null;
+  if (parts.some(p => !p || p === '.' || p === '..' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(p))) return null;
+  return parts.join('/');
+}
+
+/** A committed overlay id: on disk under fixed-texts/translations/ or an
+ *  in-memory parish. A private directory for any other id never applies. */
+function isCommittedOverlay(overlayId) {
+  const { listAvailableTranslations } = require('./manifest');
+  try { return listAvailableTranslations().includes(overlayId); } catch (_) { return false; }
+}
+
+function readPrivateVariableFile(dir, overlayId, rel) {
+  const label = `${overlayId}/${rel}`;
+  let raw;
+  try {
+    raw = fs.readFileSync(path.join(dir, overlayId, ...rel.split('/')), 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') {
+      console.error(`Private variable source ${label}: unreadable (${err.code})`);
+    }
+    return null;
+  }
+  let data;
+  try { data = JSON.parse(raw); } catch (_) {
+    console.error(`Private variable source ${label}: not valid JSON, skipped`);
+    return null;
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    console.error(`Private variable source ${label}: not a JSON object, skipped`);
+    return null;
+  }
+  return data;
+}
+
+/** The private layer of one overlay id for one variable-source file, or null.
+ *  Returns { data, root: 'local' | 'store', jurisdiction }. */
+function loadPrivateVariableSource(overlayId, relPath, env = process.env) {
+  const rel = safeRelPath(relPath);
+  if (!rel || !SAFE_ID.test(overlayId || '')) return null;
+  if (!isCommittedOverlay(overlayId)) return null;           // never applies
+  const { jurisdictionOf } = require('./jurisdiction-propers');
+  const jurisdiction = jurisdictionOf(overlayId) || null;
+  const local = readPrivateVariableFile(localPrivateVariableDir(env), overlayId, rel);
+  if (local) return { data: local, root: 'local', jurisdiction };
+  const store = storePrivateVariableDir(env);
+  if (!store || !storeAllowed(overlayId, env)) return null;  // fail closed
+  const stored = readPrivateVariableFile(store, overlayId, rel);
+  return stored ? { data: stored, root: 'store', jurisdiction } : null;
+}
+
+/** Whether any private file exists for this id under `relDir` (a directory
+ *  relative to variable-sources/, e.g. 'triodion'), in a root that could
+ *  apply. Cheap gate for callers that rebuild a whole book per stack. */
+function hasPrivateVariableDir(overlayId, relDir, env = process.env) {
+  if (!SAFE_ID.test(overlayId || '') || !isCommittedOverlay(overlayId)) return false;
+  const dirs = [localPrivateVariableDir(env)];
+  const store = storePrivateVariableDir(env);
+  if (store && storeAllowed(overlayId, env)) dirs.push(store);
+  return dirs.some(d => {
+    try { return fs.readdirSync(path.join(d, overlayId, relDir)).some(f => f.endsWith('.json')); }
+    catch (_) { return false; }
+  });
+}
+
+/** Every private variable-source file present, for the boot drift check:
+ *  [{ root, dir, overlayId, relPath }] (relPath `/`-separated). */
+function listPrivateVariableFiles(env = process.env) {
+  const out = [];
+  const roots = [['local', localPrivateVariableDir(env)], ['store', storePrivateVariableDir(env)]];
+  for (const [root, dir] of roots) {
+    if (!dir) continue;
+    let ids = [];
+    try { ids = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { continue; }
+    for (const e of ids) {
+      if (!e.isDirectory()) continue;
+      const walk = (abs, rel) => {
+        let ents = [];
+        try { ents = fs.readdirSync(abs, { withFileTypes: true }); } catch (_) { return; }
+        for (const f of ents) {
+          if (f.name.startsWith('.')) continue;
+          const r = rel ? `${rel}/${f.name}` : f.name;
+          if (f.isDirectory()) walk(path.join(abs, f.name), r);
+          else out.push({ root, dir, overlayId: e.name, relPath: r });
+        }
+      };
+      walk(path.join(dir, e.name), '');
+    }
+  }
+  return out;
+}
+
 module.exports = {
   DEFAULT_LOCAL_DIR,
   localPrivateDir,
   storePrivateDir,
   loadPrivateOverlayData,
   listPrivateFixedFiles,
+  DEFAULT_LOCAL_VS_DIR,
+  localPrivateVariableDir,
+  storePrivateVariableDir,
+  safeRelPath,
+  isCommittedOverlay,
+  loadPrivateVariableSource,
+  hasPrivateVariableDir,
+  listPrivateVariableFiles,
 };

@@ -41,7 +41,8 @@ const path = require('path');
 
 const { deepMergeOverlay }    = require('../overlays/cascade');
 const { resolveExtendsChain } = require('../overlays/extends-chain');
-const { stampNodes }          = require('./src-address');
+const { stampNodes, markLayerTree, markMerged } = require('./src-address');
+const { loadPrivateVariableSource, safeRelPath } = require('../overlays/private-root');
 
 const ROOT             = path.resolve(__dirname, '..', '..');
 const VARIABLE_SOURCES = path.join(ROOT, 'variable-sources');
@@ -96,15 +97,45 @@ function loadVariableSourceJSON(relPath, stack) {
 
   let merged = base;
   if (stack) {
+    let privateApplied = false;
     for (const id of chainFor(stack)) {
       const overlay = readJSON(path.join(TRANSLATIONS_DIR, id, relPath));
       if (overlay) stampNodes(overlay, `translations/${id}/${relPath.replace(/\\/g, '/')}`);
-      if (overlay) merged = deepMergeOverlay(merged, overlay);
+      if (overlay) {
+        merged = deepMergeOverlay(merged, overlay);
+        // A committed key over a private parent's key: that text is no longer
+        // licensed (no-op, and skipped, when nothing private applied).
+        if (privateApplied) markMerged(merged, overlay, null);
+      }
+      // The same id's licensed nodes, from the private root (GL-119): on top
+      // of its committed file, below its children.
+      const priv = applyPrivateVariableSource(merged, id, relPath);
+      if (priv) { merged = priv; privateApplied = true; }
     }
   }
 
   mergeCache.set(cacheKey, merged);
   return merged;
+}
+
+/**
+ * Merges overlay id `id`'s private file for `relPath` (private-root.js
+ * loadPrivateVariableSource: local wins, store fails closed, unknown ids never
+ * apply) onto `merged`, and marks every node it set with the layer
+ * `{ id, jurisdiction, root, book }` (src-address.js LAYER), which
+ * attribution.js reads to credit the block. The private nodes keep the BASE
+ * file's address: the slot is the same, only the text is licensed. Returns the
+ * new merge, or null when there is no private file.
+ */
+function applyPrivateVariableSource(merged, id, relPath, env = process.env) {
+  const rel = safeRelPath(relPath);
+  if (!rel) return null;
+  const priv = loadPrivateVariableSource(id, rel, env);
+  if (!priv) return null;
+  const layer = { id, jurisdiction: priv.jurisdiction, root: priv.root, book: rel.split('/')[0].replace(/\.json$/, '') };
+  markLayerTree(stampNodes(priv.data, rel), layer);
+  const out = deepMergeOverlay(merged, priv.data);
+  return markMerged(out, priv.data, layer);
 }
 
 /** Which stack ids actually carry an overlay for `relPath`. Used by the drift
@@ -132,6 +163,7 @@ function invalidateVariableSourceOverlay(stack) {
 
 module.exports = {
   loadVariableSourceJSON,
+  applyPrivateVariableSource,
   listOverlaysFor,
   invalidateVariableSourceOverlay,
   VARIABLE_SOURCES,

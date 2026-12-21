@@ -20,6 +20,9 @@
  *          Until 2026-12-19 the New Style list kept them on a fixed date:
  *          the Forefathers stood on Monday 2027-12-13.
  *          FALSIFIED BY: dropping `weekday` in getMenaionDayListOn().
+ *          The day list NAMES that Sunday (`sundayName`) in place of its number;
+ *          every other Sunday keeps its number. FALSIFIED BY: dropping the
+ *          sundayName label in api-days.js.
  *   INV-5  Every route that names the day agrees: Vespers, Vigil, Liturgy,
  *          Typika, choir-prep, the dashboard.
  *   INV-6  New Style is the default and is not shifted.
@@ -126,6 +129,14 @@ describe('Old Style day names', () => {
   it('INV-4: the registered Sundays are listed on their own Sunday only, in both calendars', async () => {
     for (const [style, shift] of [['new', 0], ['old', -13]]) {
       const days = await get(`/api/days?from=2026-01-01&to=2028-12-31&style=${style}`);
+      const named = new Set(MOVABLE_COMMEMORATIONS.map(e => e.sundayName));
+      assert.equal(named.size, MOVABLE_COMMEMORATIONS.length, 'every registered Sunday has its own name');
+      for (const d of days) {
+        if (!named.has(d.liturgicalLabel)) continue;
+        assert.equal(d.dayOfWeek, 'sunday', `${d.liturgicalLabel} on ${d.date} (${style})`);
+      }
+      assert.ok(days.filter(d => /^\d+\w* Sunday after Pentecost$/.test(d.liturgicalLabel || '')).length > 60,
+        `numbered Sundays kept (${style})`);
       for (const e of MOVABLE_COMMEMORATIONS) {
         const on   = days.filter(d => d.commemorations.includes(e.title)).map(d => d.date);
         const want = days.filter(d => {
@@ -134,6 +145,9 @@ describe('Old Style day names', () => {
         }).map(d => d.date);
         assert.ok(want.length >= 2, `${e.title} (${style}): ${want}`);
         assert.deepEqual(on, want, `${e.title} (${style})`);
+        for (const date of want) {
+          assert.equal(days.find(d => d.date === date).liturgicalLabel, e.sundayName, `${date} (${style})`);
+        }
       }
     }
     for (const e of MOVABLE_COMMEMORATIONS) {

@@ -47,6 +47,7 @@ const MOVABLE_COMMEMORATIONS = [
   // is unchanged here.
   {
     title: 'Fathers of the First Six Councils',
+    sundayName: 'Sunday of the Fathers of the First Six Councils',
     fixed: [7, 19],
     window: { month: 7, from: 13, to: 19 },
     weekday: 'sunday',
@@ -88,6 +89,7 @@ const MOVABLE_COMMEMORATIONS = [
   // OCA's own 2023 calendar, which lists the Fathers on 10-15.
   {
     title: 'Commemoration of the Holy Fathers of the Seventh Ecumenical Council',
+    sundayName: 'Sunday of the Fathers of the Seventh Council',
     fixed: [10, 11],
     window: { month: 10, from: 11, to: 17 },
     weekday: 'sunday',
@@ -106,6 +108,7 @@ const MOVABLE_COMMEMORATIONS = [
   },
   {
     title: 'Sunday of the Forefathers',
+    sundayName: 'Sunday of the Forefathers',
     fixed: [12, 13],
     window: { month: 12, from: 11, to: 17 },
     weekday: 'sunday',
@@ -153,6 +156,7 @@ const MOVABLE_COMMEMORATIONS = [
   // keeps its fixed-date rows. Next one: 2028.
   {
     title: 'Sunday before the Nativity',
+    sundayName: 'Sunday before the Nativity',
     fixed: [12, 20],
     window: { month: 12, from: 18, to: 23 },
     weekday: 'sunday',
@@ -213,6 +217,7 @@ const MOVABLE_COMMEMORATIONS = [
   //     reference/ says so, so the row is simply not sung that year.
   {
     title: 'Commemoration of the Holy Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord',
+    sundayName: 'Sunday after the Nativity',
     fixed: [12, 27],
     window: { month: 12, from: 26, to: 31 },
     weekday: 'sunday',
@@ -233,6 +238,10 @@ const MOVABLE_COMMEMORATIONS = [
     resurrectionStichera: 3,
   },
 ];
+
+// `sundayName`: what the day list calls the Sunday, in place of its number
+// ("25th Sunday after Pentecost"). Without it the name never showed: the list
+// prints one label a day, and a numbered Sunday's label wins over its feast.
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -356,8 +365,20 @@ function entriesFallingOn(mo, dy, weekday) {
   return MOVABLE_COMMEMORATIONS.filter(e => fallsOn(e, mo, dy, wd));
 }
 
+/**
+ * The name of the registered Sunday among a day's `commemorations` (titles, as
+ * the day list gives them after relocation), or null. Only on a Sunday: the
+ * relocation lists them nowhere else, and this does not trust it to.
+ */
+function sundayNameFor(commemorations, weekday) {
+  if (normWeekday(weekday) !== 'sunday') return null;
+  const e = MOVABLE_COMMEMORATIONS.find(x => (commemorations || []).includes(x.title));
+  return e?.sundayName || null;
+}
+
 module.exports = {
   MOVABLE_COMMEMORATIONS,
+  sundayNameFor,
   entriesFallingOn,
   displacingEntryOn,
   matinsGloryEntryOn,

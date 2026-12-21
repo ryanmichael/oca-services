@@ -6,6 +6,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { servicesForDay } = require('../search/service-catalog');
 const { feastService } = require('../search/feast-service');
 const { visitorToday } = require('../search/visitor-today');
+const { sundayNameFor } = require('../sources/movable-commemorations');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -92,7 +93,7 @@ function handle(req, res, ctx) {
         const entry  = getCalendarEntry(dateStr, style, { rubrics });
         const season = entry ? (entry.liturgicalContext?.season || null) : null;
         const tone   = entry ? (entry.liturgicalContext?.tone ?? entry.vespers?.lordICall?.tone ?? null) : null;
-        const liturgicalLabel = entry ? getDayLabel(entry, dowStr, season, entry.date, style) : null;
+        const dayLabel = entry ? getDayLabel(entry, dowStr, season, entry.date, style) : null;
 
         // Vespers date-shift: vespers served on this evening belongs to
         // the *next* liturgical day, so look up tomorrow's calendar entry.
@@ -109,6 +110,12 @@ function handle(req, res, ctx) {
             commemorations = dayList.commemorations;
           }
         } catch (_) {}
+
+        // A registered Sunday (the Forefathers, the Fathers…) is named, not
+        // numbered; a Great Feast's own label still wins.
+        const sundayName = sundayNameFor(commemorations, dowStr);
+        const liturgicalLabel = sundayName && (!dayLabel || /^\d+\w* Sunday after /.test(dayLabel))
+          ? sundayName : dayLabel;
 
         // One source of truth with /api/search — see server-lib/search/service-catalog.js
         const services = servicesForDay({ cur, dateStr, dow: dowStr, season, entry, vespersEntry, style, sources, ctx });

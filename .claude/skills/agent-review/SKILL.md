@@ -180,6 +180,19 @@ stays green, the guard doesn't guard: verdict CHANGES, naming the dates.
 (GL-004, 2026-12-15: dropping `mixedSection` moved 2026-02-27 and
 2027-03-19, yet INV-4, which covered other dates, stayed green.)
 
+**Start from the agent's `falsify-guards` table** (agent rule 9; since
+2026-12-21). Re-run it on the trial worktree: `node scripts/falsify-guards.js
+--base staging` (it mutates each condition the branch adds and runs the
+changed tests). Every SURVIVED line needs a test or a convincing reason in the
+handoff ("changes no render": check it with the year diff on that mutation).
+A survivor with neither is CHANGES, and the To fix names the mutation. Then
+spend your own falsification on what the script cannot see: guards in data
+(JSON knobs, migration WHERE clauses), ternaries, and the main test.
+
+**Converter tickets** (Antiochian Guide files): re-run
+`node scripts/antiochian/corpus-run.js --kind <K>` in the trial worktree and
+compare with the handoff's numbers (agent rule 10).
+
 Shell: this machine's shell is zsh, which does not split `$VAR` into words.
 Write file lists out, or use an array; `git checkout staging -- $SRC` with
 two paths in `$SRC` reverts NOTHING and the "falsification" passes.

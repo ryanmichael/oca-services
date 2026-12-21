@@ -47,6 +47,33 @@ ticket cites.
    new, and one hid Lent 5 Monday singing the Annunciation Forefeast after
    the feast.)
 
+9. **Break every condition you add, before handoff.** Run
+   `node scripts/falsify-guards.js` (add `--test <file>` for tests you did not
+   change that cover the code). It drops each operand of every `&&`/`||` and
+   forces every `if` you added to true and to false, one at a time, and runs
+   your tests. Paste its final table into the handoff. For each SURVIVED line,
+   add a test that fails when that condition breaks (assert the position on a
+   real date), or say why it is benign and which renders you diffed to show
+   it. Reviewers re-run it. (Week of 2026-12-14: an untested guard was the most
+   common reason for a send-back: GL-004, 006, 037, 047, 075, 081.)
+10. **Converters are judged on the REAL Guide files, not fixtures.** Any
+    ticket that touches `scripts/antiochian-convert.js` or
+    `scripts/lib/antiochian-*.js`: run
+    `node scripts/antiochian/corpus-run.js --kind <READ|VESP|ORTHROS|LITART>`
+    (it finds the licensed corpus in the main checkout and runs YOUR
+    converter in memory; it writes nothing and prints no text) and paste its
+    summary into the handoff, before and after your change. Synthetic
+    fixtures still go in the tests. Never copy text from the corpus into a
+    test, fixture, commit message, handoff or comment. (GL-074 and GL-080
+    passed every fixture and converted 0/97 and 0/100 real files.)
+11. **Taking staging: `node scripts/agent-sync-staging.js`**, never `git
+    rebase staging`, `git merge staging`, or merge-tree by hand. Your `.dg` is
+    a symlink, so plain rebase and merge abort. The script rebases in a
+    temporary worktree, stops on a conflict there (resolve, `git -C <tmp> add`,
+    `--continue`), and only then moves your branch. Resolve a conflict with a
+    sibling ticket as the UNION of both sides (both features stay), and re-run
+    both tickets' tests.
+
 ## How to verify (the audit is not enough)
 
 - The audit has passed 0/0/0 on defects that were then heard in church. A
@@ -90,5 +117,7 @@ ticket cites.
 
 End at `review` with: what changed, the before/after render diff summary,
 tests run (including the falsification), any migration file and whether the
-Raphaela layer needs a rebuild at merge, and the output of
-`node scripts/baseline-growth.js` (rule 8) with a line on each NEW FINDING.
+Raphaela layer needs a rebuild at merge, the output of
+`node scripts/baseline-growth.js` (rule 8) with a line on each NEW FINDING,
+the `falsify-guards` table (rule 9) with a line on each SURVIVED, and for a
+converter the `corpus-run` summary (rule 10).

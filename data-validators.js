@@ -176,7 +176,10 @@ function validateCocelebratedOverlays(data) {
   for (const [key, entry] of Object.entries(data)) {
     if (key === '_meta') continue;
     const at = `cocelebrated-overlays.${key}`;
-    pushIf(errs, /^\d{1,2}-\d{1,2}$/.test(key), `${at} key must be "M-D" date string`);
+    // "M-D" for a fixed date; "pascha+N" for a movable day, N days after
+    // Pascha (the Synaxis of the Saints of North America is "pascha+63").
+    pushIf(errs, /^(?:\d{1,2}-\d{1,2}|pascha\+\d{1,3})$/.test(key),
+      `${at} key must be an "M-D" date string or "pascha+N"`);
     pushIf(errs, isObject(entry), `${at} must be object`);
     if (!isObject(entry)) continue;
     if (entry.troparion)   checkTroparion(entry.troparion,   `${at}.troparion`,   errs);

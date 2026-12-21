@@ -114,10 +114,15 @@ const taggedAll = (arr, source, extra) => (arr || []).map(x => tagged(x, source,
 
 // The Menaion table also holds the year's Triodion and Pentecostarion
 // commemorations, keyed by their distance from Pascha (`pascha_offset`). A row
-// with an offset is a moveable-cycle text, whichever table it is stored in.
+// with an offset is a moveable-cycle text, whichever table it is stored in —
+// up to All Saints (+56), where the Pentecostarion ends. A later keyed row is
+// a movable Menaion commemoration (the Synaxis of the Saints of North America,
+// +63) and keeps its book.
+const PENTECOSTARION_LAST_DAY = 56;
 function bookOfComm(comm) {
   const off = comm?.paschaOffset;
   if (off === null || off === undefined) return 'menaion';
+  if (off > PENTECOSTARION_LAST_DAY) return 'menaion';
   return off < 0 ? 'triodion' : 'pentecostarion';
 }
 /** One book for a group of commemorations sharing a hymn; 'unknown' if mixed. */
@@ -377,20 +382,28 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Pentecostarion Sunday overrides (defined at module scope, see top).
   const pentOverride = isSunday ? PENTECOSTARION_SUNDAY_OVERRIDES[daysSincePascha] : null;
 
-  // Co-celebrated overlays (defined at module scope, see top).
-  const dateKey = `${mo}-${dy}`;
+  // Co-celebrated overlays (defined at module scope, see top). A movable
+  // commemoration is keyed "pascha+N" (the Synaxis of the Saints of North
+  // America, the 2nd Sunday after Pentecost, is "pascha+63") and wins over the
+  // day's fixed "M-D" entry; a fixed-date key for a movable day sang it on the
+  // wrong day in every year but the one it was written in.
+  const paschaKey = daysSincePascha >= 0 ? `pascha+${daysSincePascha}` : null;
+  const hasPaschaEntry = paschaKey
+    && !!(loadVariableSourceJSON('cocelebrated-overlays.json', opts.stack)?.[paschaKey]
+          || COCELEBRATED_OVERLAYS[paschaKey]);
+  const overlayKey = hasPaschaEntry ? paschaKey : `${mo}-${dy}`;
   // Read through the variable-source cascade so a stack can carry its own
   // wording for a date's saint propers (Tyler's choir sings St Nicholas'
   // prokeimenon as "The righteous one shall rejoice…", 12-04 packet p.7).
-  const overlay = loadVariableSourceJSON('cocelebrated-overlays.json', opts.stack)?.[dateKey]
-               || COCELEBRATED_OVERLAYS[dateKey] || null;
+  const overlay = loadVariableSourceJSON('cocelebrated-overlays.json', opts.stack)?.[overlayKey]
+               || COCELEBRATED_OVERLAYS[overlayKey] || null;
   // A co-celebrated saint's own propers: Menaion texts, held in
   // cocelebrated-overlays.json — or the parish's wording of them when its
   // stack overrides that field.
   const tagOverlay = (field) => {
     const v = overlay?.[field];
     if (!v) return v;
-    return stackSupplied('cocelebrated-overlays.json', opts.stack, d => d?.[dateKey]?.[field])
+    return stackSupplied('cocelebrated-overlays.json', opts.stack, d => d?.[overlayKey]?.[field])
       ? tagged(v, 'parish', { sourceRef: `${opts.stack}/cocelebrated-overlays.json` })
       : tagged(v, 'menaion', { sourceRef: 'cocelebrated-overlays.json' });
   };

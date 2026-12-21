@@ -4,6 +4,7 @@ const path = require('path');
 const fs   = require('fs');
 
 const { loadVariableSourceJSON } = require('./variable-source-overlay');
+const { paschaDistance } = require('./paschal-commemorations');
 const { withSrc, srcIn, srcAt, srcOf, srcOfItem } = require('./src-address');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -69,7 +70,14 @@ function genreCue(genre) {
  *  Great Feast superseding the Sunday office) by setting top-level
  *  `beatitudesMode: 'replace'`. */
 const FEAST_BEATITUDES_OVERRIDES = {
-  '6-14': 'synaxis-na-saints',
+};
+
+/** The same, for a movable feast, keyed by days from Pascha. The Synaxis of
+ *  the Saints of North America is the 2nd Sunday after Pentecost (Pascha +
+ *  63): keyed '6-14' (its 2026 date) until 2026-12-21, it lost its troparia
+ *  on its real Sunday in every other year (2027-07-04, 2028-06-18). */
+const FEAST_BEATITUDES_MOVABLE = {
+  63: 'synaxis-na-saints',
 };
 
 /** Composite blends — a date whose Beatitudes draw troparia from more than one
@@ -395,7 +403,8 @@ function loadFeastBeatitudesOverride(dateStr, fnameOverride, stack) {
     if (!dateStr) return null;
     const [, mm, dd] = dateStr.split('-').map(Number);
     if (!mm || !dd) return null;
-    fname = FEAST_BEATITUDES_OVERRIDES[`${mm}-${dd}`];
+    fname = FEAST_BEATITUDES_MOVABLE[paschaDistance(dateStr)]
+         || FEAST_BEATITUDES_OVERRIDES[`${mm}-${dd}`];
   }
   if (!fname) return null;
   const rel = `feast-canons/${fname}.json`;

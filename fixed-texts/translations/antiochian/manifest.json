@@ -8,6 +8,13 @@
   "description": "Antiochian Orthodox Christian Archdiocese of North America — curated default stack. Layers the AOCANA translation tradition over the base.",
   "sources": "Curated by oca-services. Underlying texts: Antiochian Archdiocese Liturgikon and service text downloads.",
   "rubrics": {
-    "menaion": { "textSource": "antiochian" }
+    "menaion": { "textSource": "antiochian" },
+    "vespers": {
+      "omitSaturdayKathisma": true,
+      "omitReadKathisma": true
+    },
+    "lordICall": {
+      "dailyMenaionUpToSix": true
+    }
   }
 }

@@ -464,17 +464,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       const windowOwnService = isWeekdayInjection && !isGreatVespers && !isVigilFeast
         && calendarEntry.vespers?.serviceType === 'dailyVespers'
         && MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.ownWeekdayService === true;
-      const maxLicStichera  = isVigilFeast       ? 8
-                            : isSundayGreatVespers ? Math.max(6, orderMenaionCount ?? 0)
-                            : isGreatVespers     ? 6
-                            : isSaturdayInjection ? 6
-                            : windowOwnService   ? 6
-                            : 3;
       // `alternative-set` rows are a SECOND set the Menaion offers in place of the
       // first ("And 3 Stichera, the composition of Anatolius, in Tone II"), not
       // extra slots. Counting them squeezes the resurrectional slot — 8-02 Stephen
       // rendered 6 Octoechos + 4 Menaion instead of the rubric's 7 + 3.
-      let licStichera = sticheraData?.[0]?.stichera.filter(
+      const licRows = sticheraData?.[0]?.stichera.filter(
         // A Stavrotheotokion is an ALTERNATIVE for the Now-and-ever slot on
         // Wed/Fri, never a numbered sticheron. The corpus keeps 75 of 79 at
         // order=-1, but four commemorations hold one at a numbered order, where
@@ -484,7 +478,26 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         // to the Now-and-ever branches that look for it. Found 2026-08-29 (N1).
         s => s.section === 'lordICall' && s.order >= 1
           && s.groupRole !== 'alternative-set' && s.groupRole !== 'stavrotheotokion'
-      ).slice(0, maxLicStichera) ?? [];
+      ) ?? [];
+      // The Octoechos/Menaion split of weekday Daily Vespers (the branch below
+      // that splits 6 verses between the two). OCA: 3 + 3, the Menaion capped
+      // at 3. `lordICall.dailyMenaionUpToSix` (Antiochian practice, GL-075:
+      // "the Octoechos drops out when the saint has enough"): when the day's
+      // Menaion holds six stichera, all six are the Menaion's and the
+      // Octoechos sings none. With fewer the split stays 3 + 3: a 4 + 2 or
+      // 5 + 1 split would follow how many rows the database happens to hold,
+      // and no source appoints one.
+      const isDailyOctoechosSplit = isWeekdayInjection && !isGreatVespers && !windowOwnService
+        && calendarEntry.vespers?.lordICall?.slots?.[0]?.source === 'octoechos';
+      const dailyMenaionMax = (isDailyOctoechosSplit && licRows.length >= 6
+        && opts.rubrics?.lordICall?.dailyMenaionUpToSix) ? 6 : 3;
+      const maxLicStichera  = isVigilFeast       ? 8
+                            : isSundayGreatVespers ? Math.max(6, orderMenaionCount ?? 0)
+                            : isGreatVespers     ? 6
+                            : isSaturdayInjection ? 6
+                            : windowOwnService   ? 6
+                            : dailyMenaionMax;
+      let licStichera = licRows.slice(0, maxLicStichera);
       const licGlory = sticheraData?.[0]?.stichera.find(
         s => s.section === 'lordICall' && s.order === 0
       ) ?? null;
@@ -684,11 +697,14 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           autoSlot.lordICall = { hymns };
         } else if (isWeekdayInjection && !isGreatVespers && !windowOwnService && lic.slots?.length > 0 && lic.slots[0].source === 'octoechos') {
           // Weekday Daily Vespers: split 6 stichera between Octoechos and Menaion
-          const menaionCount    = Math.min(licStichera.length, 3);
+          // (the Menaion's share is capped by dailyMenaionMax above).
+          const menaionCount    = Math.min(licStichera.length, dailyMenaionMax);
           const octoechosCount  = 6 - menaionCount;
           const allVerses       = [6, 5, 4, 3, 2, 1];
           lic.slots[0].verses   = allVerses.slice(0, octoechosCount);
           lic.slots[0].count    = octoechosCount;
+          // The saints fill all six: the Octoechos slot sings nothing.
+          if (octoechosCount === 0) lic.slots.shift();
           lic.slots.push({
             verses: allVerses.slice(octoechosCount),
             count:  menaionCount,

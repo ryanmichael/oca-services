@@ -44,6 +44,16 @@ function assembleKathisma(calendarDay, fixedTexts, rubrics) {
   // 'sunday'; older entries used 'saturday'. Match either.
   if ((vespers.serviceType === 'greatVespers' || vespers.serviceType === 'all-night-vigil') &&
       (dayOfWeek === 'sunday' || dayOfWeek === 'saturday')) {
+    // Practice that sings no Kathisma at Saturday-evening Great Vespers: the
+    // Great Litany goes straight to Lord, I Call (the Antiochian service
+    // sheets, projects/antiochian-liturgy/RESEARCH-all-services.md "Great and
+    // Daily Vespers"; GL-075). Empty, so the Little Litany goes too. A separate
+    // knob from omitReadKathisma, which keeps the sung "Blessed is the Man".
+    // Saturday evening only (the content day is Sunday after the date-shift),
+    // and never at an All-Night Vigil: the Antiochian vigil sheet (St Raphael,
+    // research/other-services.md §3) does print "Blessed is the man".
+    if (rubrics?.vespers?.omitSaturdayKathisma
+        && vespers.serviceType === 'greatVespers' && dayOfWeek === 'sunday') return [];
     return assembleBlessedIsTheMan(fixedTexts);
   }
 

@@ -10,6 +10,7 @@
  *                                            # review-train on the unmeasured review tickets
  *   node scripts/dg-round.js mark <ID> <MERGE|CHANGES|BLOCK> ["note"]
  *                                            # record the judged verdict for the ticket's branch sha
+ *   node scripts/dg-round.js act [--dry-run] # merge MERGE verdicts + push; send CHANGES back
  *
  * Why two phases: a review is a measurement and needs a quiet machine (no
  * `claude -p`, no servers, no tests). The pickup worker runs agents while it
@@ -22,19 +23,37 @@
  *   BUILDING   Ready or Claimed is not empty, or an agent is running: wait.
  *   BUSY       another lane runs a server or tests: wait.
  *   MEASURE    review tickets whose branch sha has not been measured.
+ *   ACT        judged MERGE / CHANGES tickets, or merges not yet pushed:
+ *              `act` lands them (comes before MEASURE, so a new train
+ *              measures on the staging those merges produce).
  *   JUDGE      measured, no verdict yet: run the agent-review skill on the
  *              report, then `mark` each ticket.
  *   FILL       nothing to review, eligible tickets wait, and fewer than
- *              --max-pending judged tickets wait for the human's merge.
- *   WAITING    judged tickets wait for the human (merge / send back).
+ *              --max-pending BLOCK tickets wait for the human.
+ *   WAITING    BLOCK tickets wait for the human (a ruling, a file, a go-ahead).
  *   IDLE       nothing to do.
  *
  * Eligible to fill: status backlog, label agent-ok, none of the HOLD labels,
  * no open human blocker, no unfinished dependency (dg's own view).
  *
- * The human gate does not move: this script never labels a ticket agent-ok,
- * never merges, pushes, completes or promotes. `fill` commits only .dg/ ticket
- * files on staging, and only when nothing else is staged.
+ * `act` (Ryan, 2026-12-21: the round acts on its own verdicts; standing
+ * merge-on-pass OK of 2026-12-19). In the main checkout on staging, with a
+ * quiet machine, no other tracked change but .dg/, and staging not behind
+ * origin, it:
+ *   1. merges each MERGE ticket AT THE SHA THAT WAS JUDGED (lane rule:
+ *      merge --no-ff --no-commit, scripts/db-merge.sh, commit), then
+ *      `dg issue complete`. A conflict aborts that merge and turns the
+ *      ticket into a send-back. Any other failure stops everything, no push.
+ *   2. one bookkeeping commit for .dg/, the port ledger on the merged tree,
+ *      ONE push of staging (FAST pre-push), checked against `git ls-remote`
+ *      (the exit code is not proof).
+ *   3. sends each CHANGES ticket back: a comment pointing at the review's
+ *      "To fix", then `dg issue move <ID> ready` (pickup takes it again).
+ *      Committed locally, not pushed (the next push carries it).
+ * BLOCK tickets are never touched. This script never labels a ticket
+ * agent-ok, never promotes, never pushes anything but staging. `fill`
+ * commits only .dg/ ticket files on staging, and only when nothing else is
+ * staged.
  *
  * State: reviews/round-state.json (gitignored): per ticket, the branch sha
  * measured, the report, and the verdict. A rework changes the sha, so the
@@ -104,6 +123,15 @@ function saveState(s) {
   fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 2) + '\n');
 }
 
+// Merge commits of agent branches on local staging that origin/staging lacks
+// (a push that failed, or a merge made by hand and never pushed). Uses the
+// last fetched origin/staging; act fetches first.
+function unpushedMerges() {
+  if (!gitOk(['rev-parse', '--verify', '--quiet', 'origin/staging'])) return [];
+  const out = spawnSync('git', ['log', '--merges', '--format=%h %s', '--grep=^Merge agent/', 'origin/staging..staging'], { cwd: MAIN, encoding: 'utf8' });
+  return out.status === 0 ? out.stdout.trim().split('\n').filter(Boolean) : [];
+}
+
 // ---------- status ----------
 function survey() {
   const tickets = allTickets();
@@ -123,6 +151,9 @@ function survey() {
   const unmeasured = review.filter(r => !r.measured);
   const unjudged = review.filter(r => r.measured && !r.verdict);
   const judged = review.filter(r => r.measured && r.verdict);
+  const actionable = judged.filter(r => r.verdict === 'MERGE' || r.verdict === 'CHANGES');
+  const blocked = judged.filter(r => r.verdict === 'BLOCK');
+  const unpushed = unpushedMerges();
 
   const candidates = by('backlog').filter(t => t.labels.includes('agent-ok') && !t.labels.some(l => HOLD.includes(l)));
   const eligible = [];
@@ -139,15 +170,19 @@ function survey() {
     phase = 'BUILDING'; why = `${by('ready').length} ready, ${by('claimed').length} claimed${agents ? ', agents running' : ''}`;
   } else if (busy) {
     phase = 'BUSY'; why = `another lane is running:\n${busy}`;
+  } else if (actionable.length || unpushed.length) {
+    phase = 'ACT';
+    why = [actionable.length && `${actionable.map(r => `${r.id} ${r.verdict}`).join(', ')} judged`,
+      unpushed.length && `${unpushed.length} merge commit(s) on staging not on origin`].filter(Boolean).join('; ');
   } else if (unmeasured.length) {
     phase = 'MEASURE'; why = `${unmeasured.map(r => r.id).join(' ')} not measured at their branch sha`;
   } else if (unjudged.length) {
     phase = 'JUDGE'; why = `${unjudged.map(r => r.id).join(' ')} measured, no verdict`;
-  } else if (eligible.length && judged.length < maxPending) {
+  } else if (eligible.length && blocked.length < maxPending) {
     phase = pickup ? 'FILL' : 'FILL-NO-PICKUP';
     why = `${eligible.map(t => t.id).join(' ')} eligible` + (pickup ? '' : '; no `dg pickup` worker is running, so nobody would take them');
   } else if (judged.length) {
-    phase = 'WAITING'; why = `${judged.map(r => `${r.id} ${r.verdict}`).join(', ')} wait for the human's merge / send-back`;
+    phase = 'WAITING'; why = `${judged.map(r => `${r.id} ${r.verdict}`).join(', ')} wait for the human (ruling / input)`;
   } else {
     phase = 'IDLE'; why = 'no eligible tickets and nothing in review';
   }
@@ -156,7 +191,7 @@ function survey() {
     phase, why,
     counts: Object.fromEntries(['backlog', 'ready', 'claimed', 'review', 'verification'].map(s => [s, by(s).length])),
     pickupRunning: !!pickup, quiet: !busy,
-    review, eligible: eligible.map(t => ({ id: t.id, priority: t.priority, title: t.title })), held,
+    review, unpushed, eligible: eligible.map(t => ({ id: t.id, priority: t.priority, title: t.title })), held,
   };
 }
 
@@ -170,6 +205,7 @@ function printStatus(s) {
       console.log(`    ${r.id} ${r.sha ? r.sha.slice(0, 7) : '(no branch)'} ${r.measured ? (r.verdict ? `verdict ${r.verdict}` : 'measured, unjudged') : 'unmeasured'}${r.report ? ` — ${path.relative(MAIN, r.report)}` : ''}`);
     }
   }
+  if (s.unpushed.length) console.log(`  unpushed merges: ${s.unpushed.join('; ')}`);
   if (s.eligible.length) console.log(`  eligible to fill: ${s.eligible.map(t => `${t.id} [${t.priority}]`).join(', ')}`);
   if (s.held.length) console.log(`  agent-ok but held: ${s.held.map(h => `${h.id} (${h.why})`).join(', ')}`);
 }
@@ -240,6 +276,136 @@ function mark() {
   console.log(`${id} @${sha.slice(0, 7)}: ${verdict}`);
 }
 
+// ---------- act ----------
+const ATTRIB = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>';
+const LOCK = path.join(MAIN, 'reviews/round-act.lock');
+const today = () => new Date().toISOString().slice(0, 10);
+const run = (cmd, args, extra = {}) => spawnSync(cmd, args, { cwd: MAIN, encoding: 'utf8', ...extra });
+
+function takeLock() {
+  fs.mkdirSync(path.dirname(LOCK), { recursive: true });
+  try {
+    fs.writeFileSync(LOCK, `${process.pid} ${new Date().toISOString()}\n`, { flag: 'wx' });
+  } catch {
+    const age = (Date.now() - fs.statSync(LOCK).mtimeMs) / 60000;
+    if (age < 120) die(`another act holds ${path.relative(MAIN, LOCK)} (${Math.round(age)} min old); not acting.`, 1);
+    fs.writeFileSync(LOCK, `${process.pid} ${new Date().toISOString()} (took over a stale lock)\n`);
+  }
+  process.on('exit', () => { try { fs.unlinkSync(LOCK); } catch {} });
+}
+
+// The checkout must belong to nobody else right now: staging, no merge in
+// progress, no tracked change outside .dg/ (a human or another session at
+// work), and staging not behind origin (someone pushed from elsewhere).
+function checkCheckout() {
+  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+  if (branch !== 'staging') die(`the main checkout is on ${branch}, not staging; not acting.`, 1);
+  if (fs.existsSync(path.join(COMMON, 'MERGE_HEAD'))) die('a merge is in progress in the main checkout; not acting.', 1);
+  const dirty = git(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean)
+    .filter(f => !f.startsWith('.dg/'));
+  if (dirty.length) die(`tracked changes outside .dg/ (someone is working here): ${dirty.join(', ')}; not acting.`, 1);
+  const f = run('git', ['fetch', '-q', 'origin', 'staging']);
+  if (f.status !== 0) die(`git fetch origin staging failed: ${f.stderr.trim()}`);
+  if (!gitOk(['merge-base', '--is-ancestor', 'origin/staging', 'HEAD'])) {
+    die('origin/staging has commits local staging lacks; the services lane must pull first. Not acting.', 1);
+  }
+}
+
+function sendBack(id, why) {
+  const c = run('dg', ['issue', 'comment', id,
+    `Sent back ${today()} (dg round, automatically, per the review verdict above). ${why} ` +
+    'First rebase onto the current staging (it may have moved since the review). ' +
+    'Answer each point in the handoff, with the falsification for every guard you add.', '--actor', 'claude']);
+  if (c.status !== 0) return `comment failed: ${c.stderr.trim()}`;
+  const m = run('dg', ['issue', 'move', id, 'ready']);
+  if (m.status !== 0) return `move to ready failed: ${m.stderr.trim()}`;
+  return null;
+}
+
+function act() {
+  const dry = flag('--dry-run');
+  const s = survey();
+  if (s.phase !== 'ACT') { printStatus(s); die(`act runs only in phase ACT (now ${s.phase}).`, 1); }
+  const merges = s.review.filter(r => r.verdict === 'MERGE');
+  const changes = s.review.filter(r => r.verdict === 'CHANGES');
+  console.log(`${dry ? 'would act' : 'acting'}: merge ${merges.map(r => `${r.id}@${r.sha.slice(0, 7)}`).join(' ') || '(none)'}; ` +
+    `send back ${changes.map(r => r.id).join(' ') || '(none)'}${s.unpushed.length ? `; push ${s.unpushed.length} unpushed merge(s)` : ''}`);
+  if (dry) return;
+
+  takeLock();
+  checkCheckout();
+  const state = loadState();
+  const merged = [];
+  const back = changes.map(r => ({ id: r.id, why: `To fix: the review's "To fix" / CHANGES comment above${state.tickets[r.id]?.note ? ` (${state.tickets[r.id].note})` : ''}.` }));
+
+  // 1. merge each MERGE ticket at the judged sha, in ticket order
+  for (const r of merges.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))) {
+    const live = branchSha(allTickets().find(t => t.id === r.id));
+    if (live !== r.sha) { console.log(`${r.id}: branch moved since the verdict (${r.sha.slice(0, 7)} -> ${live ? live.slice(0, 7) : 'gone'}); skipped, it will be measured again.`); continue; }
+    const m = run('git', ['merge', '--no-ff', '--no-commit', r.sha]);
+    if (m.status !== 0) {
+      const files = git(['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean);
+      run('git', ['merge', '--abort']);
+      if (fs.existsSync(path.join(COMMON, 'MERGE_HEAD'))) die(`${r.id}: merge failed and could not be aborted; fix the main checkout by hand. ${m.stderr}`);
+      console.log(`${r.id}: CONFLICT with staging in ${files.join(', ') || '(see git output)'}; merge aborted, sending back.`);
+      back.push({ id: r.id, why: `The review said MERGE, but it no longer merges into staging ${git(['rev-parse', '--short', 'HEAD'])}: conflict in ${files.join(', ')}. Resolve as the union of both sides (both features stay), keep the tests of both, and re-run them.` });
+      continue;
+    }
+    const db = run('scripts/db-merge.sh', [], { stdio: 'inherit' });
+    if (db.status !== 0) die(`${r.id}: scripts/db-merge.sh failed after the merge. The merge is left IN PROGRESS for a human; nothing pushed, nothing sent back.`);
+    const t = allTickets().find(x => x.id === r.id);
+    run('git', ['add', '--', `.dg/issues/${r.id}.md`]);
+    const c = run('git', ['commit', '-q', '-m', `Merge agent/${r.id.toLowerCase()}: ${t.title} (${r.id})\n\nMerged by scripts/dg-round.js act on the review verdict MERGE at ${r.sha.slice(0, 7)}.\n\n${ATTRIB}`], { stdio: ['ignore', 'inherit', 'inherit'] });
+    if (c.status !== 0) die(`${r.id}: the merge commit failed (a hook?). The merge is left in progress for a human; nothing pushed.`);
+    const sha = git(['rev-parse', 'HEAD']);
+    const done = run('dg', ['issue', 'complete', r.id, '--commit', sha, '--summary', `${t.title}; merged by the dg round`, '--actor', 'claude']);
+    if (done.status !== 0) console.log(`${r.id}: merged ${sha.slice(0, 7)} but dg issue complete failed: ${done.stderr.trim()}`);
+    merged.push({ id: r.id, sha, branch: `agent/${r.id.toLowerCase()}` });
+    console.log(`${r.id}: merged ${sha.slice(0, 7)}`);
+  }
+
+  // 2. bookkeeping commit + ONE push (merges of this run or unpushed earlier ones)
+  if (merged.length) {
+    run('git', ['add', '--', '.dg']);
+    if (git(['diff', '--cached', '--name-only'])) {
+      run('git', ['commit', '-q', '-m', `chore(dg): ${merged.map(m => m.id).join(', ')} done (merged ${merged.map(m => m.sha.slice(0, 7)).join(', ')})\n\n${ATTRIB}`]);
+    }
+  }
+  if (merged.length || unpushedMerges().length) {
+    // Each branch passed its OWN tests on the train; two branches can still
+    // pick the same offsetPort() and turn CI red only once both are merged
+    // (GL-052 + GL-069, 2026-12-19). The ledger checks the merged tree (0.3 s).
+    const ledger = run('node', ['--test', 'test/contracts/port-ledger.test.js']);
+    if (ledger.status !== 0) {
+      die(`port-ledger fails on the merged staging (two merged branches share a test port). Merges stay LOCAL, not pushed: fix the port on staging, then the next act pushes.\n${(ledger.stdout || '').split('\n').filter(l => /not ok|port/i.test(l)).slice(0, 10).join('\n')}`);
+    }
+    const head = git(['rev-parse', 'HEAD']);
+    const p = run('git', ['push', 'origin', 'staging'], { stdio: 'inherit' });
+    const remote = (run('git', ['ls-remote', 'origin', 'refs/heads/staging']).stdout || '').split(/\s/)[0];
+    if (remote !== head) {
+      die(`push of staging ${head.slice(0, 7)} did not land (exit ${p.status}, remote ${remote ? remote.slice(0, 7) : '?'}). Merges stay local; the next act retries the push. Nothing sent back.`);
+    }
+    console.log(`PUSHED: staging ${head.slice(0, 7)} (remote verified)${p.status !== 0 ? ` although git push exited ${p.status}` : ''}`);
+    for (const m of merged) run('git', ['branch', '-d', m.branch]);
+    run('git', ['fetch', '-q', 'origin', 'staging']);
+  }
+
+  // 3. send-backs, last: pickup starts agents as soon as they are ready
+  const sent = [];
+  for (const b of back) {
+    const err = sendBack(b.id, b.why);
+    if (err) console.log(`${b.id}: send-back FAILED: ${err}`); else { sent.push(b.id); console.log(`${b.id}: sent back to ready`); }
+  }
+  if (sent.length) {
+    const paths = [...sent.map(id => `.dg/issues/${id}.md`), '.dg/.project/events.jsonl'];
+    run('git', ['add', '--', ...paths]);
+    run('git', ['commit', '-q', '-m', `chore(dg): round sent back ${sent.join(', ')}\n\n${ATTRIB}`, '--', ...paths]);
+  }
+  for (const id of [...merged.map(m => m.id), ...sent]) delete state.tickets[id];
+  saveState(state);
+  console.log(`ACTED: merged ${merged.map(m => `${m.id} ${m.sha.slice(0, 7)}`).join(', ') || 'none'}; sent back ${sent.join(', ') || 'none'}`);
+}
+
 // ---------- main ----------
 const cmd = argv.find(a => !a.startsWith('--') && !['--max-pending'].includes(argv[argv.indexOf(a) - 1]));
 if (flag('--help') || flag('-h')) {
@@ -250,4 +416,5 @@ if (flag('--help') || flag('-h')) {
 } else if (cmd === 'fill') fill();
 else if (cmd === 'measure') measure();
 else if (cmd === 'mark') mark();
+else if (cmd === 'act') act();
 else die(`unknown command ${cmd}; --help`);

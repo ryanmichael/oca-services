@@ -147,8 +147,10 @@ The work backlog lives in `.dg/` as `GL-NNN` tickets (rules for agent lanes:
   `node .claude/skills/backlog-intake/milestones.js` shows progress. Template
   and rules: the `backlog-intake` skill.
 - **Rounds:** `node scripts/dg-round.js` says which phase is due (FILL →
-  BUILDING → MEASURE → JUDGE → WAITING) and runs fill / measure; merging
-  stays a human go-ahead. Doc + scheduled-task prompt: `docs/dg-round.md`.
+  BUILDING → ACT → MEASURE → JUDGE → WAITING) and runs fill / measure / act.
+  Since 12-21 `act` lands the round's own verdicts: MERGE merges into staging
+  and pushes, CHANGES goes back to the agents. BLOCK and production stay with
+  Ryan. Doc + scheduled-task prompt: `docs/dg-round.md`.
 - The board's **Runs** page can start agent pickup. Don't start it until agent
   permissions are settled (`skip_permissions` is false; headless agents can't
   edit files or run tests).

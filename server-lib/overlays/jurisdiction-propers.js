@@ -52,6 +52,12 @@
 //   either keep with `optional: true`: the base block exists only on some
 //                                    dates (a second communion hymn), so
 //                                    matching nothing is not a missing keep
+// A block may carry the temple patron's SLOT (`slot: 'patron'` in Troparia,
+// `slots: [{ name: 'patron', text }]` on a dismissal line; the file's
+// `patron: { troparion, dismissal }` says what the Guide printed).
+// applyServicePropers fills or removes them from the parish overlay's
+// `rubrics.temple` (jurisdiction-patron.js, GL-065).
+//
 // The section is replaced in place: its new content sits where its first base
 // block sat. An EMPTY list deletes the section (Antiochian Sundays have no
 // Beatitudes). A section the base does not have is skipped and reported.
@@ -323,6 +329,19 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   if (!propers && !litia) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };
   const applied = propers ? applyJurisdictionPropers(blocks, propers, { strict })
     : { blocks: blocks.slice(), report: { source: null, replaced: [], skipped: [], missingKeeps: [] } };
+  {
+    // The temple patron's slots (GL-065): filled from the parish overlay's
+    // `temple`, or removed when it has none (jurisdiction-patron.js). A file
+    // with no slot (or only a litia file) is left alone and reports nothing.
+    const { fillPatronSlots } = require('./jurisdiction-patron');
+    const { getOverlayRubrics } = require('./rubrics');
+    const { getOverlayStyle } = require('./style');
+    const patron = fillPatronSlots(applied.blocks, propers, {
+      rubrics: getOverlayRubrics(translation), service, date, jurisdiction: jur, env, strict,
+      style: getOverlayStyle(translation) });
+    applied.blocks = patron.blocks;
+    if (patron.report) applied.report.patron = patron.report;
+  }
   if (litia) {
     const { getOverlayRubrics } = require('./rubrics');
     const placed = applyLitiaPropers(applied.blocks, litia, getOverlayRubrics(translation), { strict });

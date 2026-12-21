@@ -24,6 +24,7 @@
 
 const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
+const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const { matchOTReadings } = require('../_shared/match-ot-readings');
 
 function handle(req, res, ctx) {
@@ -253,7 +254,8 @@ function handle(req, res, ctx) {
       tone,
       season,
       liturgicalLabel,
-      commemorations:  calendarEntry.commemorations || [],
+      // A jurisdiction's own saints for the vigil's day (GL-090).
+      commemorations:  layerCommemorations(calendarEntry.commemorations || [], overlayRubrics, vespersDate, style),
       translation:     translation || null,
       style,
       // The notice for any licensed text the render carries (GL-067), e.g.

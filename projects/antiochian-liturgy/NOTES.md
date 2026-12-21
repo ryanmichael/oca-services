@@ -46,6 +46,12 @@ A running log, newest first. Record decisions **with the reason**, and record de
   - the reading sub-heads;
   - the Lenten Sunday headings, which the inventory does not list.
 
+## 2026-12-19 — GL-090: Antiochian calendar layer
+- `data/jurisdiction-calendars/antiochian.json` (committed: names, dates, ranks, rules, no text) layers the CHART p.4 saints on the OCA calendar, selected by `rubrics.calendarLayer` in the `antiochian` manifest. Mechanism: `server-lib/sources/jurisdiction-calendar.js`. Read by the day list, the Vespers/Vigil/Liturgy headers, search, and the Vigil/Litya predicate in `getCalendarEntry`.
+- Rules: St Raphael on the Saturday before 8 Nov (Vigil); Ignatius of Antioch on 20 Dec, or Sat 19 Dec when the 20th is a Sunday (Great Vespers with Litya, no Matins joined: the 2026 Guide's shape); All Saints of Antioch on Pascha + 63. Most chart saints are already OCA rows on the same day: those keep their OCA place. Only Nicholas and Habib Khasha and Peter the Hesychast are added.
+- Generalised from one year: Ignatius's move and rank (2026 is the only year in hand with the 20th on a Sunday; weekday years take the same Litya rank). Not entered: Raphael's "July 18" (unconfirmed).
+- **Gap: the hymns do not follow yet.** The eve of Raphael's Saturday is a Vigil headed by him, but its stichera are still the 1-7 November Menaion's, and Ignatius on 19 Dec sings the 19 Dec saints. Moving the propers is the Menaion-selection path (`getMenaionRanked`), not this layer.
+
 ## 2026-12-19 — GL-069: propers check for the next 4 Sundays
 - The deployed server checks its own store: `/healthz/propers` renders each of the next 4 Sundays' Liturgy in-process (the same `/api/liturgy` route) and applies that date's file. Per jurisdiction and Sunday it reports a **missing file**, a section in the file that **did not apply** (the render has no such section, or a kept block is gone), and each variable section **still OCA**, measured on the render. Names, dates and block ids only; no text, no path.
 - It covers a jurisdiction that is not public yet (a store directory): the file is applied only to be measured, the site still serves OCA. So the report can be read before GL-070 turns the church on.

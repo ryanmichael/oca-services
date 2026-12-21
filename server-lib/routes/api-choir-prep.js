@@ -73,7 +73,8 @@ function handle(req, res, ctx) {
       // Feast + commemorations
       let commemorations = [];
       try {
-        const dayList = getMenaionDayListOn(date, { style, temple: getOverlayRubrics(translation)?.temple });
+        const dayList = getMenaionDayListOn(date, { style, temple: getOverlayRubrics(translation)?.temple,
+          rubrics: getOverlayRubrics(translation) });
         if (dayList) commemorations = dayList.commemorations;
       } catch (_) {}
 

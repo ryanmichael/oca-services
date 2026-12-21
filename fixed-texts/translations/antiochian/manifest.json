@@ -22,6 +22,7 @@
       "laudsFourPlusFour": true,
       "greatDoxologyInDoxastikonTone": true,
       "troparionAfterDoxologyByToneBlock": true
-    }
+    },
+    "calendarLayer": "antiochian"
   }
 }

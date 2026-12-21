@@ -2,6 +2,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const { familyOfText, LABEL: TRANSLATION_LABEL } = require('../sources/translation-provenance');
 const { buildVespersEntryOverride } = require('../_shared/vespers-entry-override');
 const { applyServicePropers } = require('../overlays/jurisdiction-propers');
@@ -129,6 +130,9 @@ function handle(req, res, ctx) {
           }));
         }
       }
+
+      // A jurisdiction's own saints for the day the Vespers belongs to (GL-090).
+      commemorations = layerCommemorations(commemorations, overlayRubrics, vespersDate, style);
 
       // Relabel 'db' source to the actual liturgical book for dev-mode display
       const dbSourceLabel = season === 'pentecostarion' ? 'pentecostarion'

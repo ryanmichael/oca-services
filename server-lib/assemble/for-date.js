@@ -445,6 +445,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       //   sticheron #1 — see project-sunday-great-vespers-ordinary-time).
       // Saturday Great Vespers: up to 6; Daily Vespers: up to 3
       const isVigilFeast    = calendarEntry.vespers?.serviceType === 'all-night-vigil';
+      // A weekday a jurisdiction's calendar layer lifts to a Vigil keeps its
+      // own Menaion, the OCA's six-stichera saint (sources/calendar.js
+      // `weekdayOctoechos`, GL-090): its Theotokia stay the weekday's.
+      const weekdayTheotokia = (!isGreatVespers && !isVigilFeast)
+        || (isVigilFeast && calendarEntry.vespers?.weekdayOctoechos === true);
       const isSundayGreatVespers = calendarEntry.dayOfWeek === 'sunday' && isGreatVespers && isSaturdayInjection;
       // ...unless the order appoints MORE than 6 to the Menaion. 2026-12-13
       // appoints "3 stichera of the Resurrection, 4 … of the Forefathers, 3 …
@@ -763,7 +768,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // parish's correction to its 2026-12-23 sheet (review D2).
           const licGloryClaimsNow =
             MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.licGloryClaimsNow === true;
-          if (!lic.now && isWeekdayInjection && !isGreatVespers && !isVigilFeast && !licGloryClaimsNow) {
+          if (!lic.now && isWeekdayInjection && weekdayTheotokia && !licGloryClaimsNow) {
             // Which tone the "Now and ever…" Theotokion takes. Both usages are
             // real and the comment on the aposticha branch below names them:
             // the calendar entry ships the Octoechos Theotokion in the WEEK's
@@ -865,7 +870,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           }
           lic.glory = { source: 'menaion', provenance: provOf(licGlory.dbSource) || menaionProvenance, key: `auto.${date}.lordICall.glory`, tone: licGlory.tone, label: gloryOwner?.title || sticheraLabel, combinesGloryNow: !lic.now };
           autoSlot.lordICall.glory = withSrcOf({ text: licGlory.text, tone: licGlory.tone, label: licGlory.label }, licGlory);
-        } else if (isWeekdayInjection && !isGreatVespers && !isVigilFeast && !lic.glory && !lic.now) {
+        } else if (isWeekdayInjection && weekdayTheotokia && !lic.glory && !lic.now) {
           // A simple weekday saint with NO doxastikon of his own. The books
           // print one combined "Glory… now and ever…" over the Theotokion —
           // the same shape Saturday Great Vespers already renders over its
@@ -974,6 +979,16 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
             menaionProvenance = 'St. Sergius (General)';
           }
         }
+      }
+
+      // A Vigil the calendar layer lifts over a weekday whose Menaion has no
+      // Aposticha stichera sings the weekday's Octoechos ones, as the unlifted
+      // service does; a Menaion Glory overlays them below, as on any weekday
+      // (sources/calendar.js `weekdayAposticha`, GL-090).
+      const weekdayApost = calendarEntry.vespers?.weekdayAposticha;
+      if (isVigilFeast && weekdayApost && apostStichera.length === 0
+          && !(calendarEntry.vespers.aposticha?.slots?.length > 0)) {
+        calendarEntry.vespers.aposticha = { ...calendarEntry.vespers.aposticha, ...weekdayApost };
       }
 
       if (apostStichera.length > 0 || apostGlory) {

@@ -1,7 +1,23 @@
 'use strict';
 
+const { isKnownTranslation } = require('./manifest');
+
+/**
+ * The translation a request renders in: `?translation=`, else the
+ * LITURGY_TRANSLATION env var, else none (base).
+ *
+ * GL-139: the ONE place a request's id is checked. An id that names no
+ * overlay (not on disk under either translations root, not an in-memory
+ * parish) counts as absent, so it renders base and never becomes a cache key
+ * or a path segment. Unchecked, every distinct value added an entry to caches
+ * that are never evicted (cascade, rubrics, style, manifest, the variable-
+ * source / Octoechos / Triodion merges), and `..` was joined into file paths.
+ */
 function resolveTranslation(query) {
-  return query?.translation || process.env.LITURGY_TRANSLATION || null;
+  const asked = query?.translation;
+  if (asked && isKnownTranslation(asked)) return asked;
+  const env = process.env.LITURGY_TRANSLATION;
+  return env && isKnownTranslation(env) ? env : null;
 }
 
 const { familyOf, LABEL } = require('../sources/translation-provenance');

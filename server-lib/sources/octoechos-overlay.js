@@ -19,8 +19,9 @@ const { resolveExtendsChain } = require('../overlays/extends-chain');
 
 const { applyPrivateVariableSource } = require('./variable-source-overlay');
 const { markMerged } = require('./src-address');
+const { registerCache } = require('../_shared/cache-registry');
 
-const mergeCache = new Map();   // stack id → merged octoechos (boot-stable)
+const mergeCache = registerCache('sources/octoechos-overlay', new Map());   // stack id → merged octoechos (boot-stable)
 
 /**
  * @param {object} sources  boot sources ({ octoechos, octoechosOverlays, ... })

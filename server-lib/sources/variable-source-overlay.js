@@ -43,13 +43,14 @@ const { deepMergeOverlay }    = require('../overlays/cascade');
 const { resolveExtendsChain } = require('../overlays/extends-chain');
 const { stampNodes, markLayerTree, markMerged } = require('./src-address');
 const { loadPrivateVariableSource, safeRelPath } = require('../overlays/private-root');
+const { registerCache } = require('../_shared/cache-registry');
 
 const ROOT             = path.resolve(__dirname, '..', '..');
 const VARIABLE_SOURCES = path.join(ROOT, 'variable-sources');
 const TRANSLATIONS_DIR = path.join(VARIABLE_SOURCES, 'translations');
 
 // key: "<relPath>:<stackId>" → merged object (or null when the base is absent)
-const mergeCache = new Map();
+const mergeCache = registerCache('sources/variable-source-overlay', new Map());
 
 /** The stack's extends chain, parents first. Falls back to the bare id for a
  *  stack with no manifest (in-memory parish overlays frequently have one, but

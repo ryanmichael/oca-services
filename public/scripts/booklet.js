@@ -95,6 +95,9 @@
         allItems.push({ html: el.outerHTML, isHead: false, keepWithNext: false });
       } else if (el.classList.contains('edu-module')) {
         allItems.push({ html: el.outerHTML, isHead: false, keepWithNext: false });
+      } else if (el.classList.contains('attribution-footnote')) {
+        // The rights footnote (GL-122): one item, after the last service.
+        allItems.push({ html: el.outerHTML, isHead: false, keepWithNext: false });
       } else if (el.classList.contains('svc-sec')) {
         // An appendix (features/silent-communion-prayers.md) starts on a
         // fresh page, so "at the back of this book" finds it at the top of one.

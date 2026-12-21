@@ -284,20 +284,22 @@
 
   // ─── Section grouping + full render ──────────────────────────────────────
 
-  // ─── Attribution notice (GL-067, features/attribution-notice.md) ─────────
+  // ─── Rights footnote (GL-067, GL-122; features/attribution-notice.md) ────
   // A render carrying a licensed text (the Antiochian Guide's propers, the
-  // pew book) prints its jurisdiction's notice after the service. The wording
-  // comes from the server (server-lib/overlays/attribution.js), never from
-  // here; `attribution` is the response's array, or a list of such arrays
-  // (choir prep: one per service). One notice per jurisdiction.
+  // pew book) prints its jurisdiction's notice ONCE per document, as a
+  // footnote after the last service: never a section, never per service.
+  // The wording comes from the server (server-lib/overlays/attribution.js),
+  // verbatim, never from here; `attribution` is the response's array, or a
+  // list of such arrays (choir prep: one per service), collapsed to one
+  // notice per jurisdiction.
   function renderAttribution(attribution) {
     const seen = {};
     const list = [].concat(attribution || []).reduce((a, x) => a.concat(x || []), [])
       .filter(a => a && a.notice && !seen[a.jurisdiction] && (seen[a.jurisdiction] = true));
     if (!list.length) return '';
-    return '<div class="svc-sec attribution-sec">' + list.map(a =>
-      `<div class="attribution-notice" data-jurisdiction="${esc(a.jurisdiction)}">${esc(a.notice)}</div>`
-    ).join('') + '</div>';
+    return '<footer class="attribution-footnote">' + list.map(a =>
+      `<p class="attribution-notice" data-jurisdiction="${esc(a.jurisdiction)}">${esc(a.notice)}</p>`
+    ).join('') + '</footer>';
   }
 
   function renderBlocks(blocks, opts) {

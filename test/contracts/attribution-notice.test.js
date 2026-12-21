@@ -23,14 +23,23 @@
  *   INV-4  The Parish Book: the insert carrying the swapped section, and the
  *          book printing the pew-book text, both carry the notice; an insert
  *          or book with no licensed text carries none.
- *   INV-5  The server-rendered sheet (format=html) prints the notice after
- *          the service.
+ *   INV-5  The server-rendered sheet (format=html) prints the notice once,
+ *          verbatim, as a footnote after the service.
  *   INV-6  The wording lives in one place: the notice string appears in
- *          exactly one source file.
- *   INV-7  (browser) The notice is ON the three surfaces, after the service's
- *          last section: the app page, the booklet, the Parish Book insert
- *          and the book. FALSIFIED BY: dropping the `attribution` option at
- *          any one call site (app.js, booklet.html, parish-book.js ×2).
+ *          exactly one source file. It is the grantors' wording, final: no
+ *          `placeholder` flag in the constant or the response (GL-122).
+ *   INV-7  (browser) ONE footnote per document, verbatim, after the last
+ *          service, never inside a section: the app page, the booklet, the
+ *          Parish Book insert and the book, and a choir-prep page holding two
+ *          services that both carry licensed text (GL-122). FALSIFIED BY:
+ *          dropping the `attribution` option at any one call site (app.js,
+ *          booklet.html, parish-book.js ×2); printing a notice per service.
+ *   INV-8  No section carries a notice of its own: no block's text holds the
+ *          wording, and the renderer's footnote is not a `.svc-sec`.
+ *   INV-9  The renderer prints the server's wording verbatim, once, at the
+ *          end, however many services' arrays it is handed (no browser).
+ *          FALSIFIED BY: changing one character of the wording in
+ *          public/scripts/renderer.js only; emitting one footnote per array.
  *
  * Synthetic texts only: the propers file, the Parish Book editions and the
  * in-memory overlays are written for this test, in a temp dir outside the
@@ -75,6 +84,16 @@ const PEW = 'GL067 SYNTHETIC pew-book exclamation';
 const PARISH_OWN = 'GL067 SYNTHETIC parish wording';
 
 function writePropers() {
+  // Vespers too, on the same civil date: a choir-prep page for SUNDAY holds
+  // the Liturgy and that evening's Vespers, both carrying licensed text.
+  const vdir = path.join(STORE, 'antiochian', 'vespers');
+  fs.mkdirSync(vdir, { recursive: true });
+  fs.writeFileSync(path.join(vdir, `${SUNDAY}.json`), JSON.stringify({
+    _source: 'SYNTHETIC Guide vespers file', date: SUNDAY, jurisdiction: 'antiochian', service: 'vespers',
+    sections: {
+      Aposticha: [{ id: 'j-apos-0', type: 'hymn', speaker: 'choir', text: 'GL122 SYNTHETIC aposticha' }],
+    },
+  }));
   const dir = path.join(STORE, 'antiochian', 'liturgy');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${SUNDAY}.json`), JSON.stringify({
@@ -191,6 +210,7 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
     const [a] = ant.attribution;
     assert.equal(a.jurisdiction, 'antiochian');
     assert.equal(a.notice, NOTICE);
+    assert.ok(!('placeholder' in a), 'the wording is final: no placeholder flag in the response');
     assert.ok(a.sources.includes(GUIDE) && a.sources.includes(SECOND) && a.sources.includes('Antiochian pew book'),
       `sources: ${a.sources}`);
     assert.ok(!a.sources.includes('OCA'));
@@ -241,11 +261,13 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
     assert.ok(!('attribution' in ocaBook), 'an OCA book carries no notice');
   });
 
-  it('INV-5: the server-rendered sheet prints the notice after the service', async () => {
+  it('INV-5: the server-rendered sheet prints the footnote once, after the service', async () => {
     const r = await get(`/api/liturgy?date=${SUNDAY}&translation=${TRAD}&format=html`);
     assert.equal(r.status, 200);
-    const at = r.body.lastIndexOf(`<p>${NOTICE}</p>`);
-    assert.ok(at > 0, 'the notice is on the sheet');
+    assert.equal(r.body.split(NOTICE).length - 1, 1, 'the wording appears once on the sheet');
+    assert.equal(r.body.split('attribution-footnote').length - 1, 1, 'one footnote');
+    const at = r.body.lastIndexOf(`>${NOTICE}</p>`);
+    assert.ok(at > 0, 'the notice is on the sheet, verbatim');
     assert.ok(at > r.body.lastIndexOf('GL067 SYNTHETIC troparion two'), 'after the service text');
     assert.ok(at > r.body.lastIndexOf('<script'), 'not inside the print script');
     const oca = await get(`/api/liturgy?date=${SUNDAY}&format=html`);
@@ -268,6 +290,47 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
       if (fs.readFileSync(path.join(ROOT, f), 'utf8').includes(needle)) hits.push(f);
     }
     assert.deepEqual(hits, [path.join('server-lib', 'overlays', 'attribution.js')]);
+    for (const [j, n] of Object.entries(NOTICES)) {
+      assert.ok(!('placeholder' in n), `${j}: the wording is the grantors', not a placeholder`);
+    }
+    const src = fs.readFileSync(path.join(ROOT, 'server-lib', 'overlays', 'attribution.js'), 'utf8');
+    assert.ok(!/placeholder/i.test(src), 'no placeholder left in the attribution code');
+  });
+
+  it('INV-8: no section carries a notice of its own', async () => {
+    for (const tr of [TRAD, PARISH]) {
+      const r = await json(`/api/liturgy?date=${SUNDAY}&translation=${tr}`);
+      assert.ok(r.attribution, `${tr}: the render carries licensed text (probe can fail)`);
+      const inBlock = r.blocks.filter(b => [b.text, b.label, b.section].some(t => typeof t === 'string' && t.includes(NOTICE)));
+      assert.deepEqual(inBlock.map(b => b.id), [], `${tr}: a block carries the notice`);
+    }
+  });
+});
+
+// ── INV-9: the renderer, without a browser ─────────────────────────────────
+describe('the renderer prints the footnote verbatim, once, at the end (GL-122)', () => {
+  const vm = require('node:vm');
+  const sandbox = { window: {}, console };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'public', 'scripts', 'renderer.js'), 'utf8'), sandbox);
+  const { renderBlocks } = sandbox.window;
+  const a = [{ jurisdiction: 'antiochian', notice: NOTICE, sources: [GUIDE] }];
+  const blocks = [
+    { type: 'choir-divider', text: 'Vespers' },
+    { id: 'x1', section: 'Aposticha', type: 'hymn', speaker: 'choir', text: 'GL122 SYNTHETIC one' },
+    { type: 'choir-divider', text: 'Divine Liturgy' },
+    { id: 'x2', section: 'Troparia', type: 'hymn', speaker: 'choir', text: 'GL122 SYNTHETIC two' },
+  ];
+
+  it('INV-9: two services\' notices print as one footnote after the last service', () => {
+    const html = renderBlocks(blocks, { choirMode: true, attribution: [a, a] });
+    assert.equal(html.split(NOTICE).length - 1, 1, 'the wording, verbatim, exactly once');
+    assert.equal(html.split('attribution-footnote').length - 1, 1, 'one footnote');
+    const foot = html.indexOf('<footer class="attribution-footnote">');
+    assert.ok(foot > html.lastIndexOf('GL122 SYNTHETIC two'), 'after the last service');
+    assert.ok(html.slice(foot).endsWith('</footer>'), 'nothing after it');
+    assert.ok(!/svc-sec|svc-head/.test(html.slice(foot)), 'a footnote, not a section with a heading');
+    assert.ok(!renderBlocks(blocks, { choirMode: true }).includes('attribution'), 'none without licensed text');
   });
 });
 
@@ -310,24 +373,46 @@ describe('the notice on the page, the booklet and the Parish Book (GL-067)', { s
     if (server) server.kill();
   });
 
-  /** The notice's text, and whether it follows the last service section. */
+  /** The notice's text, and whether it is one footnote after every service
+   *  section (GL-122: once per document, never a section of its own). */
   const noticeIn = (page, container) => page.evaluate((sel) => {
     const root = document.querySelector(sel);
     const n = root && root.querySelectorAll('.attribution-notice');
     if (!n || !n.length) return { count: 0 };
-    const secs = [...root.querySelectorAll('.svc-sec')];
-    const last = secs[secs.length - 1];
-    return { count: n.length, text: n[0].textContent.trim(), last: !!last && last.contains(n[n.length - 1]) };
+    const foot = root.querySelectorAll('.attribution-footnote');
+    const secs = [...root.querySelectorAll('.svc-sec, .choir-svc-divider')];
+    const f = foot[0];
+    const last = !!f && secs.every(s => !s.contains(f)
+      && (s.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING))
+      && !f.nextElementSibling && !f.querySelector('.svc-head');
+    return { count: n.length, footnotes: foot.length, text: n[0].textContent, last };
   }, container);
+  const assertOneFootnote = (r, where) => {
+    assert.equal(r.count, 1, `${where}: one notice`);
+    assert.equal(r.footnotes, 1, `${where}: one footnote`);
+    assert.equal(r.text, NOTICE, `${where}: the wording verbatim`);
+    assert.ok(r.last, `${where}: a footnote after the last service, not a section`);
+  };
 
   it('INV-7a: the app page', async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(`${BASE}/?date=${SUNDAY}&svc=liturgy&translation=antiochian`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('#p-body .svc-sec'), null, { timeout: 30000 });
-    const r = await noticeIn(page, '#p-body');
-    assert.equal(r.count, 1, 'one notice on the page');
-    assert.equal(r.text, NOTICE);
-    assert.ok(r.last, 'after the last section of the service');
+    assertOneFootnote(await noticeIn(page, '#p-body'), 'the app page');
+    await page.close();
+  });
+
+  it('INV-7e: a choir-prep page with two services prints ONE footnote, after the last', async () => {
+    const api = await (await fetch(`${BASE}/api/choir-prep?date=${SUNDAY}&translation=antiochian`)).json();
+    const carrying = api.services.filter(s => s.attribution);
+    assert.ok(carrying.length >= 2, `probe can fail: two services carry licensed text (${api.services.map(s => s.type)})`);
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.goto(`${BASE}/?date=${SUNDAY}&svc=liturgy&translation=antiochian`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelector('#p-body .svc-sec'), null, { timeout: 30000 });
+    await page.evaluate(() => setMode('choir'));
+    await page.waitForFunction(() => document.querySelectorAll('#p-body .choir-svc-divider').length >= 2, null, { timeout: 30000 });
+    assertOneFootnote(await noticeIn(page, '#p-body'), 'choir prep');
+    await page.evaluate(() => setMode('laity'));
     await page.close();
   });
 
@@ -336,17 +421,15 @@ describe('the notice on the page, the booklet and the Parish Book (GL-067)', { s
     const src = `/api/liturgy?date=${SUNDAY}&translation=antiochian`;
     await page.goto(`${BASE}/booklet?src=${encodeURIComponent(src)}&title=Divine%20Liturgy&sub=${SUNDAY}`);
     await page.waitForFunction(() => !document.getElementById('btn-print').disabled, null, { timeout: 30000 });
-    const r = await noticeIn(page, '#bk-source');
-    assert.equal(r.count, 1);
-    assert.equal(r.text, NOTICE);
-    assert.ok(r.last);
+    assertOneFootnote(await noticeIn(page, '#bk-source'), 'the booklet source');
     const printed = await page.evaluate(() => {
-      const halves = [...document.querySelectorAll('#bk-sheets .bk-half')].filter(h => h.textContent.trim());
-      const hit = halves.filter(h => h.querySelector('.attribution-notice'));
-      return { n: hit.length, text: hit[0] && hit[0].querySelector('.attribution-notice').textContent.trim() };
+      const notices = [...document.querySelectorAll('#bk-sheets .bk-half .attribution-notice')];
+      return { n: notices.length, text: notices[0] && notices[0].textContent,
+               inSection: notices.some(x => x.closest('.svc-sec')) };
     });
     assert.equal(printed.n, 1, 'the notice is printed once in the booklet');
     assert.equal(printed.text, NOTICE);
+    assert.ok(!printed.inSection, 'printed as a footnote, not inside a section');
 
     const plain = await browser.newPage();
     await plain.goto(`${BASE}/booklet?src=${encodeURIComponent(`/api/liturgy?date=${SUNDAY}`)}&title=x&sub=y`);
@@ -360,11 +443,9 @@ describe('the notice on the page, the booklet and the Parish Book (GL-067)', { s
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(`${BASE}/parish-book?parish=test-gl067-real&date=${SUNDAY}`);
     await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 30000 });
-    const r = await noticeIn(page, '#bk-source');
-    assert.equal(r.count, 1, 'the insert carries the notice');
-    assert.equal(r.text, NOTICE);
+    assertOneFootnote(await noticeIn(page, '#bk-source'), 'the insert');
     const printed = await page.evaluate(() =>
-      [...document.querySelectorAll('#bk-sheets .bk-half .attribution-notice')].map(n => n.textContent.trim()));
+      [...document.querySelectorAll('#bk-sheets .bk-half .attribution-notice')].map(n => n.textContent));
     assert.deepEqual(printed, [NOTICE], 'printed once on the insert sheets');
     await page.close();
   });
@@ -373,10 +454,7 @@ describe('the notice on the page, the booklet and the Parish Book (GL-067)', { s
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(`${BASE}/parish-book?parish=test-gl067-pew&edition=liturgy-test`);
     await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 30000 });
-    const r = await noticeIn(page, '#bk-source');
-    assert.equal(r.count, 1);
-    assert.equal(r.text, NOTICE);
-    assert.ok(r.last, 'after the book\'s last section');
+    assertOneFootnote(await noticeIn(page, '#bk-source'), 'the book');
     const pages = await page.evaluate(() => [...document.querySelectorAll('#pb-pages .bk-half')]
       .map((h, i) => h.querySelector('.attribution-notice') ? i : -1).filter(i => i >= 0));
     assert.equal(pages.length, 1, 'printed on one page of the book');

@@ -1473,7 +1473,8 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
   // test is the rendered section, not the entry's litya spec, so the title
   // cannot claim a Litya the page does not print. The vigil title is left
   // alone: a Litya at a vigil is the expected shape, not a distinction.
-  const servesLitya = blocks.some(b => b.section === 'The Litya');
+  // The Antiochian order's one 'Litia and Artoklasia' block (GL-076) is a Litya too.
+  const servesLitya = blocks.some(b => b.section === 'The Litya' || b.section === 'Litia and Artoklasia');
   const serviceTitle = svcKey === 'burialVespers'
     ? 'Burial Vespers'
     : svcType === 'dailyVespers'

@@ -29,10 +29,12 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const { E2E_BASE_PORT, DEV_BASE_PORT } = require(path.join(ROOT, 'test', '_shared', 'port-offset.js'));
+const PO = require(path.join(ROOT, 'test', '_shared', 'port-offset.js'));
+const { E2E_BASE_PORT, DEV_BASE_PORT } = PO;
 const DIRS = [path.join(ROOT, 'test'), path.join(ROOT, 'test', 'contracts')];
 
 /**
@@ -42,7 +44,7 @@ const DIRS = [path.join(ROOT, 'test'), path.join(ROOT, 'test', 'contracts')];
  * ports: every checkout adds the same offset, so a clash among bases is a
  * clash in every checkout.
  */
-const PORT_DECL = /^const PORT = offsetPort\((\d+)\);/m;
+const PORT_DECL = /^const PORT\s*=\s*offsetPort\((\d+)\);/m;
 
 /**
  * Ports a test file must not pin, with who owns them. Checked against the
@@ -66,6 +68,48 @@ function declaredPorts() {
     }
   }
   return out;
+}
+
+/**
+ * Every base port that gets an offset: each `offsetPort(NNNN)` in a code line
+ * of any file under test/ (not only `const PORT` declarations), plus the dev
+ * and e2e bases. Map of base port -> first file that uses it.
+ */
+function allBasePorts() {
+  const bases = new Map([[DEV_BASE_PORT, 'dev server'], [E2E_BASE_PORT, 'playwright.config.js']]);
+  const walk = dir => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) { if (ent.name !== 'node_modules') walk(full); continue; }
+      if (!ent.name.endsWith('.js')) continue;
+      for (const line of fs.readFileSync(full, 'utf8').split('\n')) {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+        for (const m of line.matchAll(/offsetPort\((\d+)\)/g)) {
+          const port = Number(m[1]);
+          if (!bases.has(port)) bases.set(port, path.relative(ROOT, full));
+        }
+      }
+    }
+  };
+  walk(path.join(ROOT, 'test'));
+  return bases;
+}
+
+/**
+ * The offset each worktree slot really gets, found by making throwaway
+ * worktrees until every slot has turned up, so this runs the same
+ * resolveOffset() path a real worktree does (not a copy of the table).
+ */
+function offsetsBySlot() {
+  const bySlot = new Map();
+  for (let i = 0; i < 2000 && bySlot.size < PO.SLOT_COUNT; i++) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oca-port-slot-'));
+    fs.writeFileSync(path.join(dir, '.git'), 'gitdir: /nowhere\n');
+    const slot = PO.slotFor(dir);
+    if (!bySlot.has(slot)) bySlot.set(slot, PO.resolveOffset({}, dir).offset);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return bySlot;
 }
 
 describe('Feature contract: the test port ledger', () => {
@@ -111,11 +155,52 @@ describe('Feature contract: the test port ledger', () => {
         if (!f.endsWith('.test.js')) continue;
         const full = path.join(dir, f);
         if (fs.statSync(full).isDirectory()) continue;
-        if (/^const PORT = \d+/m.test(fs.readFileSync(full, 'utf8'))) bare.push(path.relative(ROOT, full));
+        if (/^const PORT\s*=\s*\d+/m.test(fs.readFileSync(full, 'utf8'))) bare.push(path.relative(ROOT, full));
       }
     }
     assert.deepEqual(bare, [],
       'these files pin a literal port; wrap it as offsetPort(NNNN) so worktrees do not collide');
+  });
+
+  it('INV-5: no worktree slot puts a base port on a fetch-blocked or tool port', () => {
+    // 2026-12-21, promoting b85a0ad from a detached worktree: slot 5 (offset
+    // 1000) put propers-check's 3190 on :4190, a WHATWG fetch "bad port", so
+    // every fetch threw "bad port" and the file was cancelled after 30 s.
+    // Slot 8 (offset 1600) put 3137/3138 on :4737/:4738, where `dg serve`
+    // listens, so those tests got 302s from the backlog board. CI never sees
+    // it (offset 0). FALSIFIED BY: slot 5 -> 1000 or slot 8 -> 1600 in
+    // port-offset.js, or a new test base that lands on a blocked port in
+    // some slot — then pick another base, or remap that slot.
+    const bases = allBasePorts();
+    const bySlot = offsetsBySlot();
+    assert.equal(bySlot.size, PO.SLOT_COUNT, `only found slots ${[...bySlot.keys()]}`);
+    const hits = [];
+    for (const [slot, offset] of [...bySlot].sort((a, b) => a[0] - b[0])) {
+      for (const [base, file] of bases) {
+        const why = PO.blockedPortReason(base + offset);
+        if (why) hits.push(`  slot ${slot} (offset ${offset}): ${file} base ${base} -> :${base + offset} — ${why}`);
+      }
+    }
+    assert.deepEqual(hits, [],
+      `a worktree in these slots cannot run these tests:\n${hits.join('\n')}`);
+  });
+
+  it('INV-6: worktree slots do not share ports with each other or the main checkout', () => {
+    // A remapped slot must not land inside another slot's block (or the
+    // offset-0 block): two checkouts would then bind the same port.
+    // FALSIFIED BY: remapping a slot to an offset within 199 of another.
+    const bases = [...allBasePorts().keys()];
+    const offsets = [0, ...offsetsBySlot().values()];
+    const owner = new Map();
+    const shared = [];
+    for (const off of offsets) {
+      for (const b of bases) {
+        const p = b + off;
+        if (owner.has(p) && owner.get(p) !== off) shared.push(`:${p} (offsets ${owner.get(p)} and ${off})`);
+        else owner.set(p, off);
+      }
+    }
+    assert.deepEqual(shared, []);
   });
 
   it('INV-3: the ledger is actually populated', () => {

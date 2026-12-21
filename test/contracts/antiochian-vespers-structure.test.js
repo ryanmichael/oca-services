@@ -49,6 +49,7 @@ const SRC   = 'synthetic (GL-075 contract)';
 // Civil evenings (the API date); the content is the next day's.
 const SAT     = '2027-01-09';  // Saturday Great Vespers, tone 7; saint's Glory at the Aposticha
 const VIGIL   = '2027-06-19';  // Saturday All-Night Vigil (eve of Pentecost)
+const FRI_GV  = '2027-03-19';  // Friday-evening Great Vespers in Lent (content day Saturday)
 const WEEKDAY = '2027-01-14';  // Thursday Daily Vespers; Aposticha Glory in tone 6
 const THREE   = '2027-01-15';  // Friday Daily Vespers; the Menaion has 3 stichera
 const SIX     = '2027-01-03';  // Sunday evening Daily Vespers; two commemorations, 3 + 3
@@ -175,6 +176,24 @@ describe('Antiochian Vespers structure (GL-075)', () => {
     assert.equal(getOverlayRubrics('oca').vespers?.omitSaturdayKathisma, undefined);
   });
 
+  it('INV-0a: the antiochian manifest has ONE rubrics block, holding GL-133\'s Menaion layer and these knobs', () => {
+    // JSON.parse keeps the LAST of two same-named keys, so a second "rubrics"
+    // block would silently drop the first one's keys. Read the raw text.
+    const file = path.join(ROOT, 'fixed-texts', 'translations', JUR, 'manifest.json');
+    const raw = fs.readFileSync(file, 'utf8');
+    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'exactly one "rubrics" key');
+    const rub = JSON.parse(raw).rubrics;
+    assert.equal(rub.menaion?.textSource, 'antiochian', 'GL-133: menaion.textSource');
+    assert.equal(rub.vespers?.omitSaturdayKathisma, true);
+    assert.equal(rub.vespers?.omitReadKathisma, true);
+    assert.equal(rub.lordICall?.dailyMenaionUpToSix, true);
+    // And the resolved chain carries all of them.
+    const resolved = getOverlayRubrics(JUR);
+    assert.equal(resolved.menaion?.textSource, 'antiochian');
+    assert.equal(resolved.vespers?.omitSaturdayKathisma, true);
+    assert.equal(resolved.lordICall?.dailyMenaionUpToSix, true);
+  });
+
   it('INV-0b: a child overlay\'s namespace merges into its parent\'s instead of replacing it', () => {
     // A parish on top of `antiochian` that sets vespers.servesLitya must keep
     // the jurisdiction's vespers.omitSaturdayKathisma.
@@ -205,6 +224,15 @@ describe('Antiochian Vespers structure (GL-075)', () => {
     assert.equal(r.serviceType, 'all-night-vigil');
     assert.equal(afterGreatLitany(r.blocks), 'Kathisma');
     assert.ok(r.blocks.some(b => b.id === 'kathisma-heading'));
+  });
+
+  it('INV-2b: a Friday-evening Great Vespers keeps "Blessed is the Man" (the knob is Saturday evening only)', async () => {
+    // The content day is Saturday; the Kathisma branch matches Saturday AND
+    // Sunday content days, so the knob must check for Sunday itself.
+    const r = await service(FRI_GV, ANT);
+    assert.equal(r.serviceType, 'greatVespers');
+    assert.equal(afterGreatLitany(r.blocks), 'Kathisma');
+    assert.ok(r.blocks.some(b => b.id === 'kathisma-heading'), '"Blessed is the Man"');
   });
 
   it('INV-3: a weekday reads no Kathisma (Great Litany → Lord, I Call); the base still reads it', async () => {

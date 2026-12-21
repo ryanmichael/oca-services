@@ -49,6 +49,9 @@ const SAINT3   = '2027-12-12'; // Sunday, St Spyridon: the Menaion's own Praises
 const WEEKDAY  = '2027-01-07'; // Thursday: two Psalter kathismata, two sessional hymns
 const AUG1     = '2026-08-01'; // Saturday "Daily" Orthros of the Procession of the Cross (the sheet's own example)
 const VIGIL    = '2027-01-05'; // /api/vigil: the eve of Theophany
+const WEEKDAY_SAINT = '2027-01-20'; // Wednesday, St Euthymius: the Menaion's own Praises (4), no Resurrection to pair
+const TRANSFIG_SUN  = '2028-08-06'; // Sunday, the Transfiguration: a Great Feast of the Lord displaces the Resurrection
+const fs = require('node:fs');
 
 const TODAY_SALVATION = MATINS_FIXED.troparionAfterDoxology.todaySalvation.text;
 const HAVING_RISEN    = MATINS_FIXED.troparionAfterDoxology.havingRisen.text;
@@ -114,6 +117,20 @@ describe('Antiochian Orthros structure (GL-081)', () => {
       const leaf = ns.split('.')[1];
       assert.equal(ant.matins?.[leaf], true, `antiochian sets ${ns}`);
       assert.equal(getOverlayRubrics('st-john-damascus-tyler').matins?.[leaf], undefined, `Tyler leaves ${ns} unset`);
+    }
+  });
+
+  it('INV-0b: the antiochian manifest holds ONE rubrics block, with the Menaion text source and the five Matins knobs', () => {
+    // A second "rubrics" key would parse silently: JSON keeps the last one and
+    // the other block's keys vanish (GL-133 owns menaion.textSource).
+    const file = path.join(ROOT, 'fixed-texts', 'translations', 'antiochian', 'manifest.json');
+    const raw = fs.readFileSync(file, 'utf8');
+    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'exactly one "rubrics" key in the manifest');
+    const m = JSON.parse(raw);
+    assert.equal(m.rubrics?.menaion?.textSource, 'antiochian', 'menaion.textSource (GL-133) survives');
+    for (const k of ['omitPsalterKathismata', 'canonKatavasiaeOnly', 'laudsFourPlusFour',
+      'greatDoxologyInDoxastikonTone', 'troparionAfterDoxologyByToneBlock']) {
+      assert.equal(m.rubrics?.matins?.[k], true, `rubrics.matins.${k}`);
     }
   });
 
@@ -207,6 +224,22 @@ describe('Antiochian Orthros structure (GL-081)', () => {
     assert.match((await lauds('2026-05-10')).find(b => b.id === 'lauds-hymn-0').src.file, /^menaion\//);
     assert.deepEqual(await lauds('2026-05-10', ANT), await lauds('2026-05-10'), 'Pentecostarion: base Praises kept');
     assert.equal((await lauds(SAINT4, TYLER)).filter(b => /^lauds-hymn-/.test(b.id)).length, 4, 'Tyler: base Praises');
+  });
+
+  it('INV-3c: no 4+4 on a weekday saint or on a Sunday Great Feast of the Lord — the base Praises, slot by slot', async () => {
+    // Each fixture has Praises the 4+4 rule would otherwise rewrite: the
+    // Menaion's own, four or more. Compared by position (id, source address, text).
+    const slots = async (d, q) => (await matins(d, q)).blocks
+      .filter(b => b.section === 'Lauds')
+      .map(b => [b.id, b.src?.file ?? null, JSON.stringify(b.src?.path ?? null), b.text]);
+    for (const [date, why] of [[WEEKDAY_SAINT, 'weekday saint'], [TRANSFIG_SUN, 'Transfiguration on a Sunday']]) {
+      const base = await slots(date);
+      const hymns = base.filter(([id]) => /^lauds-hymn-\d$/.test(id));
+      assert.ok(hymns.length >= 4, `${date} (${why}): the fixture has at least 4 Praises stichera`);
+      assert.ok(hymns.every(([, file]) => /^menaion\//.test(file || '')), `${date} (${why}): the base Praises are the Menaion's`);
+      assert.ok(!hymns.some(([, file]) => file === 'octoechos.json'), `${date}: no Resurrection sticheron in the base`);
+      assert.deepEqual(await slots(date, ANT), base, `${date} (${why}): antiochian keeps the base Praises`);
+    }
   });
 
   it('INV-4: a "Daily" Orthros on a feast sings the Great Doxology, in the tone of the Doxastikon', async () => {

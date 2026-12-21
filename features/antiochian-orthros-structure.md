@@ -40,7 +40,14 @@ half of /api/vigil both follow them.
   it, as in the base), all on the eight Octoechos verses in order. Glory/Now are
   untouched. A saint with fewer than four keeps the base Praises and logs a
   warning (no source says which to repeat). Triodion and Pentecostarion Sundays
-  keep the base Praises (typikon XV gives them their own counts).
+  keep the base Praises (typikon XV gives them their own counts). The weekday
+  and Great-Feast-of-the-Lord guards are pinned by position on 2027-01-20 (St
+  Euthymius, Wednesday) and 2028-08-06 (the Transfiguration on a Sunday): both
+  have four Menaion Praises and keep them slot for slot (contract INV-3c).
+- **Manifest.** The five knobs live in `rubrics.matins` of the antiochian
+  manifest's ONE `rubrics` block, beside `rubrics.menaion.textSource` (GL-133).
+  A second `rubrics` key would parse silently with the first block lost;
+  contract INV-0b asserts there is one, holding both.
 - **greatDoxologyInDoxastikonTone.** `great-doxology` takes
   `spec.lauds.doxastikon.tone`; with no Doxastikon it stays toneless.
 - **troparionAfterDoxologyByToneBlock.** Only the Sunday default (no

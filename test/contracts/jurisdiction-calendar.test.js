@@ -23,6 +23,29 @@
  *   INV-5  Every entry cites a source, and of the fixed-date entries only the
  *          saints the OCA list lacks are ADDED: every other `matches` finds its
  *          OCA row (a typo would list the saint twice under two names).
+ *   INV-6  A lifted eve whose Menaion has no Aposticha sings the weekday's
+ *          Octoechos Aposticha and Theotokion, between the Litya and St
+ *          Simeon's Song, slot for slot as the unlifted service; Lord, I Call
+ *          ends Glory… (saint, Now…) Theotokion. A Menaion that has its own
+ *          Aposticha keeps it (Ignatius, eve 2027-12-19).
+ *   INV-7  The lift's two exceptions: a day that is a Vigil on its own rank
+ *          (a test layer's 'litya' saint on Sts Peter and Paul) and the temple
+ *          patron's day are left as they are, Matins joined.
+ *   INV-8  Search: redate moves only the row on the entry's own month-day;
+ *          `added` lists no layer title beside its own OCA row on that day.
+ *   INV-9  fixed-texts/translations/antiochian/manifest.json has ONE
+ *          "rubrics" key holding menaion.textSource (GL-133) and
+ *          calendarLayer: a second key drops the first one's silently.
+ *
+ * FALSIFIED (2026-12-21), each restored after:
+ *   - the Aposticha fallback in assemble/for-date.js off: INV-6 fails.
+ *   - the weekday Theotokia at Lord, I Call off for a lifted Vigil: INV-6.
+ *   - both (the code as reviewed on 2026-12-19): INV-6.
+ *   - calendar.js lifting a day that is a Vigil already: INV-7.
+ *   - calendar.js lifting the temple patron's day: INV-7.
+ *   - searchLayer.redate without its month-day check: INV-8.
+ *   - searchLayer.added without its de-dup: INV-8.
+ *   - a second "rubrics" key in the manifest: INV-9.
  *
  * FALSIFIED (2026-12-19), each restored after:
  *   - applyToRows ignoring `lead` (lead → tail): INV-2 and INV-3 fail.
@@ -194,6 +217,132 @@ describe('jurisdiction calendar layer (GL-090)', () => {
       if (!m.commemorations.some(t => e.re.test(t))) added.push(e.id);
     }
     assert.deepEqual(added.sort(), ['nicholas-habib-khasha', 'peter-the-hesychast']);
+  });
+
+  it('INV-6: a lifted eve keeps the weekday Aposticha and Theotokia where the Menaion has none', async () => {
+    // Review of 2026-12-19: raising these eves to a Vigil / Litya emptied the
+    // Aposticha (the Vigil entry waits for the Menaion's, and these days'
+    // Menaion has none) and, on 11-06 and 12-18, the Glory/Now at Lord, I Call.
+    const sections = (blocks) => blocks.reduce((a, b) => (a.at(-1) === b.section ? a : [...a, b.section]), []);
+    for (const date of ['2026-11-06', '2026-12-18', '2028-11-03']) {
+      const ant  = (await get(`/api/service?date=${date}${ANT}`)).blocks;
+      const base = (await get(`/api/service?date=${date}`)).blocks;
+      const order = sections(ant);
+      const at = order.indexOf('Aposticha');
+      assert.ok(at > 0, `${date}: an Aposticha section`);
+      assert.equal(order[at - 1], 'The Litya', `${date}: Aposticha after the Litya`);
+      assert.equal(order[at + 1], 'Nunc Dimittis', `${date}: Aposticha before St Simeon's Song`);
+
+      // The weekday's own Aposticha, hymn for hymn, in the same slots.
+      const apost = (bs) => bs.filter(b => b.section === 'Aposticha')
+        .map(b => [b.id, b.type, b.source || null, b.tone ?? null, b.label || null]);
+      assert.deepEqual(apost(ant), apost(base), `${date}: the Octoechos Aposticha and Theotokion`);
+      const hymns = ant.filter(b => b.section === 'Aposticha' && b.type === 'hymn');
+      assert.equal(hymns.length, 4, `${date}: 3 stichera and the Theotokion`);
+      assert.ok(hymns.slice(0, 3).every(b => b.source === 'octoechos' && b.text), `${date}: Octoechos stichera`);
+      assert.equal(hymns[3].label, 'Theotokion', `${date}: the Theotokion last`);
+
+      // Lord, I Call ends Glory… (saint's Glory, Now…) Theotokion.
+      const lic = ant.filter(b => b.section === 'Lord, I Have Cried');
+      const tail = lic.slice(lic.findIndex(b => b.id === 'lic-hymn-v1') + 1);
+      assert.equal(tail[0]?.type, 'doxology', `${date}: Glory after the last sticheron`);
+      assert.equal(tail.at(-2)?.type, 'doxology', `${date}: a doxology over the Theotokion`);
+      assert.equal(tail.at(-1)?.type, 'hymn', `${date}: Lord, I Call ends on a hymn`);
+      assert.equal(tail.at(-1)?.label, 'Theotokion', `${date}: … the Theotokion`);
+    }
+
+    // A saint's own Glory at Lord, I Call is followed by its Theotokion, as on
+    // the weekday, not collapsed into "Glory… Now and ever".
+    const paul = (await get(`/api/service?date=2027-11-05${ANT}`)).blocks.filter(b => b.section === 'Lord, I Have Cried');
+    assert.deepEqual(paul.slice(paul.findIndex(b => b.id === 'lic-hymn-v1') + 1).map(b => b.id),
+      ['lic-glory-label', 'lic-glory-hymn', 'lic-now-label', 'lic-now-hymn']);
+
+    // Where the Menaion HAS Aposticha stichera, the Vigil sings them: Ignatius
+    // on a weekday (eve 2027-12-19), the Forefeast's.
+    const ig = (await get(`/api/service?date=2027-12-19${ANT}`)).blocks
+      .filter(b => b.section === 'Aposticha' && b.type === 'hymn');
+    assert.ok(ig.slice(0, 3).every(b => b.source === 'menaion'), 'the Menaion Aposticha stands');
+  });
+
+  it('INV-7: the layer lifts only an eve that is not a Vigil already, and never the temple patron\'s', () => {
+    const { getCalendarEntry } = require(path.join(ROOT, 'server-lib', 'sources', 'calendar'));
+    jc.registerLayer('test-gl090-litya', { entries: [
+      { id: 'own-vigil', title: 'Test on a Vigil day', rule: { kind: 'fixed', month: 6, day: 29 }, rank: 'litya', cite: 'test' },
+      { id: 'weekday',   title: 'Test on a weekday',   rule: { kind: 'fixed', month: 7, day: 2 },  rank: 'litya', cite: 'test' },
+    ] });
+    const test = { calendarLayer: 'test-gl090-litya' };
+    const v = (date, rubrics) => getCalendarEntry(date, 'new', { rubrics }).vespers;
+
+    // A weekday: Great Vespers with Litya, served alone, weekday Octoechos kept.
+    assert.equal(v('2027-07-02', {}).serviceType, 'dailyVespers');
+    const lifted = v('2027-07-02', test);
+    assert.equal(lifted.serviceType, 'all-night-vigil');
+    assert.equal(lifted.servedAlone, true);
+    assert.equal(lifted.weekdayOctoechos, true);
+    assert.ok(lifted.weekdayAposticha.slots.every(s => s.source === 'octoechos'));
+
+    // Own vigil: Sts Peter and Paul (Tue 2027-06-29) keeps its Vigil, Matins
+    // joined, its own Aposticha.
+    const own = v('2027-06-29', test);
+    assert.equal(own.serviceType, 'all-night-vigil');
+    assert.notEqual(own.servedAlone, true, 'own Vigil: Matins stays joined');
+    assert.equal(own.weekdayOctoechos, undefined);
+    assert.equal(own.weekdayAposticha, undefined);
+    assert.deepEqual(own, v('2027-06-29', {}), 'the layer changes nothing on its own Vigil');
+
+    // Temple patron: Ignatius as a parish's patron (2027-12-20) is the parish's
+    // Vigil, not the layer's Great Vespers with Litya.
+    const temple = { naturalKey: '12-20/ignatius-of-antioch' };
+    assert.equal(v('2027-12-20', RUBRICS).servedAlone, true, 'control: the layer alone serves it alone');
+    const patron = v('2027-12-20', { ...RUBRICS, temple });
+    assert.equal(patron.serviceType, 'all-night-vigil');
+    assert.notEqual(patron.servedAlone, true, 'temple patron: Matins stays joined');
+    assert.equal(patron.weekdayOctoechos, undefined);
+    assert.deepEqual(patron, v('2027-12-20', { temple }), 'as the patron alone');
+  });
+
+  it('INV-8: search moves only the layer row\'s own day, and lists a layer saint once', async () => {
+    const layer = jc.searchLayer(RUBRICS);
+    const ig = 'Hieromartyr Ignatius the God-Bearer, Bishop of Antioch';
+    // redate: only the row on the entry's own month-day moves.
+    assert.equal(layer.redate({ title: ig, month: 12, day: 20 }, '2026-12-20', '2026-12-01'), '2026-12-19');
+    assert.equal(layer.redate({ title: ig, month: 1, day: 29 }, '2027-01-29', '2026-12-01'), '2027-01-29',
+      'a row of the same name on another day stays');
+
+    // added: the layer's title is not added beside its own OCA row on that day,
+    // under the OCA's title or the entry's `matches`.
+    const raphael = entry('raphael-of-brooklyn-november');
+    const kept = jc.nextKept(raphael, '2026-10-01');
+    const nov = (found) => layer.added('raphael', '2026-10-01', found).filter(r => r.title === raphael.title);
+    assert.deepEqual(nov([]).map(r => r.feastDate), [kept], 'control: added when absent');
+    assert.deepEqual(nov([{ title: raphael.title, feastDate: kept }]), [], 'same title, same day');
+    assert.deepEqual(layer.added('ignatius', '2026-12-01',
+      [{ title: 'Holy Ignatius the God-Bearer, Bishop of Antioch', feastDate: '2026-12-19' }]), [],
+      'another title its `matches` finds, same day');
+    assert.deepEqual(layer.added('ignatius', '2026-12-01', [{ title: ig, feastDate: '2026-12-20' }]).map(r => r.feastDate),
+      ['2026-12-19'], 'another day is not the same row');
+
+    // End to end: one Ignatius of Antioch, on his kept day (`today` is the
+    // server's, give or take a day: visitor-today.js).
+    const today = new Date().toISOString().slice(0, 10);
+    const res = await get(`/api/search?q=${encodeURIComponent('Ignatius the God')}&today=${today}${ANT}`);
+    const hits = res.saints.filter(s => /Ignatius the God-Bearer, Bishop of Antioch/.test(s.title));
+    assert.deepEqual(hits.map(h => h.feastDate), [jc.nextKept(entry('ignatius-of-antioch'), today)]);
+  });
+
+  it('INV-9: the antiochian manifest holds ONE rubrics block, with the Menaion source and the layer', () => {
+    const fs = require('node:fs');
+    const file = path.join(ROOT, 'fixed-texts', 'translations', 'antiochian', 'manifest.json');
+    const raw = fs.readFileSync(file, 'utf8');
+    // JSON.parse keeps the last of two "rubrics" keys and drops the other's
+    // keys silently: a plain merge of GL-090 after GL-133 did exactly that.
+    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'one "rubrics" key');
+    const m = JSON.parse(raw);
+    assert.equal(m.rubrics.menaion?.textSource, 'antiochian', 'menaion.textSource (GL-133)');
+    assert.equal(m.rubrics.calendarLayer, 'antiochian', 'calendarLayer (GL-090)');
+    const r = ctx.getOverlayRubrics('antiochian');
+    assert.equal(r.menaion?.textSource, 'antiochian');
+    assert.equal(r.calendarLayer, 'antiochian');
   });
 
   it('no layer: the helpers hand back their input', () => {

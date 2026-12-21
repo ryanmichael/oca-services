@@ -27,18 +27,33 @@ function getCalendarEntry(dateStr, style = 'new', opts = {}) {
   // 8 November; Ignatius of Antioch): the same lift as a temple patron.
   const layerRank  = layerRankOn(opts.rubrics, dateStr, style);
   const templeDay  = isTemplePatronDay(dateStr, style, opts.rubrics);
+  const skipVigil  = serviceSetFor(dateStr, style, opts.rubrics)?.serviceType === 'dailyVespers';
   let generated = generateCalendarEntry(dateStr, style,
-    { skipVigil: serviceSetFor(dateStr, style, opts.rubrics)?.serviceType === 'dailyVespers',
-      elevateVigil: templeDay || layerRank != null });
-  // The layer's 'litya' rank is Great Vespers with Litya and no Matins joined
-  // to it (Ignatius of Antioch, Friday evening 2026-12-18), unless the day is
-  // a Vigil on its own account (its rank, or the temple patron).
-  if (layerRank === 'litya' && !templeDay && generated?.vespers?.serviceType === 'all-night-vigil') {
-    const { getFeastRank } = require('../../calendar-rules');
-    const own = getFeastRank(new Date(`${dateStr}T00:00:00Z`), style);
-    if (own !== 'vigil' && own !== 'greatFeast') {
-      generated = { ...generated, vespers: { ...generated.vespers, servedAlone: true } };
+    { skipVigil, elevateVigil: templeDay || layerRank != null });
+  // Lifted by the layer alone: not the temple patron's day, and not a Vigil
+  // without the layer (its own rank, a Great Feast).
+  const plain = layerRank != null && !templeDay
+    && generated?.vespers?.serviceType === 'all-night-vigil'
+    ? generateCalendarEntry(dateStr, style, { skipVigil, elevateVigil: false })
+    : null;
+  if (plain && plain.vespers?.serviceType !== 'all-night-vigil') {
+    // The hymns do not follow the layer yet: the day's Menaion is the OCA's
+    // six-stichera saint, whose service may print no Aposticha and no Glory
+    // at Lord, I Call. A Vigil entry ships both empty for the Menaion to fill,
+    // so the lift sang no Aposticha at all (2026-11-06, 2026-12-18,
+    // 2028-11-03: review of 2026-12-19). `weekdayOctoechos` hands the
+    // assembler the unlifted service's Octoechos Aposticha, to sing when the
+    // Menaion has none, and asks for the weekday Theotokia at Lord, I Call
+    // (assemble/for-date.js).
+    const vespers = { ...generated.vespers, weekdayOctoechos: true };
+    const plainApost = plain.vespers?.aposticha;
+    if (plainApost?.slots?.some(s => s.source === 'octoechos')) {
+      vespers.weekdayAposticha = JSON.parse(JSON.stringify(plainApost));
     }
+    // The layer's 'litya' rank is Great Vespers with Litya and no Matins
+    // joined to it (Ignatius of Antioch, Friday evening 2026-12-18).
+    if (layerRank === 'litya') vespers.servedAlone = true;
+    generated = { ...generated, vespers };
   }
 
   if (generated && handAuthored) {

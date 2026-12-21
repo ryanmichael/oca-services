@@ -47,27 +47,38 @@ const plusDays = (d, n) => new Date(d.getTime() + n * DAY_MS);
 
 const cache = new Map();
 
+/** A layer's raw JSON, validated, with each `matches` compiled. */
+function parseLayer(id, raw) {
+  const entries = (raw.entries || []).map((e) => {
+    const where = `${id}.json entry '${e.id}'`;
+    if (!e.id || !e.title)                     throw new Error(`${where}: id and title are required`);
+    if (!e.cite)                               throw new Error(`${where}: cite its source`);
+    if (!RULE_KINDS.has(e.rule?.kind))         throw new Error(`${where}: unknown rule ${JSON.stringify(e.rule)}`);
+    if (e.rank != null && !RANKS.has(e.rank))  throw new Error(`${where}: unknown rank '${e.rank}'`);
+    if (e.onSunday != null && e.onSunday !== 'previousSaturday') throw new Error(`${where}: unknown onSunday '${e.onSunday}'`);
+    return { ...e, re: e.matches ? new RegExp(e.matches, 'i') : null };
+  });
+  return { id, entries };
+}
+
 /** The layer file `id`, validated, with each `matches` compiled; null when absent. */
 function loadLayer(id) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) return null;
   if (cache.has(id)) return cache.get(id);
   const file = path.join(DIR, `${id}.json`);
-  let layer = null;
-  if (fs.existsSync(file)) {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const entries = (raw.entries || []).map((e) => {
-      const where = `${id}.json entry '${e.id}'`;
-      if (!e.id || !e.title)                     throw new Error(`${where}: id and title are required`);
-      if (!e.cite)                               throw new Error(`${where}: cite its source`);
-      if (!RULE_KINDS.has(e.rule?.kind))         throw new Error(`${where}: unknown rule ${JSON.stringify(e.rule)}`);
-      if (e.rank != null && !RANKS.has(e.rank))  throw new Error(`${where}: unknown rank '${e.rank}'`);
-      if (e.onSunday != null && e.onSunday !== 'previousSaturday') throw new Error(`${where}: unknown onSunday '${e.onSunday}'`);
-      return { ...e, re: e.matches ? new RegExp(e.matches, 'i') : null };
-    });
-    layer = { id, entries };
-  }
+  const layer = fs.existsSync(file) ? parseLayer(id, JSON.parse(fs.readFileSync(file, 'utf8'))) : null;
   cache.set(id, layer);
   return layer;
+}
+
+/**
+ * Register a layer under `id` from raw JSON, as if it were a file: for tests
+ * that need an entry the committed layers do not hold (a 'litya' saint on a
+ * day that is a Vigil on its own rank).
+ */
+function registerLayer(id, raw) {
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`bad layer id '${id}'`);
+  cache.set(id, parseLayer(id, raw));
 }
 
 /** The layer the rubrics select, or null. */
@@ -244,6 +255,6 @@ function searchLayer(rubrics, style = 'new') {
 }
 
 module.exports = {
-  loadLayer, layerFor, entriesOn, occurrence, nextKept,
+  loadLayer, registerLayer, layerFor, entriesOn, occurrence, nextKept,
   layerRows, layerCommemorations, layerRankOn, searchLayer,
 };

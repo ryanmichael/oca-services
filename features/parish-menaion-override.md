@@ -56,6 +56,34 @@ slot them at). `buildParishOverlay` collects them onto
 `getMenaionDay`. Those take an optional trailing `opts`; the ~20 read-only
 routes that omit it keep base behaviour.
 
+### Menaion layers (GL-133)
+
+A whole translation of the Menaion rides the same entries. Rubric
+`menaion.textSource` names a layer id (`base`, the default, names none); its
+entries apply after the parish's explicit picks, so a pick wins. The file is
+found at, for id `<id>`:
+
+- `variable-sources/parish-texts/<id>-menaion.json`: committed, public text
+  (`raphaela`, St John of Damascus, Tyler);
+- `local-sources/variable-sources/menaion-layers/<id>.json`: private, dev
+  (git-ignored);
+- `$JURISDICTION_PROPERS_DIR/variable-sources/menaion-layers/<id>.json`:
+  private, the deployed store, read only when `JURISDICTION_PUBLIC` lists the
+  jurisdiction of the overlay named `<id>` (fails closed, as GL-058).
+
+A local file wins over the store; private entries sit above the committed
+file's. A jurisdiction overlay may name its layer in its manifest `rubrics`
+(the Antiochian overlay names `antiochian`); a parish's explicit pick, `base`
+included, overrides it (registry `keepExplicitDefault`).
+
+A layer entry may also be `kind: "add"`: a hymn the base has no row for,
+`hymn: { table: "stichera", section, order }` or `{ table: "troparia", type }`,
+`value: { tone, text, label? }`, no `expect`. It is inserted at its address only
+where the base holds no row there, so it can never shadow a base hymn. Blocks
+filled from a private layer are stamped for attribution (the layer's mark rides
+the block's `src` address; `attribution.js` prints one notice per document).
+Contract: `test/contracts/menaion-layers.test.js`.
+
 ## Invariants
 
 - **INV-1** — a parish with a menaion pick renders its own hymn.

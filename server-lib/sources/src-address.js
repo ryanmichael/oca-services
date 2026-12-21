@@ -37,6 +37,15 @@
 
 const SRC = Symbol.for('gladsomelight.src');
 
+/**
+ * A mark ON an address object (not on the hymn): the text at this address came
+ * from a PRIVATE Menaion layer (GL-133, menaion-overrides.js), as
+ * `{ id, jurisdiction, root }`. Symbol-keyed for the same reason as SRC: the
+ * block's plain `src` field carries the address object, and JSON never sees
+ * the mark, while attribution.js reads it to stamp the block for its notice.
+ */
+const LAYER = Symbol.for('gladsomelight.menaionLayer');
+
 const isObj = (v) => v !== null && typeof v === 'object';
 
 /**
@@ -127,4 +136,17 @@ function srcIn(value, arr) {
   return i < 0 ? null : srcOfItem(arr, i);
 }
 
-module.exports = { SRC, stampNodes, srcOf, withSrc, withSrcOf, rowSrc, srcAt, srcOfItem, srcIn };
+/** The private-layer mark an address carries, or null. */
+function layerOf(src) {
+  return isObj(src) && src[LAYER] ? src[LAYER] : null;
+}
+
+/** A copy of address `src` marked as coming from private layer `layer`. */
+function withLayer(src, layer) {
+  if (!isObj(src) || !layer) return src;
+  const out = { ...src };
+  Object.defineProperty(out, LAYER, { value: layer, enumerable: true, configurable: true, writable: true });
+  return out;
+}
+
+module.exports = { SRC, LAYER, layerOf, withLayer, stampNodes, srcOf, withSrc, withSrcOf, rowSrc, srcAt, srcOfItem, srcIn };

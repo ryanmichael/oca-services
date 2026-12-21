@@ -9,7 +9,7 @@
 // the Parish Book print ONCE, as a footnote after the document's last service
 // (public/scripts/renderer.js; GL-122).
 //
-// Two ways a licensed text reaches a render:
+// Three ways a licensed text reaches a render:
 //   propers  a jurisdiction's own variable sections for a date, swapped in by
 //            jurisdiction-propers.js (block `source` '<jurisdiction>-propers').
 //            Provenance: the file's `_source` (the Guide's date file), or an
@@ -18,6 +18,11 @@
 //            private root, GL-058): the pew book. A parish's own layer above
 //            them is the parish's wording, not the licensed book's, so only
 //            the deepest NON-parish overlay of the jurisdiction counts.
+//   layer    a Menaion hymn from a PRIVATE Menaion layer (GL-133,
+//            sources/menaion-overrides.js): the block's `src` address carries
+//            the layer's mark (src-address.js LAYER), read here when the
+//            response's notice is computed, so every route that prints the
+//            notice stamps these blocks with no change of its own.
 //
 // THE WORDING LIVES HERE, ONCE: the grantors' own (the 12-19 grant from the
 // Archdiocese and HTM, projects/antiochian-liturgy/NOTES.md; GL-122). Tests
@@ -25,6 +30,7 @@
 
 const { loadOverlayManifest } = require('./manifest');
 const { resolveExtendsChain } = require('./extends-chain');
+const { layerOf } = require('../sources/src-address');
 
 const NOTICES = {
   antiochian: {
@@ -32,6 +38,7 @@ const NOTICES = {
     // Provenance labels, by how the text arrived.
     propersLabel: 'Antiochian Online Liturgical Guide',
     fixedLabel:   'Antiochian pew book',
+    layerLabel:   'Antiochian Menaion',
   },
 };
 
@@ -93,11 +100,26 @@ function stampPropers(blocks, jurisdiction) {
   }
 }
 
+/** Stamps the blocks a private Menaion layer filled (GL-133). Their address
+ *  names the layer's jurisdiction; a block already credited (propers swapped
+ *  over it) keeps that credit. Idempotent. */
+function stampLayers(blocks) {
+  if (!Array.isArray(blocks)) return;
+  for (const b of blocks) {
+    const l = b && !b.attribution ? layerOf(b.src) : null;
+    const n = l && noticeFor(l.jurisdiction);
+    if (!n) continue;
+    b.attribution = l.jurisdiction;
+    b.provenance  = n.layerLabel || n.propersLabel;
+  }
+}
+
 /** The notices a render must print: one per listed jurisdiction whose text
  *  it carries, in first-appearance order, or null when it carries none.
  *  `sources` lists the provenance of that jurisdiction's blocks. */
 function attributionFor(blocks) {
   if (!Array.isArray(blocks)) return null;
+  stampLayers(blocks);
   const by = new Map();
   for (const b of blocks) {
     const j = b && b.attribution;
@@ -131,5 +153,5 @@ function attributionHtml(attribution) {
 
 module.exports = {
   NOTICES, noticeFor, licensedOverlayOf, attributedJurisdictionOf,
-  stampLicensedFixed, stampPropers, attributionFor, attributionField, attributionHtml,
+  stampLicensedFixed, stampPropers, stampLayers, attributionFor, attributionField, attributionHtml,
 };

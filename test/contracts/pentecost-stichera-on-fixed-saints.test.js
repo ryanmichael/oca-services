@@ -29,9 +29,16 @@
  * data, because some deleted rows (the Pentecost troparion, the reading
  * references, a prokeimenon) never rendered.
  *
- * The Aposticha stichera of both feasts are still awaiting a ruling on GL-135
- * (the slots hold only the Glory and the Now); this contract pins no
- * replacement there.
+ * INV-4 (GL-140, 2026-12-21; ruling on GL-135: option A, OCA's own texts):
+ * on the two Vigil feasts the Aposticha is, by POSITION, sticheron, verse,
+ * sticheron, verse, sticheron, Glory, Now. Each sticheron is the feast's own
+ * in the book's order (OCA or Raphaela wording) and in the feast's tone; each
+ * verse is the feast's own (Luke 1:68, 1:76; Ps 18:4, 18:1), never the weekday
+ * Ps 122; the Now is the feast's Theotokion. Source: files.oca.org
+ * 2026-0624-texts-tt.docx / 2026-0629-texts-tt.docx (reference/scrape/
+ * 2026-06-24.docx, -29); rows from storage/migrations/
+ * 2026-12-21-gl140-forerunner-apostles-aposticha.sql, verses from
+ * variable-sources/menaion-aposticha-verses.json 6-24 / 6-29.
  *
  * Run: node --test test/contracts/pentecost-stichera-on-fixed-saints.test.js
  */
@@ -159,10 +166,44 @@ const SCHEME = {
   apostles:   [A.wreaths, A.wreaths, A.wreaths, A.worthily, A.worthily, A.worthily, A.songs, A.songs],
 };
 
+// The Aposticha as the book prints it (GL-140): the hymns in order with their
+// tone, the two own verses, the Glory's tone and the Now (Theotokion).
+const APOSTICHA = {
+  forerunner: {
+    tone: 2,
+    hymns: [
+      /^Let us praise John with psalms and hymns and spiritual songs/i,
+      /^The voice of the Word of grace has come/i,
+      /^Today John blossoms from his mother.s barren womb/i,
+    ],
+    verses: [
+      /^V\. Blessed be the Lord God of Israel, for He has visited and redeemed His people/,
+      /^V\. And thou, child, shalt be called the prophet of the Most High/,
+    ],
+    gloryTone: 8,
+    now: { tone: 8, re: /^Elizabeth greeted the Virgin Mary/i },
+  },
+  apostles: {
+    tone: 1,
+    hymns: [
+      /^(O )?glorious apostle Paul, who can describe (thy|your) bondage and tribulations in the cities\? Who can speak of/i,
+      /^(O )?glorious apostle Paul, who can describe (thy|your) bondage and tribulations in the cities\? (Thou didst keep watch|You kept vigil) in hunger/i,
+      /^Let us praise Peter and Paul, the two great stars of the Church/i,
+    ],
+    verses: [
+      /^V\. Their proclamation has gone out into all the earth/,
+      /^V\. The heavens are telling the glory of God/,
+    ],
+    gloryTone: 6,
+    now: { tone: 6, re: /^My Maker and Redeemer, Christ the Lord/i },
+  },
+};
+const PS122 = /lift up mine eyes|Have mercy upon us, O Lord/i;
+
 const EVES = [
   { md: '06-22', saint: 'Agrippina', scheme: null, services: ['vespers'] },
-  { md: '06-23', saint: 'Forerunner', scheme: SCHEME.forerunner, services: ['vespers', 'vigil'] },
-  { md: '06-28', saint: 'Peter and Paul', scheme: SCHEME.apostles, services: ['vespers', 'vigil'] },
+  { md: '06-23', saint: 'Forerunner', scheme: SCHEME.forerunner, apost: APOSTICHA.forerunner, services: ['vespers', 'vigil'] },
+  { md: '06-28', saint: 'Peter and Paul', scheme: SCHEME.apostles, apost: APOSTICHA.apostles, services: ['vespers', 'vigil'] },
 ];
 const ENDPOINT = { vespers: '/api/service', vigil: '/api/vigil' };
 
@@ -215,6 +256,34 @@ describe('GL-135: no Pentecostarion hymn on the Forerunner, Peter and Paul or Ag
                 assert.match(norm(b.text), want,
                   `${q}: stichos v${n} (${b.id}) should be ${want} per the ${eve.saint}'s repeat scheme, sings "${norm(b.text).slice(0, 60)}"`);
               }
+            }
+            // INV-4: on the two Vigil feasts the Aposticha is, by POSITION,
+            // sticheron, verse, sticheron, verse, sticheron, Glory, Now: the
+            // feast's own stichera, verses, tone and Theotokion (GL-140).
+            if (eve.apost) {
+              const want = eve.apost;
+              const sec = blocks.filter(b => /(^|-)apost-/.test(b.id || '')
+                && ['hymn', 'verse', 'doxology'].includes(b.type));
+              const shape = sec.map(b => b.type).join(',');
+              assert.equal(shape, 'hymn,verse,hymn,verse,hymn,doxology,hymn,doxology,hymn',
+                `${q}: Aposticha shape is ${shape} (${sec.map(b => b.id).join(', ')})`);
+              const [h1, v1, h2, v2, h3, gLabel, glory, nLabel, now] = sec;
+              [h1, h2, h3].forEach((b, i) => {
+                assert.match(norm(b.text), want.hymns[i],
+                  `${q}: Aposticha sticheron ${i + 1} (${b.id}) should be ${want.hymns[i]}, sings "${norm(b.text).slice(0, 70)}"`);
+                assert.equal(b.tone, want.tone, `${q}: Aposticha sticheron ${i + 1} (${b.id}) in Tone ${b.tone}, the feast's is ${want.tone}`);
+              });
+              [v1, v2].forEach((b, i) => {
+                assert.doesNotMatch(norm(b.text), PS122, `${q}: Aposticha verse ${i + 1} (${b.id}) is the weekday Ps 122: "${norm(b.text)}"`);
+                assert.match(norm(b.text), want.verses[i],
+                  `${q}: Aposticha verse ${i + 1} (${b.id}) should be the feast's own ${want.verses[i]}, is "${norm(b.text)}"`);
+              });
+              assert.match(norm(gLabel.text), /^Glory to the Father/i, `${q}: ${gLabel.id} should open the Glory`);
+              assert.equal(glory.tone, want.gloryTone, `${q}: Aposticha Glory (${glory.id}) in Tone ${glory.tone}`);
+              assert.match(norm(nLabel.text), /^Now and ever/i, `${q}: ${nLabel.id} should open the Now`);
+              assert.match(norm(now.text), want.now.re,
+                `${q}: Aposticha Now (${now.id}) should be the feast's Theotokion ${want.now.re}, sings "${norm(now.text).slice(0, 60)}"`);
+              assert.equal(now.tone, want.now.tone, `${q}: Aposticha Now (${now.id}) in Tone ${now.tone}`);
             }
           });
         }

@@ -214,6 +214,7 @@ function applyToTroparia(overrides, month, day, comm, rows, opts = {}) {
 // merged fixed-text overlays: a deploy or restart picks up new files.
 const path = require('path');
 const fs = require('fs');
+const { registerCache } = require('../_shared/cache-registry');
 const ROOT = path.join(__dirname, '..', '..');
 const COMMITTED_LAYER_DIR = path.join(ROOT, 'variable-sources', 'parish-texts');
 const DEFAULT_PRIVATE_VARIABLE_DIR = path.join(ROOT, 'local-sources', 'variable-sources');
@@ -268,7 +269,7 @@ function readPrivateLayer(id, env = process.env) {
   return stored ? { entries: stored, root: 'store' } : null;
 }
 
-const layerCache = new Map(); // id → Map("M-D" → entries)
+const layerCache = registerCache('sources/menaion-overrides', new Map()); // id → Map("M-D" → entries)
 
 function loadLayer(id, env = process.env) {
   if (layerCache.has(id)) return layerCache.get(id);

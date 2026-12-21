@@ -2,8 +2,9 @@
 
 const { loadOverlayManifest } = require('./manifest');
 const { resolveExtendsChain } = require('./extends-chain');
+const { registerCache } = require('../_shared/cache-registry');
 
-const styleCache = new Map();
+const styleCache = registerCache('overlays/style', new Map());
 const ALLOWED = new Set(['new', 'old']);
 
 /** Resolves the calendar `style` ('new' | 'old') from an overlay's extends

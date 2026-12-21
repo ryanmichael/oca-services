@@ -4,11 +4,12 @@ const fs   = require('fs');
 const path = require('path');
 
 const { isSeason, SEASON_VALUES } = require('../../constants/seasons');
+const { registerCache } = require('../_shared/cache-registry');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TRANSLATIONS_DIR = path.join(ROOT, 'fixed-texts', 'translations');
 
-const translationManifestCache = new Map();
+const translationManifestCache = registerCache('overlays/manifest', new Map());
 
 function loadOverlayManifest(overlayId) {
   // In-memory overlays (Phase 1: parish overlays from DB) short-circuit the
@@ -58,6 +59,39 @@ function listAvailableTranslations() {
   const { listInMemoryOverlays } = require('./in-memory');
   const memIds = listInMemoryOverlays();
   return [...new Set([...fileIds, ...memIds])].sort();
+}
+
+const VARIABLE_TRANSLATIONS_DIR = path.join(ROOT, 'variable-sources', 'translations');
+const ID_SHAPE = /^[a-z0-9_][a-z0-9_-]*$/i;
+
+function dirNames(dir) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * True when `id` names an overlay that exists: one registered in memory (a
+ * DB-backed parish, possibly added after boot), or a directory under
+ * `fixed-texts/translations/` or `variable-sources/translations/` (hidden
+ * `_`-prefixed test fixtures included).
+ *
+ * GL-139: a request's `?translation=` value is a cache key in a dozen
+ * never-evicted caches and a path segment under both translations roots, so
+ * `resolveTranslation` lets only a known id through. Directory names are read
+ * live (a test plants an overlay after boot) and matched EXACTLY: on a
+ * case-insensitive filesystem a stat would accept `OCA`, `Oca`, ... as
+ * distinct cache keys. The shape check keeps `..` and separators away from
+ * the filesystem entirely.
+ */
+function isKnownTranslation(id) {
+  if (typeof id !== 'string' || !id) return false;
+  const { hasInMemoryOverlay } = require('./in-memory');
+  if (hasInMemoryOverlay(id)) return true;
+  if (!ID_SHAPE.test(id)) return false;
+  return dirNames(TRANSLATIONS_DIR).includes(id) || dirNames(VARIABLE_TRANSLATIONS_DIR).includes(id);
 }
 
 // Allowed enum values for manifest schema validation.
@@ -168,6 +202,7 @@ module.exports = {
   loadOverlayManifest,
   loadOverlayData,
   listAvailableTranslations,
+  isKnownTranslation,
   validateManifest,
   getTranslationManifests,
 };

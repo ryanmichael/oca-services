@@ -2,8 +2,9 @@
 
 const { loadOverlayManifest } = require('./manifest');
 const { resolveExtendsChain } = require('./extends-chain');
+const { registerCache } = require('../_shared/cache-registry');
 
-const rubricsCache = new Map();
+const rubricsCache = registerCache('overlays/rubrics', new Map());
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 

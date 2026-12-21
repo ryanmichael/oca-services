@@ -11,9 +11,10 @@
 
 const { fixedTextRegistry } = require('./registry');
 const { getOverlayFixed }   = require('./cascade');
+const { registerCache } = require('../_shared/cache-registry');
 
-const overlayStringsCache = new Map();   // key: "<serviceFile>:<overlayId>" → Set<string>
-const overlayDiffCache    = new Map();   // key: "<serviceFile>:<overlayId>" → diff array
+const overlayStringsCache = registerCache('overlays/diff-strings', new Map());   // key: "<serviceFile>:<overlayId>" → Set<string>
+const overlayDiffCache    = registerCache('overlays/diff', new Map());   // key: "<serviceFile>:<overlayId>" → diff array
 
 function collectStringValues(obj, out = new Set()) {
   if (typeof obj === 'string') { out.add(obj); return out; }

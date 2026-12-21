@@ -22,6 +22,7 @@ const path = require('path');
 const { resolveExtendsChain }    = require('../overlays/extends-chain');
 const { hasPrivateVariableDir }  = require('../overlays/private-root');
 const { tagProvenance }          = require('../overlays/provenance');
+const { registerCache } = require('../_shared/cache-registry');
 const { loadVariableSourceJSON, invalidateVariableSourceOverlay, VARIABLE_SOURCES, TRANSLATIONS_DIR } =
   require('./variable-source-overlay');
 
@@ -55,7 +56,7 @@ function assembleTriodion(read, files = triodionFiles()) {
   return triodion;
 }
 
-const cache = new Map();   // stack id → triodion
+const cache = registerCache('sources/triodion-overlay', new Map());   // stack id → triodion
 
 function chainFor(stack) {
   let chain;

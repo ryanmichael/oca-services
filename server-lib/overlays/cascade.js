@@ -5,8 +5,9 @@ const { loadOverlayData } = require('./manifest');
 const { loadPrivateOverlayData } = require('./private-root');
 const { resolveExtendsChain } = require('./extends-chain');
 const { warnUnknownKeys } = require('./drift');
+const { registerCache } = require('../_shared/cache-registry');
 
-const translationCache = new Map();           // key: "<serviceFile>:<overlayId>" → merged result
+const translationCache = registerCache('overlays/cascade', new Map());           // key: "<serviceFile>:<overlayId>" → merged result
 
 function deepMergeOverlay(base, overlay) {
   if (overlay === null || overlay === undefined) return base;

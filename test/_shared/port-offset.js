@@ -18,10 +18,14 @@
  *
  *   - The main checkout (`.git` is a DIRECTORY) and CI clones: OFFSET = 0.
  *     Nothing changes for them.
- *   - A linked worktree (`.git` is a FILE): OFFSET = 200 × slot, slot 1..8,
- *     from a stable hash of the worktree's real path. So ports land in
- *     3200–4799, clear of the 3000–3199 base range and below macOS's AirPlay
- *     receiver on :5000.
+ *   - A linked worktree (`.git` is a FILE): slot 1..8 from a stable hash of
+ *     the worktree's real path, OFFSET = SLOT_OFFSETS[slot]. That is 200 ×
+ *     slot, except two slots that landed on ports a worktree cannot use
+ *     (found 2026-12-21; port-ledger.test.js INV-5 guards it):
+ *       slot 5: 1000 put 3190 on :4190, a fetch "bad port"     -> 1800
+ *       slot 8: 1600 put 3137-3156 on the `dg serve` board's
+ *               4737-4756                                       -> 2200
+ *     (2000 is skipped: the dev port would be :5000, macOS AirPlay.)
  *   - `OCA_PORT_OFFSET` overrides both (any integer, including 0).
  *
  * Eight slots means two worktrees can hash to the same one. That only matters
@@ -37,10 +41,52 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SLOT_SPACING = 200;
 const SLOT_COUNT = 8;
+/**
+ * Offset per slot. Slots that were fine keep 200 × slot, so a worktree's
+ * ports do not move under it; only 5 and 8 changed (see the header). A remap
+ * must stay a multiple of 200 and clear of every other slot's block.
+ */
+const SLOT_OFFSETS = Object.freeze({
+  1: 200, 2: 400, 3: 600, 4: 800, 5: 1800, 6: 1200, 7: 1400, 8: 2200,
+});
 const DEV_BASE_PORT = 3000;
 // Playwright's base port. Was 3098 until 2026-12-12, which was ALSO
 // patron-of-temple's contract port; the port ledger now reserves this one.
 const E2E_BASE_PORT = 3080;
+
+/**
+ * WHATWG Fetch "bad ports": `fetch()` refuses them outright ("fetch failed:
+ * bad port") without opening a socket, so a test server bound to one is
+ * unreachable from Node's fetch. https://fetch.spec.whatwg.org/#port-blocking
+ * Checked against Node v25.8.0 by fetching every port in 3000-7999 on
+ * 2026-12-21: exactly 3659 4045 4190 5060 5061 6000 6566 6665-6669 6679 6697.
+ */
+const FETCH_BAD_PORTS = [
+  1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79,
+  87, 95, 101, 102, 103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137,
+  139, 143, 161, 179, 389, 427, 465, 512, 513, 514, 515, 526, 530, 531, 532,
+  540, 548, 554, 556, 563, 587, 601, 636, 989, 990, 993, 995, 1719, 1720, 1723,
+  2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669,
+  6679, 6697, 10080,
+];
+
+/**
+ * Ports other tools on a dev machine already listen on. A test server there
+ * gets EADDRINUSE (and exits 0, see port-ledger.test.js) or, worse, its test
+ * talks to the OTHER server and fails on a 302/404 that names nothing.
+ */
+const TOOL_PORT_RANGES = [
+  { from: 4737, to: 4756, owner: 'DispatchGraph web board (`dg serve`, `npm run backlog`): 4737, then the next free of 20 per extra project' },
+  { from: 5000, to: 5000, owner: 'macOS AirPlay receiver (ControlCenter)' },
+  { from: 7000, to: 7000, owner: 'macOS AirPlay receiver (ControlCenter)' },
+];
+
+/** Why a port must not be a test/dev listening port, or null if it is fine. */
+function blockedPortReason(port) {
+  if (FETCH_BAD_PORTS.includes(port)) return 'fetch bad port (Node fetch throws "bad port")';
+  const tool = TOOL_PORT_RANGES.find(r => port >= r.from && port <= r.to);
+  return tool ? tool.owner : null;
+}
 
 /** Is ROOT a linked git worktree (its `.git` is a file, not a directory)? */
 function isLinkedWorktree(root = ROOT) {
@@ -59,6 +105,13 @@ function slotFor(root) {
   return (h.readUInt32BE(0) % SLOT_COUNT) + 1;
 }
 
+/** The port offset a worktree slot gets. */
+function offsetForSlot(slot) {
+  const off = SLOT_OFFSETS[slot];
+  if (off === undefined) throw new Error(`offsetForSlot: no slot ${slot} (1..${SLOT_COUNT})`);
+  return off;
+}
+
 /** Resolve the offset and say where it came from. */
 function resolveOffset(env = process.env, root = ROOT) {
   const raw = env.OCA_PORT_OFFSET;
@@ -71,7 +124,7 @@ function resolveOffset(env = process.env, root = ROOT) {
   }
   if (!isLinkedWorktree(root)) return { offset: 0, source: 'main checkout' };
   const slot = slotFor(root);
-  return { offset: slot * SLOT_SPACING, source: `worktree slot ${slot}/${SLOT_COUNT}` };
+  return { offset: offsetForSlot(slot), source: `worktree slot ${slot}/${SLOT_COUNT}` };
 }
 
 const { offset: OFFSET, source: SOURCE } = resolveOffset();
@@ -98,9 +151,10 @@ function devBaseUrl(env = process.env) {
 module.exports = {
   offsetPort, devBaseUrl, announce,
   OFFSET, SOURCE, DEV_BASE_PORT, DEV_PORT: DEV_BASE_PORT + OFFSET, E2E_BASE_PORT,
-  SLOT_SPACING, SLOT_COUNT,
+  SLOT_SPACING, SLOT_COUNT, SLOT_OFFSETS,
   // exported for the contract test
-  resolveOffset, isLinkedWorktree, slotFor,
+  resolveOffset, isLinkedWorktree, slotFor, offsetForSlot,
+  FETCH_BAD_PORTS, TOOL_PORT_RANGES, blockedPortReason,
 };
 
 // `node test/_shared/port-offset.js` prints the dev port (for shell callers);

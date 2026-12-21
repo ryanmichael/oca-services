@@ -7,7 +7,8 @@
  * shared thing left is ports. A sibling worktree's suite broke a production
  * push on 2026-11-29 by binding the same port. test/_shared/port-offset.js
  * adds a per-checkout offset to every base port: 0 in the main checkout,
- * 200 × slot (slot 1..8, from the worktree path) in a linked worktree.
+ * SLOT_OFFSETS[slot] (slot 1..8, from the worktree path; 200 × slot except
+ * slots 5 and 8, remapped off blocked ports) in a linked worktree.
  */
 
 const { describe, it } = require('node:test');
@@ -43,8 +44,9 @@ describe('Feature contract: per-checkout port offset', () => {
       const { offset } = PO.resolveOffset({}, tmpCheckout('worktree'));
       assert.ok(offset >= PO.SLOT_SPACING, `worktree offset ${offset} must be >= ${PO.SLOT_SPACING}`);
       assert.equal(offset % PO.SLOT_SPACING, 0);
-      assert.ok(offset <= PO.SLOT_SPACING * PO.SLOT_COUNT);
-      assert.ok(3199 + offset < 5000, 'must stay below macOS AirPlay on :5000');
+      assert.ok(Object.values(PO.SLOT_OFFSETS).includes(offset), `offset ${offset} is not in SLOT_OFFSETS`);
+      // Blocked ports (fetch bad ports, AirPlay :5000, the dg board) are
+      // checked per base port by port-ledger.test.js INV-5.
       offsets.add(offset);
     }
     assert.ok(PO.SLOT_SPACING >= 200, 'base ports span 3000-3199; blocks must not overlap');
@@ -72,6 +74,33 @@ describe('Feature contract: per-checkout port offset', () => {
     assert.equal(PO.devBaseUrl({}), `http://localhost:${3000 + PO.OFFSET}`);
     assert.equal(PO.devBaseUrl({ OCA_BASE_URL: 'http://x:1' }), 'http://x:1');
     assert.throws(() => PO.offsetPort('3177'));
+  });
+
+  it('INV-7: the slot table has one distinct offset per slot', () => {
+    // FALSIFIED BY: dropping a slot from SLOT_OFFSETS (resolveOffset would
+    // return undefined) or giving two slots the same offset.
+    const offs = [];
+    for (let slot = 1; slot <= PO.SLOT_COUNT; slot++) offs.push(PO.offsetForSlot(slot));
+    assert.equal(new Set(offs).size, PO.SLOT_COUNT, `duplicate offsets: ${offs}`);
+    assert.throws(() => PO.offsetForSlot(PO.SLOT_COUNT + 1), /no slot/);
+  });
+
+  it('INV-8: FETCH_BAD_PORTS is what Node\'s fetch actually refuses', async () => {
+    // INV-5 of port-ledger.test.js trusts this list. Prove it on this Node:
+    // every listed port above 1023 is refused with "bad port" (fetch refuses
+    // before opening a socket, so this is offline), and a port next to one
+    // is not. FALSIFIED BY: adding a non-blocked port to the list.
+    const reason = async port => {
+      try { await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(2000) }); return 'ok'; }
+      catch (e) { return String((e.cause && e.cause.message) || e.message); }
+    };
+    for (const port of PO.FETCH_BAD_PORTS.filter(p => p > 1023)) {
+      assert.match(await reason(port), /bad port/i, `:${port} is listed but fetch does not refuse it`);
+    }
+    assert.doesNotMatch(await reason(4189), /bad port/i, 'control: :4189 is not a bad port');
+    assert.ok(PO.blockedPortReason(4190), ':4190 must be blocked');
+    assert.ok(PO.blockedPortReason(4737), ':4737 (dg board) must be blocked');
+    assert.equal(PO.blockedPortReason(4189), null);
   });
 
   it('INV-6: e2e, smoke and every dev-server caller go through the offset', () => {

@@ -191,8 +191,12 @@ describe('12-31 evening: Aposticha for the Circumcision + St. Basil', () => {
   ];
   const NARROW = [
     // [date, slot title, text anchors per numbered hymn in order (null = count only)]
-    ['2026-06-23', 'Nativity of the Holy Glorious Prophet, Forerunner and Baptist, John', null],
-    ['2026-06-28', 'The Holy Glorious and All-Praised Leaders of the Apostles, Peter and Paul', null],
+    // 2026-06-23 and 2026-06-28 were here until GL-135 (2026-12-19): their
+    // numbered Aposticha hymns were the Pentecostarion stichera and the
+    // saints' troparia mis-keyed onto the Forerunner and Peter and Paul. With
+    // those rows deleted the two eves have no numbered Aposticha hymn (what
+    // fills them awaits a ruling on GL-135). They never caught the wide rule
+    // anyway (see FALSIFIED BY above); the Boiled Wheat eves do.
     ['2026-02-27', '1st Saturday of Great Lent: The Miracle of the Boiled Wheat', BOILED_WHEAT],
     ['2027-03-19', '1st Saturday of Great Lent: The Miracle of the Boiled Wheat', BOILED_WHEAT],
   ];

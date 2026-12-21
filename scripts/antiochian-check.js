@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a day's Antiochian Liturgy propers file before it is used.
+// Checks a day's Antiochian propers file (Liturgy, Vespers or Litia) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -31,6 +31,16 @@ const VARIABLE_SECTIONS = [
   'Troparia', 'Kontakia', 'Prokeimenon', 'Epistle Reading', 'Alleluia',
   'Gospel Reading', 'Communion Hymn', 'Dismissal',
 ];
+
+// The same, per propers service (GL-074). Vespers: the sections every Great
+// and Daily Vespers has (assemblers/vespers-parts/); the Old Testament
+// readings only on some evenings, so they are not counted as missing. Litia:
+// the one block the converter writes (GL-076 places it).
+const VARIABLE_SECTIONS_BY_SERVICE = {
+  liturgy: VARIABLE_SECTIONS,
+  vespers: ['Lord, I Have Cried', 'Evening Prokeimenon', 'Aposticha', 'Troparia', 'Dismissal'],
+  litia: ['Litia and Artoklasia'],
+};
 
 /** Returns { errors, warnings, covered, mixed, uncovered }. No entry text in any. */
 function checkPropers(file) {
@@ -77,7 +87,8 @@ function checkPropers(file) {
       }
     });
   }
-  const uncovered = VARIABLE_SECTIONS.filter(s => !(s in sections) || keptOnly.includes(s));
+  const variable = VARIABLE_SECTIONS_BY_SERVICE[file.service] || VARIABLE_SECTIONS;
+  const uncovered = variable.filter(s => !(s in sections) || keptOnly.includes(s));
   return { errors, warnings, covered, mixed, uncovered };
 }
 
@@ -210,4 +221,5 @@ if (require.main === module) {
   Promise.resolve(main(process.argv.slice(2))).then(code => { process.exitCode = code; });
 }
 
-module.exports = { checkPropers, checkRendered, checkDate, formatUpcoming, hasProblems, VARIABLE_SECTIONS };
+module.exports = { checkPropers, checkRendered, checkDate, formatUpcoming, hasProblems, VARIABLE_SECTIONS,
+  VARIABLE_SECTIONS_BY_SERVICE };

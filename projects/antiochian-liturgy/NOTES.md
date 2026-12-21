@@ -2,6 +2,50 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-21 — GL-074 rework: run over the real 2026 VESP and LITART files
+- The 12-21 review ran the 12-19 converter over the real files (downloaded with Ryan's OK into `local-sources/antiochian/guide-raw/2026/`) and found 0/97 Saturday VESP files converting. The rework was measured over all of them, converted in memory with nothing written; only headings and error messages were printed.
+- **Now** (dated files; undated ones with `--year 2026`):
+  - Saturday VESP converts 50/50 English and 49/49 bilingual. Every dated LITART converts: 61/61 English, 47/47 bilingual.
+  - Weekday and feast VESP: 95/100 English and 31/33 bilingual convert.
+  - Every other file stops with a named reason (next bullet).
+  - The 58 READ files convert byte-identically. The 60 VESP/LITART files the 12-19 code converted change in two ways only. First, the rubric after an answer moves out of the text ("(thrice)", "(for each petition)"). Second, two theotokia that had been labelled with the previous source are corrected.
+- **Refused on purpose** (named, not guessed):
+  - An undated feast file on a Saturday evening: "no SATURDAY prokeimenon among the weekdays printed". The dated Saturday file covers that evening.
+  - Two Aposticha sets each with its own Glory (Oct 05, Sept 23). This is the parish's choice of saint.
+  - Lenten weekday Vespers with a prokeimenon before each reading (Mar 23).
+  - Cheesefare Wednesday's weekday + Triodion prokeimena (Feb 18).
+  - The Sunday of Orthodoxy procession (Mar 01: litanies at four stops, synodicon, creed, a second great prokeimenon).
+  - The Nativity-eve troparion with stichoi (Dec 24 bilingual VESP), and Theophany eve's second readings block (Jan 05 bilingual).
+- **Shapes learned from the real files**:
+  - **Prokeimenon:** the Saturday one is "Choir: … (ONCE)" then "Verse N. … (Refrain)". An undated feast file prints the prokeimenon of EVERY weekday (Sunday to Friday). The converter sings the civil evening's own and records `prokeimenonDay`.
+  - **Bilingual files:** they set the two languages in table cells, Arabic first in VESP and English first in LITART. Some Arabic sits in a Latin font and decodes as accented Latin letters. The English is kept by language, per cell, never by column. Headings are centred BOLD capitals (not underlined); "The Litia", "The Artoklasia" and some theotokia are centred bold mixed case.
+  - **Lord I have cried:** a weekday or feast LIC prints Verse 10 and 9 with no sticheron (eight stichera). Those verses are allowed only before the first source label.
+  - **Labels:** "Also for … in Tone N" is a source label. It had been glued silently onto the sticheron before it in 23 files, which no check caught; found by scanning the outputs for label-shaped lines.
+  - **Paschaltide:** "Various arrangements of Christ is risen" (fixed, links kept out), and the Paschal stichera at the Aposticha, each after its verse.
+  - **Readings:** New Testament readings go to the base's "Readings" section, chosen by the books read, since the two editions head the same lessons differently.
+  - **Forgiveness Vespers:** the ceremony after the dismissal is kept `unplaced`.
+  - **Soul Saturday eve:** "Alleluia" is sung in the prokeimenon's place.
+- **Fuzz trap:** THEOTOKOS is two edits from THEOTOKION, so "APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS" was read as a theotokion. THEOTOKOS is now a protected word.
+- **Bilingual vs English, same evening:** the two editions' outputs agree section by section, except where the two print differently. They use different translations of some hymns and verses, the bilingual LITART prints the choir's answers as lines, and a few lines are split or joined differently.
+
+## 2026-12-19 — GL-074: the converter reads Vespers and Litia files
+- **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 1-2). No real VESP or LITART file has been seen: none is in `local-sources/`, and none was downloaded. Code: `scripts/lib/antiochian-vespers.js`, called by `scripts/antiochian-convert.js` from the file's TYPE suffix. Fixtures: `test/fixtures/antiochian/vesp-files.js` (synthetic). Test: `test/contracts/antiochian-vespers-convert.test.js`.
+- **VESP** (Great, Daily, Lenten Sunday, Sunday evening) → `antiochian/vespers/<civil evening>.json`, which the GL-072 hook already reads. The date is the file name's (the civil evening); `servedFor` is the next day, which the header names.
+  - Sections replaced: Lord, I Have Cried (stichera by source label, melody, Glory/Both now), Evening Prokeimenon, Old Testament Readings (when printed), Aposticha, Troparia, Dismissal (from the priest's "May …"; the base keeps its opening exchange).
+  - Kept from the base: the LIC refrain and Psalms 140/141, the prokeimenon's "Let us attend", the dismissal's opening exchange. These are fixed texts, which GL-077 owns.
+  - Printed fixed parts (Psalm 103, the litanies, Gladsome Light, Simeon, the Trisagion prayers, St Ephrem, the LIC psalms) are recorded in `fixed`, placed in no section.
+  - The "If your parish will offer the Litia …" rubric → `litiaPointer`.
+  - A Soul Saturday eve's memorial Trisagion → `memorial`, and the departed heirmoi → `unplaced`, as GL-060 does for the Liturgy.
+- **Counted, not guessed.** Lord I have cried counts DOWN to Verse 1 with one sticheron per verse from the first printed (10, 8 or 6); a "(twice)" sticheron covers the verse after it. The Aposticha sings one sticheron, then counts UP. Any other count stops the run and names the part.
+- **LITART / LITIA** → `antiochian/litia/<civil evening>.json`, the whole insert in printed order under `sections['Litia and Artoklasia']` with `placement.placed: false`. No route reads `litia`: placing it before the Aposticha is GL-076. Its Great Dismissal is kept unplaced.
+- **Seen on renders with synthetic store files (2027 dates):** every section applied in place, with no missing keep. Two sections are skipped because the base lacks them: the Vigil's Vespers half (02-01) has no Dismissal, and Lenten Sunday evening (03-14) has no Troparia. On 03-14 the Evening Prokeimenon replacement also drops the base's Lenten lessons in that section. All three are structure questions for GL-075 / Phase 5.
+- **Most likely to differ from the real files:**
+  - how the LIC psalm body is printed before Verse 10;
+  - whether the prokeimenon refrain is italic, and where "(Refrain)" is printed;
+  - how a sticheron sung twice is printed;
+  - the reading sub-heads;
+  - the Lenten Sunday headings, which the inventory does not list.
+
 ## 2026-12-19 — GL-069: propers check for the next 4 Sundays
 - The deployed server checks its own store: `/healthz/propers` renders each of the next 4 Sundays' Liturgy in-process (the same `/api/liturgy` route) and applies that date's file. Per jurisdiction and Sunday it reports a **missing file**, a section in the file that **did not apply** (the render has no such section, or a kept block is gone), and each variable section **still OCA**, measured on the render. Names, dates and block ids only; no text, no path.
 - It covers a jurisdiction that is not public yet (a store directory): the file is applied only to be measured, the site still serves OCA. So the report can be read before GL-070 turns the church on.

@@ -24,9 +24,10 @@ const { classifyVespers, BASE_DISMISSAL_LEAD } = require('../../scripts/lib/anti
 const { checkPropers } = require('../../scripts/antiochian-check');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
 const { PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
-const { run, para, H, C, P, I, SPK, VERSE, SUB } = require('../fixtures/antiochian/read-files');
+const { run, para, H, C, P, I, SPK, VERSE, SUB, GLORY } = require('../fixtures/antiochian/read-files');
 const {
   SOURCE, saturdayGreat, feastEve, dailyWednesday, lentenSunday, soulSaturdayEve, litart, bilingualLitia,
+  paschalSaturday, undatedFeast, bilingualSaturday, bilingualLitart,
 } = require('../fixtures/antiochian/vesp-files');
 
 const texts = (entries) => entries.map(e => e.text || `keep ${e.keep || e.keepPrefix}`);
@@ -39,6 +40,12 @@ const SHAPES = () => [
   ['Soul Saturday eve', convert(soulSaturdayEve(), 'Feb 12 1999 VESP.rtf')],
   ['LITART', convert(litart(), 'Jan 09 1999 LITART.rtf')],
   ['bilingual LITIA', convert(bilingualLitia(), 'Oct 12 Bilingual LITIA.rtf', { year: 1999 })],
+  ['Paschal Saturday', convert(paschalSaturday(), 'May 01 1999 VESP.rtf')],
+  ['undated feast, Thursday evening', convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 1998 })],
+  ['bilingual Saturday', convert(bilingualSaturday(), 'Jan 09 1999 Bilingual VESP.rtf')],
+  ['bilingual LITART', convert(bilingualLitart(), 'Dec 24 Bilingual LITART.rtf', { year: 1999 })],
+  ['Forgiveness Sunday evening', convert(lentenSunday({ forgiveness: true }), 'Mar 14 1999 VESP.rtf')],
+  ['Soul Saturday eve with Alleluia', convert(soulSaturdayEve({ alleluia: true }), 'Feb 12 1999 VESP.rtf')],
 ];
 
 // ── Each variant, by position ─────────────────────────────────────────────────
@@ -424,4 +431,230 @@ test('a centred source label without its tone is still a label, never a psalm li
   assert.deepStrictEqual([st('resurrection sticheron 7').text, st('saint sticheron 4').label, st('saint sticheron 4').melody],
     ['resurrection sticheron 7', 'For St. Nobody', 'saint melody words']);
   assert.ok(!lic.some(b => /^(From the Octoechos|For St\. Nobody)/.test(b.text)));
+});
+
+// ── Shapes of the 2026 files (review 2026-12-21: real VESP and LITART files) ──
+// Built from the shapes the reviewer and the converter run over the real files
+// reported (headings and formatting only; every word here is made up).
+
+test('the Saturday prokeimenon as the 2026 files print it: "Choir: … (ONCE)", then each verse with its (Refrain)', () => {
+  const f = convert(paschalSaturday(), 'May 01 1999 VESP.rtf');
+  const prok = f.sections['Evening Prokeimenon'];
+  assert.deepStrictEqual(texts(prok), [
+    'keep prok-intro', 'keep prok-response', 'Saturday Prokeimenon, Tone 6:',
+    'paschal refrain words.', 'first paschal verse words.', 'paschal refrain words.',
+    'second paschal verse words.', 'paschal refrain words.']);
+  assert.deepStrictEqual(prok.slice(3).map(b => [b.type, b.speaker]), [['hymn', 'choir'], ['verse', 'deacon'],
+    ['hymn', 'choir'], ['verse', 'deacon'], ['hymn', 'choir']]);
+  assert.strictEqual(prok[3].repeat, 'once');
+  assert.ok(!/\(ONCE\)|Choir:/.test(JSON.stringify(prok)), 'the marks are not sung');
+  // A speaker other than the choir before the refrain is still not the prokeimenon.
+  assert.throws(() => convert(paschalSaturday().replace(SPK('Choir', run('paschal refrain words. (ONCE)')),
+    SPK('Priest', run('paschal refrain words. (ONCE)'))), 'May 01 1999 VESP.rtf'), /a refrain before the prokeimenon/);
+});
+
+test('Paschaltide Saturday: "Christ is risen" kept as a fixed part, "Also for" a source label, the Paschal stichera each after its verse', () => {
+  const f = convert(paschalSaturday(), 'May 01 1999 VESP.rtf');
+  assert.deepStrictEqual(texts(f.fixed.paschalOpening.blocks),
+    ['opening blessing words', 'Amen.', 'paschal troparion words', 'paschal troparion words']);
+  assert.strictEqual(f.fixed.paschalOpening.placed, false);
+  assert.deepStrictEqual(f.instructions.filter(x => x.links).map(x => x.text), ['First setting (slow) // Second setting (quick)'],
+    'the links to the settings are not sung');
+  const lic = f.sections['Lord, I Have Cried'];
+  const hymns = lic.filter(b => b.type === 'hymn' && !b.role);
+  assert.deepStrictEqual(hymns.slice(-3).map(b => [b.text, b.label, b.tone]), [
+    ['paschal sticheron 3', 'For the Synthetic Sunday in Tone One', 1],
+    ['also sticheron 2', 'Also for the Synthetic Sunday in Tone Two', 2],
+    ['also sticheron 1', 'Also for the Synthetic Sunday in Tone Two', 2]]);
+  assert.ok(!lic.some(b => /Also for/.test(b.text || '')), 'the label is never glued onto a sticheron');
+  // Printed flush left, not centred, it is still the label.
+  const left = convert(paschalSaturday().replace(SOURCE('Also for the Synthetic Sunday in Tone Two'),
+    P('Also for the Synthetic Sunday in Tone Two')), 'May 01 1999 VESP.rtf').sections['Lord, I Have Cried'];
+  assert.deepStrictEqual(left.filter(b => b.type === 'hymn' && !b.role).slice(-2).map(b => [b.text, b.label, b.tone]), [
+    ['also sticheron 2', 'Also for the Synthetic Sunday in Tone Two', 2], ['also sticheron 1', 'Also for the Synthetic Sunday in Tone Two', 2]]);
+  // Block ids number the printed items, labels not counted (as before labels were marked).
+  assert.deepStrictEqual(lic.slice(4, 7).map(b => b.id), ['j-lic-1', 'j-lic-2', 'j-lic-3']);
+  assert.deepStrictEqual(texts(f.sections.Aposticha), [
+    'The Paschal Stichera, Tone 5:',
+    'paschal verse 1 words', 'paschal aposticha 1', 'paschal verse 2 words', 'paschal aposticha 2',
+    'paschal verse 3 words', 'paschal aposticha 3', 'paschal verse 4 words', 'paschal aposticha 4',
+    'The Doxasticon for the Synthetic Sunday, Tone 5:', 'Glory placeholder.', 'paschal aposticha doxastikon',
+    'The Doxasticon for Pascha, Tone 5:', 'Both now placeholder.', 'pascha doxastikon words']);
+  assert.deepStrictEqual(f.sections.Aposticha.filter(b => b.role).map(b => b.role), ['doxastikon', 'doxastikon']);
+  const sat = (from, to) => convert(paschalSaturday().replace(from, to), 'May 01 1999 VESP.rtf');
+  assert.throws(() => sat(VERSE(1, 'paschal verse 1 words'), `${P('stray sticheron')}${VERSE(1, 'paschal verse 1 words')}`),
+    /the Aposticha: a sticheron before the first verse/);
+  assert.throws(() => sat(P('paschal aposticha 3'), ''), /the Aposticha: verse 3 has no sticheron after it/);
+  assert.throws(() => sat('VARIOUS ARRANGEMENTS OF', 'VARIOUS SETTINGS OF'), /unknown heading "VARIOUS SETTINGS OF/);
+});
+
+test('an undated feast file: the evening\'s own weekday prokeimenon is sung, and a Saturday evening is refused by name', () => {
+  const thu = convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 1998 });   // 1998-12-03: a Thursday
+  assert.deepStrictEqual(texts(thu.sections['Evening Prokeimenon']), ['keep prok-intro', 'keep prok-response',
+    'Thursday Prokeimenon, Tone 6:', 'thursday refrain words.', 'thursday verse words.', 'thursday refrain words.']);
+  assert.strictEqual(thu.sections['Evening Prokeimenon'][3].repeat, 'twice');
+  assert.deepStrictEqual(thu.sections['Evening Prokeimenon'].slice(3).map(b => [b.id, b.type, b.speaker]), [
+    ['j-prok-0', 'hymn', 'choir'], ['j-prok-1', 'verse', 'deacon'], ['j-prok-2', 'hymn', 'choir']],
+  '"Choir: words" again after the verse is the refrain sung again, not a choir response');
+  assert.deepStrictEqual(thu.prokeimenonDay, { sung: 'THURSDAY',
+    printed: ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'] });
+  const sun = convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 2023 });   // a Sunday
+  assert.strictEqual(sun.sections['Evening Prokeimenon'][2].text, 'Sunday Prokeimenon, Tone 8:');
+  assert.ok(!JSON.stringify(sun.sections).includes('thursday'), 'only the evening\'s prokeimenon is sung');
+  assert.throws(() => convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 2022 }),   // a Saturday
+    /no SATURDAY prokeimenon among the weekdays printed \(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY\)/);
+  assert.throws(() => convert(undatedFeast().replace('TUESDAY PROKEIMENON', 'MONDAY PROKEIMENON'), 'Dec 03 VESP.rtf',
+    { year: 1998 }), /a second prokeimenon MONDAY/, 'a weekday printed twice is not a set');
+  assert.throws(() => convert(undatedFeast().replace('MONDAY PROKEIMENON', 'THE PROKEIMENON'), 'Dec 03 VESP.rtf',
+    { year: 1998 }), /a prokeimenon for a weekday and one for no day/);
+});
+
+test('an undated feast file: Verse 10 and 9 printed with no sticheron (eight stichera), counted from the first sung verse', () => {
+  const f = convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 1998 });
+  const lic = f.sections['Lord, I Have Cried'];
+  assert.deepStrictEqual(texts(lic).slice(4, 9), ['unsung verse 10 words', 'unsung verse 9 words', 'feast verse 8 words',
+    'feast sticheron 8', 'feast verse 7 words']);
+  assert.deepStrictEqual(lic.filter(b => b.type === 'verse').map(b => b.n), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  assert.strictEqual(lic.filter(b => b.type === 'hymn' && !b.role).length, 8);
+  const feast = (from, to) => convert(undatedFeast().replace(from, to), 'Dec 03 VESP.rtf', { year: 1998 });
+  // A verse printed under a source label is sung: a missing sticheron is an error, never a skip.
+  assert.throws(() => feast(P('feast sticheron 8'), ''), /Lord, I have cried: verse 8 has no sticheron after it/);
+  assert.throws(() => feast(P('also feast sticheron 4'), ''), /Lord, I have cried: verse 4 has no sticheron after it/);
+  assert.throws(() => feast(VERSE(9, 'unsung verse 9 words'), VERSE(11, 'unsung verse 9 words')),
+    /Lord, I have cried: verse 11 after verse 10/);
+});
+
+test('an undated feast file: New Testament readings headed "Readings", a feast of the Theotokos\'s Aposticha, labels set as headings or centred', () => {
+  const f = convert(undatedFeast(), 'Dec 03 VESP.rtf', { year: 1998 });
+  assert.ok(!('Old Testament Readings' in f.sections));
+  assert.deepStrictEqual(texts(f.sections.Readings), [
+    'keep ot-1-wisdom', 'The reading from the Acts of Nobody.', 'attend words', '6:1-7', 'first passage body',
+    'keep ot-2-wisdom', 'Reading from the Epistle of Nobody', 'attend words', '7:1-2', 'second passage body']);
+  assert.deepStrictEqual(f.sections.Readings.filter(b => b.label).map(b => b.label), ['The First Passage', 'The Second Passage']);
+  assert.strictEqual(f.sections.Aposticha[0].text, 'The Aposticha for the Nativity of the Theotokos, Tone 4:');
+  assert.strictEqual(classifyVespers('APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS IN TONE FOUR').kind, 'aposticha',
+    'THEOTOKOS is not "corrected" to THEOTOKION');
+  assert.strictEqual(classifyVespers('APOLYTIKIA AND THEOTOKION OF THE DAY FROM THE HOROLOGION').kind, 'apolytikion');
+  assert.strictEqual(classifyVespers('LENTEN APOLYTIKIA AND THEOTOKION IN TONE FIVE').kind, 'apolytikion');
+  assert.deepStrictEqual(texts(f.sections.Troparia), ['Apolytikia and Theotokion of the Day from the Horologion:',
+    'apostles apolytikion words', 'Glory placeholder.', 'saint apolytikion words', 'Both now placeholder.', 'day theotokion words']);
+  assert.deepStrictEqual(f.sections.Troparia.filter(b => b.type === 'hymn').map(b => [b.label, b.tone]), [
+    ['For the Apostles in Tone Three', 3], ['For St. Nobody in Tone Four', 4], ['Theotokion in Tone Four', 4]]);
+});
+
+test('a bilingual Saturday: English by language in either column, centred bold headings, Arabic (also in a Latin font) dropped', () => {
+  const f = convert(bilingualSaturday(), 'Jan 09 1999 Bilingual VESP.rtf');
+  assert.strictEqual(f.variant, 'bilingual');
+  assert.strictEqual(f.tone, 8);
+  assert.deepStrictEqual(Object.keys(f.sections), ['Lord, I Have Cried', 'Evening Prokeimenon', 'Old Testament Readings',
+    'Aposticha', 'Troparia', 'Dismissal']);
+  const lic = f.sections['Lord, I Have Cried'];
+  assert.strictEqual(lic[0].text, '"O Lord, I Have Cried", Tone 8:');
+  assert.deepStrictEqual(lic.filter(b => b.type === 'verse').map(b => b.n), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  assert.deepStrictEqual(lic.filter(b => b.type === 'hymn' && !b.role).map(b => b.label).filter((x, i, a) => a.indexOf(x) === i),
+    ['For the Resurrection in Tone Eight', 'For St. Nobody in Tone Four'], 'a centred bold mixed-case line is a source label');
+  assert.deepStrictEqual(lic.slice(-6).map(b => [b.type, b.text, b.role || null]), [
+    ['rubric', 'Doxasticon for St. Nobody, Tone 6:', null],
+    ['doxology', 'Glory to the Father, and to the Son, and to the Holy Spirit.', null],   // printed upright
+    ['hymn', 'lic doxastikon words', 'doxastikon'],
+    ['rubric', 'Theotokion from Menaion, Tone 8:', null],                               // a mixed-case heading
+    ['doxology', 'Both now and ever, and unto ages of ages. Amen.', null],
+    ['hymn', 'dogmatikon words', 'theotokion']]);
+  assert.deepStrictEqual(texts(f.sections['Evening Prokeimenon']).slice(2), ['Saturday Prokeimenon, Tone 6:',
+    'bilingual refrain words.', 'first bilingual verse words.', 'bilingual refrain words.',
+    'second bilingual verse words.', 'bilingual refrain words.']);
+  assert.deepStrictEqual(texts(f.sections['Old Testament Readings']),
+    ['keep ot-1-wisdom', 'The Reading is from Nobody', 'wisdom words', '1:2-3', 'first reading body'],
+    'the Arabic column\'s letterless reference is dropped with its cell');
+  assert.deepStrictEqual(texts(f.sections.Troparia), ['Resurrectional Apolytikion, Tone 8:', 'resurrection apolytikion words',
+    'Apolytikia for St. Nobody:', 'first saint apolytikion words',
+    'Glory to the Father, and to the Son, and to the Holy Spirit.', 'second saint apolytikion words',
+    'Resurrectional Theotokion, Tone 4:', 'Both now and ever, and unto ages of ages. Amen.', 'resurrectional theotokion words']);
+  assert.deepStrictEqual(f.sections.Troparia.filter(b => b.type === 'hymn').map(b => [b.tone, b.melody || null, b.role]), [
+    [8, null, 'resurrection'], [3, 'first apolytikion melody', 'proper'], [5, 'second apolytikion melody', 'proper'],
+    [4, 'theotokion melody', 'theotokion']], '"TONE THREE *melody*" sets the next hymn; a heading\'s melody need not be bold');
+  assert.deepStrictEqual(texts(f.sections.Dismissal).slice(8), ['May phi, through chi.', 'Amen.']);
+  assert.match(f._notice, /^These texts have been prepared by the Department of Liturgics/);
+  const all = JSON.stringify(f);
+  assert.ok(!/[؀-ۿ]/.test(all), 'no Arabic');
+  assert.ok(!/[À-ÿ]{2}/.test(all), 'no Arabic decoded as Latin letters');
+  assert.ok(!all.includes('14:10-21'));
+  // A centred line that is not bold is no bilingual heading: the rule is the bold.
+  const notBold = bilingualSaturday().replace('\\b\\insrsid1234\\hich\\af0\\dbch\\af0\\loch\\f0 \\u8220?O LORD',
+    '\\insrsid1234\\hich\\af0\\dbch\\af0\\loch\\f0 \\u8220?O LORD');
+  assert.notStrictEqual(notBold, bilingualSaturday());
+  assert.throws(() => convert(notBold, 'Jan 09 1999 Bilingual VESP.rtf'), /missing: Lord, I have cried|outside Lord I have cried/);
+});
+
+test('a bilingual LITART of a feast: English in the first column, the title after the bare day, tones on their own lines', () => {
+  assert.throws(() => convert(bilingualLitart(), 'Dec 24 Bilingual LITART.rtf'), /--year/);
+  const f = convert(bilingualLitart(), 'Dec 24 Bilingual LITART.rtf', { year: 1999 });
+  assert.strictEqual(f.title, 'The Synthetic Nativity');
+  assert.deepStrictEqual(f.header, ['December 24', 'The Service of the Litia and Artoklasia', 'The Synthetic Nativity']);
+  const lit = f.sections['Litia and Artoklasia'];
+  assert.deepStrictEqual(texts(lit), [
+    'Doxastica of the Litia Procession, Tone 5:',
+    'Glory to the Father, and to the Son, and to the Holy Spirit.', 'litia doxastikon words',
+    'Both now and ever, and unto ages of ages. Amen.', 'litia theotokion words',
+    'The Litia:', 'litia petition one', 'Lord, have mercy.', 'litia petition two', 'Lord, have mercy.',
+    'litia exclamation words', 'Amen.',
+    'The Peace:', 'peace words', 'spirit words',
+    'The Intercession:', 'intercession words', 'Amen.',
+    'The Artoklasia:', 'Theotokion, Tone 5:', 'first half words', 'second half words', 'blessing of loaves words', 'Amen.',
+    'Troparion, Tone 7:', 'troparion words']);
+  assert.deepStrictEqual(lit.filter(b => b.type === 'hymn').slice(0, 2).map(b => b.tone), [5, 6],
+    '"In Tone Six" before the theotokion is its tone');
+  assert.deepStrictEqual(lit.filter(b => b.repeat || b.note).map(b => [b.text, b.repeat || null, b.note || null]), [
+    ['Lord, have mercy.', 'thrice', null], ['Lord, have mercy.', 'forty times', null], ['Amen.', null, 'for each petition']],
+    'the rubric after an answer is kept out of the sung text');
+  assert.ok(!/[؀-ۿ]/.test(JSON.stringify(f)), 'no Arabic');
+});
+
+test('a spoken parenthesis stays in the text; only the Guide\'s rubric forms are taken out', () => {
+  const src = litart().replace(SPK('Deacon', run('litia petition one')),
+    SPK('Deacon', run('litia petition one (and for the synthetic servants, NN.)')));
+  const lit = convert(src, 'Jan 09 1999 LITART.rtf').sections['Litia and Artoklasia'];
+  assert.ok(lit.some(b => b.text === 'litia petition one (and for the synthetic servants, NN.)'));
+  const lenten = convert(lentenSunday().replace(P('lenten troparion two'), P('lenten troparion two (The clergy and people prostrate.)')),
+    'Mar 14 1999 VESP.rtf');
+  const t2 = lenten.sections.Troparia.find(b => /lenten troparion two/.test(b.text || ''));
+  assert.deepStrictEqual([t2.text, t2.note], ['lenten troparion two', 'The clergy and people prostrate.']);
+});
+
+test('Forgiveness Sunday evening: the rite after the dismissal, with its theotokion, kept whole and unplaced', () => {
+  const f = convert(lentenSunday({ forgiveness: true }), 'Mar 14 1999 VESP.rtf');
+  assert.deepStrictEqual(f.unplaced.map(u => [u.heading, texts(u.blocks), u.blocks.map(b => b.role || b.type)]), [
+    ['The Ceremony of Mutual Forgiveness',
+      ['Theotokion, Tone 2:', 'forgiveness theotokion words', 'forgiveness blessing words', 'Amen.'],
+      ['rubric', 'theotokion', 'prayer', 'response']]]);
+  assert.strictEqual(f.unplaced[0].blocks[1].melody, 'forgiveness melody');
+  assert.deepStrictEqual(texts(f.sections.Dismissal).slice(8), ['May chi, through psi.', 'Amen.'], 'the Vespers dismissal is unchanged');
+  assert.ok(!/forgiveness/.test(JSON.stringify(f.sections)), 'the rite takes no section');
+});
+
+test('a Soul Saturday eve sung with "Alleluia" in the prokeimenon\'s place: the Alleluia and its verses', () => {
+  const f = convert(soulSaturdayEve({ alleluia: true }), 'Feb 12 1999 VESP.rtf');
+  assert.deepStrictEqual(texts(f.sections['Evening Prokeimenon']), ['keep prok-intro', 'keep prok-response',
+    '"Alleluia", Tone 8:', 'alleluia words.', 'first departed verse words.', 'second departed verse words.']);
+  assert.strictEqual(classifyVespers('“ALLELUIA” IN TONE EIGHT').kind, 'prokeimenon');
+});
+
+test('shapes the 2026 files have that are not built stop the run by name', () => {
+  // Two Aposticha sets, each with its own Glory: the parish sings one (Oct 05 VESP).
+  const twoSets = saturdayGreat().replace(H('THE HYMN OF ST. SIMEON THE GOD-RECEIVER'),
+    `${H('APOSTICHA FOR ST. OTHER IN TONE FOUR')}${P('other aposticha 0')}${VERSE(1, 'other verse 1')}${P('other aposticha 1')}`
+    + `${H('DOXASTICON FOR ST. OTHER IN TONE SIX')}${GLORY()}${P('other doxastikon')}${H('THE HYMN OF ST. SIMEON THE GOD-RECEIVER')}`);
+  assert.throws(() => convert(twoSets, 'Jan 09 1999 VESP.rtf'), /two Aposticha sets, each with its own Glory \(alternatives\)/);
+  // Lenten weekday Vespers: a prokeimenon before each reading (Mar 23 2026 VESP).
+  assert.throws(() => convert(feastEve().replace(C('The Second Reading'),
+    `${C('The Second Reading')}${SPK('Deacon', run('The evening prokeimenon!'))}`), 'Oct 24 1999 VESP.rtf'),
+  /a prokeimenon among the readings \(Lenten weekday Vespers\)/);
+});
+
+test('a single reading printed with no "The First Reading" over it: the deacon\'s lines before it are its own', () => {
+  const f = convert(feastEve().replace(C('The First Reading'), `${C('(For a synthetic day)')}${SPK('Deacon', run('wisdom first words'))}`),
+    'Oct 24 1999 VESP.rtf');
+  const ot = f.sections['Old Testament Readings'];
+  assert.deepStrictEqual(texts(ot).slice(0, 4), ['wisdom first words', 'The reading from Nobody.', 'keep ot-1-attend', '1:1-3']);
+  assert.ok(f.instructions.some(x => x.text === '(For a synthetic day)'), 'the "(For …)" line is kept out of the text');
 });

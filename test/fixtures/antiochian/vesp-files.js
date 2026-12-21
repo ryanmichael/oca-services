@@ -8,7 +8,7 @@
 // them is made up. The real texts are licensed and never enter git.
 
 const {
-  run, para, doc, TITLE, SMALL, H, SUB, C, CB, P, I, LI, SPK, VERSE, GLORY, ROW, ARABIC, COPYRIGHT,
+  run, para, doc, TITLE, SMALL, H, SUB, C, CB, P, I, LI, SPK, VERSE, GLORY, ROW, ARABIC, NOTICE, COPYRIGHT,
 } = require('./read-files');
 
 /** A centred source sub-label with its melody on the same line: "For … in Tone N (** melody **)". */
@@ -132,8 +132,10 @@ const dailyWednesday = () => doc(
   ...COPYRIGHT);
 
 /** Lenten Sunday Vespers (Sunday evening): a great prokeimenon, the prayer of
- *  St Ephrem printed, Lenten troparia. */
-const lentenSunday = () => doc(
+ *  St Ephrem printed, Lenten troparia. With `forgiveness`, the first one (Feb
+ *  22 2026 VESP): the rite of mutual forgiveness after the dismissal, with the
+ *  theotokion sung during it. */
+const lentenSunday = ({ forgiveness = false } = {}) => doc(
   TITLE('Lenten Sunday Vespers of Monday, March 15, 1999'), C('Synthetic Lenten Monday'), C('(served on the evening prior)'),
   ...HEAD_FIXED,
   H('“LORD, I HAVE CRIED” IN TONE TWO'), P('lenten psalm words'),
@@ -152,11 +154,17 @@ const lentenSunday = () => doc(
   H('LENTEN TROPARIA'), I('With prostrations.'), P('lenten troparion one'), P('lenten troparion two'),
   H('THE PRAYER OF ST. EPHREM'), SPK('Priest', run('ephrem prayer words')),
   H('THE DISMISSAL'), SPK('Priest', run('May chi, through psi.')), SPK('Choir', run('Amen.')),
+  ...(forgiveness ? [
+    H('THE CEREMONY OF MUTUAL FORGIVENESS'), I('A synthetic rubric about the exchange of forgiveness.'),
+    H('THEOTOKION IN TONE TWO (**forgiveness melody**)'), P('forgiveness theotokion words'),
+    I('A synthetic rubric about the end of the exchange.'),
+    SPK('Priest', run('forgiveness blessing words')), SPK('Choir', run('Amen.')),
+  ] : []),
   ...COPYRIGHT);
 
 /** A Soul Saturday eve: Daily Vespers that ends with the departed heirmoi and
  *  the memorial Trisagion at the kollyva, whose dismissal is the only one. */
-const soulSaturdayEve = () => doc(
+const soulSaturdayEve = ({ alleluia = false } = {}) => doc(
   TITLE('Daily Vespers of Saturday, February 13, 1999'), C('Synthetic Saturday of Souls'),
   C('(served on the evening prior)'),
   ...HEAD_FIXED,
@@ -165,7 +173,11 @@ const soulSaturdayEve = () => doc(
   H('DOXASTICON FOR THE DEPARTED IN TONE EIGHT'), GLORY('Glory placeholder.'), P('souls doxastikon'),
   H('THEOTOKION IN TONE EIGHT'), GLORY('Both now placeholder.'), P('souls theotokion'),
   H('O GLADSOME LIGHT'), P('gladsome light words'),
-  H('FRIDAY EVENING PROKEIMENON IN TONE SEVEN'), I('friday refrain words'), VERSE(1, 'friday verse (Refrain)'),
+  // Feb 13 2026 VESP: "Alleluia" with the verses for the departed instead.
+  ...(alleluia
+    ? [H('“ALLELUIA” IN TONE EIGHT'), SPK('Choir', run('alleluia words.')),
+      VERSE(1, 'first departed verse words.'), VERSE(2, 'second departed verse words.')]
+    : [H('FRIDAY EVENING PROKEIMENON IN TONE SEVEN'), I('friday refrain words'), VERSE(1, 'friday verse (Refrain)')]),
   ...BEFORE_APOSTICHA,
   H('APOSTICHA FOR THE DEPARTED IN TONE SIX'), P('souls aposticha 0'),
   VERSE(1, 'souls aposticha verse 1'), P('souls aposticha 1'),
@@ -212,7 +224,166 @@ const bilingualLitia = () => doc(
   SUB('The Artoklasia'), ROW('Priest: english blessing words', `${ARABIC} ${ARABIC}`),
   ...COPYRIGHT);
 
+// ── Shapes found when the 2026 VESP and LITART files were converted (review, 12-21) ──
+
+/** Saturday Great Vespers in Paschaltide (Apr 18 2026 VESP): "Christ is risen"
+ *  at the opening with links to its settings, an "Also for …" source label,
+ *  the Saturday prokeimenon as the 2026 files print it ("Choir: … (ONCE)",
+ *  then "Verse N. … (Refrain)"), the Paschal stichera at the Aposticha (each
+ *  AFTER its verse) and "THE DOXASTICON …" headings. */
+const paschalSaturday = () => doc(
+  TITLE('Great Vespers of Sunday, May 2, 1999'), C('Synthetic Paschal Sunday'), C('(served on the evening prior)'),
+  H('VARIOUS ARRANGEMENTS OF “CHRIST IS RISEN”'), C('First setting (slow) // Second setting (quick)'),
+  SPK('Priest', run('opening blessing words')), SPK('Choir', run('Amen.')),
+  SPK('Priest', run('paschal troparion words')), SPK('Choir', run('paschal troparion words')),
+  ...HEAD_FIXED,
+  H('“O LORD I HAVE CRIED” IN TONE ONE'), SPK('Choir', run('paschal psalm words')),
+  SOURCE('For the Synthetic Sunday in Tone One'), ...COUNTDOWN([10, 9, 8, 7, 6, 5, 4, 3], 'paschal'),
+  SOURCE('Also for the Synthetic Sunday in Tone Two'), ...COUNTDOWN([2, 1], 'also'),
+  H('DOXASTICON FOR THE SYNTHETIC SUNDAY IN TONE SIX'), GLORY(), P('paschal lic doxastikon words'),
+  H('O GLADSOME LIGHT'), SPK('Choir', run('gladsome light words')), SPK('Deacon', run('evening prokeimenon words')),
+  H('SATURDAY PROKEIMENON IN TONE SIX'), SPK('Choir', run('paschal refrain words. (ONCE)')),
+  VERSE(1, 'first paschal verse words. (Refrain)'), VERSE(2, 'second paschal verse words. (Refrain)'),
+  ...BEFORE_APOSTICHA,
+  H('THE PASCHAL STICHERA IN TONE FIVE'),
+  ...[1, 2, 3, 4].flatMap(n => [VERSE(n, `paschal verse ${n} words`), P(`paschal aposticha ${n}`)]),
+  H('THE DOXASTICON FOR THE SYNTHETIC SUNDAY IN TONE FIVE'), GLORY('Glory placeholder.'), P('paschal aposticha doxastikon'),
+  H('THE DOXASTICON FOR PASCHA IN TONE FIVE'), GLORY('Both now placeholder.'), P('pascha doxastikon words'),
+  ...AFTER_APOSTICHA,
+  H('APOLYTIKION FOR THE SYNTHETIC SUNDAY IN TONE SEVEN'), P('paschal apolytikion words'),
+  H('THE DISMISSAL'), SPK('Priest', run('May rho, through sigma.')), SPK('Choir', run('Amen.')),
+  ...COPYRIGHT);
+
+/** An undated feast file (`Dec 03 VESP`, converted with --year): it can fall
+ *  on any weekday, so it prints the prokeimenon of each (Sunday to Friday,
+ *  "Choir: … (twice)" / "Verse. …" / "Choir: …"); Lord I have cried prints
+ *  Verse 10 and 9 with no sticheron (eight stichera); New Testament readings
+ *  with the reference on its own line; an Aposticha for a feast of the
+ *  Theotokos; "APOLYTIKIA AND THEOTOKION OF THE DAY" with an underlined
+ *  source label and a centred "Theotokion in Tone Four". */
+const WEEKDAY_PROKEIMENA = [['SUNDAY', 'EIGHT'], ['MONDAY', 'FOUR'], ['TUESDAY', 'ONE'], ['WEDNESDAY', 'FIVE'],
+  ['THURSDAY', 'SIX'], ['FRIDAY', 'SEVEN']];
+const undatedFeast = () => doc(
+  TITLE('Great Vespers of December 04'), C('Synthetic Feast of the Theotokos'), C('(served on the evening prior)'),
+  ...HEAD_FIXED,
+  H('“LORD, I HAVE CRIED” IN TONE TWO'), P('+ feast psalm words'), P('+ more feast psalm words'),
+  VERSE(10, 'unsung verse 10 words'), VERSE(9, 'unsung verse 9 words'),
+  SOURCE('For the Synthetic Feast in Tone Two', 'feast melody words'), ...COUNTDOWN([8, 7, 6, 5], 'feast'),
+  SOURCE('Also for the Synthetic Feast in Tone Two', 'second feast melody'), ...COUNTDOWN([4, 3, 2, 1], 'also feast'),
+  H('DOXASTICON OF THE SYNTHETIC FEAST IN TONE SIX'), GLORY('Glory placeholder.'), P('feast doxastikon words'),
+  H('THEOTOKION IN TONE SIX'), GLORY('Both now placeholder.'), P('feast theotokion words'),
+  H('O GLADSOME LIGHT'), P('gladsome light words'),
+  ...WEEKDAY_PROKEIMENA.flatMap(([day, tone]) => [H(`${day} PROKEIMENON IN TONE ${tone}`),
+    SPK('Choir', run(`${day.toLowerCase()} refrain words. (twice)`)),
+    para('ql', `${run('Verse.', '\\b\\i')}${run(` ${day.toLowerCase()} verse words.`, '\\i')}`),
+    SPK('Choir', run(`${day.toLowerCase()} refrain words.`))]),
+  H('THE NEW TESTAMENT READINGS'),
+  C('The First Passage'), SPK('Reader', run('The reading from the Acts of Nobody. (6:1-7)')),
+  SPK('Deacon', run('attend words')), SPK('Reader', run('first passage body')),
+  C('The Second Passage'), SPK('Reader', run('Reading from the Epistle of Nobody.')), P('(7:1-2)'),
+  SPK('Deacon', run('attend words')), SPK('Reader', run('second passage body')),
+  ...BEFORE_APOSTICHA,
+  H('THE APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS IN TONE FOUR'), P('feast aposticha 0'),
+  VERSE(1, 'feast aposticha verse 1'), P('feast aposticha 1'), VERSE(2, 'feast aposticha verse 2'), P('feast aposticha 2'),
+  H('DOXASTICON OF THE SYNTHETIC FEAST IN TONE SIX'), GLORY('Glory placeholder. Both now placeholder.'),
+  P('feast aposticha doxastikon'),
+  ...AFTER_APOSTICHA,
+  H('APOLYTIKIA AND THEOTOKION OF THE DAY FROM THE HOROLOGION'),
+  H('For the Apostles in Tone Three'), P('apostles apolytikion words'),
+  C('For St. Nobody in Tone Four'), GLORY('Glory placeholder.'), P('saint apolytikion words'),
+  C('Theotokion in Tone Four'), GLORY('Both now placeholder.'), P('day theotokion words'),
+  H('THE DISMISSAL'), SPK('Priest', run('May tau, through upsilon.')), SPK('Choir', run('Amen.')),
+  ...COPYRIGHT);
+
+// ── Bilingual files: Arabic and English side by side in table cells ───────────
+
+/** Paragraphs in one table cell; the last ends the cell. */
+const cell = (align, bodies, size = 28) => [].concat(bodies).map((b, i, all) =>
+  `\\pard\\plain \\ltrpar\\${align}\\intbl\\fs${size} ${b}${i === all.length - 1 ? '\\cell ' : '\\par '}`).join('');
+const row = (...cells) => `\\trowd\\trgaph108\\cellx4500\\cellx9000${cells.join('')}\\trowd\\row\n`;
+/** Arabic in its own font (read as Arabic), and Arabic set in a Latin font:
+ *  the same bytes decode as accented Latin letters, as in the 2026 files. */
+const AR = (ctl = '') => `{\\rtlch\\fcs1 \\af1 \\ltrch\\fcs0 \\f1${ctl} ${ARABIC}}`;
+const AR_LATIN = (ctl = '') => `{\\rtlch\\fcs1 \\af0 \\ltrch\\fcs0 \\f0${ctl} ${ARABIC} ${ARABIC}: ${ARABIC}}`;
+/** Bilingual VESP (Arabic first): a heading row, centred BOLD, not underlined. */
+const BH = (t, size = 28) => row(cell('qc', AR('\\b')), cell('qc', run(t, '\\b'), size));
+/** A heading whose melody is not bold ("… IN TONE FOUR (**melody**)"). */
+const BHM = (t, melody) => row(cell('qc', AR('\\b')),
+  cell('qc', `${run(`${t} `, '\\b')}${run('(')}${run(`**${melody}**`, '\\i')}${run(')')}`));
+/** A centred bold mixed-case line: a source label or a sub-title, not a heading. */
+const BC = (t) => row(cell('qc', AR('\\b')), cell('qc', run(t, '\\b')));
+const BP = (t, ctl = '') => row(cell('ql', AR_LATIN(ctl)), cell('ql', run(t, ctl)));
+const BV = (n, t) => row(cell('ql', AR_LATIN('\\i')), cell('ql', `${run(`Verse ${n}.`, '\\b\\i')}${run(` ${t}`, '\\i')}`));
+
+/** A bilingual Saturday (Aug 01 2026 Bilingual VESP): Arabic in the first
+ *  column (some of it in a Latin font), English in the second, headings
+ *  centred bold with curly quotes, an Arabic column's letterless reference,
+ *  an upright Glory, a mixed-case "Theotokion from Menaion …" heading, a
+ *  plural Apolytikia heading with "TONE THREE *melody*" sub-labels, and the
+ *  Department of Liturgics line opening the notice. */
+const bilingualSaturday = () => doc(
+  TITLE('Great Vespers of Sunday, January 10, 1999; Tone 8'), C('Synthetic Bilingual Sunday'),
+  C('(served on the evening prior)'),
+  BH('PSALM 103'), BP('Reader: introductory psalm words'),
+  BH('THE GREAT LITANY'), BP('Deacon: first petition words'), BP('Choir: answer words. (use this response until noted below)'),
+  BH('“O LORD, I HAVE CRIED” IN TONE EIGHT', 27), BP('psalm one-forty words'), BP('psalm one-forty-one words'),
+  BC('For the Resurrection in Tone Eight'),
+  ...[10, 9, 8, 7, 6, 5].flatMap(n => [BV(n, `resurrection verse ${n} words`), BP(`resurrection sticheron ${n}`)]),
+  BC('For St. Nobody in Tone Four (**nobody melody**)'),
+  ...[4, 3, 2, 1].flatMap(n => [BV(n, `saint verse ${n} words`), BP(`saint sticheron ${n}`)]),
+  BH('DOXASTICON FOR ST. NOBODY IN TONE SIX'), BP('Glory to the Father, and to the Son, and to the Holy Spirit.'),
+  BP('lic doxastikon words'),
+  BC('Theotokion from Menaion in Tone Eight'), BP('Both now and ever, and unto ages of ages. Amen.', '\\i'),
+  BP('dogmatikon words'),
+  BH('O GLADSOME LIGHT'), BP('Choir: gladsome light words'), BP('Deacon: evening prokeimenon words'),
+  BH('SATURDAY PROKEIMENON IN TONE SIX', 27), BP('Choir: bilingual refrain words. (ONCE)'),
+  BV(1, 'first bilingual verse words. (Refrain)'), BV(2, 'second bilingual verse words. (Refrain)'),
+  BH('THE OLD TESTAMENT READINGS'),
+  BC('The First Reading'),
+  row(cell('ql', [AR_LATIN(), run('(14:10-21)')]), cell('ql', run('Reader: The Reading is from Nobody (1:2-3).'))),
+  BP('Deacon: wisdom words'), BP('Reader: first reading body'),
+  BH('THE PEACE'), BP('Priest: peace words'), BP('Choir: spirit words'),
+  BH('APOSTICHA FOR THE RESURRECTION IN TONE EIGHT'), BP('aposticha sticheron 0'),
+  ...[1, 2, 3].flatMap(n => [BV(n, `aposticha verse ${n} words`), BP(`aposticha sticheron ${n}`)]),
+  BH('THE HYMN OF ST. SIMEON THE GOD-RECEIVER'), BP('Reader: simeon words'),
+  BH('RESURRECTIONAL APOLYTIKION IN TONE EIGHT'), BP('resurrection apolytikion words'),
+  BH('APOLYTIKIA FOR ST. NOBODY'), BP('TONE THREE *first apolytikion melody*'), BP('first saint apolytikion words'),
+  BP('TONE FIVE *second apolytikion melody*'), BP('Glory to the Father, and to the Son, and to the Holy Spirit.', '\\i'),
+  BP('second saint apolytikion words'),
+  BHM('RESURRECTIONAL THEOTOKION IN TONE FOUR', 'theotokion melody'),
+  BP('Both now and ever, and unto ages of ages. Amen.', '\\i'), BP('resurrectional theotokion words'),
+  BH('THE DISMISSAL'), BP('Deacon: lead wisdom words'), BP('Choir: lead answer words'),
+  BP('Priest: May phi, through chi.'), BP('Choir: Amen.'),
+  para('qc', run('These texts have been prepared by the Department of Liturgics of nobody.', '\\b')),
+  NOTICE('Portions of the texts are Copyright of nobody; used with permission.'));
+
+/** A bilingual LITART of a feast (Dec 24 Bilingual LITART): English in the
+ *  FIRST column, the title block opening with the bare day, "In Tone Five" on
+ *  its own line under the heading and "In Tone Six" before the theotokion,
+ *  "The Litia" and "The Artoklasia" as centred bold mixed-case titles, the
+ *  choir's answers printed as lines. */
+const LB = (t, size = 28) => row(cell('qc', run(t, '\\b'), size), cell('qc', AR('\\b')));
+const LP = (t, ctl = '') => row(cell('ql', run(t, ctl)), cell('ql', AR(ctl)));
+const bilingualLitart = () => doc(
+  TITLE('December 24'), TITLE('The Service of the Litia and Artoklasia'), TITLE('The Synthetic Nativity'),
+  LB('DOXASTICA OF THE LITIA PROCESSION'), LB('In Tone Five'),
+  LP('Glory to the Father, and to the Son, and to the Holy Spirit.', '\\i'), LP('litia doxastikon words'),
+  LB('In Tone Six'), LP('Both now and ever, and unto ages of ages. Amen.', '\\i'), LP('litia theotokion words'),
+  LP('After the hymns, a synthetic rubric.', '\\i'),
+  LB('The Litia'), LP('Deacon: litia petition one'), LP('Choir: Lord, have mercy. (thrice)'),
+  LP('Deacon: litia petition two'), LP('Choir: Lord, have mercy. (forty times)'),
+  LP('Priest: litia exclamation words'), LP('Choir: Amen.'),
+  LB('THE PEACE'), LP('Priest: peace words'), LP('Choir: spirit words'),
+  LB('THE INTERCESSION'), LP('Priest: intercession words'), LP('Choir: Amen. (for each petition)'),
+  LB('The Artoklasia', 32),
+  LB('THEOTOKION IN TONE FIVE'), LP('Clergy: first half words'), LP('Choir: second half words'),
+  LP('Priest: blessing of loaves words'), LP('Choir: Amen.'),
+  LB('TROPARION IN TONE SEVEN'), LP('troparion words'),
+  LB('THE GREAT DISMISSAL'), LP('Priest: May psi, through omega.'), LP('Choir: Amen.'),
+  ...COPYRIGHT);
+
 module.exports = {
-  SOURCE, STICHOS, COUNTDOWN,
+  SOURCE, STICHOS, COUNTDOWN, WEEKDAY_PROKEIMENA,
   saturdayGreat, feastEve, dailyWednesday, lentenSunday, soulSaturdayEve, litart, bilingualLitia,
+  paschalSaturday, undatedFeast, bilingualSaturday, bilingualLitart,
 };

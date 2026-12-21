@@ -227,13 +227,15 @@ const allCaps = (t) => (t.match(/\p{L}/gu) || []).length >= 3 && !/\p{Ll}/u.test
  * headings merged (edge case 1). In the title block a heading must be
  * centred and underlined; after the first heading a centred ALL-CAPS line, or
  * a centred bold 14 pt line ("Procession of the Holy Cross"), is one too.
+ * `isHeading(p, seenHeading)` replaces that rule (the bilingual Vespers files
+ * set their headings in centred bold, not underlined).
  */
-function englishParagraphs(paras, classifyHeading = classify) {
+function englishParagraphs(paras, classifyHeading = classify, isHeading = null) {
   const out = [];
   let seenHeading = false;
   for (const p of paras) {
     if (!p.text || p.arabic || (p.cell !== null && p.cell > 0)) continue;   // bilingual: English column
-    const heading = p.center && (
+    const heading = isHeading ? isHeading(p, seenHeading) : p.center && (
       (p.underline && /\p{L}/u.test(p.text))
       || (seenHeading && !p.italic && allCaps(p.text))
       || (seenHeading && p.bold && p.size >= 28));

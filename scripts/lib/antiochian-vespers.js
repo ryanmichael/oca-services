@@ -39,15 +39,25 @@
 //
 // Headers name the NEXT day ("… (served on the evening prior)"), and the
 // LITART header's date can be wrong (C.5, 9): the date is the file name's.
+//
+// Shapes measured on the real 2026 files (GL-074 review, 2026-12-21; see
+// projects/antiochian-liturgy/NOTES.md): bilingual files keep English by
+// LANGUAGE per table cell (either column; Arabic set in a Latin font is
+// recognised) and head their parts in centred bold; an undated feast file
+// prints every weekday's prokeimenon and the civil evening's is sung; a
+// weekday LIC may print Verse 10 and 9 unsung before its first source label;
+// the Paschal stichera follow their verses.
 
 const path = require('path');
 const {
   KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, dismissalLine, titleCase,
-  NOTICE, NOTICE_TOO, MONTHS, pad,
+  NOTICE, NOTICE_TOO, MONTHS, pad, allCaps,
 } = require('../antiochian-convert')._guide;
 
+// THEOTOKOS is listed so that it is never "corrected" to THEOTOKION (two
+// edits apart): "APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS" is the Aposticha.
 const VESPERS_KEYWORDS = [...KEYWORDS, 'APOSTICHA', 'DOXASTICON', 'THEOTOKION', 'PROKEIMENON',
-  'ARTOKLASIA', 'INTERCESSION', 'SUPPLICATION', 'INTRODUCTION', 'APOLYTIKIA'];
+  'ARTOKLASIA', 'INTERCESSION', 'SUPPLICATION', 'INTRODUCTION', 'APOLYTIKIA', 'THEOTOKOS'];
 
 // ── Headings ──────────────────────────────────────────────────────────────────
 
@@ -89,18 +99,41 @@ function classifyVespers(text) {
   if (/\bTRISAGION\b/.test(bare) && /\b(?:SOULS?|DEPARTED|MEMORIAL)\b/.test(bare)) return k('memorial', { part: 'opening' });
   if ((m = /^(?:THE )?(TROPARIA|LITANY|PRAYERS?) FOR THE DEPARTED$/.exec(bare))) return k('memorial', { part: m[1].toLowerCase() });
   if (/\b(?:HEIRMOI|IRMOI|CANON)\b/.test(bare) && /\b(?:DEPARTED|SOULS?|PANNYCHIS)\b/.test(bare)) return k('unplaced');
+  // Forgiveness Sunday evening: the rite after the dismissal, with the
+  // theotokion sung during it (bilingual: one heading for both).
+  if (/\bMUTUAL FORGIVENESS\b/.test(bare)) return k('unplaced');
   // The Litia and Artoklasia insert.
   if (/\bLITIA PROCESSION\b|\bAT THE LITIA\b/.test(bare)) return k('litiaStichera');
   if (/^(?:THE )?(?:SERVICE OF THE )?LITIA$/.test(bare)) return k('litia');
   if (/^(?:THE )?(?:GREAT )?INTERCESSION$/.test(bare)) return k('intercession');
   if (/\bARTOKLASIA\b|\bBLESSING OF (?:THE )?(?:FIVE )?LOAVES\b/.test(bare)) return k('artoklasia');
+  // Paschaltide: "Christ is risen" sung at the opening, with links to its
+  // musical settings. Fixed text: recorded, never placed.
+  if (/^VARIOUS ARRANGEMENTS OF\b/.test(bare)) return k('fixed', { key: 'paschalOpening' });
   // The variable parts.
   if (/\bLORD,? I HAVE CRIED\b|\bLORD,? I CALL\b/.test(bare)) return k('lordICall');
-  if (/^DOXASTI(?:CON|KON|CA|KA)\b/.test(bare)) return k('doxastikon');
+  if (/^(?:THE )?DOXASTI(?:CON|KON|CA|KA)\b/.test(bare)) return k('doxastikon');
+  // "APOLYTIKIA AND THEOTOKION OF THE DAY": the troparia, theotokion included.
+  if (/\b(?:APOLYTIKI(?:ON|A)|TROPARI(?:ON|A))\b.*\bTHEOTOKION\b/.test(bare)) {
+    return k('apolytikion', { role: /\bRESURRECTIONAL\b/.test(bare) ? 'resurrection' : 'proper' });
+  }
   if (/\bTHEOTOKION\b|\bDOGMATIKON\b/.test(bare)) return k('theotokion');
-  if (/\bPROKEIMENON\b/.test(bare)) return k('prokeimenon', { great: /\bGREAT PROKEIMENON\b/.test(bare) });
+  // Soul Saturday eve: "Alleluia" with the verses for the departed, sung
+  // in the prokeimenon's place.
+  if (/^ALLELUIA$/.test(bare)) return k('prokeimenon', { alleluia: true });
+  if (/\bPROKEIMENON\b/.test(bare)) {
+    // "MONDAY PROKEIMENON …": a feast file that can fall on any weekday
+    // prints the prokeimenon of each day; the evening's own is sung.
+    const day = /^(SUNDAY|MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY) PROKEIMENON$/.exec(bare);
+    return k('prokeimenon', { great: /\bGREAT PROKEIMENON\b/.test(bare), ...(day ? { day: day[1] } : {}) });
+  }
   if (/\bOLD TESTAMENT READINGS?\b|^(?:THE )?READINGS$|\bPAREMIA\b|^(?:THE )?PROPHECIES$/.test(bare)) return k('readings');
+  // Lessons from the Acts or the Epistles (St Stephen's eve, an Apostle's).
+  if (/\bNEW TESTAMENT READINGS?\b/.test(bare)) return k('readings');
   if (/\bAPOSTICHA\b/.test(bare)) return k('aposticha');
+  // Paschaltide: the Paschal stichera are sung at the Aposticha, each after
+  // its verse ("Let God arise …").
+  if (/^(?:THE )?PASCHAL STICHERA$/.test(bare)) return k('aposticha', { paschal: true });
   for (const [re, key] of FIXED) if (re.test(bare)) return k('fixed', { key });
   if (/\b(?:APOLYTIKION|APOLYTIKIA|TROPARION|TROPARIA)\b/.test(bare)) {
     return k('apolytikion', { role: /\bRESURRECTIONAL\b/.test(bare) ? 'resurrection' : 'proper' });
@@ -109,20 +142,114 @@ function classifyVespers(text) {
   return null;
 }
 
+// ── Bilingual files ───────────────────────────────────────────────────────────
+
+/**
+ * Arabic set in a font the RTF does not mark as Arabic decodes as Latin-1
+ * accented letters ("Ç", "á", "ó"): most of its letters fall in U+00C0-00FF.
+ * English carries at most an occasional accent.
+ */
+function mojibake(text) {
+  const letters = text.match(/\p{L}/gu) || [];
+  const high = letters.filter(c => c >= '\u00C0' && c <= '\u00FF').length;
+  return letters.length > 0 && high / letters.length > 0.4;
+}
+
+const isArabic = (p) => p.arabic || mojibake(p.text);
+
+/**
+ * A bilingual file sets Arabic and English side by side in table cells, in
+ * either column (Vespers: Arabic first; Litia: English first), with Arabic
+ * paragraphs between the English ones. Keep the English by its language,
+ * not its column: a cell whose lettered paragraphs are mostly Arabic is
+ * dropped whole, with its letterless lines (an Arabic column's "(14:10-21)").
+ */
+function bilingualEnglish(paras) {
+  // A cell: a run of paragraphs with the same cell index.
+  const cells = [];
+  let cur = null;
+  for (const p of paras) {
+    if (p.cell === null) { cur = null; cells.push({ paras: [p], table: false }); continue; }
+    if (!cur || p.cell !== cur.cell) { cur = { cell: p.cell, paras: [], table: true }; cells.push(cur); }
+    cur.paras.push(p);
+  }
+  const out = [];
+  for (const c of cells) {
+    const lettered = c.paras.filter(p => /\p{L}/u.test(p.text || ''));
+    const arabic = lettered.filter(isArabic).length;
+    if (c.table && lettered.length && arabic * 2 > lettered.length) continue;
+    for (const p of c.paras) if (p.text && !isArabic(p)) out.push({ ...p, cell: null });
+  }
+  return out;
+}
+
+/**
+ * Bilingual headings are centred BOLD capitals, not underlined. After the
+ * first heading a centred bold mixed-case line is one too when it names a
+ * part ("The Litia", "The Artoklasia", "Theotokion from Menaion in Tone
+ * Eight"); otherwise it is a title or a source label ("For the Resurrection
+ * in Tone Eight").
+ */
+/** Every lettered run before the first one holding `stop` is bold (and there is one). */
+function boldBefore(runs, stop) {
+  const before = [];
+  for (const r of runs) {
+    const at = r.text.indexOf(stop);
+    if (/\p{L}/u.test(at < 0 ? r.text : r.text.slice(0, at))) before.push(r);
+    if (at >= 0) break;
+  }
+  return before.length > 0 && before.every(r => r.b);
+}
+
+function bilingualHeading(p, seenHeading) {
+  if (!p.center || p.italic || !/\p{L}/u.test(p.text)) return false;
+  if (p.underline || (p.bold && allCaps(p.text))) return true;
+  // A melody printed after a heading ("… IN TONE FOUR (**Be quick**)") is in
+  // mixed case and need not be bold: judge the words before it.
+  if (!seenHeading || !(p.bold || boldBefore(p.runs || [], '('))) return false;
+  // "In Tone Five" on its own line: the end of the heading above (merged).
+  if (/^IN (?:THE )?(?:\w+ )*TONE\b/i.test(p.text)) return true;
+  // A source label ("For …", "Also for …", "From …") is never a heading.
+  if (/^(?:Also\s+)?(?:For|From)\s/i.test(p.text)) return false;
+  return !!classifyVespers(p.text);
+}
+
 // ── Lines ─────────────────────────────────────────────────────────────────────
 
 const REPEAT_TIMES = { twice: 2, thrice: 3, 'three times': 3 };
 const times = (it) => REPEAT_TIMES[it.repeat] || 1;
 
+/**
+ * A speaker's line with rubrics printed after it: "Lord, have mercy. (thrice)
+ * (use this response until noted below)" → { text, repeat: 'thrice', note }.
+ * The rubric is kept, out of the sung text.
+ */
+function peel(text) {
+  let t = text, repeat = null;
+  const notes = [];
+  let m;
+  // Only the Guide's rubric forms: a parenthesis can also be spoken ("(and
+  // for his servants, NN., who are offering these loaves)").
+  while ((m = /\s*\(([^()]*)\)\.?\s*$/.exec(t)) && m.index > 0) {
+    const inner = m[1].trim();
+    if (!repeat && /^(?:once|twice|thrice|three times|forty times|\d+ times|\w+ times)$/i.test(inner)) repeat = inner.toLowerCase();
+    else if (/^(?:use this response\b|for each (?:petition|part)\b|the clergy and people\b|no prostration|prostrations?$|with prostrations?$)/i.test(inner)) notes.unshift(inner);
+    else break;
+    t = t.slice(0, m.index);
+  }
+  return { text: t.trim(), ...(repeat ? { repeat } : {}), ...(notes.length ? { note: notes.join('; ') } : {}) };
+}
+
 /** "words (twice)" → ["words", "twice"]. */
 function inlineRepeat(text) {
-  const m = /\s*\(\s*(twice|thrice|three times)\s*\)\.?\s*$/i.exec(text);
+  const m = /\s*\(\s*(once|twice|thrice|three times)\s*\)\.?\s*$/i.exec(text);
   return m ? [text.slice(0, m.index).trim(), m[1].toLowerCase()] : [text, null];
 }
 
 // A source sub-label: "For the Resurrection from the Octoechos in Tone Three",
 // "For St. X in Tone Eight (** melody **)" (C.4 VESP).
-const SOURCE_LABEL = /^((?:For|From)\s.+?\bTone\s+\w+)\.?\s*(?:\(\s*\*\*\s*(.+?)\s*\*\*\s*\))?\s*$/i;
+// "Also for St. X in Tone Two": the second source's label, the same way.
+const SOURCE_LABEL = /^((?:Also\s+)?(?:For|From)\s.+?\bTone\s+\w+)\.?\s*(?:\(\s*\*\*\s*(.+?)\s*\*\*\s*\))?\s*$/i;
 
 /** An instruction: kept out of the text; the Litia pointer and the patron slot are read. */
 function instruction(g, line, d, ctx) {
@@ -140,18 +267,46 @@ function instruction(g, line, d, ctx) {
   d.instructions.push({ after: g ? g.at : 'first heading', text: line.text });
 }
 
+const DOXOLOGY_LINE = new RegExp('^(?:Glory to the Father,? and to the Son,? and to the Holy Spirit[.;,]?'
+  + '(?:\\s*(?:now and ever|both now and ever),? and unto ages of ages\\.? Amen\\.?)?'
+  + '|(?:Both )?now and ever,? and unto ages of ages\\.? Amen\\.?)$', 'i');
+
 /** Stichera and troparia: source labels, melodies, verses, hymns, Glory / Both now. */
 function sticheraLine(g, p, line, d, ctx) {
   const items = g.items;
   const last = items[items.length - 1];
   // A centred "For …" / "From …" line is a source label even without its tone.
   const lm = !p.italic && (SOURCE_LABEL.exec(p.text)
-    || (p.center && /^(?:For|From)\s/i.test(p.text) && /^(.+?)\s*(?:\(\s*\*\*\s*(.+?)\s*\*\*\s*\))?\s*$/.exec(p.text)));
+    || (p.center && /^(?:Also\s+)?(?:For|From)\s/i.test(p.text) && /^(.+?)\s*(?:\(\s*\*\*\s*(.+?)\s*\*\*\s*\))?\s*$/.exec(p.text)));
   if (lm) {
     const tone = splitTone(normHeading(lm[1])).tone;
     g.cur = { label: lm[1], tone, melody: lm[2] || null };
     if (last) last.closed = true;
+    items.push({ type: 'source' });   // where a source's stichera begin (checkStichera)
     return;
+  }
+  // A centred line naming a tone ("Theotokion in Tone Four", "In Tone One",
+  // a melody after it or not): the next hymn's label, never hymn text.
+  if (p.center && !p.italic) {
+    const mel = /\s*\(\s*\*\*\s*(.+?)\s*\*\*\s*\)\s*$/.exec(p.text);
+    const words = mel ? p.text.slice(0, mel.index) : p.text;
+    const st = splitTone(normHeading(`X ${words}`));
+    if (st.tone) {
+      const own = st.title.replace(/^X\s*/, '');
+      g.cur = { label: own ? words.trim() : null, tone: st.tone, melody: mel ? mel[1] : null };
+      if (last) last.closed = true;
+      return;
+    }
+  }
+  // Under a plural heading, "TONE THREE *melody*" starts the next hymn's tone.
+  const tm = !p.italic && /^TONE\s+([A-Z]+|\d)\b\s*(?:\(?\s*\*+\s*(.+?)\s*\*+\s*\)?)?\s*$/.exec(p.text);
+  if (tm) {
+    const tone = splitTone(`X IN TONE ${tm[1]}`).tone;
+    if (tone) {
+      g.cur = { label: null, tone, melody: tm[2] || null };
+      if (last) last.closed = true;
+      return;
+    }
   }
   const psalmZone = g.kind === 'lordICall' && !g.cur && !items.some(i => i.type === 'verse');
   switch (line.kind) {
@@ -172,21 +327,29 @@ function sticheraLine(g, p, line, d, ctx) {
     case 'speaker':
       if (psalmZone) { items.push({ type: 'psalm', speaker: line.speaker, text: line.text }); return; }
       if (last) last.closed = true;
-      items.push({ type: 'speaker', speaker: line.speaker, text: line.text });
+      items.push({ type: 'speaker', speaker: line.speaker, ...peel(line.text) });
       return;
     case 'instruction': instruction(g, line, d, ctx); return;
     case 'text':
     case 'label': {
-      const [text, rep] = inlineRepeat(line.text);
+      const { text, repeat: rep = null, note = null } = peel(line.text);
       if (psalmZone) { items.push({ type: 'psalm', text }); return; }
+      // "Glory …" / "Both now …" set upright (some bilingual files): the
+      // whole line is the doxology, never a hymn's first line.
+      if (DOXOLOGY_LINE.test(line.text)) {
+        if (last) last.closed = true;
+        items.push({ type: 'doxology', text: line.text });
+        return;
+      }
       // Under a plural heading ("LENTEN TROPARIA") each paragraph is its own hymn.
       if (last && last.type === 'hymn' && !last.closed && !g.plural) {
         last.text += '\n' + text;
         if (rep) last.repeat = rep;
+        if (note) last.note = note;
         return;
       }
       const src = g.cur || {};
-      items.push({ type: 'hymn', text, ...(rep ? { repeat: rep } : {}),
+      items.push({ type: 'hymn', text, ...(rep ? { repeat: rep } : {}), ...(note ? { note } : {}),
         ...(src.label ? { label: src.label } : {}), ...(src.tone ? { tone: src.tone } : {}),
         ...(src.melody ? { melody: src.melody } : {}) });
       return;
@@ -214,7 +377,17 @@ function prokLine(g, p, line, d, ctx) {
       if (!line.text) { refrainAgain(); return; }
       if (g.refrain) { refrainAgain(); return; }
       break;   // "Refrain: words" as the first line: the prokeimenon itself
-    case 'speaker': items.push({ type: 'speaker', speaker: line.speaker, text: line.text }); return;
+    case 'speaker':
+      // "Choir: words (ONCE)" before any refrain: the choir sings the
+      // prokeimenon itself (the deacon's announcement is the base's).
+      if (!g.refrain && ['choir', 'people'].includes(line.speaker)) break;
+      // "Choir: words" again after a verse: the refrain sung again.
+      if (g.refrain && ['choir', 'people'].includes(line.speaker) && inlineRepeat(line.text)[0] === g.refrain) {
+        items.push({ type: 'refrain' });
+        return;
+      }
+      items.push({ type: 'speaker', speaker: line.speaker, text: line.text });
+      return;
     case 'repeat':
       if (last) last.repeat = line.text; else instruction(g, { text: p.text }, d, ctx);
       return;
@@ -237,7 +410,7 @@ const ORDINAL = '(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|\\d+(?:
 /** The Old Testament readings: "The First Reading", "Reader: The reading from … (ref)", the body. */
 function readingsLine(g, p, line, d, ctx) {
   const t = p.text;
-  if (!p.italic && new RegExp(`^(?:The )?${ORDINAL} (?:Reading|Lesson|Prophecy)\\s*[.:]?$`, 'i').test(t)) {
+  if (!p.italic && new RegExp(`^(?:The )?${ORDINAL} (?:Readings?|Lesson|Prophecy|Passage)\\s*[.:]?$`, 'i').test(t)) {
     g.readings.push({ label: t, before: g.pending.splice(0), title: null, after: [], lines: [] });
     return;
   }
@@ -247,14 +420,28 @@ function readingsLine(g, p, line, d, ctx) {
     r.title += ' ' + t;
     return;
   }
+  // The reference printed on its own line under the title: "(Exodus 12:51 …)".
+  if (r && r.title && !r.lines.length && !r.after.length && /^\(.*\)\.?$/.test(t) && !/\)\s*\.?$/.test(r.title)) {
+    r.title = `${r.title.replace(/\.$/, '')} ${t}`;
+    return;
+  }
   if (line.kind === 'instruction') { instruction(g, line, d, ctx); return; }
+  // Lenten weekday Vespers: a prokeimenon before each reading.
+  if (line.kind === 'speaker' && /\bprokeimenon\b/i.test(line.text)) {
+    throw new Error('the Old Testament readings: a prokeimenon among the readings (Lenten weekday Vespers): this shape is not built');
+  }
   const titleText = line.kind === 'speaker' && line.speaker === 'reader' ? line.text : (line.kind === 'text' ? t : null);
-  if (titleText && /^The reading from /i.test(titleText)) {
+  if (titleText && /^(?:The )?reading (?:is )?from /i.test(titleText)) {
     if (!r || r.title) {   // a reading printed with no "The First Reading" over it
       r = { label: null, before: g.pending.splice(0), title: null, after: [], lines: [] };
       g.readings.push(r);
     }
     r.title = titleText;
+    return;
+  }
+  // "Wisdom!" before the only reading, printed with no "The First Reading".
+  if (!r && line.kind === 'speaker' && line.speaker !== 'reader') {
+    g.pending.push({ speaker: line.speaker, text: line.text });
     return;
   }
   if (!r) throw new Error('the Old Testament readings: a line before the first reading');
@@ -273,8 +460,14 @@ function readingsLine(g, p, line, d, ctx) {
 function serviceLine(g, p, line, d, ctx) {
   const items = g.items;
   const last = items[items.length - 1];
+  // "Arabic (slow, chant) // English (slow, chant)": links to musical
+  // settings under "Various arrangements of …", never sung text.
+  if (p.center && line.kind === 'text' && /\s\/\/\s/.test(p.text)) {
+    d.instructions.push({ after: g.at, text: p.text, links: true });
+    return;
+  }
   switch (line.kind) {
-    case 'speaker': items.push({ type: 'speaker', speaker: line.speaker, text: line.text }); return;
+    case 'speaker': items.push({ type: 'speaker', speaker: line.speaker, ...peel(line.text) }); return;
     case 'doxology': items.push({ type: 'doxology', text: line.text }); return;
     case 'verse': items.push({ type: 'verse', n: line.n, text: line.text }); return;
     case 'repeat':
@@ -306,13 +499,31 @@ function parseVespers(paras, ctx) {
   let g = null, part = null, inNotice = false, memorial = false;
   const seen = new Set();
 
-  for (const p of englishParagraphs(paras, classifyVespers)) {
+  const english = ctx.bilingual
+    ? englishParagraphs(bilingualEnglish(paras), classifyVespers, bilingualHeading)
+    : englishParagraphs(paras, classifyVespers);
+  for (const p of english) {
     const t = p.text;
     if (p.heading) {
       // The title block says which kind of file this is: check it before
       // reading any heading, so a wrong file stops on its title.
       if (!g && !d.groups.length) vespersHeader(d.header, ctx.litiaFile);
       let c = classifyVespers(t);
+      // "In Tone Six" after a hymn (not merged into the heading above): the
+      // tone of the next hymn under the same heading.
+      const toneOnly = !c && g && STICHERA.has(g.kind) && splitTone(normHeading(`X ${t}`));
+      if (toneOnly && toneOnly.tone && toneOnly.title === 'X') {
+        g.cur = { label: null, tone: toneOnly.tone, melody: null };
+        const last = g.items[g.items.length - 1];
+        if (last) last.closed = true;
+        continue;
+      }
+      // A source label set like a heading ("For the Apostles in Tone Three",
+      // underlined) under a hymn heading: the label, as when it is plain.
+      if (!c && g && STICHERA.has(g.kind) && /^(?:Also\s+)?(?:For|From)\s/i.test(t)) {
+        sticheraLine(g, { ...p, center: true, underline: false }, lineOf(p), d, { ...ctx });
+        continue;
+      }
       if (!c) throw new Error(`unknown heading "${normHeading(t)}"`);
       if (c.kind === 'subtitle') {
         if (!g || g.kind !== 'note') throw new Error(`unknown heading "${normHeading(t)}"`);
@@ -332,13 +543,20 @@ function parseVespers(paras, ctx) {
       // After the memorial Trisagion has begun, its dismissal is the memorial's.
       if (c.kind === 'dismissal' && memorial) c = { ...c, kind: 'memorial', part: 'dismissal' };
       if (c.kind === 'memorial') memorial = true;
-      if (ONCE.has(c.kind) && seen.has(c.kind)) throw new Error(`a second ${c.kind}: this shape is not built`);
-      seen.add(c.kind);
+      // A weekday's prokeimenon is once per day; the set of them stands for one.
+      const onceKey = c.kind === 'prokeimenon' && c.day ? `prokeimenon ${c.day}` : c.kind;
+      if (c.kind === 'prokeimenon' && seen.has(c.day ? 'prokeimenon' : 'prokeimenon-day')) {
+        throw new Error('a prokeimenon for a weekday and one for no day: this shape is not built');
+      }
+      if (ONCE.has(c.kind) && seen.has(onceKey)) throw new Error(`a second ${onceKey}: this shape is not built`);
+      seen.add(onceKey);
+      if (c.kind === 'prokeimenon') seen.add(c.day ? 'prokeimenon-day' : 'prokeimenon');
       // Which sung part a Glory / Both now heading belongs to.
       if (ctx.litiaFile) part = 'litia';
       else if (c.kind === 'lordICall') part = 'lic';
       else if (c.kind === 'aposticha') part = 'aposticha';
       else if (c.kind === 'apolytikion') part = 'troparia';
+      else if (c.kind === 'unplaced') part = 'unplaced';
       else if (c.kind === 'doxastikon' || c.kind === 'theotokion') {
         if (!part) throw new Error(`"${normHeading(t)}" outside Lord I have cried, the Aposticha and the troparia: this shape is not built`);
       } else part = null;
@@ -349,7 +567,8 @@ function parseVespers(paras, ctx) {
       d.groups.push(g);
       continue;
     }
-    if ((NOTICE.test(t) && NOTICE_TOO.test(t)) || /^Portions of the .*Copyright/.test(t)) inNotice = true;
+    if ((NOTICE.test(t) && NOTICE_TOO.test(t)) || /^Portions of the .*Copyright/.test(t)
+      || /^These texts have been prepared by the Department of Liturgics\b/i.test(t)) inNotice = true;
     if (inNotice) { d.notice.push(t); continue; }
 
     const line = lineOf(p);
@@ -379,8 +598,12 @@ const dayAfter = (date) => {
 };
 
 function vespersHeader(lines, litiaFile) {
-  const clean = lines.map(l => l.replace(/\*\*/g, '').trim()).filter(Boolean);
+  let clean = lines.map(l => l.replace(/\*\*/g, '').trim()).filter(Boolean);
   if (!clean.length) throw new Error('no title block');
+  // A feast file's title block can open with the bare day ("December 24"),
+  // the title on the line after it.
+  const bareDay = /^([A-Za-z]+) (\d{1,2})$/.exec(clean[0]);
+  if (bareDay && MONTHS[bareDay[1].toLowerCase()] && clean.length > 1) clean = clean.slice(1);
   const first = clean[0];
   if (litiaFile) {
     if (!/\bLiti[ay]\b/i.test(first)) throw new Error('no "Litia and Artoklasia" title: is this a LITART file?');
@@ -423,25 +646,44 @@ const need = (ok, what) => { if (!ok) throw new Error(`missing: ${what}`); };
  * UP. A sticheron marked "(twice)" covers the verse after it. Glory / Both
  * now and what follows are not counted.
  */
-function checkStichera(items, what, down) {
+function checkStichera(items, what, down, { paschal = false } = {}) {
   const end = (() => {
     const lastVerse = items.map(i => i.type).lastIndexOf('verse');
     const dox = items.findIndex((i, k) => k > lastVerse && i.type === 'doxology');
     return dox >= 0 ? dox : items.length;
   })();
   const span = items.slice(0, end);
-  const vs = span.map((it, i) => (it.type === 'verse' ? i : -1)).filter(i => i >= 0);
-  need(vs.length, `${what}: its verses`);
+  const all = span.map((it, i) => (it.type === 'verse' ? i : -1)).filter(i => i >= 0);
+  need(all.length, `${what}: its verses`);
+  const allNs = all.map(i => span[i].n);
+  let vs = all;
+  if (down) {
+    if (allNs.some(n => n == null)) throw new Error(`${what}: an unnumbered verse`);
+    allNs.forEach((n, i) => { if (i && n >= allNs[i - 1]) throw new Error(`${what}: verse ${n} after verse ${allNs[i - 1]}`); });
+    // On a day of 8 or 6 stichera the Guide may print Verse 10 (and 9) with
+    // no sticheron: the psalm is sung through them, and the stichera start
+    // at the first verse that has one.
+    const firstSung = all.findIndex((at, k) => span.slice(at + 1, k + 1 < all.length ? all[k + 1] : span.length)
+      .some(i => i.type === 'hymn'));
+    // …but only before the first source label: a verse printed under a
+    // label is sung to a sticheron, so a missing one is an error, not a skip.
+    const source = span.findIndex(i => i.type === 'source');
+    const unsung = firstSung > 0 ? all.slice(0, firstSung) : [];
+    const afterLabel = unsung.find(at => source >= 0 && at > source);
+    if (afterLabel !== undefined) throw new Error(`${what}: verse ${span[afterLabel].n} has no sticheron after it`);
+    if (firstSung > 0) vs = all.slice(firstSung);
+  }
   const ns = vs.map(i => span[i].n);
   if (down) {
-    if (ns.some(n => n == null)) throw new Error(`${what}: an unnumbered verse`);
-    ns.forEach((n, i) => { if (i && n >= ns[i - 1]) throw new Error(`${what}: verse ${n} after verse ${ns[i - 1]}`); });
     if (ns[ns.length - 1] !== 1) throw new Error(`${what}: the verses end at ${ns[ns.length - 1]}, not 1`);
   } else if (ns.every(n => n != null)) {
     ns.forEach((n, i) => { if (n !== i + 1) throw new Error(`${what}: verse ${n} where verse ${i + 1} belongs`); });
   }
   let slots = 0, carry = 0;
-  if (!down) {
+  if (paschal) {
+    // Each Paschal sticheron follows its verse: none before Verse 1.
+    if (span.slice(0, vs[0]).some(i => i.type === 'hymn')) throw new Error(`${what}: a sticheron before the first verse`);
+  } else if (!down) {
     const first = span.slice(0, vs[0]).filter(i => i.type === 'hymn');
     if (!first.length) throw new Error(`${what}: no sticheron before the first verse`);
     slots = first.reduce((a, h) => a + times(h), 0);
@@ -456,7 +698,7 @@ function checkStichera(items, what, down) {
     } else if (carry > 0) carry--;
     else throw new Error(`${what}: verse ${span[at].n ?? k + 1} has no sticheron after it`);
   });
-  const expected = down ? ns[0] : (ns.every(n => n != null) ? ns[ns.length - 1] : vs.length) + 1;
+  const expected = down ? ns[0] : (ns.every(n => n != null) ? ns[ns.length - 1] : vs.length) + (paschal ? 0 : 1);
   if (slots !== expected) throw new Error(`${what}: ${slots} stichera for ${expected} verses`);
 }
 
@@ -469,9 +711,10 @@ const spoken = (s) => (s === 'choir' || s === 'people' ? 'response' : 'prayer');
 /** One heading's items as blocks. Psalm lines are fixed text: not emitted here. */
 function itemBlocks(x, prefix, { verseSpeaker = 'reader', role = null } = {}) {
   const out = [];
-  x.items.forEach((it, i) => {
+  x.items.filter(it => it.type !== 'source').forEach((it, i) => {
     const id = `${prefix}-${i}`;
-    const extra = { ...(it.repeat ? { repeat: it.repeat } : {}), ...(it.label ? { label: it.label } : {}) };
+    const extra = { ...(it.repeat ? { repeat: it.repeat } : {}), ...(it.label ? { label: it.label } : {}),
+      ...(it.note ? { note: it.note } : {}) };
     switch (it.type) {
       case 'psalm': return;
       case 'hymn':
@@ -527,11 +770,12 @@ function litiaPropers(filename, info, date, d, opts) {
   const sung = d.groups.filter(x => !['dismissal', 'note'].includes(x.kind));
   // "The Litia" and "The Artoklasia" are part titles: what follows them may sit
   // under sub-headings ("THEOTOKION IN TONE FIVE"). Every hymn heading has text.
-  for (const x of sung.filter(y => STICHERA.has(y.kind))) need(x.items.length, `the text under "${normHeading(x.at)}"`);
+  const said = (x) => x.items.some(i => i.type !== 'source');
+  for (const x of sung.filter(y => STICHERA.has(y.kind))) need(said(x), `the text under "${normHeading(x.at)}"`);
   for (const kind of ['litia', 'artoklasia']) {
     const at = sung.findIndex(x => x.kind === kind);
     const upTo = sung.findIndex((x, i) => i > at && (x.kind === 'litia' || x.kind === 'artoklasia'));
-    need(sung.slice(at, upTo < 0 ? sung.length : upTo).some(x => x.items.length), `the text under "${titleCase(kind)}"`);
+    need(sung.slice(at, upTo < 0 ? sung.length : upTo).some(said), `the text under "${titleCase(kind)}"`);
   }
   const dismissal = d.groups.find(x => x.kind === 'dismissal');
   return {
@@ -553,6 +797,8 @@ function litiaPropers(filename, info, date, d, opts) {
   };
 }
 
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
 const BASE_DISMISSAL_LEAD = ['dis-wisdom', 'dis-father-bless', 'dis-blessed', 'dis-confirm',
   'dis-theotokos', 'dis-magnification', 'dis-glory-christ', 'dis-final'];
 
@@ -568,13 +814,27 @@ function vespersOf(filename, info, date, d, opts) {
   checkStichera(lic.items, 'Lord, I have cried', true);
   const apost = groups('aposticha');
   need(apost.length, 'the Aposticha');
-  checkStichera(apost.flatMap(x => x.items), 'the Aposticha', false);
+  // Two Aposticha sets, each with its own Glory (two saints, the parish
+  // sings one): a choice, not a sequence.
+  const apostAt = d.groups.map((x, i) => (x.kind === 'aposticha' ? i : -1)).filter(i => i >= 0);
+  if (apostAt.length > 1 && d.groups.slice(apostAt[0], apostAt[apostAt.length - 1]).some(x => x.kind === 'doxastikon')) {
+    throw new Error('two Aposticha sets, each with its own Glory (alternatives): this shape is not built');
+  }
+  checkStichera(apost.flatMap(x => x.items), 'the Aposticha', false, { paschal: apost[0].paschal === true });
   for (const x of d.groups.filter(y => STICHERA.has(y.kind))) {
     need(x.items.some(i => i.type === 'hymn' || i.type === 'speaker'), `the text under "${normHeading(x.at)}"`);
   }
   const trop = inPart('troparia');
   need(trop.some(x => x.items.some(i => i.type === 'hymn')), 'the troparia');
-  const prok = one('prokeimenon');
+  const proks = groups('prokeimenon');
+  const days = proks.filter(x => x.day).map(x => x.day);
+  let prok = proks[0] || null;
+  if (days.length > 1) {
+    // The evening's weekday (the file name's date is the civil evening).
+    const evening = WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
+    prok = proks.find(x => x.day === evening) || null;
+    if (!prok) throw new Error(`no ${evening} prokeimenon among the weekdays printed (${days.join(', ')})`);
+  }
   need(prok && prok.refrain, 'the prokeimenon');
   const readings = one('readings');
   if (readings) {
@@ -612,7 +872,11 @@ function vespersOf(filename, info, date, d, opts) {
   ];
 
   if (readings) {
-    sections['Old Testament Readings'] = readings.readings.flatMap((r, i) => {
+    // The base heads an all-New-Testament set "Readings" (assemblers/
+    // vespers-parts/ot-readings.js), by what is read: the Guide's two editions
+    // can head the same lessons differently.
+    const nt = readings.readings.every(r => /\b(?:Epistle|Acts|Apostle|Gospel)\b/i.test(r.title));
+    sections[nt ? 'Readings' : 'Old Testament Readings'] = readings.readings.flatMap((r, i) => {
       const n = i + 1;
       const m = /^(.*?)\s*\(([^)]*)\)\.?$/.exec(r.title);
       const said = (items, at) => items.map((it, k) => block(`j-ot-${n}-${at}-${k}`, spoken(it.speaker), it.speaker, it.text));
@@ -669,6 +933,7 @@ function vespersOf(filename, info, date, d, opts) {
     ...common(filename, info, date, d, head, opts),
     vespers: head.kind,
     tone: head.tone, title: head.title, commemorations: head.commemorations,
+    ...(days.length > 1 ? { prokeimenonDay: { sung: prok.day, printed: days } } : {}),
     patron: {
       troparion: d.patronTroparion,
       dismissal: !!sections.Dismissal && dismissal.items.some(l => l.slots.length > 0),
@@ -677,8 +942,17 @@ function vespersOf(filename, info, date, d, opts) {
     instructions: d.instructions,
     notes: notesOf(d),
     fixed,
+    // A part with no base section, with the hymn headings printed inside it
+    // (the forgiveness rite's theotokion).
     unplaced: groups('unplaced').map((x, i) => ({ heading: titleCase(x.heading), placed: false,
-      why: 'the base Vespers has no section for it', blocks: itemBlocks(x, `j-unplaced-${i}`) })),
+      why: 'the base Vespers has no section for it',
+      blocks: [
+        ...itemBlocks(x, `j-unplaced-${i}`),
+        ...d.groups.slice(d.groups.indexOf(x) + 1)
+          .filter((y, k, rest) => y.part === 'unplaced' && y.kind !== 'unplaced'
+            && rest.slice(0, k).every(z => z.part === 'unplaced' && z.kind !== 'unplaced'))
+          .flatMap((y, k) => headed(y, `j-unplaced-${i}-in`, k, { role: ROLE[y.kind] })),
+      ] })),
     memorial: mems.length ? {
       after: 'Vespers', placed: false,
       blocks: mems.flatMap((x, i) => headed(x, 'j-mem', i)),
@@ -694,8 +968,9 @@ function vespersOf(filename, info, date, d, opts) {
 /** Entry point from scripts/antiochian-convert.js. */
 function vespersPropers(paras, filename, info, date, opts = {}) {
   const litiaFile = info.type === 'litia';
-  const d = parseVespers(paras, { litiaFile });
+  const d = parseVespers(paras, { litiaFile, bilingual: info.bilingual });
   return litiaFile ? litiaPropers(filename, info, date, d, opts) : vespersOf(filename, info, date, d, opts);
 }
 
-module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD };
+module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD,
+  _bilingual: { bilingualEnglish, bilingualHeading, mojibake } };

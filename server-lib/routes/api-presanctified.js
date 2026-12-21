@@ -29,7 +29,7 @@ function handle(req, res, ctx) {
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
     fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
-    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation,
+    getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle,
     assembleForDate, applyYouYour, getDayLabel,
     HOME_CSS, renderHomePage, getCollectedDates,
     formatAssemblyWarning, renderErrorPage, renderServiceHTML,
@@ -59,9 +59,17 @@ function handle(req, res, ctx) {
         return;
       }
 
+      // The calendar decides which Lenten days have no Presanctified: a Great
+      // Feast (the Annunciation) takes the day. Until 2026-12-21 this asked the
+      // New Calendar only, so an Old Calendar visitor was refused 2026-03-25
+      // (their ordinary Lenten Wednesday) and served it on 2027-04-07 (their
+      // Annunciation). The day list already asked in the visitor's calendar.
+      const translation = resolveTranslation(q);
+      const style       = resolveStyle(q, translation);
+
       {
         const d = new Date(date + 'T12:00:00Z');
-        if (!isPresanctifiedDay(d)) {
+        if (!isPresanctifiedDay(d, style)) {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({
             error: 'The Liturgy of the Presanctified Gifts is not served on this date.',
@@ -72,7 +80,7 @@ function handle(req, res, ctx) {
       }
 
       (async () => {
-        let calendarEntry = getCalendarEntry(date);
+        let calendarEntry = getCalendarEntry(date, style);
         if (!calendarEntry) {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'No calendar entry for this date.', date }));
@@ -113,7 +121,6 @@ function handle(req, res, ctx) {
         const dbSource = buildDbSource(date, pronoun);
         const assemblerSources = { ...sources, db: dbSource };
 
-        const translation = resolveTranslation(q);
         const liturgyFixedResolved = getOverlayFixed('liturgy', translation);
         const presanctifiedFixedResolved = getOverlayFixed('presanctified', translation);
         // The PARISH-resolved Vespers fixed texts, as /api/service and the Vigil
@@ -156,7 +163,7 @@ function handle(req, res, ctx) {
         const season = calendarEntry.liturgicalContext?.season || null;
         const tone   = calendarEntry.liturgicalContext?.tone ?? null;
         const dow    = calendarEntry.dayOfWeek || null;
-        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date);
+        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
         const commemorations  = calendarEntry.commemorations || [];
 
         // Relabel 'db' source

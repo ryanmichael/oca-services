@@ -12,7 +12,8 @@ const assembleOTReadings                                 = require('./vespers-pa
 const assembleProkeimenon                                = require('./vespers-parts/prokeimenon');
 const assembleAposticha                                  = require('./vespers-parts/aposticha');
 const assembleNuncDimittis                               = require('./vespers-parts/nunc-dimittis');
-const { assembleLitya, assembleBlessingOfBread }         = require('./vespers-parts/litya');
+const { assembleLitya, assembleBlessingOfBread,
+        assembleArtoklasia, LITIA_ARTOKLASIA }           = require('./vespers-parts/litya');
 const assembleEpitaphion                                 = require('./vespers-parts/epitaphion');
 
 const assembleTroparia                                   = require('./common-parts/troparia');
@@ -33,6 +34,10 @@ function assembleVespers(calendarDay, fixedTexts, sources, opts = {}) {
   const vespers = calendarDay.vespers;
   const isVigil = vespers.serviceType === 'all-night-vigil';
   const isGreatVespers = isVigil || vespers.serviceType === 'greatVespers';
+  // Antiochian order (rubric vespers.litiaArtoklasia, GL-076): the Litia and
+  // the Artoklasia are ONE block before the Aposticha, and no Blessing of
+  // Bread follows the Troparia. Same days as the OCA Litya; only the shape moves.
+  const litiaArtoklasia = isVigil && !!rubrics?.vespers?.litiaArtoklasia;
 
   // ── 1. Opening ──────────────────────────────────────────────────────────────
   // Pentecostarion Sundays: "Christ is risen" 2½ times before the opening
@@ -93,7 +98,10 @@ function assembleVespers(calendarDay, fixedTexts, sources, opts = {}) {
   blocks.push(...assembleEveningLitany(fixedTexts));
 
   // ── 11b. Litya (All-Night Vigil only) ────────────────────────────────────
-  if (isVigil) {
+  if (litiaArtoklasia) {
+    blocks.push(...assembleLitya(vespers.litya, fixedTexts, sources, LITIA_ARTOKLASIA));
+    blocks.push(...assembleArtoklasia(fixedTexts));
+  } else if (isVigil) {
     blocks.push(...assembleLitya(vespers.litya, fixedTexts, sources));
   }
 
@@ -120,7 +128,7 @@ function assembleVespers(calendarDay, fixedTexts, sources, opts = {}) {
   }
 
   // ── 15b. Blessing of Bread (All-Night Vigil only) ────────────────────────
-  if (isVigil) {
+  if (isVigil && !litiaArtoklasia) {
     blocks.push(...assembleBlessingOfBread(fixedTexts, { skipRejoiceOVirgin: isVigil }));
   }
 
@@ -143,7 +151,9 @@ function assembleVespers(calendarDay, fixedTexts, sources, opts = {}) {
   // Litya and Blessing of the Loaves but takes the Vespers dismissal instead of
   // handing over to Matins.
   if (isVigil && !vespers.servedAlone) {
-    const section = 'Blessing of Bread';
+    // Under litiaArtoklasia the loaves were blessed before the Aposticha, so
+    // the hand-over to Matins is not headed "Blessing of Bread".
+    const section = litiaArtoklasia ? 'Vigil Blessing' : 'Blessing of Bread';
     blocks.push(makeBlock('vigil-blessing', section, 'prayer', 'priest',
       fixedTexts.prayers.vigilBlessing));
     blocks.push(makeBlock('vigil-blessing-amen', section, 'response', 'choir', 'Amen.'));

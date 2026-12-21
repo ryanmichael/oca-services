@@ -32,7 +32,9 @@
 // for Vespers the civil evening it is sung. Every service route applies them
 // through `applyServicePropers` (GL-072), so one file reaches the API, the
 // HTML page and every service that contains that part (the Vigil's Vespers
-// half reads the same `vespers` file /api/service does).
+// half reads the same `vespers` file /api/service does). `vespers` also reads
+// the evening's `litia` file, the Litia and Artoklasia insert (GL-076,
+// applyLitiaPropers below); `litia` is not a service of its own.
 //
 // Fails closed: an unlisted jurisdiction, no store, no file for the date or an
 // unreadable file all leave the OCA render unchanged, and findJurisdictionPropers
@@ -214,6 +216,58 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   return { blocks: out, report };
 }
 
+// The Antiochian Litia and Artoklasia (GL-076). The Guide prints it as its own
+// LITART insert; the converter writes it to `<jurisdiction>/litia/<civil
+// evening>.json` with the whole insert under this ONE section, in printed
+// order, and `placement.before: 'Aposticha'`. It is read alongside the Vespers
+// file by applyServicePropers, so every route that applies `vespers` propers
+// (the API, the service page, the Vigil's Vespers half) places it the same way.
+const LITIA_SECTION = 'Litia and Artoklasia';
+
+/**
+ * Places a litia file on a Vespers render. Returns { blocks, report }; the
+ * report says what happened, never the text:
+ *   replaced  the render already has the block (a Litya day, under the
+ *             rubric vespers.litiaArtoklasia): the file replaces it in place
+ *   inserted  no Litya of its own this evening (a Sunday the Archdiocese
+ *             allows one on): the block goes in directly before the Aposticha,
+ *             i.e. after the head-bowing prayer that ends the Litany of
+ *             Completion
+ *   skipped   with `why`: the order has no such block (the rubric is off, so
+ *             the render's Litya and Blessing of Bread are the OCA's two
+ *             parts), the parish serves a Litya only when the day has one
+ *             (servesLitya is not 'always'), the file has no such section, or
+ *             the render has no Aposticha to stand before.
+ */
+function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
+  const report = { source: propers._source || null, section: LITIA_SECTION };
+  const skip = (why) => ({ blocks, report: { ...report, skipped: true, why } });
+  const entries = propers.sections && propers.sections[LITIA_SECTION];
+  if (!Array.isArray(entries) || !entries.length) return skip(`the file has no '${LITIA_SECTION}'`);
+  if (!rubrics?.vespers?.litiaArtoklasia) return skip('vespers.litiaArtoklasia is off');
+  const one = { ...propers, sections: { [LITIA_SECTION]: entries } };
+
+  if (blocks.some(b => b.section === LITIA_SECTION)) {
+    const applied = applyJurisdictionPropers(blocks, one, { strict });
+    return { blocks: applied.blocks, report: { ...report, mode: 'replaced',
+      after: applied.report.replaced[0]?.after ?? 0, missingKeeps: applied.report.missingKeeps } };
+  }
+  const policy = rubrics.vespers.servesLitya || 'always';
+  if (policy !== 'always') return skip(`vespers.servesLitya is '${policy}'`);
+  const before = propers.placement?.before || 'Aposticha';
+  const at = blocks.findIndex(b => b.section === before);
+  if (at < 0) return skip(`the render has no '${before}'`);
+  // A one-block placeholder where the insert goes, then the same in-place
+  // swap every other section takes: the file's entries become blocks with the
+  // same source tags, and a `keep` (there is no base block to keep) is a
+  // missing keep.
+  const slot = blocks.slice();
+  slot.splice(at, 0, { id: '__litia-slot', section: LITIA_SECTION });
+  const applied = applyJurisdictionPropers(slot, one, { strict });
+  return { blocks: applied.blocks, report: { ...report, mode: 'inserted', before,
+    after: applied.report.replaced[0]?.after ?? 0, missingKeeps: applied.report.missingKeeps } };
+}
+
 /**
  * THE post-assembly step every service route runs (GL-072): a jurisdiction's
  * own variables for this service and date, swapped in whole-section.
@@ -258,8 +312,22 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   const jur = jurisdictionOf(translation);
   if (!jur || jur === 'oca') return none;
   const { propers, status } = findJurisdictionPropers(jur, service, date, { env });
-  if (!propers) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };
-  const applied = applyJurisdictionPropers(blocks, propers, { strict });
+  // Vespers also takes the evening's Litia and Artoklasia insert (GL-076).
+  const litia = service === 'vespers' ? findJurisdictionPropers(jur, 'litia', date, { env }).propers : null;
+  if (!propers && !litia) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };
+  const applied = propers ? applyJurisdictionPropers(blocks, propers, { strict })
+    : { blocks: blocks.slice(), report: { source: null, replaced: [], skipped: [], missingKeeps: [] } };
+  if (litia) {
+    const { getOverlayRubrics } = require('./rubrics');
+    const placed = applyLitiaPropers(applied.blocks, litia, getOverlayRubrics(translation), { strict });
+    applied.blocks = placed.blocks;
+    applied.report.litia = placed.report;
+    // A litia file that did not apply, and no Vespers file: the render is
+    // the base's, unchanged, so say nothing more than a missing file would.
+    if (!propers && placed.report.skipped) {
+      return { ...none, unapplied: { jurisdiction: jur, status, applied: false, litia: placed.report } };
+    }
+  }
   const kept = new Set(blocks);
   if (youYour) {
     const { applyYouYour } = require('../assemble/pronouns');
@@ -273,7 +341,9 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   if (blocks._warnings) applied.blocks._warnings = blocks._warnings;
   return {
     blocks: applied.blocks,
-    jurisdictionPropers: { jurisdiction: jur, status, applied: true, header: propers.header || null,
+    // With only a litia file, `status` is still the Vespers file's ('no-file')
+    // and `litia` reports the insert.
+    jurisdictionPropers: { jurisdiction: jur, status, applied: true, header: propers?.header || null,
                            service, date, ...applied.report },
     unapplied: null,
   };
@@ -281,4 +351,4 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
 
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
                    applyServicePropers, jurisdictionStoreStatus, nextSundays, isPublic,
-                   peekJurisdictionPropers, LOCAL_DIR: DIR };
+                   peekJurisdictionPropers, applyLitiaPropers, LITIA_SECTION, LOCAL_DIR: DIR };

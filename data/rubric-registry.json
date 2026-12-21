@@ -222,6 +222,16 @@
         "greatVespers"
       ]
     },
+    "litiaArtoklasia": {
+      "label": "Litia and Artoklasia as one block before the Aposticha",
+      "description": "OCA order: the Litya comes before the Aposticha, and the Blessing of the Loaves follows the Troparia, with “Rejoice, O Virgin” thrice and Psalm 33. When on, the two are ONE block after the head-bowing prayer and before the Aposticha: the Litia, then “Rejoice, O Virgin” sung once while the loaves are censed, the prayer over the loaves, and the Psalm 33 verse “Rich men have turned poor” sung as a troparion in Tone 7, by the clergy once and the choir twice; Vespers then resumes with the Aposticha. A Guide Litia file for the evening replaces the block, or adds it on an evening with no Litya of its own (the Sundays the Archdiocese allows). Antiochian practice: projects/antiochian-liturgy/research/other-services.md §1.",
+      "namespace": "vespers.litiaArtoklasia",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "greatVespers"
+      ]
+    },
     "prayersOfThanksgiving": {
       "label": "Prayers of Thanksgiving after the dismissal",
       "description": "After the dismissal, while the faithful venerate the cross and receive the priest's blessing, the reader says the Prayers of Thanksgiving after Holy Communion (Appendix II). Off by default; the service ends at the dismissal.",

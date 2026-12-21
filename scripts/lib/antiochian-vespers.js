@@ -31,11 +31,13 @@
 // `litiaPointer`. A Soul Saturday eve's memorial Trisagion goes to `memorial`
 // and the departed heirmoi to `unplaced`, as GL-060 does for the Liturgy.
 //
-// LITART / LITIA → `<jurisdiction>/litia/<civil evening>.json`. NO route
-// reads `litia` yet: the Antiochian Litia is one block before the Aposticha,
-// a section the base does not have, and placing it is GL-076. The file holds
-// the whole insert in printed order under `sections['Litia and Artoklasia']`
-// with `placement.placed: false`; its Great Dismissal is kept unplaced.
+// LITART / LITIA → `<jurisdiction>/litia/<civil evening>.json`. The file holds
+// the whole insert in printed order under `sections['Litia and Artoklasia']`;
+// its Great Dismissal is kept unplaced. `placement.placed: false` says only
+// that the converter places nothing: the Vespers hook does (GL-076,
+// server-lib/overlays/jurisdiction-propers.js applyLitiaPropers), replacing
+// the render's own 'Litia and Artoklasia' block or inserting it before
+// `placement.before` (the Aposticha).
 //
 // Headers name the NEXT day ("… (served on the evening prior)"), and the
 // LITART header's date can be wrong (C.5, 9): the date is the file name's.

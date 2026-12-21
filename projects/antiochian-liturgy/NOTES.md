@@ -2,6 +2,13 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-21 — GL-076: the Litia and Artoklasia are one block before the Aposticha
+- Knob `vespers.litiaArtoklasia` (registry `litiaArtoklasia`, default off; on in the `antiochian` manifest's one `rubrics` block). Spec: `features/antiochian-litia-artoklasia.md`; contract `test/contracts/antiochian-litia-artoklasia.test.js` (synthetic only).
+- **On the render's own Litya days** the OCA's two parts become one section, `Litia and Artoklasia`, where the Litya stood (after the head-bowing prayer, before the Aposticha): the Litya's blocks unchanged, then "Rejoice, O Virgin" once (Tone 5), the prayer over the loaves, and the Ps 33 "Rich men" verse in Tone 7, clergy once and choir twice. No Blessing of Bread after the Troparia; a Vigil's hand-over to Matins is headed `Vigil Blessing`. Texts are the base's: only order and counts changed. The "Rich men" text is `liturgy-fixed.json` psalm-33 v10, copied to `vespers-fixed.json` `prayers.artoklasiaTroparion` (the Vespers Ps 33 body is another translation and has no such verse).
+- **A Guide LITART file** (`antiochian/litia/<civil evening>.json`, GL-074's output) is read by the shared Vespers hook: it replaces the block in place, or inserts it before the Aposticha on an evening with no Litya (the Sundays the Archdiocese allows). The file's presence is the signal; the chart's starred Sundays are not in the repo. An optional Litia is not added when the parish's `servesLitya` is not `always`.
+- **Year diff (base, Tyler, yy, antiochian × /api/service, /api/vigil, /service; 2026–2028):** base, Tyler and yy 0 changes. Antiochian: exactly the evenings that had `The Litya` (2026: 22, 2027: 24, 2028: 22), and in each nothing outside the reshaped sections moved.
+- Not built: Bright Week's "Christ is risen" in place of "Rejoice" (no base Litya day falls then); the title of a file-only Litia evening stays "Great Vespers".
+
 ## 2026-12-21 — GL-080 rework: run over the real 2026 ORTHROS files
 - The 12-21 review found every 2026 Sunday ORTHROS file failing (0/100). The rework was measured over the real files in the main checkout's `local-sources/antiochian/guide-raw/2026/`, converted in memory with nothing written; only headings, error messages and structure counts were printed. The branch was rebased onto staging (GL-074's rework and GL-081 are in it).
 - **Now:** every 2026 Sunday ORTHROS file converts, 100/100 (50 English, 50 bilingual, counting the June 28 transfer and duplicate uploads). All dated or MMDD ORTHROS files (`--year 2026`): English 98/118 (was 1/119), bilingual 59/84 (was 0/84). The 53 named files need `--date` and were not run.

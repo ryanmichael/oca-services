@@ -230,7 +230,8 @@ describe('jurisdiction calendar layer (GL-090)', () => {
       const order = sections(ant);
       const at = order.indexOf('Aposticha');
       assert.ok(at > 0, `${date}: an Aposticha section`);
-      assert.equal(order[at - 1], 'The Litya', `${date}: Aposticha after the Litya`);
+      // The Antiochian order sings the Litia and Artoklasia as one block here (GL-076).
+      assert.equal(order[at - 1], 'Litia and Artoklasia', `${date}: Aposticha after the Litia`);
       assert.equal(order[at + 1], 'Nunc Dimittis', `${date}: Aposticha before St Simeon's Song`);
 
       // The weekday's own Aposticha, hymn for hymn, in the same slots.

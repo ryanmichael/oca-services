@@ -275,6 +275,9 @@ function handle(req, res, ctx) {
         'Old Testament Readings',
         'The Litya',
         'Blessing of Bread',
+        // The same two under the Antiochian order (vespers.litiaArtoklasia, GL-076).
+        'Litia and Artoklasia',
+        'Vigil Blessing',
       ]);
       // Remove Kathisma + its trailing Little Litany as a contiguous block
       // (other Little Litany instances elsewhere in the service must be kept).

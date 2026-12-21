@@ -11,7 +11,8 @@
     "menaion": { "textSource": "antiochian" },
     "vespers": {
       "omitSaturdayKathisma": true,
-      "omitReadKathisma": true
+      "omitReadKathisma": true,
+      "litiaArtoklasia": true
     },
     "lordICall": {
       "dailyMenaionUpToSix": true

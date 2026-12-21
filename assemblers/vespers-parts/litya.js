@@ -4,8 +4,13 @@ const makeBlock                  = require('../_shared/make-block');
 const { resolveSource, resolveFixedRef, deepGet } = require('../_shared/resolve');
 const { srcOf, srcIn } = require('../../server-lib/sources/src-address');
 
-function assembleLitya(lityaSpec, fixedTexts, sources) {
-  const section = 'The Litya';
+// The Antiochian order's one block (rubric vespers.litiaArtoklasia): the Litia
+// and the Artoklasia together, after the head-bowing prayer and before the
+// Aposticha. The same name a Guide LITART file's converter writes
+// (scripts/lib/antiochian-vespers.js), so that file replaces this block whole.
+const LITIA_ARTOKLASIA = 'Litia and Artoklasia';
+
+function assembleLitya(lityaSpec, fixedTexts, sources, section = 'The Litya') {
   const blocks = [];
 
   // Variable stichera (from Menaion/Triodion/Pentecostarion when available)
@@ -135,4 +140,40 @@ function assembleBlessingOfBread(fixedTexts, opts = {}) {
   return blocks;
 }
 
-module.exports = { assembleLitya, assembleBlessingOfBread };
+/**
+ * The Artoklasia as the Antiochian order sings it, inside the Litia block and
+ * before the Aposticha (projects/antiochian-liturgy/research/other-services.md
+ * §1, from the Archdiocese's LITART insert and the Typikon p.13):
+ *   - "Rejoice, O Virgin Theotokos" sung ONCE, by the clergy and the choir,
+ *     in Tone 5, while the loaves are censed (the OCA sings it thrice);
+ *   - the prayer over the loaves;
+ *   - the Psalm 33 verse "Rich men have turned poor" as a troparion in Tone 7,
+ *     the clergy once and the choir twice;
+ * then "Great Vespers resumes with the aposticha". No "Blessed be the Name"
+ * and no Psalm 33 reading here: the insert prints neither.
+ * Texts are the base's own (prayers.blessingTroparion, prayers.blessingOfBread,
+ * prayers.artoklasiaTroparion); only the order and the counts are Antiochian.
+ */
+function assembleArtoklasia(fixedTexts, section = LITIA_ARTOKLASIA) {
+  const blocks = [];
+  const p = fixedTexts.prayers || {};
+  if (p.blessingTroparion) {
+    blocks.push(makeBlock('art-rejoice-rubric', section, 'rubric', null,
+      'While the loaves are censed, sung once by the clergy and the choir:'));
+    blocks.push(makeBlock('art-rejoice', section, 'hymn', 'all', p.blessingTroparion, { tone: 5 }));
+  }
+  if (p.blessingOfBread) {
+    blocks.push(makeBlock('art-prayer', section, 'prayer', 'priest', p.blessingOfBread));
+    blocks.push(makeBlock('art-prayer-amen', section, 'response', 'choir', 'Amen.'));
+  }
+  if (p.artoklasiaTroparion) {
+    blocks.push(makeBlock('art-troparion-rubric', section, 'rubric', null,
+      'Sung as a troparion in Tone 7: by the clergy once, then by the choir twice:'));
+    ['priest', 'choir', 'choir'].forEach((speaker, i) => {
+      blocks.push(makeBlock(`art-troparion-${i + 1}`, section, 'hymn', speaker, p.artoklasiaTroparion, { tone: 7 }));
+    });
+  }
+  return blocks;
+}
+
+module.exports = { assembleLitya, assembleBlessingOfBread, assembleArtoklasia, LITIA_ARTOKLASIA };

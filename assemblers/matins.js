@@ -86,6 +86,15 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   const isAlleluiaDay  = spec.alleluia === true;
   const isVigil        = spec.serviceType === 'all-night-vigil';
 
+  // Matins structure knobs (`rubrics.matins.*`, data/rubric-registry.json).
+  // All default off: with none set the render is the OCA order, unchanged.
+  // The Antiochian manifest turns them on (GL-081, features/antiochian-
+  // orthros-structure.md).
+  const mr = rubrics?.matins || {};
+  // The tone of the WEEK. spec.tone can be a menaion file's own tone (the
+  // saint's), so rules the typikon ties to "the tone of the week" read this.
+  const weekTone = calendarDay.liturgicalContext?.tone ?? spec.tone ?? null;
+
   // ── 1. Opening ──────────────────────────────────────────────────────────────
   if (!isVigil) {
     blocks.push(...assembleOpening(vespersFixed, false, rubrics));
@@ -260,7 +269,22 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   blocks.push(...tropBlocks);
 
   // ── 6. Kathisma Readings ────────────────────────────────────────────────────
-  {
+  if (mr.omitPsalterKathismata) {
+    // No Psalter kathismata: "If the Psalms are omitted, the 3 poetic kathisma
+    // are read together" (Antiochian typikon, IV "The Psalter and the
+    // Polyeleos"). So the sessional hymns follow the troparia with no psalms
+    // and no Little Litany between them; the Antiochian Orthros sheets print
+    // the kathisma hymns only. Same ids and sections as the OCA path, so a
+    // hymn is the same block either way.
+    const kathismaCount = spec.kathismaCount || (isSunday ? 3 : 2);
+    for (let k = 0; k < kathismaCount; k++) {
+      if (spec.sedalion && spec.sedalion[k]) {
+        const sed = spec.sedalion[k];
+        blocks.push(S(`sedalen-${k}`, `Kathisma ${k + 1}`, 'hymn', 'choir',
+          sed.text, { tone: sed.tone, source: sed.source, label: sed.label, src: itemSrc(spec.sedalion, k) }));
+      }
+    }
+  } else {
     const kathismaCount = spec.kathismaCount || (isSunday ? 3 : 2);
     const kathismaNumbers = spec.kathismaNumbers || [];
 
@@ -505,7 +529,11 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
 
   // ── 15. Canon ──────────────────────────────────────────────────────────────
   if (spec.canon) {
-    _assembleCanon(blocks, spec.canon, matinsFixed, vespersFixed, sources);
+    _assembleCanon(blocks, spec.canon, matinsFixed, vespersFixed, sources,
+      { katavasiaeOnly: !!mr.canonKatavasiaeOnly });
+  } else if (mr.canonKatavasiaeOnly) {
+    blocks.push(S('canon-rubric', 'Canon', 'rubric', null,
+      '[The katavasiae of the season are chanted here, Odes 1–9, with the Magnificat before Ode 9.]'));
   } else {
     blocks.push(S('canon-rubric', 'Canon', 'rubric', null,
       '[The Canon is chanted here. Odes 1–9 with troparia and katavasia.]'));
@@ -552,7 +580,17 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     }
 
     // Stichera
-    if (laudsSpec.stichera) {
+    const fourPlusFour = mr.laudsFourPlusFour
+      ? _laudsFourPlusFour(spec, laudsSpec, weekTone, sources, calendarDay.liturgicalContext?.season)
+      : null;
+    if (fourPlusFour) {
+      fourPlusFour.forEach((slot, i) => {
+        blocks.push(S(`lauds-verse-${i}`, section, 'verse', 'reader', `V. ${slot.verse}`,
+          { src: slot.verseSrc }));
+        blocks.push(S(`lauds-hymn-${i}`, section, 'hymn', 'choir', slot.text,
+          { tone: slot.tone, label: slot.label, src: slot.src }));
+      });
+    } else if (laudsSpec.stichera) {
       laudsSpec.stichera.forEach((st, i) => {
         if (st.verse) {
           blocks.push(S(`lauds-verse-${i}`, section, 'verse', 'reader', `V. ${st.verse}`,
@@ -609,8 +647,15 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     'prayer', 'priest', 'Glory to Thee Who hast shown us the light!'));
 
   if (hasDoxology) {
+    // rubrics.matins.greatDoxologyInDoxastikonTone: "We chant the Great
+    // Doxology on Sundays and great feasts in the tone of the 'Glory…' of the
+    // Praises" (Antiochian typikon, XVIII "The Doxology"). With no Doxastikon
+    // the block stays toneless, as in the base.
+    const doxTone = mr.greatDoxologyInDoxastikonTone
+      ? (spec.lauds?.doxastikon?.tone ?? null)
+      : null;
     blocks.push(S('great-doxology', 'Great Doxology', 'hymn', 'choir',
-      matinsFixed.greatDoxology.text));
+      matinsFixed.greatDoxology.text, { tone: doxTone }));
     blocks.push(S('great-doxology-trisagion', 'Great Doxology', 'hymn', 'choir',
       matinsFixed.greatDoxology.trisagion));
 
@@ -620,9 +665,16 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
         spec.troparionAfterDoxology.text,
         { tone: spec.troparionAfterDoxology.tone, src: hymnSrc(spec.troparionAfterDoxology) }));
     } else if (isSunday) {
-      // Default: odd tones → "Today salvation", even tones → "Having risen"
+      // Default: odd tones → "Today salvation", even tones → "Having risen".
+      // rubrics.matins.troparionAfterDoxologyByToneBlock: "In modern North
+      // American Antiochian usage, we chant 'Today salvation…' when the Tone of
+      // the Week is 1, 2, 3, or 4 and 'Having risen…' when the Tone of the week
+      // is 5, 6, 7, or 8" (Antiochian typikon, "The Troparion of Sunday
+      // Matins", note 25). Keyed to the tone of the WEEK, not spec.tone.
       const tone = spec.tone || 4;
-      const trop = (tone % 2 === 1)
+      const byBlock = mr.troparionAfterDoxologyByToneBlock && weekTone >= 1 && weekTone <= 8;
+      const todaySalvation = byBlock ? weekTone <= 4 : (tone % 2 === 1);
+      const trop = todaySalvation
         ? matinsFixed.troparionAfterDoxology.todaySalvation
         : matinsFixed.troparionAfterDoxology.havingRisen;
       blocks.push(S('trop-after-dox', 'Great Doxology', 'hymn', 'choir',
@@ -746,7 +798,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
  * Handles heirmoi + troparia stubs, little litanies after odes 3/6/9,
  * kontakion/ikos after ode 6, and magnificat before ode 9.
  */
-function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
+function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources, opts = {}) {
   const S = (id, section, type, speaker, text, extras) =>
     makeBlock(id, section, type, speaker, text, extras);
   const section = 'Canon';
@@ -759,7 +811,28 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
     const odeKey = `ode${odeNum}`;
     const odeData = canonSpec[odeKey];
 
-    if (odeData) {
+    if (opts.katavasiaeOnly) {
+      // Katavasiae only (rubrics.matins.canonKatavasiaeOnly): no irmoi, no
+      // canon troparia. The Antiochian Orthros sheets print "only katavasiae
+      // and magnificat", each ode's katavasia in its own place ("The katabasia
+      // are chanted according to the traditional order", typikon intro).
+      // Litanies, the sessional hymn after Ode 3, the kontakion after Ode 6 and
+      // the Magnificat / megalynarion around Ode 9 are untouched below.
+      // Most dates carry no katavasia in our sources: a placeholder holds the
+      // ode's place rather than skipping it, the way a stubbed ode does.
+      if (odeData?.katavasia) {
+        const katTone = odeData.katavasiaTone || canonSpec._katavasiaTone || tone;
+        blocks.push(S(`canon-ode${odeNum}-katav`, section, 'hymn', 'choir',
+          odeData.katavasia, { tone: katTone, label: 'Katavasia', src: fieldSrc(odeData, 'katavasia') }));
+      } else {
+        blocks.push(S(`canon-ode${odeNum}-katav-missing`, section, 'rubric', null,
+          `[Ode ${odeNum}: katavasia of the season]`));
+      }
+      if (odeNum === 9 && odeData?.megalynarion) {
+        blocks.push(S('canon-ode9-mega', section, 'hymn', 'choir',
+          odeData.megalynarion, { label: 'Megalynarion', src: fieldSrc(odeData, 'megalynarion') }));
+      }
+    } else if (odeData) {
       // Multi-canon feast detection: irmos2 (and optionally irmos3) present
       // AND troparia explicitly partitioned via t.canon === 'secondCanon' (or
       // 'thirdCanon'). In that case, render in groups (Irmos N → N-canon
@@ -941,6 +1014,64 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources) {
       blocks.push(S('mag-refrain-final', section, 'hymn', 'choir', mag.refrain));
     }
   }
+}
+
+/**
+ * The Praises on a Sunday with a saint, as 8 = 4 Resurrection + 4 saint
+ * (rubrics.matins.laudsFourPlusFour; the Antiochian Sunday Orthros sheet,
+ * projects/antiochian-liturgy/RESEARCH-all-services.md "Orthros"; the typikon's
+ * own 4 + 4 for a feast of the Theotokos on a Sunday, XV "The Praises").
+ *
+ * Slots 1–4 are the first four Resurrection stichera of the tone of the week,
+ * slots 5–8 the saint's first four, all on the eight Octoechos verses in order.
+ * The Glory and Now that follow are not touched.
+ *
+ * Returns the 8 slots, or null to leave the Praises as the base builds them:
+ *   - not a Sunday, or a Great Feast of the Lord displaces the Resurrection;
+ *   - not ordinary time: the Triodion and Pentecostarion Sundays have their own
+ *     Praises (typikon XV gives them separate counts), which this rule does not
+ *     source;
+ *   - the Praises are not wholly the Menaion's (already Resurrection, or the
+ *     Triodion / Pentecostarion), checked by each sticheron's source address;
+ *   - the saint has fewer than four (no source says which to repeat), or the
+ *     week's Octoechos Praises are not eight with verses. Both warn.
+ */
+function _laudsFourPlusFour(spec, laudsSpec, weekTone, sources, season) {
+  if (!spec.isSunday) return null;
+  if (season !== 'ordinaryTime') return null;
+  if (spec.isGreatFeastOfLord || (spec.feastType === 'lordsFeast' && spec.feastRank === 'greatFeast')) return null;
+  const list = laudsSpec.stichera || [];
+  if (!list.length) return null;
+
+  // Resolve `repeat` slots the way the base does (the previous sticheron).
+  const saint = list.map((st, i) => {
+    const h = st.repeat ? list[i - 1] : st;
+    return h ? { h, src: itemSrc(list, st.repeat ? i - 1 : i) } : null;
+  });
+  if (!saint.every(s => s && typeof s.h.text === 'string'
+      && s.src?.kind === 'node' && /^menaion\//.test(s.src.file))) {
+    return null;
+  }
+  if (saint.length < 4) {
+    warnings.push(`lauds 4+4: the saint has ${saint.length} Praises stichera, fewer than 4; base Praises kept`);
+    return null;
+  }
+
+  const oct = sources?.octoechos?.[`tone${weekTone}`]?.sunday?.matins?.laudsStichera;
+  if (!Array.isArray(oct) || oct.length < 8 || !oct.slice(0, 8).every(s => s?.text && s?.verse)) {
+    warnings.push(`lauds 4+4: no eight Octoechos Praises with verses for tone ${weekTone}; base Praises kept`);
+    return null;
+  }
+
+  return oct.slice(0, 8).map((o, i) => {
+    const verse = o.verse;
+    const verseSrc = fieldSrc(o, 'verse');
+    if (i < 4) {
+      return { verse, verseSrc, text: o.text, tone: o.tone || weekTone, label: o.melody, src: itemSrc(oct, i) };
+    }
+    const { h, src } = saint[i - 4];
+    return { verse, verseSrc, text: h.text, tone: h.tone || laudsSpec.tone, label: h.melody, src };
+  });
 }
 
 /**

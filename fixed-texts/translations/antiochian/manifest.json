@@ -15,6 +15,13 @@
     },
     "lordICall": {
       "dailyMenaionUpToSix": true
+    },
+    "matins": {
+      "omitPsalterKathismata": true,
+      "canonKatavasiaeOnly": true,
+      "laudsFourPlusFour": true,
+      "greatDoxologyInDoxastikonTone": true,
+      "troparionAfterDoxologyByToneBlock": true
     }
   }
 }

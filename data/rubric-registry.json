@@ -331,6 +331,56 @@
         "vespers",
         "matins"
       ]
+    },
+    "omitMatinsPsalterKathismata": {
+      "label": "Matins: no Psalter kathismata",
+      "description": "Matins reads the appointed Psalter kathismata after the troparia, each followed by a Little Litany and its sessional hymns. When on, the psalms and those Little Litanies are left out and the sessional hymns (the poetic kathismata) follow the troparia together: “If the Psalms are omitted, the 3 poetic kathisma are read together” (the Antiochian typikon (tr. Bp Demetri Khoury, ed. Fr John Morris, 2011; projects/antiochian-liturgy/RESEARCH-all-services.md [S1]), IV). Antiochian practice: the Archdiocese's Orthros sheets print the kathisma hymns only (projects/antiochian-liturgy/RESEARCH-all-services.md, “Orthros”).",
+      "namespace": "matins.omitPsalterKathismata",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
+    },
+    "matinsCanonKatavasiaeOnly": {
+      "label": "Matins: canon as katavasiae only",
+      "description": "The canon renders its irmoi and troparia ode by ode. When on, each ode gives only its katavasia (a placeholder where our sources hold none), in its own place after the ode, with the Little Litanies, the hymns after Odes 3 and 6 and the Magnificat or megalynarion before Ode 9 kept. Antiochian practice: the Orthros sheets print “only katavasiae and magnificat” (projects/antiochian-liturgy/RESEARCH-all-services.md, “Orthros”); the katavasiae follow the traditional ode-by-ode order (the Antiochian typikon (tr. Bp Demetri Khoury, ed. Fr John Morris, 2011; projects/antiochian-liturgy/RESEARCH-all-services.md [S1]), introduction).",
+      "namespace": "matins.canonKatavasiaeOnly",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
+    },
+    "laudsFourPlusFour": {
+      "label": "Matins: Sunday Praises 4 Resurrection + 4 saint",
+      "description": "On an ordinary-time Sunday whose Praises are the saint's own (from the Menaion), the base sings the saint's stichera alone. When on, the Praises are 8: the first 4 Resurrection stichera of the tone of the week, then the saint's first 4, on the 8 Octoechos verses. Not on a Great Feast of the Lord, not on Triodion or Pentecostarion Sundays (they have their own Praises), and not when the saint has fewer than 4 (no source says which to repeat; a warning is logged). Antiochian practice: “Praises 8, Resurrection 4 and saint 4” (projects/antiochian-liturgy/RESEARCH-all-services.md, “Orthros”).",
+      "namespace": "matins.laudsFourPlusFour",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
+    },
+    "greatDoxologyInDoxastikonTone": {
+      "label": "Matins: Great Doxology in the tone of the Doxastikon",
+      "description": "When on, the Great Doxology carries the tone of the Praises' Glory: “We chant the Great Doxology on Sundays and great feasts in the tone of the ‘Glory…’ of the Praises” (the Antiochian typikon (tr. Bp Demetri Khoury, ed. Fr John Morris, 2011; projects/antiochian-liturgy/RESEARCH-all-services.md [S1]), XVIII). With no Doxastikon it stays toneless, as in the base.",
+      "namespace": "matins.greatDoxologyInDoxastikonTone",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
+    },
+    "troparionAfterDoxologyByToneBlock": {
+      "label": "Matins: Sunday troparion after the Doxology by tone block",
+      "description": "The base alternates the Sunday troparion after the Great Doxology by odd and even tone. When on, it follows the tone of the week in blocks: “In modern North American Antiochian usage, we chant ‘Today salvation…’ when the Tone of the Week is 1, 2, 3, or 4 and ‘Having risen…’ when the Tone of the week is 5, 6, 7, or 8” (the Antiochian typikon (tr. Bp Demetri Khoury, ed. Fr John Morris, 2011; projects/antiochian-liturgy/RESEARCH-all-services.md [S1]), “The Troparion of Sunday Matins”, note 25). A day with its own troparion after the Doxology is unchanged.",
+      "namespace": "matins.troparionAfterDoxologyByToneBlock",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
     }
   }
 }

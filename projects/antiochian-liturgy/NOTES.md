@@ -7,7 +7,12 @@ A running log, newest first. Record decisions **with the reason**, and record de
 - **Ordinary-Sunday antiphons: refrains only**, no Beatitudes, exactly one kontakion. This is GL-062's contract. Why: it matches the Guide's files (49/49 Sundays), the 12-13 demo, and 18/18 parish sheets with no Beatitudes.
 - **Still open on GL-033, and needed before GL-070 turns the church on:** which parish, who checks the output each week, its pew-book edition, its patron, and who runs the weekly conversion.
 - **Books the Guide does not print: letters first.** One letter to the Archdiocese asks where the alleluia verses come from (GL-064), when the Holy Week book's 4th edition appears (GL-100), and whether the pew book, Liturgikon and Holy Week book can come as files (GL-059). A second letter asks HTM for digital files (GL-124). Print books are bought only for what cannot be sent. The drafts are git-ignored (`local-sources/antiochian/letters/`). Ryan sends them.
-- **GL-126:** Ryan approved downloading the rest of the Guide archive. The listing is 8,578 blobs; 4,513 are selected (one format per base name, RTF first). Counts follow when the run ends.
+- **GL-126 done (harvest, 2026-12-21):** Ryan approved downloading the rest of the Guide archive.
+  - **Listing:** 8,578 blobs; 4,513 selected (one format per base name, RTF first). By family: dated 3,758, legacy 115, MMDD 375, named 265.
+  - **On disk:** all 4,513 in `local-sources/antiochian/guide-raw/<year>/` (git-ignored), 1.6 GB: RTF 4,027, PDF 484, docx 2.
+  - **By year:** 2016 1, 2018 329, 2019 396, 2020 413, 2021 426, 2022 451, 2023 441, 2024 458, 2025 464, 2026 1,134. The 2026 count includes the MMDD and named files, which the Archdiocese re-uploads each year.
+  - **Run:** this run downloaded 3,749 files and skipped 764 already on disk (same ETag). Nothing failed and no `.part` file is left. `git ls-files local-sources` is empty.
+  - **Yearly duty:** re-run `node scripts/antiochian/guide-fetch.js` once a year (January). The MMDD and named files are overwritten in place, so each year's edition lands in that year's folder, filed by its Last-Modified.
 
 ## 2026-12-21 — GL-076: the Litia and Artoklasia are one block before the Aposticha
 - Knob `vespers.litiaArtoklasia` (registry `litiaArtoklasia`, default off; on in the `antiochian` manifest's one `rubrics` block). Spec: `features/antiochian-litia-artoklasia.md`; contract `test/contracts/antiochian-litia-artoklasia.test.js` (synthetic only).

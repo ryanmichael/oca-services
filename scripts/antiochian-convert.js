@@ -6,7 +6,8 @@
 // server-lib/overlays/jurisdiction-propers.js for the shape). A Vespers (VESP)
 // or Litia/Artoklasia (LITART, LITIA) file goes through
 // scripts/lib/antiochian-vespers.js (GL-074) and is written under `vespers/`
-// or `litia/` instead of `liturgy/`.
+// or `litia/` instead of `liturgy/`. An Orthros (ORTHROS) file goes through
+// scripts/lib/antiochian-orthros.js (GL-080) and is written under `matins/`.
 //
 //   node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force]
 //        [--date YYYY-MM-DD | --year YYYY]
@@ -74,7 +75,17 @@ function fileType(base) {
     if (/\bReaders?\b/i.test(base)) throw new Error(`"${base}" is a reader's service: not built`);
     return 'vespers';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP) or Litia (LITART) file name`);
+  // Orthros (GL-080): Sunday, Festal, Saturday and Daily Orthros. Holy Week
+  // Matins prints the full canon and is Phase 6; the 2020 reader's Orthros is
+  // another service. `ORTHROS1` is a duplicate upload (C.5, 12).
+  if (/(^|[\s_-])ORTHROS1?([\s_-]|$)/i.test(base)) {
+    if (/\bReaders?\b/i.test(base)) throw new Error(`"${base}" is a reader's service: not built`);
+    if (/\bHoly[\s_-]+(?:Mon|Tues|Wednes|Thurs|Fri|Satur)day\b|\bBridegroom\b/i.test(base)) {
+      throw new Error(`"${base}" is Holy Week Matins (the full canon): not built`);
+    }
+    return 'orthros';
+  }
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART) or Orthros (ORTHROS) file name`);
 }
 
 /**
@@ -91,7 +102,7 @@ function nameInfo(filename) {
     bilingual: /\bBilingual\b/i.test(base),
     transfer: /\s(Tr|TR)(\s|$)/.test(base),
     liturgyVariant: /READ[\s_-]+BASIL/i.test(base) ? 'basil' : /READ[\s_-]+JOHN/i.test(base) ? 'john' : null,
-    duplicate: /\(\d\)|\bTEST\b|[-_]Test\b|_CK\b|\bREAD ?1\b/i.test(base),
+    duplicate: /\(\d\)|\bTEST\b|[-_]Test\b|_CK\b|\bREAD ?1\b|\bORTHROS ?1\b/i.test(base),
   };
   let m;
   if ((m = /^(\d{2})-(\d{2})-(\d{4})\s/.exec(base))) {
@@ -527,6 +538,10 @@ const titleCase = (t) => t.toLowerCase().split(' ')
 function toPropers(rtf, filename, opts = {}) {
   const info = nameInfo(filename);
   const date = dateFor(info, opts);
+  if (info.type === 'orthros') {
+    // Orthros (GL-080): scripts/lib/antiochian-orthros.js.
+    return require('./lib/antiochian-orthros').orthrosPropers(readRtf(rtf), filename, info, date, opts);
+  }
   if (info.type !== 'read') {
     // Vespers and the Litia insert (GL-074): scripts/lib/antiochian-vespers.js.
     return require('./lib/antiochian-vespers').vespersPropers(readRtf(rtf), filename, info, date, opts);
@@ -828,7 +843,13 @@ function main(args) {
   if (propers.placement && propers.placement.placed === false) {
     console.log(`  NOT READ BY ANY ROUTE YET: ${propers.placement.why}`);
   }
-  if (propers.unplaced && propers.unplaced.length) console.log(`  printed parts with no base section, kept unplaced: ${propers.unplaced.length}`);
+  if (propers.unplaced && propers.unplaced.length) {
+    // Orthros (GL-080) names each part; Vespers counts them.
+    const parts = propers.unplaced.map(u => u.part).filter(Boolean);
+    console.log(parts.length
+      ? `  printed parts a whole-section swap cannot place, kept unplaced: ${parts.join(', ')}`
+      : `  printed parts with no base section, kept unplaced: ${propers.unplaced.length}`);
+  }
   if (wasSplit(propers)) console.log('  note: the prokeimenon was one paragraph, split at its first sentence');
   if (propers.memorial) console.log(`  memorial Trisagion after the Liturgy: ${propers.memorial.blocks.length} blocks, kept but placed in no section`);
   if (propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);

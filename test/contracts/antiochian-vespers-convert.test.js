@@ -370,10 +370,10 @@ test('file names: VESP, LITART and LITIA are read; the Vesperal Liturgy, reader\
   assert.strictEqual(nameInfo('Dec 12 2026 Bilingual VESP.rtf').bilingual, true);
   assert.strictEqual(nameInfo('Dec 13 2026 READ.rtf').type, 'read');
   assert.throws(() => dateFor(nameInfo('11A-Agape-VESP.rtf')), /--date/);
-  assert.throws(() => nameInfo('2 Nativity Vesp LIT.rtf'), /not a Divine Liturgy Variables \(READ\), Vespers \(VESP\) or Litia/);
+  assert.throws(() => nameInfo('2 Nativity Vesp LIT.rtf'), /not a Divine Liturgy Variables \(READ\), Vespers \(VESP\), Litia/);
   assert.throws(() => nameInfo('Holy-Sat-Vesperal-Lit-NEW.rtf'), /not a Divine Liturgy Variables/);
   assert.throws(() => nameInfo('Mar 22 2020 Readers VESP.rtf'), /reader's service: not built/);
-  assert.throws(() => nameInfo('Dec 13 2026 ORTHROS.rtf'), /not a Divine Liturgy Variables/);
+  assert.strictEqual(nameInfo('Dec 13 2026 ORTHROS.rtf').type, 'orthros', 'Orthros files: GL-080 (antiochian-orthros-convert.test.js)');
   assert.strictEqual(convert(saturdayGreat(), 'Jan 10 1999 VESP.rtf').date, '1999-01-10', 'the name wins over the header');
 });
 

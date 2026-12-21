@@ -2,6 +2,28 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-21 — GL-080 rework: run over the real 2026 ORTHROS files
+- The 12-21 review found every 2026 Sunday ORTHROS file failing (0/100). The rework was measured over the real files in the main checkout's `local-sources/antiochian/guide-raw/2026/`, converted in memory with nothing written; only headings, error messages and structure counts were printed. The branch was rebased onto staging (GL-074's rework and GL-081 are in it).
+- **Now:** every 2026 Sunday ORTHROS file converts, 100/100 (50 English, 50 bilingual, counting the June 28 transfer and duplicate uploads). All dated or MMDD ORTHROS files (`--year 2026`): English 98/118 (was 1/119), bilingual 59/84 (was 0/84). The 53 named files need `--date` and were not run.
+- **Checked beyond "it converts"** (Sunday files):
+  - every one has Troparia, Prokeimenon, Gospel (non-empty text), Post-Gospel Stichera, Exapostilarion, Lauds and Great Doxology, and either the Magnificat (85) or the ninth odes (12, Paschaltide and feasts);
+  - the English and bilingual files of each Sunday agree on every section, unplaced part, fixed part, Lauds verse count and prokeimenon shape;
+  - a scan for body paragraphs missing from the output found only formatting differences (melodies, peeled repeats, split lines).
+- VESP, LITART and READ outputs are unchanged by the shared-reader changes (390 files compared with staging's code; only six refusal messages now also name ORTHROS).
+- **Shapes learned from the real files:**
+  - **Prokeimenon:** refrain "(twice)", an italic "Stichos:", then the refrain printed again in plain type. The repeat must have the same words; any other line still stops the run (in the shared `prokLine`).
+  - **Bilingual:** English in the FIRST column, headings centred bold, read by the shared bilingual heading rule (it now takes the Orthros classifier). The prokeimenon runs on into the litany and "Let every breath" with no heading: the deacon's line after the repeated refrain opens the fixed part. A mixed-case "Theotokion of …" heading sits inside the kathisma hymns; a later "Second Kathisma" heading continues the part without repeating its heading. "In Tone N (**melody**)" is set as a heading.
+  - **Gospel:** read in a "Priest:" line after "Let us attend"; "In that we have beheld" printed under the Gospel's heading goes to `fixed.havingBeheld`. "(To be read from the Beautiful Gate)" set as a heading is a rubric (under the Gospel only).
+  - **Katavasiae:** on ordinary Sundays the ninth katavasia ("Ode 9.") is printed under the Magnifications, after their verses. It is the katavasiae's Ode 9 (the base sings it at `canon-ode9-katav`), never a Magnificat line. An ode may carry several music marks ("Ode 9. (a) (b)").
+  - **Paschaltide and feasts:** "THE NINTH ODES OF …" (italic megalynaria, plain troparia) and then "THE NINTH KATAVASIA OF …" both go to the unplaced festal ninth ode. "THE PASCHAL STICHERA" follows the Praises with its own verses 1-4, counted like the Praises.
+  - **Headings:** "THE THIRD EOTHINON DOXASTICON", "THE DOXASTICON OF ST. X", "THE FESTAL ORTHROS GOSPEL (FOR …)". '"A GOOD WORD" (FROM PSALM 44)' is a Theotokos feast's polyeleos verses.
+  - **Notices:** a hymn's translation credit ("… copyright © … Department of Liturgics") is a notice line, never the hymn's last paragraph.
+  - **Kathisma hymns:** "(For the After-feast) Both now …" on one line is the doxology plus the next hymn's label. It had been glued onto the hymn above.
+  - **Cross procession** (Third Sunday of Lent): a note pointing to its own file. Printed in full, it is refused.
+- **One misprint corrected, and recorded in `headingCorrections`:** the Aug 16 bilingual file heads the eothinon exaposteilarion "THE ELEVENTH EOTHINON THEOTOKION". It is read as the exaposteilarion only where the exaposteilarion stands (after the Magnificat or ninth ode, before any exaposteilarion or the Praises); anywhere else the heading is what it says, or it stops.
+- **Still refused, named** (weekday and feast files): a feast's second katavasiae (7), a bilingual "IDIOMELON" after Psalm 50, the heirmoi of Menaion or Triodion canons, three feast prokeimena with an extra line, two feast Gospel layouts, an extra heirmos between the kathisma hymns and the Doxology.
+- **Base order, not the converter's job:** the base sings "Let us pray to the Lord / For holy art Thou" after "Let every breath" (`gospel-intro`); the Antiochian files print it before. It is kept in `fixed.letEveryBreath`. This is a structure question for GL-081/GL-083.
+
 ## 2026-12-21 — GL-074 rework: run over the real 2026 VESP and LITART files
 - The 12-21 review ran the 12-19 converter over the real files (downloaded with Ryan's OK into `local-sources/antiochian/guide-raw/2026/`) and found 0/97 Saturday VESP files converting. The rework was measured over all of them, converted in memory with nothing written; only headings and error messages were printed.
 - **Now** (dated files; undated ones with `--year 2026`):
@@ -27,6 +49,33 @@ A running log, newest first. Record decisions **with the reason**, and record de
   - **Soul Saturday eve:** "Alleluia" is sung in the prokeimenon's place.
 - **Fuzz trap:** THEOTOKOS is two edits from THEOTOKION, so "APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS" was read as a theotokion. THEOTOKOS is now a protected word.
 - **Bilingual vs English, same evening:** the two editions' outputs agree section by section, except where the two print differently. They use different translations of some hymns and verses, the bilingual LITART prints the choir's answers as lines, and a few lines are split or joined differently.
+
+## 2026-12-19 — GL-080: the converter reads Orthros files
+- **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 4). No real ORTHROS file has been seen or downloaded. Code: `scripts/lib/antiochian-orthros.js`, called by `scripts/antiochian-convert.js` for an `ORTHROS` name. It reuses the GL-074 line readers. (Rebased onto staging on 12-21, after GL-074 merged.)
+- Output: `antiochian/matins/<date>.json`, which `/api/matins` reads (GL-072). Orthros is not date-shifted.
+- **Placed** (each base section is ONE run of blocks, so the whole-section swap lands it in place): God is the Lord (or Alleluia), Troparia (with the patron slot), Antiphons of Degrees, Matins Prokeimenon, Matins Gospel, Post-Gospel Stichera, Magnificat, Exapostilarion, Lauds, Great Doxology (the base's Doxology kept; the printed tone and the troparion after it), and for Daily Orthros the Aposticha, Closing Prayers and Dismissal.
+- **Unplaced, kept whole with `target`** (for GL-081): kathisma hymns, the polyeleos, hypakoe, kontakion and oikos, synaxarion, katavasiae, and the festal ninth ode.
+  - The base splits "Kathisma N" around its psalm sections.
+  - The base splits "Canon" around the litanies, kontakion and Magnificat.
+  - The base splits "Kontakion" between Ode 3 and Ode 6 on a day with two commemorations (2027-01-10, 01-12, 01-16, 08-01).
+  - The base has no Hypakoe or Synaxarion section.
+  - A whole-section swap MOVES these parts: it puts the new content at the section's first run.
+- Fixed parts go to `fixed` (GL-083): the opening, royal psalms, Six Psalms, litanies, Evlogetaria, "Let every breath", "Having beheld", Psalm 50, the Intercession, the Doxology text, Kathisma 17, and the Praises' psalm lines. A Soul Saturday's memorial Trisagion goes to `memorial`.
+- A Sunday file prints no dismissal (it runs into the Liturgy, GL-082), so the base Dismissal stays.
+- Real-server render (synthetic files under 2027 dates; no missing keeps; every replaced section contiguous). These sections were skipped because the base lacks them on that day: Antiphons of Degrees on 01-10 and 01-17; Lauds on Saturday 01-16; Magnificat, Exapostilarion and Lauds on Soul Saturday 03-06; Exapostilarion on 03-21 and 05-09. These are Antiochian structure questions for GL-081, not converter ones.
+- Refused, not guessed:
+  - an unknown heading;
+  - a full canon (`THE CANON OF`, `ODE ONE`; Holy Week, Phase 6);
+  - odes out of order or empty;
+  - Praises verses that skip or have no sticheron;
+  - a second Gospel;
+  - text after the Gospel's closing lines;
+  - an apolytikion between the kathisma hymns and the Doxology;
+  - a troparion after the Little Doxology;
+  - the memorial Trisagion before the Praises;
+  - Holy Week and reader's Orthros names;
+  - a non-Orthros title.
+- KATHISMA (the Psalter) and KATHISMATA (the hymns) are both fuzz keywords, so neither is ever read as the other. Fuzz reads RESURRECTION as RESURRECTIONAL, so "Having beheld" matches on BEHELD.
 
 ## 2026-12-19 — GL-074: the converter reads Vespers and Litia files
 - **Built from the inventory only** (`research/guide-inventory.md` A.3, C.2-C.5; `research/other-services.md` 1-2). No real VESP or LITART file has been seen: none is in `local-sources/`, and none was downloaded. Code: `scripts/lib/antiochian-vespers.js`, called by `scripts/antiochian-convert.js` from the file's TYPE suffix. Fixtures: `test/fixtures/antiochian/vesp-files.js` (synthetic). Test: `test/contracts/antiochian-vespers-convert.test.js`.

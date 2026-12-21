@@ -201,7 +201,7 @@ function boldBefore(runs, stop) {
   return before.length > 0 && before.every(r => r.b);
 }
 
-function bilingualHeading(p, seenHeading) {
+function bilingualHeading(p, seenHeading, classifyHeading = classifyVespers) {
   if (!p.center || p.italic || !/\p{L}/u.test(p.text)) return false;
   if (p.underline || (p.bold && allCaps(p.text))) return true;
   // A melody printed after a heading ("… IN TONE FOUR (**Be quick**)") is in
@@ -211,7 +211,7 @@ function bilingualHeading(p, seenHeading) {
   if (/^IN (?:THE )?(?:\w+ )*TONE\b/i.test(p.text)) return true;
   // A source label ("For …", "Also for …", "From …") is never a heading.
   if (/^(?:Also\s+)?(?:For|From)\s/i.test(p.text)) return false;
-  return !!classifyVespers(p.text);
+  return !!classifyHeading(p.text);
 }
 
 // ── Lines ─────────────────────────────────────────────────────────────────────
@@ -256,7 +256,7 @@ function instruction(g, line, d, ctx) {
   const items = g ? g.items : null;
   const last = items && items[items.length - 1];
   if (last) last.closed = true;
-  if (!ctx.litiaFile && /\bLiti[ay]\b/i.test(line.text)) {
+  if (!ctx.litiaFile && !ctx.orthros && /\bLiti[ay]\b/i.test(line.text)) {
     d.litiaPointer = { after: g ? g.at : null, at: d.groups.length - 1 };
   }
   if (g && g.part === 'troparia' && line.patron) {
@@ -308,7 +308,10 @@ function sticheraLine(g, p, line, d, ctx) {
       return;
     }
   }
-  const psalmZone = g.kind === 'lordICall' && !g.cur && !items.some(i => i.type === 'verse');
+  // Psalm lines printed before the first verse: Lord I have cried's (until
+  // the first source label), or a group that says so (the Orthros Praises).
+  const psalmZone = !items.some(i => i.type === 'verse')
+    && ((g.kind === 'lordICall' && !g.cur) || !!g.psalmsBeforeVerses);
   switch (line.kind) {
     case 'melody':
       if (g.cur) g.cur.melody = line.text; else g.melody = line.text;
@@ -334,6 +337,15 @@ function sticheraLine(g, p, line, d, ctx) {
     case 'label': {
       const { text, repeat: rep = null, note = null } = peel(line.text);
       if (psalmZone) { items.push({ type: 'psalm', text }); return; }
+      // "(For the After-feast) Both now and ever …": the next hymn's source
+      // label and the doxology on one line. Never the hymn above's last line.
+      const labelled = /^\(\s*((?:Also\s+)?(?:For|From)\s[^()]*?)\s*\)\s*(.+)$/i.exec(line.text);
+      if (labelled && DOXOLOGY_LINE.test(labelled[2])) {
+        if (last) last.closed = true;
+        g.cur = { label: labelled[1], tone: null, melody: null };
+        items.push({ type: 'doxology', text: labelled[2] });
+        return;
+      }
       // "Glory …" / "Both now …" set upright (some bilingual files): the
       // whole line is the doxology, never a hymn's first line.
       if (DOXOLOGY_LINE.test(line.text)) {
@@ -357,6 +369,12 @@ function sticheraLine(g, p, line, d, ctx) {
     default: throw new Error(`no reader for a ${line.kind} line under "${normHeading(g.at)}"`);
   }
 }
+
+/** Two printings of one line: the same words, whatever the spacing, case or closing stop. */
+const sameWords = (a, b) => {
+  const n = (t) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').replace(/[\s.,;:!]+$/, '').trim();
+  return n(a) === n(b);
+};
 
 /** The prokeimenon: its refrain (italic, "(twice)"/"(thrice)"), then verses ending "(Refrain)". */
 function prokLine(g, p, line, d, ctx) {
@@ -395,7 +413,12 @@ function prokLine(g, p, line, d, ctx) {
       // A parenthesised note or a rubric ending in ":" is never the refrain.
       if (g.refrain || /^\(.*\)$/.test(line.text) || /:\s*$/.test(line.text)) { instruction(g, line, d, ctx); return; }
       break;
-    case 'text': if (!g.refrain) break;
+    case 'text':
+      if (!g.refrain) break;
+      // The refrain printed again, plain, after its verse (an Orthros
+      // prokeimenon: refrain "(twice)", "Stichos: …", the refrain): the
+      // same words, its repeat marker aside. Any other line still stops.
+      if (sameWords(inlineRepeat(line.text)[0], g.refrain)) { items.push({ type: 'refrain' }); return; }
     // falls through: a second unlabelled line after the refrain is not a shape we know
     default:
       throw new Error(`the prokeimenon: a line that is neither its refrain nor a verse under "${normHeading(g.at)}"`);
@@ -973,4 +996,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
 }
 
 module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD,
+  // Shared with scripts/lib/antiochian-orthros.js (GL-080).
+  _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
+    label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },
   _bilingual: { bilingualEnglish, bilingualHeading, mojibake } };

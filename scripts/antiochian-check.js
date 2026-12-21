@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a day's Antiochian propers file (Liturgy, Vespers or Litia) before it is used.
+// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia or Orthros) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -40,6 +40,11 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
   liturgy: VARIABLE_SECTIONS,
   vespers: ['Lord, I Have Cried', 'Evening Prokeimenon', 'Aposticha', 'Troparia', 'Dismissal'],
   litia: ['Litia and Artoklasia'],
+  // Orthros (GL-080): the sections every Sunday Orthros has (assemblers/matins.js).
+  // The kathisma hymns, kontakion and katavasiae sit in split base sections
+  // and are kept unplaced until GL-081, so they are not listed here.
+  matins: ['God is the Lord', 'Troparia', 'Matins Prokeimenon', 'Matins Gospel', 'Post-Gospel Stichera',
+    'Exapostilarion', 'Lauds', 'Great Doxology'],
 };
 
 /** Returns { errors, warnings, covered, mixed, uncovered }. No entry text in any. */

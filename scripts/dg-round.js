@@ -8,7 +8,7 @@
  *                                            # prepare every eligible agent-ok ticket
  *   node scripts/dg-round.js measure [review-train options]
  *                                            # review-train on the unmeasured review tickets
- *   node scripts/dg-round.js mark <ID> <MERGE|CHANGES|BLOCK> ["note"]
+ *   node scripts/dg-round.js mark <ID> <MERGE|CHANGES|BLOCK> [--light] ["note"]
  *                                            # record the judged verdict for the ticket's branch sha
  *   node scripts/dg-round.js act [--dry-run] # merge MERGE verdicts + push; send CHANGES back
  *
@@ -50,6 +50,11 @@
  *   3. sends each CHANGES ticket back: a comment pointing at the review's
  *      "To fix", then `dg issue move <ID> ready` (pickup takes it again).
  *      Committed locally, not pushed (the next push carries it).
+ * A MERGE marked --light (only when the train measured the ticket light-tier,
+ * scripts/lib/review-tier.js: Antiochian work that cannot reach anyone yet)
+ * is merged the same way, then labelled `turn-on-review` with a comment, so
+ * the full review before turn-on (GL-070) finds it. act re-checks that
+ * Antiochian is still not live and skips a light MERGE if it is.
  * BLOCK tickets are never touched. This script never labels a ticket
  * agent-ok, never promotes, never pushes anything but staging. `fill`
  * commits only .dg/ ticket files on staging, and only when nothing else is
@@ -65,6 +70,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { antiochianLive } = require('./lib/review-tier');
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 const COMMON = path.resolve(ROOT, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim());
@@ -262,18 +268,36 @@ function measure() {
 }
 
 // ---------- mark ----------
+// The tier the train measured for this ticket (scripts/lib/review-tier.js),
+// or null when the report has none.
+function measuredTier(st, id) {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(path.dirname(st.report), 'train-report.json'), 'utf8'));
+    const t = (j.tickets || []).find(x => x.id === id);
+    return t ? { tier: t.tier || null, why: t.tierWhy || [] } : null;
+  } catch { return null; }
+}
+
 function mark() {
-  const [, id, verdict, ...note] = argv.slice(argv.indexOf('mark'));
-  if (!id || !['MERGE', 'CHANGES', 'BLOCK'].includes(verdict)) die('usage: mark <ID> <MERGE|CHANGES|BLOCK> ["note"]');
+  const light = flag('--light');
+  const [, id, verdict, ...note] = argv.slice(argv.indexOf('mark')).filter(a => a !== '--light');
+  if (!id || !['MERGE', 'CHANGES', 'BLOCK'].includes(verdict)) die('usage: mark <ID> <MERGE|CHANGES|BLOCK> [--light] ["note"]');
+  if (light && verdict !== 'MERGE') die('--light goes only with MERGE.');
   const state = loadState();
   const st = state.tickets[id];
   const t = allTickets().find(x => x.id === id);
   if (!t) die(`no ticket ${id}`);
   const sha = branchSha(t);
   if (!st || st.sha !== sha) die(`${id} has not been measured at its branch sha ${sha ? sha.slice(0, 7) : '(none)'}; run measure first.`, 1);
-  Object.assign(st, { verdict, note: note.join(' ') || undefined, verdictAt: new Date().toISOString() });
+  if (light) {
+    const m = measuredTier(st, id);
+    if (!m || m.tier !== 'light') die(`${id} is not light-tier in its train report (${m ? `full: ${m.why.join('; ')}` : 'no tier recorded'}): judge it at the full bar.`, 1);
+    const live = antiochianLive(MAIN);
+    if (live) die(`no light tier once Antiochian is live (${live}): judge ${id} at the full bar.`, 1);
+  }
+  Object.assign(st, { verdict, tier: light ? 'light' : undefined, note: note.join(' ') || undefined, verdictAt: new Date().toISOString() });
   saveState(state);
-  console.log(`${id} @${sha.slice(0, 7)}: ${verdict}`);
+  console.log(`${id} @${sha.slice(0, 7)}: ${verdict}${light ? ' (light tier)' : ''}`);
 }
 
 // ---------- act ----------
@@ -340,6 +364,11 @@ function act() {
 
   // 1. merge each MERGE ticket at the judged sha, in ticket order
   for (const r of merges.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))) {
+    const lightTier = state.tickets[r.id]?.tier === 'light';
+    if (lightTier) {
+      const goneLive = antiochianLive(MAIN);
+      if (goneLive) { console.log(`${r.id}: judged MERGE at the light tier, but Antiochian is live now (${goneLive}); skipped. Re-judge it at the full bar (mark again without --light).`); continue; }
+    }
     const live = branchSha(allTickets().find(t => t.id === r.id));
     if (live !== r.sha) { console.log(`${r.id}: branch moved since the verdict (${r.sha.slice(0, 7)} -> ${live ? live.slice(0, 7) : 'gone'}); skipped, it will be measured again.`); continue; }
     const m = run('git', ['merge', '--no-ff', '--no-commit', r.sha]);
@@ -355,11 +384,18 @@ function act() {
     if (db.status !== 0) die(`${r.id}: scripts/db-merge.sh failed after the merge. The merge is left IN PROGRESS for a human; nothing pushed, nothing sent back.`);
     const t = allTickets().find(x => x.id === r.id);
     run('git', ['add', '--', `.dg/issues/${r.id}.md`]);
-    const c = run('git', ['commit', '-q', '-m', `Merge agent/${r.id.toLowerCase()}: ${t.title} (${r.id})\n\nMerged by scripts/dg-round.js act on the review verdict MERGE at ${r.sha.slice(0, 7)}.\n\n${ATTRIB}`], { stdio: ['ignore', 'inherit', 'inherit'] });
+    const c = run('git', ['commit', '-q', '-m', `Merge agent/${r.id.toLowerCase()}: ${t.title} (${r.id})\n\nMerged by scripts/dg-round.js act on the review verdict MERGE${lightTier ? ' (light tier: off in production; full review at turn-on, GL-070)' : ''} at ${r.sha.slice(0, 7)}.\n\n${ATTRIB}`], { stdio: ['ignore', 'inherit', 'inherit'] });
     if (c.status !== 0) die(`${r.id}: the merge commit failed (a hook?). The merge is left in progress for a human; nothing pushed.`);
     const sha = git(['rev-parse', 'HEAD']);
     const done = run('dg', ['issue', 'complete', r.id, '--commit', sha, '--summary', `${t.title}; merged by the dg round`, '--actor', 'claude']);
     if (done.status !== 0) console.log(`${r.id}: merged ${sha.slice(0, 7)} but dg issue complete failed: ${done.stderr.trim()}`);
+    if (lightTier) {
+      // The turn-on review (GL-070) reads this label: nothing merged light is forgotten.
+      const labels = [...new Set([...(allTickets().find(x => x.id === r.id).labels || []), 'turn-on-review'])];
+      const lb = run('dg', ['issue', 'update', r.id, '--label', labels.join(',')]);
+      run('dg', ['issue', 'comment', r.id, `Merged ${today()} at the LIGHT review tier (Option E): code gates checked in full; questions of Antiochian practice deferred to the full review before turn-on (GL-070). Label turn-on-review.`, '--actor', 'claude']);
+      if (lb.status !== 0) console.log(`${r.id}: merged, but adding the turn-on-review label failed: ${lb.stderr.trim()}. Add it by hand.`);
+    }
     merged.push({ id: r.id, sha, branch: `agent/${r.id.toLowerCase()}` });
     console.log(`${r.id}: merged ${sha.slice(0, 7)}`);
   }

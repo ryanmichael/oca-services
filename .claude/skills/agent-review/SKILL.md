@@ -202,6 +202,18 @@ Stop both servers by pid: `kill $BEFORE $AFTER`.
 
 ## Step 5 — Verdict, then act only on the go-ahead
 
+**Review tier** (Option E, 2026-12-21; `scripts/lib/review-tier.js`). The
+train marks each ticket `light` or `full`. LIGHT = Antiochian work that cannot
+reach anyone yet (church not turned on; no base/Tyler render change; no red
+flag, migration or shared surface such as the UI or the day list; tests pass
+and fail with the change removed). For a light ticket the code bar is the
+same, but a question of Antiochian *practice* you cannot settle from the repo
+may be listed as "Deferred to turn-on: 1. …" instead of forcing BLOCK; merge
+it with `node scripts/dg-round.js mark <ID> MERGE --light`, and `act` labels it
+`turn-on-review` for the full review GL-070 runs before the church goes live.
+A full-tier ticket is judged as below. Once Antiochian is live there is no
+light tier.
+
 Report in this shape:
 
 - **Verdict:** MERGE / CHANGES / BLOCK, in one line.

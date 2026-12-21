@@ -150,7 +150,9 @@ The work backlog lives in `.dg/` as `GL-NNN` tickets (rules for agent lanes:
   BUILDING → ACT → MEASURE → JUDGE → WAITING) and runs fill / measure / act.
   Since 12-21 `act` lands the round's own verdicts: MERGE merges into staging
   and pushes, CHANGES goes back to the agents. BLOCK and production stay with
-  Ryan. Doc + scheduled-task prompt: `docs/dg-round.md`.
+  Ryan. Antiochian work that cannot reach anyone yet may merge at a LIGHT
+  tier (`mark --light`, label `turn-on-review`); GL-070 reviews it in full
+  before the church goes live. Doc + scheduled-task prompt: `docs/dg-round.md`.
 - The board's **Runs** page can start agent pickup. Don't start it until agent
   permissions are settled (`skip_permissions` is false; headless agents can't
   edit files or run tests).

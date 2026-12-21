@@ -84,6 +84,7 @@ const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: '
 const COMMON = path.resolve(ROOT, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim());
 const MAIN = path.dirname(COMMON);                       // the main checkout
 const RENDER_DIFF = path.join(ROOT, '.claude/skills/agent-review/render-diff.js');
+const { reviewTier, antiochianLive } = require('./lib/review-tier');
 const ISSUES = path.join(MAIN, '.dg/issues');             // the LIVE dg space
 
 // ---------- args ----------
@@ -126,7 +127,8 @@ function readTicket(id) {
   const field = k => ((fm.match(new RegExp(`^${k}:\\s*"?(.*?)"?\\s*$`, 'm')) || [])[1] || '').trim();
   const body = text.slice(fm ? fm.length + 8 : 0);
   const doneWhen = (body.match(/## Done when\n([\s\S]*?)(?=\n## |\n### |$)/) || [])[1] || '';
-  return { id, file, text, body, title: field('title'), status: field('status'), branch: field('branch'), doneWhen: doneWhen.trim() };
+  const labels = [...((fm.match(/^labels:\n((?:\s+- .*\n?)*)/m) || [])[1] || '').matchAll(/- (\S+)/g)].map(m => m[1]);
+  return { id, file, text, body, title: field('title'), status: field('status'), branch: field('branch'), labels, doneWhen: doneWhen.trim() };
 }
 
 /** Every date a ticket names, expanded over the rendered years. */
@@ -491,11 +493,21 @@ const owners = c => (c.walked ? c.changedBy || [] : c.changedBy || c.namedBy);
 function writeReport(report, trains) {
   report.finished = new Date().toISOString();
   const changed = report.changed || [];
+  // Review tier (scripts/lib/review-tier.js): light = cannot reach anyone yet.
+  const live = antiochianLive(MAIN);
+  const orphanCount = changed.filter(c => !owners(c).length).length;
+  const newChecks = (report.checks || []).filter(c => c.verdict === 'NEW').length;
+  for (const t of trains) {
+    const tierIn = { labels: t.ticket ? t.ticket.labels : [], merge: t.merge, redFlags: t.redFlags, migrations: t.migrations,
+      baselineGrowth: t.baselineGrowth, testResults: t.testResults, falsification: t.falsification, files: t.files };
+    Object.assign(t, reviewTier(tierIn, { live, renderChanges: changed.filter(c => owners(c).includes(t.id)).length,
+      orphanChanges: orphanCount, newCheckFailures: newChecks }));
+  }
   report.tickets = trains.map(t => ({
     id: t.id, ref: t.ref, sha: t.sha, title: t.ticket ? t.ticket.title : '', merge: t.merge, conflicts: t.conflicts,
     behindBase: t.behind, files: t.files, redFlags: t.redFlags, migrations: t.migrations,
     baselineGrowth: t.baselineGrowth, tests: t.testResults, falsification: t.falsification, falsifyResults: t.falsifyResults,
-    datesNamed: [...t.dates].sort(),
+    datesNamed: [...t.dates].sort(), tier: t.tier, tierWhy: t.why,
   }));
   fs.writeFileSync(path.join(outDir, 'train-report.json'), JSON.stringify(report, null, 2));
 
@@ -506,13 +518,13 @@ function writeReport(report, trains) {
   if (report.raphaela) L.push('', `Raphaela parish layer: train ${report.raphaela}, base ${report.raphaelaBase || '-'}.` +
     (changed.some(c => c.raphaelaCaveat) ? ` **${RAPHAELA_PARISH} render changes are marked "Raphaela not rebuilt: not evidence"**: ` +
       'without the corpus the layer could not be rebuilt, so a changed stichera row detaches its parish override and the render falls back to base text.' : ''));
-  L.push('', '| Ticket | Merge | Files | Red flags | Migrations | Baseline growth | Tests | Falsification | Changed dates (named / other) |', '|---|---|---|---|---|---|---|---|---|');
+  L.push('', '| Ticket | Tier | Merge | Files | Red flags | Migrations | Baseline growth | Tests | Falsification | Changed dates (named / other) |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const t of trains) {
     const mine = changed.filter(c => owners(c).includes(t.id));
     const named = new Set(mine.filter(c => c.namedBy.includes(t.id)).map(c => c.d));
     const other = new Set(mine.filter(c => !c.namedBy.includes(t.id)).map(c => c.d));
     const tests = t.testResults ? (t.testResults.length ? `${t.testResults.filter(r => r.pass).length}/${t.testResults.length} pass` : 'none') : '-';
-    L.push(`| ${t.id} | ${t.merge || '-'} | ${(t.files || []).length} | ${(t.redFlags || []).length || ''} | ${(t.migrations || []).length || ''} | ` +
+    L.push(`| ${t.id} | ${t.tier} | ${t.merge || '-'} | ${(t.files || []).length} | ${(t.redFlags || []).length || ''} | ${(t.migrations || []).length || ''} | ` +
       `${t.baselineGrowth ? (t.baselineGrowth.exit === 0 ? 'ok' : `exit ${t.baselineGrowth.exit}`) : '-'} | ${tests} | ` +
       `${t.falsification ? t.falsification.split(':')[0] : '-'} | ${named.size} / ${other.size} |`);
   }
@@ -532,6 +544,9 @@ function writeReport(report, trains) {
     const title = t.ticket ? t.ticket.title : '';
     L.push('', `## ${t.id}: ${title || t.ref}`, '');
     L.push(`Branch \`${t.ref}\` (${(t.sha || '').slice(0, 7)}), ${t.behind || 0} commit(s) behind ${report.base}. Merge: **${t.merge}**${t.conflicts ? ` (${t.conflicts.join(', ')})` : ''}.`);
+    L.push('', t.tier === 'light'
+      ? '**Review tier: LIGHT** (cannot reach anyone yet; questions of Antiochian practice may be deferred to the turn-on review, GL-070; `mark <ID> MERGE --light`).'
+      : `**Review tier: full**: ${t.why.join('; ')}.`);
     if (t.ticket && t.ticket.doneWhen) L.push('', '**Done when** (from the ticket; check each against the evidence below):', '', t.ticket.doneWhen);
     if (t.redFlags && t.redFlags.length) L.push('', '**Red-flag paths:**', ...t.redFlags.map(f => `- ${f}`));
     if (t.migrations && t.migrations.length) L.push('', '**Migrations:** ' + t.migrations.join(', '));

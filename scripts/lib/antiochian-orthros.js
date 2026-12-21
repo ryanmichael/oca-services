@@ -60,6 +60,7 @@ const {
   BASE_DISMISSAL_LEAD, checkStichera,
   _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, itemBlocks, headed, label, spoken,
     block, need, times, ROLE, VESPERS_KEYWORDS },
+  _bilingual: { bilingualEnglish, bilingualHeading },
 } = require('./antiochian-vespers');
 
 // KATHISMA (the Psalter reading) and KATHISMATA (the hymns) are one letter
@@ -115,6 +116,11 @@ const FIXED = [
  *  `afterGospel`: the Gospel has been read (a magnification or megalynarion
  *  before it is the polyeleos; after it, the ninth ode). */
 function classifyOrthros(text, { afterGospel = false } = {}) {
+  // "To be read from the Beautiful Gate", plain or as "(**…**)", set like a
+  // heading under the Gospel's: a rubric (tested before a "(**…**)" melody is cut off).
+  if (/^\(?\s*TO (?:BE )?READ FROM THE BEAUTIFUL GATE\.?\s*\)?$/.test(normHeading(text).trim())) {
+    return { kind: 'rubric', heading: normHeading(text), tone: null };
+  }
   const mel = /\s*\(\s*\*\*\s*(.+?)\s*\*\*\s*\)\s*$/.exec(text);
   let raw = mel ? text.slice(0, mel.index) : text;
   const plain = PLAIN.test(normHeading(raw));
@@ -134,11 +140,17 @@ function classifyOrthros(text, { afterGospel = false } = {}) {
   if (/^(?:A )?(?:SPECIAL )?NOTES? (?:ON|FOR|ABOUT|REGARDING)\b/.test(bare)) return k('note');
   if (/\b(?:SERMON|HOMILY)\b/.test(bare) || /^NOTES?$|^PRONUNCIATION GUIDE$/.test(bare)) return k('note');
   if (/^VARIOUS ARRANGEMENTS OF\b/.test(bare)) return k('note');
+  // The Cross procession (Third Sunday of Lent, the Elevation): the file
+  // points to a separate one ("See the separate file"); kept as a note.
+  if (/^(?:THE )?PROCESSION OF THE (?:HOLY |PRECIOUS )?(?:AND LIFE-? ?GIVING )?CROSS$/.test(bare)) return k('note', { procession: true });
   if (/^AS (?:IS )?DONE\b|^BY (?:FR|FATHER|ST|SAINT|METROPOLITAN|ARCHBISHOP|BISHOP)\b/.test(bare)) return k('subtitle');
   // A caps sub-label inside a group ("FIRST KATHISMA", "SECOND ANTIPHON", "OIKOS").
   if ((m = /^(?:THE )?(FIRST|SECOND|THIRD|FOURTH) (KATHISMA|ANTIPHON|STASIS)$/.exec(bare))) return k('subLabel');
   // The memorial Trisagion at the kollyva (Soul Saturday): its own service.
   if (/\bTRISAGION\b/.test(bare) && /\b(?:SOULS?|MEMORIAL|DEPARTED)\b/.test(bare)) return k('memorial', { part: 'opening' });
+  // "THE NINTH KATAVASIA OF …" after the ninth odes (Paschaltide, feasts):
+  // the ninth ode's katavasia, sung with them in the Magnificat's place.
+  if (/\bNINTH KATAVASIA\b/.test(bare)) return k('ninthOde', { katavasia: true });
   // The full canon (Holy Week Matins): not this converter's (Phase 6).
   if (/\bKATAVASIA/.test(bare)) return k('katavasiae');
   if (/^(?:THE )?CANON\b|^(?:THE )?ODE (?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|[1-8])$|\bMESODION\b/.test(bare)) {
@@ -149,6 +161,8 @@ function classifyOrthros(text, { afterGospel = false } = {}) {
   if (/\bKATHISMATA\b|\bKATHISMA HYMNS?\b|\bSESSIONAL HYMNS?\b|\bSEDAL(?:EN|ION)\b|\bPOETIC KATHISMA/.test(bare)) return k('sessional');
   if (/\bHYPAKOE\b/.test(bare)) return k('hypakoe');
   if (/\bANA(?:B|V)ATHMOI\b|\bANTIPHONS OF (?:THE )?DEGREES\b|\bGRADUAL ANTIPHONS\b|\bSONGS? OF ASCENT/.test(bare)) return k('anavathmoi');
+  // '"A GOOD WORD" (FROM PSALM 44)': the selected verses of a Theotokos feast's polyeleos.
+  if (/^"?A GOOD WORD"? \((?:VERSES )?FROM PSALM 44\)$/.test(title)) return k('polyeleos');
   if (/\bPOLYELEOS\b|\bSELECTED PSALMS?\b|\bBY THE WATERS OF BABYLON\b|^(?:THE )?PSALMS 134 AND 135\b|^(?:THE )?PSALM 136$/.test(bare)) {
     return k('polyeleos');
   }
@@ -159,18 +173,22 @@ function classifyOrthros(text, { afterGospel = false } = {}) {
     const num = /\bEOTHINON GOSPEL (\d{1,2})\b/.exec(bare);
     return k('gospel', { eothinon: (ord && ORDINALS.indexOf(ord[1]) + 1) || (num && +num[1]) || null });
   }
-  if (/^(?:THE )?(?:HOLY )?(?:ORTHROS |MATINS |FESTAL )?GOSPEL(?: READING)?$/.test(bare)) return k('gospel', { eothinon: null });
+  // "THE FESTAL ORTHROS GOSPEL", "… (FOR ST. X)", "THE ORTHROS GOSPEL FOR THE FOREFEAST".
+  if (/^(?:THE )?(?:(?:HOLY|ORTHROS|MATINS|FESTAL) )*GOSPEL(?: READING)?(?: \(FOR [^)]*\)| FOR (?:THE )?[A-Z.' ]+)?$/.test(bare)) return k('gospel', { eothinon: null });
   if (/\bAFTER (?:THE )?PSALM 50\b|\bAFTER THE GOSPEL\b|\bOPEN TO ME THE DOORS\b|\bPOST-? ?GOSPEL\b/.test(bare)) return k('afterPs50');
   if (/\bKONTAKI(?:ON|A)\b|^(?:THE )?(?:OIKOS|IKOS)\b/.test(bare)) return k('kontakion');
   if (/\bSYNAXARION\b|\bSYNAXARY\b/.test(bare)) return k('synaxarion');
   // "MAGNIFICATIONS": the Magnificat with its refrain (C.4). A magnification
   // or megalynarion before the Gospel is the polyeleos's; after it, the
   // festal ninth ode sung instead of "More honourable".
-  if (/\bNINTH ODE\b|\bODE (?:NINE|9)\b|\bINSTEAD OF (?:THE )?["']?MORE HONOU?RABLE/.test(bare)) return k('ninthOde');
+  if (/\bNINTH ODES?\b|\bODE (?:NINE|9)\b|\bINSTEAD OF (?:THE )?["']?MORE HONOU?RABLE/.test(bare)) return k('ninthOde');
   if (/\bMEGALYNARI(?:ON|A)\b|^(?:THE )?MAGNIFICATION\b(?!S)/.test(bare)) return k(afterGospel ? 'ninthOde' : 'polyeleos');
   if (/\bMAGNIFICATIONS\b|\bMAGNIFICAT\b|\bMORE HONOU?RABLE\b|\bSONG OF THE THEOTOKOS\b/.test(bare)) return k('magnificat');
   if (/\bAINOI\b|\bPRAISES\b|\bLAUDS\b/.test(bare)) return k('praises');
-  if (/^DOXASTI(?:CON|KON|CA|KA)\b/.test(bare)) return k('doxastikon');
+  // Paschaltide: the Paschal stichera with their own verses, after the Praises.
+  if (/^(?:THE )?PASCHAL STICHERA$/.test(bare)) return k('paschalStichera');
+  // "DOXASTICON", "THE THIRD EOTHINON DOXASTICON", "THE DOXASTICON OF ST. X".
+  if (/^(?:THE )?(?:\w+ EOTHINON )?DOXASTI(?:CON|KON|CA|KA)\b/.test(bare)) return k('doxastikon');
   if (/\bTHEOTOKION\b/.test(bare)) return k('theotokion');
   if (/\bAPOSTICHA\b/.test(bare)) return k('aposticha');
   if ((m = /^(?:THE )?(GREAT|LITTLE|SMALL|LESSER|DAILY) DOXOLOGY$/.exec(bare))) return k('doxology', { great: m[1] === 'GREAT' });
@@ -191,6 +209,8 @@ function classifyOrthros(text, { afterGospel = false } = {}) {
 /** A centred sub-label inside a group: "First Kathisma", "Second Antiphon",
  *  "Oikos", "Theotokion", "Verses" (mixed case; caps ones are headings). */
 const SUB_LABEL = /^(?:The )?(?:(?:First|Second|Third|Fourth) (?:Kathisma|Antiphon|Stasis)\b.*|Oikos|Ikos|Theotokion\b.*|Verses|Sessional Hymn\b.*|Kathisma (?:Hymn )?(?:I{1,3}|IV|\d)\b.*)$/i;
+
+const sameLine = (a, b) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** Verses and a refrain: God is the Lord, the Magnifications. The first
  *  unlabelled line is the refrain; "(Refrain)" or a bare "Refrain" repeats it. */
@@ -225,7 +245,19 @@ function responsoryLine(g, p, line, d, ctx) {
       if (last) last.repeat = line.text; else instruction(g, { text: p.text }, d, ctx);
       return;
     case 'melody': g.melody = line.text; return;
-    case 'instruction': instruction(g, line, d, ctx); return;
+    case 'instruction':
+      // The ninth ode's megalynarion, printed in italics before each troparion
+      // ("Magnify, O my soul, …"): its refrain. A parenthesis, a line ending
+      // in ":" or "Instead of …" stays a rubric.
+      if (g.kind === 'ninthOde' && !/^\(.*\)$/.test(line.text) && !/:\s*$/.test(line.text)
+        && !/^(?:Instead of|Sung|Then|Note|Repeat)\b/i.test(line.text)) {
+        if (g.refrain && sameLine(line.text, g.refrain)) { items.push({ type: 'refrain', text: g.refrain, again: true }); return; }
+        g.refrain = line.text;
+        items.push({ type: 'refrain', text: line.text });
+        return;
+      }
+      instruction(g, line, d, ctx);
+      return;
     default:
       if (!g.refrain) {
         g.refrain = line.text;
@@ -255,6 +287,9 @@ function gospelLine(g, p, line, d, ctx) {
   const answers = g.lines.length ? g.after : g.answer;
   if (line.kind === 'repeat' && answers.length) { answers[answers.length - 1].repeat = line.text; return; }
   if (line.kind === 'instruction' || line.kind === 'repeat') { instruction(g, line, d, ctx); return; }
+  // "Priest: <the Gospel>" after the announcement's answers: the reading
+  // itself, printed with its reader's name (the 2026 Sunday files).
+  if (line.kind === 'speaker' && line.speaker === 'priest' && !g.lines.length) { g.lines.push(line.text); return; }
   // "Choir: Glory to Thee …" before the text answers the announcement; after it, the reading's end.
   if (line.kind === 'speaker') { answers.push({ speaker: line.speaker, text: line.text }); return; }
   if (g.after.length) throw new Error('the Orthros Gospel: text after the lines that close it');
@@ -265,9 +300,12 @@ function gospelLine(g, p, line, d, ctx) {
 function odeLine(g, p, line, d, ctx) {
   const items = g.items;
   const last = items[items.length - 1];
-  const m = /^Ode\s+(\d+)\s*(?:\(\s*([^)]*?)\s*\))?\s*[.:]?\s*(.*)$/i.exec(p.text);
+  // "Ode 9 (mark). text", "Ode 9. (mark) (mark) text": the marks (music
+  // settings) are never sung text.
+  const m = /^Ode\s+(\d+)\s*[.:]?\s*((?:\(\s*[^()]*?\s*\)\s*)*)[.:]?\s*(.*)$/i.exec(p.text);
   if (m) {
-    items.push({ type: 'ode', n: +m[1], mark: m[2] || null, text: m[3] });
+    const marks = [...m[2].matchAll(/\(\s*([^()]*?)\s*\)/g)].map(x => x[1]);
+    items.push({ type: 'ode', n: +m[1], mark: marks.join('; ') || null, text: m[3] });
     return;
   }
   switch (line.kind) {
@@ -286,37 +324,71 @@ function odeLine(g, p, line, d, ctx) {
 
 // Which reader each kind's lines go to.
 const STICHERA = new Set(['apolytikion', 'doxastikon', 'theotokion', 'sessional', 'hypakoe', 'anavathmoi',
-  'afterPs50', 'kontakion', 'exaposteilarion', 'praises', 'aposticha']);
+  'afterPs50', 'kontakion', 'exaposteilarion', 'praises', 'paschalStichera', 'aposticha']);
 const RESPONSORY = new Set(['godIsTheLord', 'magnificat', 'ninthOde']);
 const SERVICE = new Set(['fixed', 'doxology', 'synaxarion', 'polyeleos', 'memorial']);
 const ONCE = new Set(['godIsTheLord', 'prokeimenon', 'gospel', 'katavasiae', 'magnificat', 'praises', 'doxology',
-  'dismissal', 'synaxarion', 'hypakoe', 'anavathmoi']);
+  'dismissal', 'synaxarion', 'hypakoe', 'anavathmoi', 'paschalStichera']);
 // The part a Glory / Both-now heading (doxastikon, theotokion) joins.
 const PART_OF = {
   apolytikion: null, sessional: 'sessional', hypakoe: 'hypakoe', anavathmoi: 'anavathmoi', afterPs50: 'afterPs50',
-  kontakion: 'kontakia', exaposteilarion: 'exapost', praises: 'praises', aposticha: 'aposticha',
+  kontakion: 'kontakia', exaposteilarion: 'exapost', praises: 'praises', paschalStichera: 'praises', aposticha: 'aposticha',
 };
 
-function parseOrthros(paras) {
-  const d = { header: [], groups: [], instructions: [], notice: [], patronTroparion: null, opening: [] };
+function parseOrthros(paras, { bilingual = false } = {}) {
+  const d = { header: [], groups: [], instructions: [], notice: [], patronTroparion: null, opening: [], corrections: [] };
   const ctx = { litiaFile: false, orthros: true };
   let g = null, part = null, inNotice = false, memorial = false;
   const seen = new Set();
   const classifyHere = (t) => classifyOrthros(t, { afterGospel: seen.has('gospel') });
 
-  for (const p of englishParagraphs(paras, classifyHere)) {
+  // Bilingual files: the English cells, and headings set centred BOLD (not
+  // underlined), read by the same rule as the bilingual Vespers files.
+  const english = bilingual
+    ? englishParagraphs(bilingualEnglish(paras), classifyHere, (p, s) => bilingualHeading(p, s, classifyHere))
+    : englishParagraphs(paras, classifyHere);
+  for (const p of english) {
     const t = p.text;
     if (p.heading) {
       if (!g && !d.groups.length) orthrosHeader(d.header);
       let c = classifyHere(t);
+      // "In Tone Four" set as a heading after a hymn (bilingual): the tone of
+      // the next hymn under the same heading, as in the Vespers files.
+      const toneOnly = !c && g && STICHERA.has(g.kind) && splitTone(normHeading(`X ${t.replace(/\s*\(\s*\*\*.*\*\*\s*\)\s*$/, '')}`));
+      if (toneOnly && toneOnly.tone && toneOnly.title === 'X') {
+        const mel = /\(\s*\*\*\s*(.+?)\s*\*\*\s*\)\s*$/.exec(t);
+        g.cur = { label: null, tone: toneOnly.tone, melody: mel ? mel[1] : null };
+        const last = g.items[g.items.length - 1];
+        if (last) last.closed = true;
+        continue;
+      }
+      // A source label set like a heading ("For the Archangels in Tone Four"):
+      // the label, as when it is plain.
+      if (!c && g && STICHERA.has(g.kind) && /^(?:Also\s+)?(?:For|From)\s/i.test(t)) {
+        sticheraLine(g, { ...p, center: true, underline: false }, lineOf(p), d, ctx);
+        continue;
+      }
       if (!c) throw new Error(`unknown heading "${normHeading(t)}"`);
+      if (c.kind === 'rubric') {
+        if (!g || g.kind !== 'gospel') throw new Error(`unknown heading "${normHeading(t)}"`);
+        instruction(g, { kind: 'instruction', text: t.replace(/\*\*/g, '') }, d, ctx);
+        continue;
+      }
       if (c.kind === 'subtitle') {
         if (!g || g.kind !== 'note') throw new Error(`unknown heading "${normHeading(t)}"`);
         g.items.push({ type: 'hymn', text: t });
         continue;
       }
       if (c.kind === 'subLabel') {
-        if (!g || !['sessional', 'anavathmoi', 'kontakion'].includes(g.kind)) throw new Error(`unknown heading "${normHeading(t)}"`);
+        const SUB_PARTS = { sessional: 'sessional', anavathmoi: 'anavathmoi', kontakia: 'kontakion' };
+        if (!g || !(Object.values(SUB_PARTS).includes(g.kind) || SUB_PARTS[g.part])) throw new Error(`unknown heading "${normHeading(t)}"`);
+        // After the part's Glory / theotokion heading ("Second Kathisma" after
+        // the first kathisma's theotokion): the part's next hymn group.
+        if (!Object.values(SUB_PARTS).includes(g.kind)) {
+          const owner = [...d.groups].reverse().find(x => x.kind === SUB_PARTS[g.part]);
+          g = { ...owner, items: [], cur: null, melody: null, continued: true };
+          d.groups.push(g);
+        }
         const last = g.items[g.items.length - 1];
         if (last) last.closed = true;
         g.cur = { label: titleCase(c.heading), tone: c.tone };
@@ -331,7 +403,18 @@ function parseOrthros(paras) {
         if (!seen.has('praises') && !seen.has('aposticha')) throw new Error(`"${normHeading(t)}" before the Praises: this shape is not built`);
         memorial = true;
       }
+      // "THE ELEVENTH EOTHINON THEOTOKION" where the exaposteilarion stands
+      // (after the Magnificat or the ninth ode, before any exaposteilarion):
+      // a misprint (the eothinon set has no theotokion; the other edition
+      // prints EXAPOSTEILARION there). Read as the exaposteilarion, and say so.
+      if (c.kind === 'theotokion' && /\bEOTHINON THEOTOKION\b/.test(normHeading(t))
+        && (seen.has('magnificat') || seen.has('ninthOde')) && !seen.has('exaposteilarion') && !seen.has('praises')) {
+        d.corrections.push({ heading: normHeading(t), readAs: 'exaposteilarion',
+          why: 'an eothinon theotokion heading where the eothinon exaposteilarion stands' });
+        c = { ...c, kind: 'exaposteilarion', heading: c.heading.replace(/\bTHEOTOKION\b/, 'EXAPOSTEILARION') };
+      }
       if (ONCE.has(c.kind) && seen.has(c.kind)) throw new Error(`a second ${c.kind}: this shape is not built`);
+      if (c.kind === 'paschalStichera' && !seen.has('praises')) throw new Error(`"${normHeading(t)}" before the Praises: this shape is not built`);
       seen.add(c.kind);
       // The part each heading belongs to: the apolytikia by where they stand.
       if (c.kind === 'apolytikion') {
@@ -349,10 +432,48 @@ function parseOrthros(paras) {
       d.groups.push(g);
       continue;
     }
-    if ((NOTICE.test(t) && NOTICE_TOO.test(t)) || /^Portions of the .*Copyright/.test(t)) inNotice = true;
+    if ((NOTICE.test(t) && NOTICE_TOO.test(t)) || /^Portions of the .*Copyright/.test(t)
+      || /^These texts have been prepared by the Department of Liturgics\b/i.test(t)) inNotice = true;
     if (inNotice) { d.notice.push(t); continue; }
+    // A hymn's translation credit ("… The English translation is copyright ©
+    // … Department of Liturgics …") printed under it: one notice line, never
+    // the hymn's text. What follows it is read as usual.
+    if (/(?:copyright|©)/i.test(t) && /\bDepartment of Liturgics\b/i.test(t)) { d.notice.push(t); continue; }
 
     const line = lineOf(p);
+    // The bilingual edition prints "Let every breath" with no heading of its
+    // own: once the prokeimenon's refrain has been sung again after its verse,
+    // the deacon's "Let us pray to the Lord" (or "Let every breath" itself)
+    // opens that fixed part, as the English edition's heading does.
+    if (g && g.kind === 'prokeimenon' && g.items.some(i => i.type === 'refrain')
+      && ((line.kind === 'speaker' && line.speaker === 'deacon') || /^Let every(?:thing that hath)? breath\b/i.test(line.text))) {
+      g = { kind: 'fixed', key: 'letEveryBreath', heading: 'LET EVERY BREATH', tone: null, part: null, items: [],
+        melody: null, at: 'LET EVERY BREATH', cur: null, unheaded: true };
+      d.groups.push(g);
+    }
+    // "Ode 9. …" after the Magnifications' verses: the ninth katavasia,
+    // printed under the Magnifications' heading. It is the katavasiae's Ode 9
+    // (the base sings it in the Canon, after the Magnificat), never a
+    // Magnificat verse: it joins the katavasiae, or opens them.
+    if (g && g.kind === 'magnificat' && /^Ode\s+\d+\b/i.test(t) && !p.heading) {
+      const kat = d.groups.find(x => x.kind === 'katavasiae');
+      g = kat || { kind: 'katavasiae', heading: 'KATAVASIA', tone: g.tone, part: null, items: [], melody: null,
+        at: g.at, cur: null, unheaded: true };
+      if (!kat) d.groups.push(g);
+    }
+    // "Having beheld the Resurrection" printed under the Gospel's heading,
+    // after its closing answer: the fixed hymn, as when it has its own heading.
+    if (g && g.kind === 'gospel' && g.lines.length && /^(?:In that we have|Having) beheld\b/i.test(line.text)) {
+      g = { kind: 'fixed', key: 'havingBeheld', heading: 'HAVING BEHELD THE RESURRECTION', tone: null, part: null,
+        items: [], melody: null, at: 'HAVING BEHELD THE RESURRECTION', cur: null, unheaded: true };
+      d.groups.push(g);
+    }
+    // The bilingual "Let every breath" (no heading): its psalm verse is set in
+    // italics; it is the part's text, not a rubric.
+    if (g && g.unheaded && g.key === 'letEveryBreath' && line.kind === 'instruction' && !/^\(.*\)$/.test(line.text)) {
+      g.items.push({ type: 'verse', n: null, text: line.text });
+      continue;
+    }
     if (!g) {
       // The title block is centred; the untitled opening blessing is fixed text.
       if (p.center && !p.italic && !p.list) d.header.push(t);
@@ -366,6 +487,9 @@ function parseOrthros(paras) {
       g.cur = { label: t, tone: splitTone(normHeading(t)).tone };
       continue;
     }
+    // A centred "**…**" line under the polyeleos ("End each numbered verse
+    // with …"): how it is sung, a rubric.
+    if (g.kind === 'polyeleos' && p.center && /^\*\*.*\*\*$/.test(t)) { instruction(g, { ...line, text: t.replace(/\*\*/g, '') }, d, ctx); continue; }
     if (g.kind === 'gospel') gospelLine(g, p, line, d, ctx);
     else if (g.kind === 'katavasiae') odeLine(g, p, line, d, ctx);
     else if (g.kind === 'prokeimenon') prokLine(g, p, line, d, ctx);
@@ -373,7 +497,11 @@ function parseOrthros(paras) {
     else if (STICHERA.has(g.kind)) sticheraLine(g, p, line, d, ctx);
     else if (g.kind === 'dismissal') dismissalLine(g, p, line, d);
     else if (SERVICE.has(g.kind)) serviceLine(g, p, line, d, ctx);
-    else if (g.kind === 'note') noteLine(g, p);
+    else if (g.kind === 'note') {
+      // A procession printed in full (its litanies and hymns), not pointed to: not built.
+      if (g.procession && line.kind === 'speaker') throw new Error(`"${normHeading(g.at)}" printed in full: this shape is not built`);
+      noteLine(g, p);
+    }
     else throw new Error(`no reader for "${g.kind}"`);
   }
   return d;
@@ -517,6 +645,8 @@ function orthrosOf(filename, info, date, d, opts) {
   if (kat) checkOdes(kat.items);
   const praises = one('praises');
   if (praises) checkPraises(inPart('praises').filter(x => x.kind === 'praises').flatMap(x => x.items), 'the Praises');
+  const paschal = one('paschalStichera');
+  if (paschal) checkPraises(paschal.items, 'the Paschal stichera');
   const apost = groups('aposticha');
   if (apost.length) checkStichera(apost.flatMap(x => x.items), 'the Aposticha', false);
   const dox = one('doxology');
@@ -531,8 +661,10 @@ function orthrosOf(filename, info, date, d, opts) {
 
   const sections = {};
   const rubric = (id, x, extra = {}) => block(id, 'rubric', null, label(x), { ...(x.read ? { read: true } : {}), ...extra });
+  // A group that continues its part after a Glory heading ("Second Kathisma")
+  // repeats no heading.
   const partBlocks = (prt, prefix) => inPart(prt).flatMap((x, i) => [
-    rubric(`${prefix}-rubric-${i}`, x),
+    ...(x.continued ? [] : [rubric(`${prefix}-rubric-${i}`, x)]),
     ...itemBlocks(x, `${prefix}-${i}`, { role: ROLE[x.kind] || (x.kind === 'apolytikion' ? x.role : null) }),
   ]);
 
@@ -642,7 +774,7 @@ function orthrosOf(filename, info, date, d, opts) {
             : block(`${prefix}-${k}`, 'doxology', 'choir', it.text)))];
         }
         if (RESPONSORY.has(x.kind)) return [rubric(`${prefix}-rubric`, x), ...responsoryBlocks(x, prefix)];
-        return [rubric(`${prefix}-rubric`, x), ...itemBlocks(x, prefix, { role: ROLE[x.kind] || null })];
+        return [...(x.continued ? [] : [rubric(`${prefix}-rubric`, x)]), ...itemBlocks(x, prefix, { role: ROLE[x.kind] || null })];
       }) });
   };
   keepUnplaced('sessional', inPart('sessional'));
@@ -686,6 +818,7 @@ function orthrosOf(filename, info, date, d, opts) {
     },
     doxology: dox ? { great: dox.great, tone: dox.tone || null } : null,
     instructions: d.instructions,
+    ...(d.corrections.length ? { headingCorrections: d.corrections } : {}),
     notes: d.groups.filter(x => x.kind === 'note').map(x => ({ heading: titleCase(x.heading), lines: x.items.map(it => it.text) })),
     fixed,
     unplaced,
@@ -700,7 +833,7 @@ function orthrosOf(filename, info, date, d, opts) {
 
 /** Entry point from scripts/antiochian-convert.js. */
 function orthrosPropers(paras, filename, info, date, opts = {}) {
-  return orthrosOf(filename, info, date, parseOrthros(paras), opts);
+  return orthrosOf(filename, info, date, parseOrthros(paras, { bilingual: info.bilingual }), opts);
 }
 
 module.exports = { orthrosPropers, classifyOrthros, checkPraises, checkOdes, UNPLACED, BASE_CLOSING_PRAYERS };

@@ -12,7 +12,7 @@
 const {
   run, para, doc, TITLE, SMALL, H, HCAPS, C, CB, P, I, LI, SPK, VERSE, REFRAIN, GLORY, ROW, ARABIC, COPYRIGHT,
 } = require('./read-files');
-const { SOURCE, STICHOS } = require('./vesp-files');
+const { SOURCE, STICHOS, cell, row, AR, LB, LP } = require('./vesp-files');
 
 /** "Ode N (…)." in bold, then the katavasia (C.2). */
 const ODE = (n, t, mark = null) => para('ql', `${run(`Ode ${n}${mark ? ` (${mark})` : ''}.`, '\\b')}${run(` ${t}`)}`);
@@ -273,7 +273,144 @@ const bilingualOrthros = () => {
     ...COPYRIGHT);
 };
 
+// ── Shapes measured on the real 2026 files (GL-080 rework, 12-21) ─────────────
+// Layout only, from the 2026 Sunday ORTHROS files; every word is made up
+// except the fixed doxology formula the converter recognises.
+
+const BOTH_NOW = 'Both now and ever, and unto ages of ages. Amen.';
+/** "(For the After-feast) Both now and ever …": a source label, then the doxology in italics, on one line. */
+const LABELLED_DOXOLOGY = (label) => para('ql', `${run(`(${label}) `)}${run(BOTH_NOW, '\\i')}`);
+/** A rubric set like a heading: centred, italic, underlined ("(**To be read from the Beautiful Gate**)"). */
+const HRUBRIC = (t) => para('qc', run(t, '\\i\\ul'));
+/** An ode line with several music marks after its number: "Ode 9. (alpha) (beta) text". */
+const ODE_MARKS = (n, marks, t) => para('ql', `${run(`Ode ${n}.`, '\\b')}${run(` ${marks.map(m => `(${m})`).join(' ')} ${t}`)}`);
+
+/** A 2026-shape English Sunday: the prokeimenon's refrain printed again after
+ *  its "Stichos:" verse, the Gospel read in a "Priest:" line with "In that we
+ *  have beheld" under the Gospel's heading, a "(For the After-feast) Both
+ *  now" line in the kathisma hymns, the ninth katavasia ("Ode 9.") printed
+ *  under the Magnifications, ode marks, "THE … EOTHINON DOXASTICON", the
+ *  Beautiful Gate rubric, and the Cross procession as a pointer to its own file. */
+const sunday2026 = () => doc(
+  TITLE('Orthros on Sunday, March 14, 1999; Tone 8 / Eothinon 3'), C('Synthetic Sunday of the Cross'),
+  ...OPENING,
+  ...GOD_IS_THE_LORD('EIGHT'),
+  H('RESURRECTIONAL APOLYTIKION IN TONE EIGHT'), P('resurrection apolytikion words'),
+  ...LITTLE_LITANY,
+  H('RESURRECTIONAL KATHISMATA HYMNS IN TONE EIGHT'),
+  P('first kathisma hymn words'), GLORY('Glory to the Father, and to the Son, and to the Holy Spirit.'),
+  P('second kathisma hymn words'), LABELLED_DOXOLOGY('For the After-feast'), P('afterfeast theotokion words'),
+  C('Second Kathisma'), P('third kathisma hymn words'),
+  H('RESURRECTIONAL PROKEIMENON IN TONE EIGHT'), P('prokeimenon refrain words. (twice)'),
+  STICHOS('prokeimenon stichos words.'), P('prokeimenon refrain words.'),
+  H('“LET EVERY BREATH”'), SPK('Deacon', run('let us pray words')), SPK('Choir', run('answer words')),
+  P('let every breath words. (twice)'), P('praise ye god words.'),
+  H('THE THIRD EOTHINON GOSPEL'),
+  SPK('Deacon', run('accounted worthy words')), SPK('Choir', run('lord have mercy words')), I('(thrice)'),
+  SPK('Priest', run('peace be unto all words')), SPK('Choir', run('and to thy spirit words')),
+  SPK('Priest', run('The reading from the holy gospel according to nobody (16:9-20).')),
+  SPK('Choir', run('glory to thee words')), SPK('Deacon', run('Let us attend.')),
+  HRUBRIC('(**To be read from the Beautiful Gate**)'),
+  SPK('Priest', run('gospel body one')), P('gospel body two'),
+  SPK('Choir', run('glory to thee after words')),
+  SPK('Reader', run('In that we have beheld words')),
+  H('PSALM 50'), SPK('Reader', run('psalm fifty words')),
+  H('TROPARIA AFTER PSALM 50 IN TONE TWO'), GLORY('Glory placeholder.'), P('first after-fifty troparion'),
+  H('THE INTERCESSION'), SPK('Deacon', run('intercession words')),
+  H('KONTAKION OF THE CROSS (Plain Reading)'), P('cross kontakion words'),
+  H('THE SYNAXARION (Plain Reading)'), P('synaxarion words'),
+  H('THE KATAVASIAE OF THE SYNTHETIC CANON IN TONE ONE'),
+  ODE_MARKS(1, ['alpha'], 'katavasia 1 words'), ...[3, 4, 5, 6, 7, 8].map(n => ODE(n, `katavasia ${n} words`)),
+  H('MAGNIFICATIONS IN TONE ONE'), REFRAIN(run('more honourable words')),
+  VERSE(1, 'magnificat verse one (Refrain)'), VERSE(2, 'magnificat verse two (Refrain)'),
+  ODE_MARKS(9, ['alpha', 'beta'], 'katavasia 9 words'),
+  ...LITTLE_LITANY,
+  H('THE THIRD EOTHINON EXAPOSTEILARION IN TONE TWO'), P('eothinon exaposteilarion words'),
+  H('AINOI (PRAISES) IN TONE EIGHT'), SPK('Choir', run('let every breath praise words')),
+  SOURCE('For the Resurrection from the Octoechos in Tone Eight'), ...COUNTUP([1, 2, 3, 4], 'praises'),
+  H('THE THIRD EOTHINON DOXASTICON IN TONE THREE'), GLORY('Glory placeholder.'), P('eothinon doxastikon words'),
+  H('THEOTOKION IN TONE TWO'), GLORY('Both now placeholder.'), P('most blessed theotokion words'),
+  H('THE GREAT DOXOLOGY IN TONE THREE'), SPK('Choir', run('great doxology words')),
+  para('qc', run('Procession of the Holy Cross', '\\b'), 28), para('qc', run('As done on the synthetic Sunday', '\\b'), 28),
+  I('(See the separate file.)'),
+  H('TROPARION IN TONE EIGHT'), P('troparion after the doxology words'),
+  P('A synthetic hymn composed nowhere. The English translation is copyright © 1999 - Department of Liturgics, nobody.'),
+  ...COPYRIGHT);
+
+/** A 2026-shape Pentecostarion Sunday (DATED): the Paschal katavasiae, the
+ *  ninth odes of two canons with their megalynaria in italics, then the ninth
+ *  katavasia under its own heading; the Paschal stichera with their verses
+ *  after the Praises; two doxastica. */
+const paschalSunday2026 = () => doc(
+  TITLE('Orthros on Sunday, May 2, 1999; Tone 3 / Eothinon 5'), C('Synthetic Sunday of the Paralytic'),
+  H('VARIOUS ARRANGEMENTS OF “CHRIST IS RISEN”'), C('Arabic // English'),
+  ...GOD_IS_THE_LORD('THREE'),
+  H('RESURRECTIONAL APOLYTIKION IN TONE THREE'), P('paschal resurrection apolytikion'),
+  H('THE FIFTH EOTHINON GOSPEL'), CB('The reading from the Gospel of nobody. (20:19-31)'), P('paschal gospel body'),
+  H('PSALM 50'), SPK('Reader', run('psalm fifty words')),
+  H('KONTAKION & OIKOS FOR SYNTHETIC SUNDAY (Plain Reading)'), P('paschal kontakion words'),
+  H('THE KATAVASIAE OF THE PASCHAL CANON IN TONE ONE'), ...[1, 3, 4, 5, 6, 7, 8].map(n => ODE(n, `paschal katavasia ${n}`)),
+  H('THE NINTH ODES OF THE PASCHAL AND THEOTOKOS CANONS IN TONE ONE'),
+  I('first megalynarion words'), P('first ninth ode troparion'), I('second megalynarion words'), P('second ninth ode troparion'),
+  I('second megalynarion words'), P('third ninth ode troparion'),
+  GLORY('Glory to the Father, and to the Son, and to the Holy Spirit: glory megalynarion words'), P('glory ninth ode troparion'),
+  H('THE NINTH KATAVASIA OF THE PASCHAL CANON IN TONE ONE'), I('katavasia megalynarion words'), P('ninth katavasia words'),
+  ...LITTLE_LITANY,
+  H('THE EXAPOSTEILARION FOR PASCHA IN TONE TWO'), P('paschal exaposteilarion words'),
+  H('AINOI (PRAISES) IN TONE THREE'), SOURCE('For the Resurrection from the Octoechos in Tone Three'),
+  ...COUNTUP([1, 2, 3, 4], 'paschal praises'),
+  H('THE PASCHAL STICHERA IN TONE FIVE'), ...COUNTUP([1, 2, 3, 4], 'paschal stichera'),
+  H('THE DOXASTICON OF THE SYNTHETIC SUNDAY IN TONE EIGHT'), GLORY('Glory placeholder.'), P('sunday doxastikon words'),
+  H('THE DOXASTICON FOR PASCHA IN TONE FIVE'), GLORY(BOTH_NOW), P('paschal doxastikon words'),
+  H('THE GREAT DOXOLOGY IN TONE FIVE'), SPK('Choir', run('great doxology words')),
+  H('TROPARION IN TONE FOUR'), P('paschal troparion after the doxology'),
+  ...COPYRIGHT);
+
+/** A 2026-shape bilingual Sunday (`… Bilingual ORTHROS`): English in the FIRST
+ *  column, headings centred BOLD (never underlined); the prokeimenon runs on
+ *  into the litany and "Let every breath" with no heading; a mixed-case
+ *  "Theotokion of …" heading inside the kathisma hymns, then "Second
+ *  Kathisma" as a bold heading and "In Tone Four (**melody**)" before a
+ *  hymn; "THE … EOTHINON THEOTOKION" printed where the eothinon
+ *  exaposteilarion stands (a misprint the English edition does not have). */
+const LV = (n, t) => row(cell('ql', `${run(`Verse ${n}.`, '\\b\\i')}${run(` ${t}`, '\\i')}`), cell('ql', AR('\\i')));
+const LHM = (t, melody) => row(cell('qc', `${run(`${t} `, '\\b')}${run('(')}${run(`**${melody}**`, '\\i')}${run(')')}`), cell('qc', AR('\\b')));
+const bilingualSunday2026 = () => doc(
+  TITLE('Orthros on Sunday, August 15, 1999; Tone 2 / Eothinon 11'), C('Synthetic Bilingual Sunday'),
+  LB('THE GREAT LITANY'), LP('Deacon: first petition words'), LP('Choir: answer words'),
+  LB('“GOD IS THE LORD” IN TONE TWO'), LP('Deacon: english refrain words'), LV(1, 'english gitl verse words (Refrain)'),
+  LB('RESURRECTIONAL APOLYTIKION IN TONE TWO'), LP('english apolytikion words'),
+  LB('SECOND TONE RESURRECTIONAL KATHISMATA HYMNS (Plain Reading)'), LB('First Kathisma'), LP('english kathisma hymn one'),
+  LP('For the Synthetic Saint in Tone Four', '\\b'), LP('Glory to the Father and to the Son and to the Holy Spirit.', '\\i'),
+  LP('english saint kathisma hymn'),
+  LB('Theotokion of the Resurrectional Apolytikion in Tone Two'), LP(BOTH_NOW, '\\i'), LP('english kathisma theotokion'),
+  LB('Second Kathisma'), LP('english kathisma hymn two'),
+  LHM('In Tone Four', 'english melody'), LP(BOTH_NOW, '\\i'), LP('english second theotokion'),
+  LB('PROKEIMENON FOR THE RESURRECTION IN TONE TWO'), LP('english prokeimenon refrain. (twice)'),
+  LP('Stichos: english stichos words.', '\\i'), LP('english prokeimenon refrain.'),
+  LP('Deacon: english let us pray'), LP('Choir: english answer'), LP('Priest: english exclamation'), LP('Choir: Amen.'),
+  LP('Let every breath english words. (twice)'), LP('english praise verse words', '\\i'), LP('Let every breath english words.'),
+  LB('THE ELEVENTH EOTHINON GOSPEL'),
+  LP('Priest: The reading from the holy gospel according to nobody (21:14-25).'), LP('Choir: english glory'),
+  LP('Deacon: Let us attend.'), LP('Priest: english gospel body'), LP('Choir: english glory after'),
+  LP('Reader: In that we have beheld english words'),
+  LB('THE KATAVASIAE OF THE SYNTHETIC CANONS IN TONE ONE'),
+  ...[1, 3, 4, 5, 6, 7, 8].map(n => row(cell('ql', `${run(`Ode ${n}.`, '\\b')}${run(` english katavasia ${n}`)}`), cell('ql', AR()))),
+  LB('MAGNIFICATIONS IN TONE ONE'), LP('Refrain: english more honourable'), LV(1, 'english magnificat verse (Refrain)'),
+  row(cell('ql', `${run('Ode 9.', '\\b')}${run(' english katavasia 9')}`), cell('ql', AR())),
+  LB('THE LITTLE LITANY'), LP('Deacon: english little litany'),
+  LB('THE ELEVENTH EOTHINON THEOTOKION IN TONE TWO'), LP('english eothinon exaposteilarion'),
+  LB('AINOI (PRAISES) IN TONE TWO'), LV(1, 'english praises verse 1'), LP('english praises sticheron 1'),
+  LV(2, 'english praises verse 2'), LP('english praises sticheron 2'),
+  LB('THE ELEVENTH EOTHINON DOXASTICON IN TONE EIGHT'), LP('Glory to the Father and to the Son and to the Holy Spirit.', '\\i'),
+  LP('english eothinon doxastikon'),
+  LB('GREAT DOXOLOGY IN TONE EIGHT'), LP('Choir: english doxology words'),
+  LB('TROPARION IN TONE FOUR'), LP('english troparion words'),
+  para('qc', run('These texts have been prepared by the Department of Liturgics of nobody.', '\\b')),
+  LP('a line of the notice after it'));
+
 module.exports = {
-  ODE, COUNTUP, KATAVASIAE,
+  ODE, COUNTUP, KATAVASIAE, LABELLED_DOXOLOGY, ODE_MARKS,
   sundayOrthros, festalOrthros, dailyOrthros, soulSaturdayOrthros, triodionSunday, pentecostarionSunday, bilingualOrthros,
+  sunday2026, paschalSunday2026, bilingualSunday2026,
 };

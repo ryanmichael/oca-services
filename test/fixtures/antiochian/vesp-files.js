@@ -386,4 +386,6 @@ module.exports = {
   SOURCE, STICHOS, COUNTDOWN, WEEKDAY_PROKEIMENA,
   saturdayGreat, feastEve, dailyWednesday, lentenSunday, soulSaturdayEve, litart, bilingualLitia,
   paschalSaturday, undatedFeast, bilingualSaturday, bilingualLitart,
+  // The bilingual table helpers (the bilingual ORTHROS fixtures reuse them).
+  cell, row, AR, LB, LP,
 };

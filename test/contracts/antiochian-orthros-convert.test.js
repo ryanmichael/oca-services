@@ -26,10 +26,10 @@ const { BASE_DISMISSAL_LEAD } = require('../../scripts/lib/antiochian-vespers');
 const { checkPropers } = require('../../scripts/antiochian-check');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
 const { PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
-const { run, H, C, P, I, SPK, VERSE } = require('../fixtures/antiochian/read-files');
+const { run, para, H, C, P, I, SPK, VERSE } = require('../fixtures/antiochian/read-files');
 const {
-  ODE, sundayOrthros, festalOrthros, dailyOrthros, soulSaturdayOrthros, triodionSunday, pentecostarionSunday,
-  bilingualOrthros,
+  ODE, ODE_MARKS, sundayOrthros, festalOrthros, dailyOrthros, soulSaturdayOrthros, triodionSunday, pentecostarionSunday,
+  bilingualOrthros, sunday2026, paschalSunday2026, bilingualSunday2026,
 } = require('../fixtures/antiochian/orthros-files');
 
 const texts = (entries) => entries.map(e => e.text || `keep ${e.keep || e.keepPrefix}`);
@@ -42,6 +42,9 @@ const SHAPES = () => [
   ['Triodion Sunday', convert(triodionSunday(), 'Feb 21 1999 ORTHROS.rtf')],
   ['Pentecostarion Sunday', convert(pentecostarionSunday(), 'Synthetic-Sunday-of-Pascha ORTHROS.rtf', { date: '1999-05-02' })],
   ['bilingual Sunday', convert(bilingualOrthros(), 'Dec 19 1999 Bilingual ORTHROS.rtf')],
+  ['2026-shape Sunday', convert(sunday2026(), 'Mar 14 1999 ORTHROS.rtf')],
+  ['2026-shape Paschal Sunday', convert(paschalSunday2026(), 'May 02 1999 ORTHROS.rtf')],
+  ['2026-shape bilingual Sunday', convert(bilingualSunday2026(), 'Aug 15 1999 Bilingual ORTHROS.rtf')],
 ];
 const unplaced = (f, part) => f.unplaced.find(u => u.part === part);
 
@@ -379,6 +382,8 @@ test('an unknown heading still stops the run in every Orthros shape, without ech
     ['Triodion', triodionSunday, 'Feb 21 1999 ORTHROS.rtf', {}, 'OPEN TO ME THE DOORS OF REPENTANCE'],
     ['Pentecostarion', pentecostarionSunday, 'Synthetic-Sunday-of-Pascha ORTHROS.rtf', { date: '1999-05-02' }, 'CHRIST IS RISEN'],
     ['bilingual', bilingualOrthros, 'Dec 19 1999 Bilingual ORTHROS.rtf', {}, 'english gospel body'],
+    ['2026 Sunday', sunday2026, 'Mar 14 1999 ORTHROS.rtf', {}, 'eothinon exaposteilarion words'],
+    ['2026 Paschal Sunday', paschalSunday2026, 'May 02 1999 ORTHROS.rtf', {}, 'paschal stichera sticheron 2'],
   ]) {
     assert.doesNotThrow(() => convert(make(), name, opts), shape);
     const rtf = withAfter(make(), after, H('THE SYNTHETIC UNHEARD-OF HYMNS') + P('secret placeholder words'));
@@ -517,4 +522,193 @@ test('a centred sub-label is a label, never a hymn; the Magnifications never tak
   const magNoRefrain = sundayOrthros().replace(/\\pard[^\n]*Refrain[^\n]*more honourable words[^\n]*\n/, '');
   assert.ok(magNoRefrain.length < sundayOrthros().length, 'fixture edit applied');
   assert.throws(() => convert(magNoRefrain, 'Jan 10 1999 ORTHROS.rtf'), /a bare refrain with no refrain before it under "MAGNIFICATIONS/);
+});
+
+// ── Shapes measured on the real 2026 Sunday files (the 12-21 review) ──────────
+// The reviewer ran the converter over every 2026 Sunday ORTHROS file (0/100).
+// Each test below is one shape those files print, laid out as they lay it out,
+// with made-up words.
+
+const SUN26 = 'Mar 14 1999 ORTHROS.rtf';
+const PAS26 = 'May 02 1999 ORTHROS.rtf';
+const BIL26 = 'Aug 15 1999 Bilingual ORTHROS.rtf';
+const shape = (bs) => bs.map(b => (b.keep ? `keep ${b.keep}` : `${b.type}:${b.text}`));
+
+test('2026 prokeimenon: refrain "(twice)", "Stichos:", the refrain printed again plain: prokeimenon, verse, refrain, in that order', () => {
+  const prok = convert(sunday2026(), SUN26).sections['Matins Prokeimenon'];
+  assert.deepStrictEqual(shape(prok), ['keep mat-prok-intro', 'rubric:Resurrectional Prokeimenon, Tone 8:',
+    'hymn:prokeimenon refrain words.', 'verse:prokeimenon stichos words.', 'hymn:prokeimenon refrain words.']);
+  assert.strictEqual(prok[2].repeat, 'twice');
+  assert.strictEqual(prok[3].speaker, 'deacon');
+  // Any OTHER plain line after the refrain is still not a shape we know.
+  assert.throws(() => convert(withAfter(sunday2026(), 'prokeimenon stichos words.', P('a different plain line')), SUN26),
+    /the prokeimenon: a line that is neither its refrain nor a verse under "RESURRECTIONAL PROKEIMENON IN TONE EIGHT"/);
+  // The repeat must be the SAME words: a refrain printed differently the second time stops.
+  assert.throws(() => convert(sunday2026().replace('prokeimenon refrain words. (twice)', 'another refrain words. (twice)'), SUN26),
+    /neither its refrain nor a verse/);
+});
+
+test('2026 Gospel: read in a "Priest:" line after "Let us attend"; "In that we have beheld" under its heading goes to fixed; the Beautiful Gate line is a rubric', () => {
+  const f = convert(sunday2026(), SUN26);
+  const g = f.sections['Matins Gospel'];
+  const text = g.find(b => b.id === 'j-mgos-text');
+  assert.strictEqual(text.text, 'gospel body one\ngospel body two');
+  assert.strictEqual(text.label, '16:9-20');
+  assert.deepStrictEqual(g.filter(b => /^j-mgos-answer/.test(b.id)).map(b => b.text), ['glory to thee words', 'Let us attend.']);
+  assert.ok(g.indexOf(text) > g.findIndex(b => b.text === 'Let us attend.'), 'the Gospel after "Let us attend"');
+  assert.deepStrictEqual(g.filter(b => /^j-mgos-after/.test(b.id)).map(b => b.text), ['glory to thee after words']);
+  assert.ok(!g.some(b => /beheld/.test(b.text || '')), 'Having beheld is not in the Gospel section');
+  assert.deepStrictEqual(f.fixed.havingBeheld.blocks.map(b => [b.speaker, b.text]), [['reader', 'In that we have beheld words']]);
+  assert.ok(f.instructions.some(i => i.after === 'THE THIRD EOTHINON GOSPEL' && i.text === '(To be read from the Beautiful Gate)'));
+  // Under any other heading the Beautiful Gate line is not known.
+  assert.throws(() => convert(withAfter(sunday2026(), 'psalm fifty words', para('qc', run('(**To be read from the Beautiful Gate**)', '\\i\\ul'))), SUN26),
+    /unknown heading "\(TO BE READ FROM THE BEAUTIFUL GATE\)"/);
+});
+
+test('2026 kathisma hymns: "(For the After-feast) Both now …" is the doxology and the NEXT hymn\'s label, never the hymn above\'s last line', () => {
+  const ses = unplaced(convert(sunday2026(), SUN26), 'sessional').blocks;
+  assert.deepStrictEqual(shape(ses).slice(1), ['hymn:first kathisma hymn words',
+    'doxology:Glory to the Father, and to the Son, and to the Holy Spirit.', 'hymn:second kathisma hymn words',
+    'doxology:Both now and ever, and unto ages of ages. Amen.', 'hymn:afterfeast theotokion words', 'hymn:third kathisma hymn words']);
+  assert.strictEqual(ses.find(b => b.text === 'afterfeast theotokion words').label, 'For the After-feast');
+  assert.strictEqual(ses.find(b => b.text === 'third kathisma hymn words').label, 'Second Kathisma');
+});
+
+test('2026 katavasiae: "Ode 9." printed under the Magnifications is the katavasiae\'s Ode 9, not a Magnificat line; ode marks never enter the text', () => {
+  const f = convert(sunday2026(), SUN26);
+  const kat = unplaced(f, 'katavasiae').blocks.filter(b => b.ode);
+  assert.deepStrictEqual(kat.map(b => b.ode), [1, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepStrictEqual([kat[0].mark, kat[0].text], ['alpha', 'katavasia 1 words']);
+  assert.deepStrictEqual([kat[7].mark, kat[7].text], ['alpha; beta', 'katavasia 9 words']);
+  assert.deepStrictEqual(shape(f.sections.Magnificat), ['rubric:Magnifications, Tone 1:', 'hymn:more honourable words',
+    'verse:magnificat verse one', 'hymn:more honourable words', 'verse:magnificat verse two', 'hymn:more honourable words']);
+  // A second Ode 9 (the katavasiae already had one) still stops the run.
+  const twice = sunday2026().replace(ODE(8, 'katavasia 8 words'), ODE(8, 'katavasia 8 words') + ODE(9, 'early ninth words'));
+  assert.throws(() => convert(twice, SUN26), /the katavasiae: Ode 9 after Ode 9/);
+  // With no katavasiae printed, the ninth opens them.
+  const alone = sunday2026().replace(/\\pard[^\n]*THE KATAVASIAE OF THE SYNTHETIC CANON[^\n]*\n(\\pard[^\n]*Ode \d\.[^\n]*\n)+/, '');
+  assert.ok(alone.length < sunday2026().length, 'fixture edit applied');
+  assert.deepStrictEqual(unplaced(convert(alone, SUN26), 'katavasiae').blocks.filter(b => b.ode).map(b => b.ode), [9]);
+});
+
+test('2026 headings: "THE THIRD EOTHINON DOXASTICON" and "THE DOXASTICON OF …" are the Doxasticon; the Cross procession is a note pointing to its own file', () => {
+  const f = convert(sunday2026(), SUN26);
+  const lauds = f.sections.Lauds;
+  const dox = lauds.find(b => b.text === 'eothinon doxastikon words');
+  assert.strictEqual(dox.role, 'doxastikon');
+  assert.ok(lauds.indexOf(dox) > lauds.findIndex(b => b.text === 'praises sticheron 4'), 'after the Praises');
+  assert.deepStrictEqual(f.notes, [{ heading: 'Procession of the Holy Cross', lines: ['As done on the synthetic Sunday', '(See the separate file.)'] }]);
+  assert.strictEqual(f.sections['Great Doxology'].at(-1).text, 'troparion after the doxology words',
+    'a hymn\'s translation credit is never its text');
+  assert.match(f._notice, /^A synthetic hymn composed nowhere\. The English translation is copyright/);
+  for (const h of ['THE THIRD EOTHINON DOXASTICON IN TONE THREE', 'THE DOXASTICON OF ST. NOBODY IN TONE EIGHT', 'DOXASTICON']) {
+    assert.strictEqual(classifyOrthros(h).kind, 'doxastikon', h);
+  }
+  for (const h of ['THE FESTAL ORTHROS GOSPEL', 'THE FESTAL ORTHROS GOSPEL (FOR ST. NOBODY)', 'THE ORTHROS GOSPEL FOR THE FOREFEAST']) {
+    assert.strictEqual(classifyOrthros(h).kind, 'gospel', h);
+  }
+  // A procession printed in full (its litanies), not pointed to: not built.
+  assert.throws(() => convert(withAfter(sunday2026(), 'As done on the synthetic Sunday', SPK('Deacon', run('procession petition words'))), SUN26),
+    /"PROCESSION OF THE HOLY CROSS" printed in full: this shape is not built/);
+});
+
+test('2026 Paschaltide Sunday: the ninth odes and the ninth katavasia unplaced with their megalynaria; the Paschal stichera after the Praises; two doxastica', () => {
+  const f = convert(paschalSunday2026(), PAS26);
+  assert.deepStrictEqual(unplaced(f, 'katavasiae').blocks.filter(b => b.ode).map(b => b.ode), [1, 3, 4, 5, 6, 7, 8]);
+  const ninth = unplaced(f, 'ninthOde');
+  assert.deepStrictEqual(ninth.headings, ['The Ninth Odes of the Paschal and Theotokos Canons', 'The Ninth Katavasia of the Paschal Canon']);
+  assert.deepStrictEqual(shape(ninth.blocks).filter(t => !/^rubric/.test(t)), [
+    'hymn:first megalynarion words', 'hymn:first ninth ode troparion', 'hymn:second megalynarion words',
+    'hymn:second ninth ode troparion', 'hymn:second megalynarion words', 'hymn:third ninth ode troparion',
+    'doxology:Glory to the Father, and to the Son, and to the Holy Spirit: glory megalynarion words', 'hymn:glory ninth ode troparion',
+    'hymn:katavasia megalynarion words', 'hymn:ninth katavasia words']);
+  assert.ok(!f.instructions.some(i => /megalynarion/.test(i.text)), 'the italic megalynaria are sung, not rubrics');
+  assert.ok(!f.sections.Magnificat, 'no Magnificat: the ninth odes are sung in its place');
+  const lauds = shape(f.sections.Lauds);
+  const at = (t) => lauds.indexOf(t);
+  assert.ok(at('hymn:paschal praises sticheron 4') < at('rubric:The Paschal Stichera, Tone 5:'));
+  assert.deepStrictEqual(lauds.slice(at('rubric:The Paschal Stichera, Tone 5:') + 1, at('rubric:The Paschal Stichera, Tone 5:') + 9),
+    [1, 2, 3, 4].flatMap(n => [`verse:paschal stichera verse ${n} words`, `hymn:paschal stichera sticheron ${n}`]));
+  assert.ok(at('hymn:paschal stichera sticheron 4') < at('hymn:sunday doxastikon words'));
+  assert.ok(at('hymn:sunday doxastikon words') < at('hymn:paschal doxastikon words'));
+  // The Paschal stichera are counted like the Praises, and never come before them.
+  assert.throws(() => convert(paschalSunday2026().replace('paschal stichera sticheron 2', ''), PAS26),
+    /the Paschal stichera: verse 2 has no sticheron after it|the text under/);
+  const early = withAfter(paschalSunday2026(), 'paschal exaposteilarion words', H('THE PASCHAL STICHERA IN TONE FIVE') + VERSE(1, 'x') + P('y'));
+  assert.throws(() => convert(early, PAS26), /"THE PASCHAL STICHERA IN TONE FIVE" before the Praises: this shape is not built/);
+});
+
+test('2026 bilingual Sunday (English first, bold headings): the prokeimenon, "Let every breath" with no heading, kathisma sub-headings, and the eothinon misprint', () => {
+  const f = convert(bilingualSunday2026(), BIL26);
+  const all = JSON.stringify(f);
+  assert.ok(!/[؀-ۿ]/.test(all), 'no Arabic');
+  assert.deepStrictEqual(shape(f.sections['Matins Prokeimenon']), ['keep mat-prok-intro', 'rubric:Prokeimenon for the Resurrection, Tone 2:',
+    'hymn:english prokeimenon refrain.', 'verse:english stichos words.', 'hymn:english prokeimenon refrain.']);
+  // The litany and "Let every breath" run on after the prokeimenon: the fixed part, not the prokeimenon.
+  assert.deepStrictEqual(f.fixed.letEveryBreath.blocks.map(b => b.text), ['english let us pray', 'english answer',
+    'english exclamation', 'Amen.', 'Let every breath english words. (twice)', 'english praise verse words', 'Let every breath english words.']);
+  // "Theotokion of …" (a mixed-case heading) then "Second Kathisma": the kathisma hymns go on, under no repeated heading.
+  const ses = unplaced(f, 'sessional').blocks;
+  assert.deepStrictEqual(ses.filter(b => b.type === 'rubric').map(b => b.text), ['Resurrectional Kathismata Hymns, Tone 2:',
+    'Theotokion of the Resurrectional Apolytikion, Tone 2:']);
+  assert.deepStrictEqual(ses.filter(b => b.type === 'hymn').map(b => [b.text, b.label || null, b.tone]), [
+    ['english kathisma hymn one', 'First Kathisma', 2], ['english saint kathisma hymn', 'For the Synthetic Saint in Tone Four', 4],
+    ['english kathisma theotokion', null, 2], ['english kathisma hymn two', 'Second Kathisma', 2], ['english second theotokion', null, 4]]);
+  assert.strictEqual(f.sections['Matins Gospel'].find(b => b.id === 'j-mgos-text').text, 'english gospel body');
+  assert.deepStrictEqual(f.fixed.havingBeheld.blocks.map(b => b.text), ['In that we have beheld english words']);
+  assert.deepStrictEqual(unplaced(f, 'katavasiae').blocks.filter(b => b.ode).map(b => b.ode), [1, 3, 4, 5, 6, 7, 8, 9]);
+  // "THE ELEVENTH EOTHINON THEOTOKION" where the exaposteilarion stands: read as it, and said so.
+  assert.deepStrictEqual(shape(f.sections.Exapostilarion), ['rubric:The Eleventh Eothinon Exaposteilarion, Tone 2:',
+    'hymn:english eothinon exaposteilarion']);
+  assert.deepStrictEqual(f.headingCorrections, [{ heading: 'THE ELEVENTH EOTHINON THEOTOKION IN TONE TWO',
+    readAs: 'exaposteilarion', why: 'an eothinon theotokion heading where the eothinon exaposteilarion stands' }]);
+  assert.deepStrictEqual(Object.keys(f.sections), ['God is the Lord', 'Troparia', 'Matins Prokeimenon', 'Matins Gospel',
+    'Magnificat', 'Exapostilarion', 'Lauds', 'Great Doxology']);
+  // The Department of Liturgics line opens the notice: it and what follows are never the troparion's text.
+  assert.strictEqual(f.sections['Great Doxology'].at(-1).text, 'english troparion words');
+  assert.match(f._notice, /^These texts have been prepared by the Department of Liturgics of nobody\.\na line of the notice after it$/);
+});
+
+test('an eothinon theotokion heading anywhere else is not re-read: inside a part it is a theotokion; outside one it stops', () => {
+  // Before the Magnificat (after Psalm 50, no part open): still refused.
+  assert.throws(() => convert(withAfter(sunday2026(), 'psalm fifty words', H('THE THIRD EOTHINON THEOTOKION IN TONE TWO') + P('x')), SUN26),
+    /"THE THIRD EOTHINON THEOTOKION IN TONE TWO" outside a part with stichera or troparia: this shape is not built/);
+  // After the exaposteilarion (its part open): the exaposteilarion's theotokion, uncorrected.
+  const f = convert(withAfter(sunday2026(), 'eothinon exaposteilarion words', H('THE THIRD EOTHINON THEOTOKION IN TONE TWO') + P('x')), SUN26);
+  assert.strictEqual(f.headingCorrections, undefined);
+  assert.strictEqual(f.sections.Exapostilarion.at(-1).role, 'theotokion');
+});
+
+test('a source label set like a heading under a hymn heading ("For the Archangels in Tone Four", underlined) is the label, never an unknown heading', () => {
+  const f = convert(withAfter(sunday2026(), 'second kathisma hymn words', H('For the Synthetic Angels in Tone Four') + P('angels kathisma hymn')), SUN26);
+  const hymn = unplaced(f, 'sessional').blocks.find(b => b.text === 'angels kathisma hymn');
+  assert.deepStrictEqual([hymn.label, hymn.tone], ['For the Synthetic Angels in Tone Four', 4]);
+  // Outside a hymn heading it is still unknown.
+  assert.throws(() => convert(withAfter(sunday2026(), 'psalm fifty words', H('For the Synthetic Angels in Tone Four') + P('x')), SUN26),
+    /unknown heading "FOR THE SYNTHETIC ANGELS IN TONE FOUR"/);
+});
+
+test('a sub-label HEADING after a part\'s Glory heading ("SECOND ANTIPHON" after a theotokion) continues the part under no repeated heading', () => {
+  const f = convert(withAfter(sundayOrthros(), 'first antiphon glory words',
+    H('THEOTOKION IN TONE THREE') + P('anavathmoi theotokion words') + H('THIRD ANTIPHON') + P('third antiphon words')), 'Jan 10 1999 ORTHROS.rtf');
+  const anav = f.sections['Antiphons of Degrees'];
+  assert.deepStrictEqual(anav.filter(b => b.type === 'rubric').map(b => b.text), ['Anabathmoi from the Octoechos, Tone 3:', 'Theotokion, Tone 3:']);
+  const third = anav.find(b => b.text === 'third antiphon words');
+  assert.strictEqual(third.label, 'Third Antiphon');
+  assert.ok(anav.indexOf(third) > anav.findIndex(b => b.text === 'anavathmoi theotokion words'), 'in printed order');
+  // A sub-label heading outside the kathisma hymns, the anavathmoi and the kontakion is unknown.
+  assert.throws(() => convert(withAfter(sundayOrthros(), 'psalm fifty words', H('SECOND ANTIPHON') + P('x')), 'Jan 10 1999 ORTHROS.rtf'),
+    /unknown heading "SECOND ANTIPHON"/);
+});
+
+test('"A GOOD WORD" (FROM PSALM 44): a Theotokos feast\'s polyeleos verses, kept with the polyeleos; its centred "**…**" line is a rubric', () => {
+  const rtf = withAfter(festalOrthros(), 'polyeleos words', H('“A GOOD WORD” (FROM PSALM 44) IN TONE ONE')
+    + para('qc', run('**A synthetic note on how the verses end.**')) + P('good word refrain words') + P('good word verse words'));
+  const f = convert(rtf, 'Aug 06 ORTHROS.rtf', { year: 1999 });
+  const poly = unplaced(f, 'polyeleos');
+  assert.deepStrictEqual(poly.headings.slice(0, 2), ['The Polyeleos', '"A Good Word" (From Psalm 44)']);
+  assert.ok(poly.blocks.some(b => b.text === 'good word verse words'));
+  assert.ok(!poly.blocks.some(b => /synthetic note/.test(b.text || '')), 'the rubric is not sung');
+  assert.ok(f.instructions.some(i => i.text === 'A synthetic note on how the verses end.'));
+  assert.strictEqual(classifyOrthros('"A GOOD WORD" (VERSES FROM PSALM 44) IN TONE ONE').kind, 'polyeleos');
 });

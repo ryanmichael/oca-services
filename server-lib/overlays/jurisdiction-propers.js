@@ -254,6 +254,12 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   if (!PROPERS_NAMES.has(service)) {
     throw new Error(`applyServicePropers: '${service}' is not a propers name in the service catalog`);
   }
+  // Fixed text the grant covers on the OCA side, a parish's HTM variant pick
+  // or the htm-boston overlay (attribution.js stampGrantedFixed, GL-123): here
+  // because some routes (Vespers) tag no overlay text. Adds `attribution` to
+  // those blocks only; the array and every text are unchanged.
+  const { stampGrantedFixed } = require('./attribution');
+  stampGrantedFixed(blocks, translation);
   const none = { blocks, jurisdictionPropers: null, unapplied: null };
   const jur = jurisdictionOf(translation);
   if (!jur || jur === 'oca') return none;

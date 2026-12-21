@@ -16,7 +16,10 @@
  *   INV-2  The response carries ONE notice for the jurisdiction, its wording
  *          the single constant in overlays/attribution.js, its `sources` the
  *          blocks' provenance. The same date with no Antiochian text (base
- *          OCA) carries none, and no block is stamped (the probe can fail).
+ *          OCA) carries none of the fixtures' text (only, since GL-123, the
+ *          grant's credit for HTM's Octoechos Beatitudes), and a day with no
+ *          licensed text at all carries no notice and stamps no block (the
+ *          probe can fail).
  *   INV-3  Fixed text the jurisdiction's overlays introduced (the pew book) is
  *          credited 'Antiochian pew book'; a parish layer's own wording on top
  *          of it is the parish's, not the book's, and is not stamped.
@@ -74,6 +77,16 @@ const { invalidateOverlayRubrics } = require(path.join(ROOT, 'server-lib', 'over
 
 const SUNDAY = '2027-01-03';
 const OTHER_SUNDAY = '2027-01-10';
+// A day whose base Liturgy carries no licensed text at all: since GL-123 the
+// two Sundays above carry the grant's notice for HTM's Octoechos Beatitudes
+// on the OCA side, so a "no notice" control needs a day without them.
+const PLAIN_DAY = '2027-01-13';
+const HTM = 'Holy Transfiguration Monastery';
+/** The notice's sources other than HTM's texts on the OCA side (GL-123):
+ *  what THIS test's fixtures contributed. */
+const fixtureSources = (a) => (a || []).flatMap(x => x.sources).filter(x => x !== HTM);
+/** A block credited for HTM's Sunday Beatitudes (octoechos.json). */
+const isHtmBeatitude = (b) => !!(b.src && b.src.file === 'octoechos.json' && b.src.path.includes('beatitudes'));
 const GUIDE = 'SYNTHETIC Guide date file 2027-01-03';
 const SECOND = 'SYNTHETIC second document';
 const NOTICE = NOTICES.antiochian.notice;
@@ -216,8 +229,12 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
     assert.ok(!a.sources.includes('OCA'));
 
     const oca = await json(`/api/liturgy?date=${SUNDAY}`);
-    assert.ok(!('attribution' in oca), 'the OCA render carries no notice');
-    assert.ok(!oca.blocks.some(b => b.attribution), 'no OCA block is stamped');
+    assert.deepEqual(fixtureSources(oca.attribution), [], 'the OCA render carries none of the fixtures\' text');
+    assert.deepEqual(oca.blocks.filter(b => b.attribution && !isHtmBeatitude(b)).map(b => b.id), [],
+      'no OCA block is stamped but HTM\'s Beatitudes (GL-123)');
+    const plain = await json(`/api/liturgy?date=${PLAIN_DAY}`);
+    assert.ok(!('attribution' in plain), 'a render with no licensed text carries no notice');
+    assert.ok(!plain.blocks.some(b => b.attribution), 'and no block is stamped');
     assert.ok(oca.blocks.some(b => b.section === 'Troparia' && b.provenance === 'OCA'),
       'probe can fail: the base troparia are credited OCA');
   });
@@ -250,15 +267,18 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
 
     const plain = await json(`/api/parish-book/insert?parish=test-gl067-pew&date=${OTHER_SUNDAY}`);
     assert.equal(plain.fits, true);
-    assert.ok(!('attribution' in plain), 'an insert with no licensed text carries no notice');
+    assert.deepEqual(fixtureSources(plain.attribution), [],
+      'an insert with none of the fixtures\' text carries no notice for it (HTM\'s Beatitudes may: GL-123)');
 
     const book = await json('/api/parish-book/book?parish=test-gl067-pew&edition=liturgy-test');
     assert.ok(book.items.some(it => it.kind === 'block' && it.block.text === PEW), 'the book prints the pew-book text');
     assert.deepEqual(book.attribution?.map(a => a.notice), [NOTICE]);
-    assert.deepEqual(book.attribution[0].sources, ['Antiochian pew book']);
+    // The book's Beatitudes slot holds HTM's Octoechos text too (GL-123):
+    // one notice, both credited.
+    assert.deepEqual(fixtureSources(book.attribution), ['Antiochian pew book']);
 
     const ocaBook = await json('/api/parish-book/book?parish=test-gl067-oca&edition=liturgy-test');
-    assert.ok(!('attribution' in ocaBook), 'an OCA book carries no notice');
+    assert.deepEqual(fixtureSources(ocaBook.attribution), [], 'an OCA book carries none of the fixtures\' text');
   });
 
   it('INV-5: the server-rendered sheet prints the footnote once, after the service', async () => {
@@ -270,8 +290,9 @@ describe('attribution and provenance of licensed text (GL-067)', () => {
     assert.ok(at > 0, 'the notice is on the sheet, verbatim');
     assert.ok(at > r.body.lastIndexOf('GL067 SYNTHETIC troparion two'), 'after the service text');
     assert.ok(at > r.body.lastIndexOf('<script'), 'not inside the print script');
-    const oca = await get(`/api/liturgy?date=${SUNDAY}&format=html`);
-    assert.ok(!oca.body.includes('attribution-notice'));
+    const oca = await get(`/api/liturgy?date=${PLAIN_DAY}&format=html`);
+    assert.equal(oca.status, 200);
+    assert.ok(!oca.body.includes('attribution-notice'), 'a sheet with no licensed text has no footnote');
   });
 
   it('INV-6: the wording lives in one source file', () => {
@@ -432,7 +453,7 @@ describe('the notice on the page, the booklet and the Parish Book (GL-067)', { s
     assert.ok(!printed.inSection, 'printed as a footnote, not inside a section');
 
     const plain = await browser.newPage();
-    await plain.goto(`${BASE}/booklet?src=${encodeURIComponent(`/api/liturgy?date=${SUNDAY}`)}&title=x&sub=y`);
+    await plain.goto(`${BASE}/booklet?src=${encodeURIComponent(`/api/liturgy?date=${PLAIN_DAY}`)}&title=x&sub=y`);
     await plain.waitForFunction(() => !document.getElementById('btn-print').disabled, null, { timeout: 30000 });
     assert.equal((await noticeIn(plain, '#bk-source')).count, 0, 'an OCA booklet has no notice');
     await plain.close();

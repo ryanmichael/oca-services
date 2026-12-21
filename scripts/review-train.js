@@ -21,7 +21,10 @@
  *                           credits a date two tickets name to BOTH)
  *   --no-tests              skip each ticket's tests and the falsification
  *   --checks "cmd;cmd"      repo-wide checks run once on the merged train
- *                           (default: drift:check and the four DB drift guards)
+ *                           (default: drift:check, the four DB drift guards and
+ *                           the provenance ratchet). A command containing
+ *                           {http} gets a server of its own, booted in that
+ *                           worktree for the one check: {http} is its URL.
  *   --allow-busy            run although agents, servers or tests are running
  *                           (the numbers are then NOT a measurement)
  *   --keep                  keep the worktrees and print their paths
@@ -56,7 +59,10 @@
  *      ±1 day for the eve shift).
  *   5b. The repo-wide checks, once, on the merged train. drift:check is what
  *      caught GL-011 on 2026-12-17: its DELETE was written before staging split
- *      the row it targeted, and the other half stayed behind.
+ *      the row it targeted, and the other half stayed behind. The provenance
+ *      ratchet is what CI caught after GL-135 merged (2026-12-21): deleting
+ *      mis-keyed rows sent 06-22 to the General Menaion, and no train check
+ *      measured it, because it needs a server ({http} above).
  *   6. Per ticket: its added/changed test files, run one at a time on the
  *      train; then the falsification: its source files and migrations taken
  *      back out, the same tests MUST fail; then restored.
@@ -85,7 +91,7 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const optAll = n => argv.flatMap((a, i) => (a === n ? [argv[i + 1]] : []));
 const flag = n => argv.includes(n);
-const VALUED = new Set(['--base', '--years', '--services', '--translations', '--fields', '--walk', '--out', '--branch']);
+const VALUED = new Set(['--base', '--years', '--services', '--translations', '--fields', '--walk', '--out', '--branch', '--checks']);
 const positional = argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1]));
 
 function die(msg) { console.error(`review-train: ${msg}`); process.exit(2); }
@@ -100,7 +106,8 @@ const walk = opt('--walk', 'all');
 if (!['unexplained', 'all', 'none'].includes(walk)) die(`--walk must be unexplained, all or none`);
 const runTests = !flag('--no-tests');
 const checks = opt('--checks', 'npm run drift:check;npm run audit:plural-address;npm run audit:glory-theotokion;' +
-  'npm run audit:movable-projection;npm run audit:paschal-commemorations').split(';').map(c => c.trim()).filter(Boolean);
+  'npm run audit:movable-projection;npm run audit:paschal-commemorations;' +
+  'npm run -s audit:provenance:check -- --http {http}').split(';').map(c => c.trim()).filter(Boolean);
 const keep = flag('--keep');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const outDir = path.resolve(opt('--out', path.join(MAIN, 'reviews', `train-${stamp}`)));
@@ -250,9 +257,21 @@ function resetTo(dir, ref) {
   return dbMerge(dir);
 }
 
-function runCheck(cmd, dir) {
+// A check whose command holds {http} gets its own server in `dir`, for that
+// check only (the provenance ratchet renders a whole year over HTTP).
+async function runCheck(cmd, dir) {
   const t0 = Date.now();
-  const r = spawnSync('sh', ['-c', cmd], { cwd: dir, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60 * 1000 });
+  let srv = null, run = cmd;
+  if (cmd.includes('{http}')) {
+    srv = await bootServer(dir, `check-${path.basename(dir)}`);
+    run = cmd.split('{http}').join(srv.url);
+  }
+  let r;
+  try {
+    r = spawnSync('sh', ['-c', run], { cwd: dir, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60 * 1000 });
+  } finally {
+    await stopServer(srv);
+  }
   const out = (r.stdout || '') + (r.stderr || '');
   // Lines that report something; drop npm banners, timings and "clean" lines.
   const lines = out.split('\n').map(l => l.trim())
@@ -357,7 +376,8 @@ async function main() {
   report.raphaelaBase = raphaela[BEFORE];
   // The same repo-wide checks on the base first, so the train's report shows
   // only what the merges ADDED (a check can already fail on staging).
-  const baseChecks = checks.map(cmd => runCheck(cmd, BEFORE));
+  const baseChecks = [];
+  for (const cmd of checks) baseChecks.push(await runCheck(cmd, BEFORE));
   let sB = await bootServer(BEFORE, 'before');
   let sA = await bootServer(TRAIN, 'train');
   const all = [];
@@ -412,16 +432,17 @@ async function main() {
 
   // 5b. Repo-wide checks on the merged train.
   resetTo(TRAIN, prev);
-  report.checks = checks.map((cmd, i) => {
-    const c = runCheck(cmd, TRAIN);
+  report.checks = [];
+  for (const [i, cmd] of checks.entries()) {
+    const c = await runCheck(cmd, TRAIN);
     const seen = new Set(baseChecks[i].lines);
     c.basePass = baseChecks[i].pass;
     c.newLines = c.lines.filter(l => !seen.has(l));        // output the base did not print
     c.verdict = c.pass ? 'ok' : c.newLines.length ? 'NEW' : 'same as base';
     log(`check ${c.verdict.padEnd(12)} ${cmd}`);
     delete c.lines;
-    return c;
-  });
+    report.checks.push(c);
+  }
 
   // 6. Tests and the falsification, one file at a time, on the merged train.
   if (runTests) {

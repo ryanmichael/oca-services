@@ -20,7 +20,7 @@ function handle(req, res, ctx) {
     parseQuery, formatDate,
     getCalendarEntry,
     buildLiturgyFromOrthocal, fetchOrthocalDay,
-    getLiturgyFixed, getOverlayFixed, resolveTranslation, resolveStyle, resolveOctoechos,
+    getLiturgyFixed, getOverlayFixed, resolveTranslation, resolveStyle, resolveOctoechos, resolveTriodion,
     applyYouYour, tagBlocksWithOverlay,
     assembleTypika, renderServiceHTML, getDayLabel,
     getMenaionDayListOn, getOverlayRubrics,
@@ -39,7 +39,8 @@ function handle(req, res, ctx) {
   const translation = resolveTranslation(q);
   const style       = resolveStyle(q, translation);
   // Cascade any Octoechos overlay for the active stack (e.g. Myrrh-bearers).
-  const reqSources  = { ...sources, octoechos: resolveOctoechos(sources, translation) };
+  const reqSources  = { ...sources, octoechos: resolveOctoechos(sources, translation),
+                           triodion: resolveTriodion(sources, translation) };
 
   res.setHeader('Access-Control-Allow-Origin', '*');
 

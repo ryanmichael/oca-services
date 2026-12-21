@@ -83,7 +83,12 @@ node render.js                    # render static HTML files
   `$JURISDICTION_PROPERS_DIR/fixed-texts/<id>/`: same file shape, applied on top
   of the committed overlay of the same id (`server-lib/overlays/private-root.js`).
   `test/contracts/private-fixed-root.test.js` fails if anything under
-  `local-sources/` is tracked.
+  `local-sources/` is tracked. Licensed VARIABLE text (Octoechos, Triodion, any
+  file the path cascade reads) uses the same root and guards at
+  `local-sources/variable-sources/<id>/<relPath>` /
+  `$JURISDICTION_PROPERS_DIR/variable-sources/<id>/<relPath>` (GL-119; read by
+  `resolveOctoechos`, `resolveTriodion`, `loadVariableSourceJSON`; contract
+  `test/contracts/private-variable-root.test.js`).
 - **Tone calculation:** Saturday Great Vespers uses the tone of the week that
   is ending (the preceding Sunday's tone), NOT the upcoming Sunday's tone.
 - **Menaion injection:** `getSticheraDay()` splits Lord I Call stichera between

@@ -94,6 +94,59 @@ function validatePrivateFixedTexts(env = process.env) {
   return warnings;
 }
 
+/** Boot-time check of the private VARIABLE-SOURCE root (GL-119,
+ *  server-lib/overlays/private-root.js). Reported, by file name and key path
+ *  only (never text): an id that is not a committed overlay (never applies), a
+ *  path that is not a safe `.json` path, a file with no base under
+ *  variable-sources/, a file that is not a JSON object, and every key path
+ *  that matches no base node (drift: it would add a node nothing reads).
+ *  Returns the number of warnings. */
+function validatePrivateVariableSources(env = process.env) {
+  const { listPrivateVariableFiles, safeRelPath } = require('./private-root');
+  const fs = require('fs');
+  const path = require('path');
+  const VS = path.resolve(__dirname, '..', '..', 'variable-sources');
+  const ids = new Set(listAvailableTranslations());
+  const files = listPrivateVariableFiles(env);
+  let warnings = 0;
+  const warn = (msg) => { warnings++; console.warn(msg); };
+  const readObj = (abs) => {
+    try {
+      const d = JSON.parse(fs.readFileSync(abs, 'utf8'));
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : undefined;
+    } catch (_) { return null; }
+  };
+  for (const f of files) {
+    const where = `Private variable source (${f.root}) ${f.overlayId}/${f.relPath}`;
+    if (!ids.has(f.overlayId)) { warn(`${where}: no overlay '${f.overlayId}' in fixed-texts/translations/ — never applies`); continue; }
+    const rel = safeRelPath(f.relPath);
+    if (!rel) { warn(`${where}: expected a .json path of plain names — never applies`); continue; }
+    if (rel.startsWith('translations/')) { warn(`${where}: a translations/ path is not a base file — never applies`); continue; }
+    const base = readObj(path.join(VS, ...rel.split('/')));
+    if (!base) { warn(`${where}: no base file variable-sources/${rel} — never applies`); continue; }
+    const data = readObj(path.join(f.dir, f.overlayId, ...rel.split('/')));
+    if (data === null) { warn(`${where}: unreadable or not valid JSON — skipped`); continue; }
+    if (data === undefined) { warn(`${where}: not a JSON object — never applies`); continue; }
+    let basePaths = baseKeySetCache.get(base);
+    if (!basePaths) { basePaths = collectKeyPaths(base); baseKeySetCache.set(base, basePaths); }
+    const stack = [['', data]];
+    while (stack.length) {
+      const [prefix, node] = stack.pop();
+      if (!node || typeof node !== 'object' || Array.isArray(node)) continue;
+      for (const k of Object.keys(node)) {
+        if (k.startsWith('_')) continue;
+        const p = prefix ? `${prefix}.${k}` : k;
+        if (!basePaths.has(p)) warn(`${where}: key '${p}' matches no node of variable-sources/${rel} (drift)`);
+        else stack.push([p, node[k]]);
+      }
+    }
+  }
+  if (files.length) {
+    console.log(`Private variable sources: ${files.length} file(s), ${warnings} warning(s).`);
+  }
+  return warnings;
+}
+
 /** Validates the variant library at startup. Errors here are loud — a malformed
  *  library file is a contract violation (see fixed-texts/variant-library/CONTRACT.md)
  *  and means parish picks may silently fall back to default. Boot continues so the
@@ -1953,6 +2006,7 @@ module.exports = {
   warnUnknownKeys,
   validateAllTranslations,
   validatePrivateFixedTexts,
+  validatePrivateVariableSources,
   validateVariantLibrary,
   validateParishVariantPicks,
   validateParishPractice,

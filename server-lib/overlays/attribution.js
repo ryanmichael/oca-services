@@ -23,6 +23,10 @@
 //            the layer's mark (src-address.js LAYER), read here when the
 //            response's notice is computed, so every route that prints the
 //            notice stamps these blocks with no change of its own.
+//   node     an Octoechos, Triodion, Pentecostarion or feast-file node from
+//            the PRIVATE variable-source root (GL-119, private-root.js): the
+//            same mark on the block's `src` (variable-source-overlay.js
+//            applyPrivateVariableSource), with the book it came from.
 //
 // THE WORDING LIVES HERE, ONCE: the grantors' own (the 12-19 grant from the
 // Archdiocese and HTM, projects/antiochian-liturgy/NOTES.md; GL-122). Tests
@@ -39,8 +43,23 @@ const NOTICES = {
     propersLabel: 'Antiochian Online Liturgical Guide',
     fixedLabel:   'Antiochian pew book',
     layerLabel:   'Antiochian Menaion',
+    // A private variable-source node: '<bookPrefix> <book>' (BOOK_NAMES).
+    bookPrefix:   'Antiochian',
   },
 };
+
+// The book a private variable-source file belongs to, by its first path
+// segment under variable-sources/ (GL-119). Unknown files say "service books".
+const BOOK_NAMES = {
+  octoechos: 'Octoechos', triodion: 'Triodion', pentecostarion: 'Pentecostarion',
+  'pentecostarion-sunday-overrides': 'Pentecostarion', menaion: 'Menaion',
+  'feast-canons': 'feast canons', 'festal-matins': 'festal Matins', prokeimena: 'prokeimena',
+};
+
+function layerProvenance(n, l) {
+  if (l.book && n.bookPrefix) return `${n.bookPrefix} ${BOOK_NAMES[l.book] || 'service books'}`;
+  return n.layerLabel || n.propersLabel;
+}
 
 function noticeFor(jurisdiction) {
   return (jurisdiction && Object.prototype.hasOwnProperty.call(NOTICES, jurisdiction))
@@ -100,9 +119,10 @@ function stampPropers(blocks, jurisdiction) {
   }
 }
 
-/** Stamps the blocks a private Menaion layer filled (GL-133). Their address
- *  names the layer's jurisdiction; a block already credited (propers swapped
- *  over it) keeps that credit. Idempotent. */
+/** Stamps the blocks a private Menaion layer (GL-133) or a private
+ *  variable-source node (GL-119) filled. Their address names the layer's
+ *  jurisdiction; a block already credited (propers swapped over it) keeps
+ *  that credit. Idempotent. */
 function stampLayers(blocks) {
   if (!Array.isArray(blocks)) return;
   for (const b of blocks) {
@@ -110,7 +130,7 @@ function stampLayers(blocks) {
     const n = l && noticeFor(l.jurisdiction);
     if (!n) continue;
     b.attribution = l.jurisdiction;
-    b.provenance  = n.layerLabel || n.propersLabel;
+    b.provenance  = layerProvenance(n, l);
   }
 }
 

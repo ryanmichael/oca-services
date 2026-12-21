@@ -245,6 +245,7 @@ function boot() {
   // Every base is registered now: check the git-ignored private fixed-text
   // root (licensed texts, GL-058) against them.
   overlays.validatePrivateFixedTexts();
+  overlays.validatePrivateVariableSources();
 
   ensureOrthocalCacheTable();
 

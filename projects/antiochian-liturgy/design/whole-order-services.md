@@ -1,6 +1,6 @@
 # Design note: services our build lacks, and reordered services (GL-093)
 
-2026-12-21. DRAFT for architect review: no code before Ryan's OK (`feedback_architect_review_first`). Serves Phases 5 and 6 and the Nativity Eve Vigil. Companion to `any-date.md`, which covers services the shared assembler already builds.
+2026-12-21. Approved by Ryan 12-21 (architect review); built as GL-148 and GL-149. Serves Phases 5 and 6 and the Nativity Eve Vigil. Companion to `any-date.md`, which covers services the shared assembler already builds.
 
 ## What exists today (code survey, 12-21)
 
@@ -94,18 +94,18 @@ Blocks keep their ids; only the order changes. The route passes the rubrics in. 
 
 ## Build order
 
-1. **Ticket A: the generic order assembler**, with:
+1. **GL-148: the generic order assembler**, with:
    - the file shape and part allowlist;
    - the `jurisdictions`/`order` catalog fields and `dayContext` translation;
    - the route;
    - the contracts above, on synthetic files only.
 
    Done when the synthetic Great Compline renders for `antiochian` with no `stillOca`, the OCA and Tyler day lists for 2026–2028 are byte-identical, and each contract is falsified.
-2. **Ticket B: `placement` for any propers section.** The Litia path becomes its first user, with a byte-identical Litia render. A contract inserts a synthetic section `after` and `before`.
+2. **GL-149: `placement` for any propers section.** The Litia path becomes its first user, with a byte-identical Litia render. A contract inserts a synthetic section `after` and `before`.
 3. **GL-105** as filed, with the knob above.
 4. **Converters:** an `--order` mode that writes an order file from a COMPLINE / UNCTION / VESPLIT Guide file. Each is judged on the real archive with `corpus-run` (agent rule 10). The service tickets GL-095/096/102/108 then each become: a converter mode, a catalog entry, and the date rule for when the Guide posts it.
 
-Tickets A and B and GL-105 touch separate files and can run in parallel. Ticket A changes `service-catalog.js`, a hot file: no other ticket touching it runs alongside.
+GL-148, GL-149 and GL-105 touch separate files and can run in parallel. GL-148 changes `service-catalog.js`, a hot file: no other ticket touching it runs alongside.
 
 ## Open questions (Ryan)
 

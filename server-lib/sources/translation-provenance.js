@@ -279,6 +279,7 @@ function index(opts = {}) {
   // reported the corpus far cleaner than it is, so the failure is recorded on
   // the index now rather than hidden.
   let dbRows = 0, dbError = null;
+  const patterns = [];
   try {
     const { openDb } = require(path.join(ROOT, 'server-lib', 'cache', 'sqlite'));
     const db = openDb();
@@ -290,8 +291,22 @@ function index(opts = {}) {
     // up as "unresolved" wherever it fired. Same shape as the better-sqlite3
     // failure recorded above — the index was missing a whole book, and a
     // missing book reads as a cleaner corpus than we have.
+    // A row holding "(name)" never reaches the page as stored: the fallback
+    // puts the saint's name in (general-menaion.js). Those rows are also kept
+    // as patterns, the placeholder matching any name, so a sung fallback hymn
+    // resolves to its book. Without them a set with the name in every
+    // sticheron (maidenMartyr: "O glorious martyr (name)") read "unresolved",
+    // and the provenance check counted GL-137's switch of a woman martyr to
+    // that set as a regression.
+    const { NAME_PLACEHOLDER } = require(path.join(ROOT, 'server-lib', 'sources', 'general-menaion'));
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const r of db.prepare('SELECT text, source FROM general_menaion').all()) {
-      if (r && r.text) { map.set(norm(r.text), familyOf(r.source)); dbRows++; }
+      if (!r?.text) continue;
+      map.set(norm(r.text), familyOf(r.source)); dbRows++;
+      const parts = norm(r.text).split(new RegExp(NAME_PLACEHOLDER.source, 'gi'));
+      if (parts.length > 1) {
+        patterns.push({ re: new RegExp(`^${parts.map(escape).join('.+?')}$`), fam: familyOf(r.source) });
+      }
     }
     for (const r of db.prepare('SELECT text, source FROM stichera').all()) {
       if (r && r.text) { map.set(norm(r.text), familyOf(r.source)); dbRows++; }
@@ -371,13 +386,20 @@ function index(opts = {}) {
 
   map._dbRows  = dbRows;
   map._dbError = dbError;
+  map._patterns = patterns;
   _index = map;
   return map;
 }
 
 /** The translation family of a rendered hymn, or 'unknown'. */
 function familyOfText(text) {
-  return index().get(norm(text)) || 'unknown';
+  const idx = index();
+  const t = norm(text);
+  const exact = idx.get(t);
+  if (exact) return exact;
+  // A General Menaion row with the saint's name put in (see index()).
+  const hit = idx._patterns.find(p => p.re.test(t));
+  return hit ? hit.fam : 'unknown';
 }
 
 module.exports = { FAMILY, LABEL, familyOf, familyOfProse, familyOfText, index, norm };

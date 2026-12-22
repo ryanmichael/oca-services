@@ -7,7 +7,7 @@ const test   = require('node:test');
 const assert = require('node:assert');
 const fs     = require('node:fs');
 const path   = require('node:path');
-const { checkPropers, VARIABLE_SECTIONS } = require('../../scripts/antiochian-check');
+const { checkPropers, checkRendered, VARIABLE_SECTIONS, SOMETIMES_SECTIONS } = require('../../scripts/antiochian-check');
 
 const SECRET = 'SYNTHETIC-TEXT-MUST-NOT-APPEAR';
 const hymn = (id) => ({ id, type: 'hymn', speaker: 'choir', text: SECRET });
@@ -60,7 +60,27 @@ test('every variable section is one the Liturgy assembler emits', () => {
   const root = path.join(__dirname, '..', '..', 'assemblers');
   const src = ['liturgy.js', ...fs.readdirSync(path.join(root, 'liturgy-parts')).map(f => `liturgy-parts/${f}`)]
     .map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-  for (const name of VARIABLE_SECTIONS) assert.ok(src.includes(`'${name}'`), name);
+  for (const name of [...VARIABLE_SECTIONS, ...SOMETIMES_SECTIONS]) assert.ok(src.includes(`'${name}'`), name);
+});
+
+// GL-150: the OCA "Dismissal Troparia" repeat is on some dates only and no
+// file names it, so a file is never "missing" it; but a block of it left in a
+// jurisdiction's render is OCA text and must be reported, not silent.
+test('a leftover OCA Dismissal Troparia block is reported on the render, never as missing from a file', () => {
+  const file = good();
+  assert.deepStrictEqual(checkPropers(file).uncovered, []);
+  const tagged = (id, section) => ({ id, section, type: 'hymn', source: 'antiochian-propers', text: SECRET });
+  const base = (id, section) => ({ id, section, type: 'hymn', source: 'feast', text: SECRET });
+  const rest = VARIABLE_SECTIONS.map((s, i) => tagged(`j-${i}`, s));
+  const leak = checkRendered({ jurisdiction: 'antiochian', file, report: {},
+    blocks: [...rest, base('dt-trop', 'Dismissal Troparia'), base('dt-kont', 'Dismissal Troparia')] });
+  assert.deepStrictEqual(leak.stillOca, ['Dismissal Troparia']);
+  const none = checkRendered({ jurisdiction: 'antiochian', file, report: {}, blocks: rest });
+  assert.deepStrictEqual([none.stillOca, none.partlyOca], [[], []]);
+  const half = checkRendered({ jurisdiction: 'antiochian', file, report: {},
+    blocks: [...rest, tagged('j-dt', 'Dismissal Troparia'), base('dt-kont', 'Dismissal Troparia')] });
+  assert.deepStrictEqual(half.partlyOca, ['Dismissal Troparia']);
+  assert.ok(!JSON.stringify([leak, none, half]).includes(SECRET));
 });
 
 // Same-name Guide files change yearly: a converted file says which upload.

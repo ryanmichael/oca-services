@@ -93,11 +93,17 @@ after(() => {
   fs.rmSync(STORE_DIR, { recursive: true, force: true });
 });
 
+// The Antiochian render leaves out the OCA "Dismissal Troparia" repeat with
+// or without a file (rubric liturgy.omitDismissalTroparia, GL-150). It is on
+// feast and Pentecostarion Sundays only, so whether these rolling dates have
+// it depends on the week: compare against the OCA render without it.
+const withoutDismissalRepeat = blocks => blocks.filter(b => b.section !== 'Dismissal Troparia');
+
 describe('Jurisdiction propers: the private store', () => {
 
   it('INV-1: a listed jurisdiction gets its store file with no ?preview, Troparia replaced in place', async () => {
     const [ocaR, antR] = await Promise.all([liturgy(WITH_FILE, 'oca'), liturgy(WITH_FILE, 'antiochian')]);
-    const oca = { blocks: outsideAntiphons(ocaR.blocks) }, ant = { ...antR, blocks: outsideAntiphons(antR.blocks) };
+    const oca = { blocks: outsideAntiphons(withoutDismissalRepeat(ocaR.blocks)) }, ant = { ...antR, blocks: outsideAntiphons(antR.blocks) };
     const ocaIds = oca.blocks.map(b => b.id);
     const first = oca.blocks.findIndex(b => b.section === 'Troparia');
     assert.ok(first > 0, `${WITH_FILE}: the OCA render has no Troparia`);
@@ -118,7 +124,7 @@ describe('Jurisdiction propers: the private store', () => {
 
   it('INV-2: a Sunday with no file renders unchanged, and the response says there was no file', async () => {
     const [oca, ant] = await Promise.all([liturgy(WITHOUT_FILE, 'oca'), liturgy(WITHOUT_FILE, 'antiochian')]);
-    assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), outsideAntiphons(oca.blocks).map(b => b.id),
+    assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), outsideAntiphons(withoutDismissalRepeat(oca.blocks)).map(b => b.id),
       `${WITHOUT_FILE}: with no file the Antiochian render must keep the OCA block order`);
     assert.ok(!ant.blocks.some(b => b.source === 'antiochian-propers' || b.text === SENTINEL));
     assert.deepEqual(ant.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'no-file', applied: false });

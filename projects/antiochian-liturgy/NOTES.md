@@ -2,6 +2,12 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-21 — GL-150: no "Dismissal Troparia" repeat in an Antiochian Liturgy
+- The OCA ending repeats the feast troparion + kontakion (great feasts) or the whole troparia + kontakia set (Pentecostarion Sundays) after the Closing Doxology. No propers file names that section, so an Antiochian render kept the OCA text there even with a file, and `checkRendered` did not list the section: a silent leak.
+- Rubric `liturgy.omitDismissalTroparia` (registry; on in the antiochian manifest) leaves it out, with or without a file. 2027 year diff: base 0, Tyler 0, antiochian 20 dates, every change a removal of that section only.
+- `scripts/antiochian-check.js` `SOMETIMES_SECTIONS`: sections on some dates only, checked on the render (a leftover is still-OCA text) but never counted as missing from a file.
+- Corpus check (counts only): 1,098 READ files, 702 with a Dismissal heading; none prints a troparion or kontakion repeat there (3 have a hymn heading after the dismissal: a synaxarion reading with its saint's apolytikion, and two Basil-Liturgy megalynaria printed late; neither is a repeat). Converted Dismissal sections (553 files) are all priest/choir lines.
+
 ## 2026-12-21 — GL-065: the temple patron's two slots are filled (or removed) at render time
 - **Where:** `server-lib/overlays/jurisdiction-patron.js`, run by `applyServicePropers` after the whole-section swap, so every route that applies a propers file gets it. Knob: the parish overlay's `rubrics.temple` (the OCA's existing one: `title`, `naturalKey`), plus two optional fields: `temple.troparion` `{ text, tone, _source }` (the parish's own text) and `temple.dismissalName` (the words that replace the placeholder; default `title`). Contract: `test/contracts/antiochian-patron.test.js` (synthetic only).
 - **Plain `antiochian` (no parish, ruling 2026-12-21):** the Troparia slot is removed (no patron troparion, no rubric about one). In the dismissal the placeholder's whole clause goes with the separator after it (and its brackets, if bracketed): "…; of Saint N., <words>; of the next …" becomes "…; of the next …". Real render (scratch store of real files, base vs branch): on 5 Sundays only the slot rubric and that clause changed; OCA and Tyler byte-identical.

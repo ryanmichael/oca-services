@@ -252,6 +252,16 @@
         "liturgy"
       ]
     },
+    "omitDismissalTroparia": {
+      "label": "No troparia repeat before the Liturgy dismissal",
+      "description": "OCA order: on a great feast the feast's troparion and kontakion, and on a Pentecostarion Sunday the Liturgy's troparia and kontakia, are sung again after the Closing Doxology (“Glory to Thee, O Christ our God and our hope”), before the priest's dismissal. When on, that repeat is left out and the Closing Doxology goes straight to the dismissal, with or without a jurisdiction propers file. Antiochian practice: the Archdiocese's Liturgy sheets print no such repeat (the Guide's Liturgy files print the dismissal with no troparion or kontakion before it; GL-150).",
+      "namespace": "liturgy.omitDismissalTroparia",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "liturgy"
+      ]
+    },
     "silentCommunionPrayers": {
       "label": "Silent pre-Communion prayer during the Communion Hymn",
       "description": "While the clergy commune, print the prayer of St. John Chrysostom from the rule before Holy Communion for the faithful to pray silently. Replaces the Troparia/Kontakia cue rubrics that otherwise fill the section. Off by default; the cue rubrics stay for parishes whose choir reads from this app.",

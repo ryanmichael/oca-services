@@ -20,6 +20,9 @@
  *   INV-4 "We praise, bless, and worship the Lord" follows the last troparion
  *         of Ode 8 and precedes its katavasia, at every Matins with a canon.
  *   INV-5 A great feast's Ode 9 opens with the megalynarion, then the irmos.
+ *   INV-6 Liturgy 12-25: the priest says the Nativity entrance verse (Ps.
+ *         109:3-4, OCA 2025-1225 divlit "Entrance Verse") right before the
+ *         entrance hymn; the afterfeast (12-26) does not.
  *
  * Run: npm run test:contracts
  */
@@ -176,4 +179,21 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
       }
     });
   }
+
+  it('INV-6: the Nativity entrance verse precedes the entrance hymn on 12-25 only', async () => {
+    const VERSE = require(path.join(ROOT, 'variable-sources/great-feast-variants.json')).nativity.entranceVerse;
+    assert.match(VERSE || '', /^Out of the womb before the morning star have I begotten Thee\./);
+    for (const q of TRANSLATIONS) {
+      const bs = (await get(`/api/liturgy?date=2026-12-25${q}`)).json.blocks;
+      const v = at(bs, 'entrance-verse');
+      assert.ok(v > 0, `${q || 'base'}: entrance verse present`);
+      assert.equal(norm(bs[v].text), norm(VERSE));
+      assert.equal(bs[v].speaker, 'priest');
+      assert.equal(bs[v + 1].id, 'entrance-hymn', `${q || 'base'}: the hymn follows the verse`);
+      assert.match(bs[v + 1].text, /born of the Virgin/);
+      const after = (await get(`/api/liturgy?date=2026-12-26${q}`)).json.blocks;
+      assert.equal(after.filter(b => /morning star/.test(b.text || '') && /entrance/.test(b.id)).length, 0,
+        `${q || 'base'}: no Nativity entrance verse on the afterfeast`);
+    }
+  });
 });

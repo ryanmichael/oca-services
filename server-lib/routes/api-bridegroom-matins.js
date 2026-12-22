@@ -24,7 +24,7 @@ function handle(req, res, ctx) {
     getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
-    LITURGICAL_DAY_LABELS, DAY_PATRONS,
+    LITURGICAL_DAY_LABELS, DAY_PATRONS, propersFor,
     buildMatinsSpec, buildLiturgyFromOrthocal,
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
@@ -73,12 +73,13 @@ function handle(req, res, ctx) {
       const nextDay = new Date(d);
       nextDay.setUTCDate(nextDay.getUTCDate() + 1);
       const night = getDayOfWeek(nextDay);  // monday, tuesday, wednesday, or thursday
-      const NIGHT_NAMES = LITURGICAL_DAY_LABELS.bridegroomMatinsNights;
 
       // Every fixed text this service reads goes through the translation
       // cascade (GL-085): its own file plus the Vespers, Matins and
       // Presanctified texts it borrows. No overlay → the base objects.
       const translation = resolveTranslation(q);
+      // The night's name through the stack's overlays (GL-141).
+      const NIGHT_NAMES = propersFor(translation).LITURGICAL_DAY_LABELS.bridegroomMatinsNights;
       const fx = (name, base) => getOverlayFixed(name, translation) || base;
 
       let blocks;

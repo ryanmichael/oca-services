@@ -113,7 +113,8 @@ function handle(req, res, ctx) {
       }
 
       // Build the matins spec from available data
-      const matinsSpec = buildMatinsSpec(date, d, dow, season, tone, reqSources, style);
+      const matinsSpec = buildMatinsSpec(date, d, dow, season, tone, reqSources, style,
+        { stack: translation });
 
       // Give Matins its own dismissal spec. Without one, assembleDismissal
       // falls back to the literal "[Proper Dismissal for the day]" placeholder,
@@ -126,7 +127,7 @@ function handle(req, res, ctx) {
       // See audit rule M31-matins-dismissal-proper.
       if (matinsSpec && !matinsSpec.dismissal) {
         const dayEntry = getCalendarEntry(date, style, { rubrics: getOverlayRubrics(translation) });
-        matinsSpec.dismissal = buildDismissalSpec(dayEntry, { isGreatVespers: false });
+        matinsSpec.dismissal = buildDismissalSpec(dayEntry, { isGreatVespers: false, stack: translation });
       }
 
       // Enrich Matins Gospel with full scripture text from orthocal API

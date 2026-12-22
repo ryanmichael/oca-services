@@ -133,7 +133,7 @@ function handle(req, res, ctx) {
     let vespersResult;
     try {
       vespersResult = assembleForDate(vespersDate, pronoun, entryOverride,
-        vespersFixedResolved, reqSources, style, { rubrics: overlayRubrics });
+        vespersFixedResolved, reqSources, style, { rubrics: overlayRubrics, stack: translation });
     } catch (err) {
       console.error('vigil: assembleForDate error:', err);
       res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -184,7 +184,8 @@ function handle(req, res, ctx) {
     const mseason = getLiturgicalSeason(md);
     const mtone   = getTone(md);
 
-    const matinsSpec = buildMatinsSpec(vespersDate, md, mdow, mseason, mtone, reqSources, style);
+    const matinsSpec = buildMatinsSpec(vespersDate, md, mdow, mseason, mtone, reqSources, style,
+      { stack: translation });
     if (matinsSpec) {
       // Tell the Matins assembler it is being served AT A VIGIL: it then skips
       // the Typical Beginning and opens at the Six Psalms, because Vespers has
@@ -264,7 +265,7 @@ function handle(req, res, ctx) {
 
     const season          = calendarEntry.liturgicalContext?.season || null;
     const dow             = calendarEntry.dayOfWeek || null;
-    const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
+    const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style, translation);
 
     for (const b of allBlocks) {
       if (!b.provenance) b.provenance = 'OCA';

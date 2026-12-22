@@ -102,7 +102,7 @@ function handle(req, res, ctx) {
       let assembleResult;
       try {
         assembleResult = assembleForDate(vespersDate, pronoun, entryOverride, vespersFixedResolved,
-          reqSources, style, { rubrics: overlayRubrics });
+          reqSources, style, { rubrics: overlayRubrics, stack: translation });
       } catch (err) {
         console.error('Assembly error:', err);
         res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8' });

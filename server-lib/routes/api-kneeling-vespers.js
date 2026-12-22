@@ -23,7 +23,7 @@ function handle(req, res, ctx) {
     getCalendarEntry, getNextDateStr,
     getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
-    GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
+    GREAT_FEAST_VARIANTS, propersFor,
     LITURGICAL_DAY_LABELS, DAY_PATRONS,
     buildMatinsSpec, buildLiturgyFromOrthocal,
     buildDbSource, getDbBlocks, mapDbBlocks,
@@ -88,6 +88,9 @@ function handle(req, res, ctx) {
       // the same day in both, and today nothing in this service differs, but
       // the assembler reads fixed-date texts by it.
       const style       = resolveStyle(q, translation);
+      // The Kneeling-Vespers propers (pentecostarion-sunday-overrides.json, day
+      // 49) through the stack's overlays (GL-141).
+      const { PENTECOSTARION_SUNDAY_OVERRIDES } = propersFor(translation);
       // The PARISH-resolved Vespers fixed texts, as /api/service and the Vigil
       // use. Handing the assembler the raw base dropped every parish Vespers pick
       // here (Tyler's "O Gladsome Light", 2026-12-09) while base edits still
@@ -98,7 +101,8 @@ function handle(req, res, ctx) {
 
       let result;
       try {
-        result = assembleForDate(date, pronoun, entryOverride, vespersFixedResolved, sources, style);
+        result = assembleForDate(date, pronoun, entryOverride, vespersFixedResolved, sources, style,
+          { stack: translation });
       } catch (err) {
         console.error('assembleForDate (kneeling-vespers) error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -414,7 +418,7 @@ function handle(req, res, ctx) {
 
       const season = calendarEntry.liturgicalContext?.season || 'pentecostarion';
       const dow    = calendarEntry.dayOfWeek || null;
-      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style)
+      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style, translation)
                               || 'The Descent of the Holy Spirit (Pentecost)';
       const commemorations = calendarEntry.commemorations || [];
 

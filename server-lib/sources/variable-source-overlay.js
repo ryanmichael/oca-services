@@ -154,8 +154,26 @@ function listOverlaysFor(relPath) {
     .sort();
 }
 
+/** Whether any id in the stack's extends chain carries an overlay for
+ *  `relPath`: a committed file under `variable-sources/translations/<id>/` or
+ *  a private one that would apply (private-root.js loadPrivateVariableSource).
+ *  Lets a caller that derives tables from a whole file (propers.js propersFor)
+ *  hand back its boot copy when nothing in the stack touches the file. */
+function stackTouches(relPath, stack, env = process.env) {
+  if (!stack) return false;
+  return chainFor(stack).some(id =>
+    fs.existsSync(path.join(TRANSLATIONS_DIR, id, relPath))
+    || !!loadPrivateVariableSource(id, relPath, env));
+}
+
+// Callbacks run on every invalidation, for modules that cache tables derived
+// from this module's merges (propers.js). Registered once at module load.
+const invalidateHooks = [];
+function onVariableSourceInvalidate(fn) { invalidateHooks.push(fn); }
+
 /** Drop cached merges (after an overlay edit or a parish-settings change). */
 function invalidateVariableSourceOverlay(stack) {
+  for (const fn of invalidateHooks) fn(stack);
   if (!stack) { mergeCache.clear(); return; }
   for (const key of [...mergeCache.keys()]) {
     if (key.endsWith(`:${stack}`)) mergeCache.delete(key);
@@ -166,6 +184,8 @@ module.exports = {
   loadVariableSourceJSON,
   applyPrivateVariableSource,
   listOverlaysFor,
+  stackTouches,
+  onVariableSourceInvalidate,
   invalidateVariableSourceOverlay,
   VARIABLE_SOURCES,
   TRANSLATIONS_DIR,

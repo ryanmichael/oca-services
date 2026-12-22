@@ -163,7 +163,7 @@ function handle(req, res, ctx) {
         const season = calendarEntry.liturgicalContext?.season || null;
         const tone   = calendarEntry.liturgicalContext?.tone ?? null;
         const dow    = calendarEntry.dayOfWeek || null;
-        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
+        const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style, translation);
         const commemorations  = calendarEntry.commemorations || [];
 
         // Relabel 'db' source

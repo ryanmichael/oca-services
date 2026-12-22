@@ -25,7 +25,7 @@ function handle(req, res, ctx) {
     getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
     getGeneralMenaionTexts, GENERAL_MENAION_FALLBACK,
     GREAT_FEAST_VARIANTS, PENTECOSTARION_SUNDAY_OVERRIDES,
-    LITURGICAL_DAY_LABELS, DAY_PATRONS,
+    LITURGICAL_DAY_LABELS, DAY_PATRONS, propersFor,
     buildMatinsSpec, buildLiturgyFromOrthocal,
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
@@ -96,7 +96,7 @@ function handle(req, res, ctx) {
         if (kind === 'nativity' || kind === 'theophany') {
           const dow = getDayOfWeek(d);
           opts.prokeimenon = resolveProkeimena(sources, translation)?.weekday?.[dow] || null;
-          opts.dismissalSpec = { dayPatron: (DAY_PATRONS && DAY_PATRONS[dow]) || null };
+          opts.dismissalSpec = { dayPatron: (propersFor(translation).DAY_PATRONS?.[dow]) || null };
         }
         // Its own file through the cascade too (GL-085); no overlay → the base.
         const vfResolved = getOverlayFixed(KIND.service, translation) || KIND.fixed;

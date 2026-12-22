@@ -883,6 +883,50 @@
    "hash": "39439b754488e733",
    "sheet": "daily-vespers-2026-12-09",
    "checkedOn": "2026-12-09"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-19",
+   "id": "lic-hymn-v10",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "fe5ffb7bc1baab85",
+   "sheet": "great-vespers-2026-12-19",
+   "checkedOn": "2026-12-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-19",
+   "id": "lic-hymn-v7",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "10ae6a7149826994",
+   "sheet": "great-vespers-2026-12-19",
+   "checkedOn": "2026-12-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-19",
+   "id": "lic-hymn-v8",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "2fe80121e645bed4",
+   "sheet": "great-vespers-2026-12-19",
+   "checkedOn": "2026-12-19"
+  },
+  {
+   "family": "vespers",
+   "cls": "sat-great-vespers",
+   "date": "2026-12-19",
+   "id": "lic-hymn-v9",
+   "section": "Lord, I Have Cried",
+   "kind": "tone",
+   "hash": "a1dbc39500954d3a",
+   "sheet": "great-vespers-2026-12-19",
+   "checkedOn": "2026-12-19"
   }
  ],
  "hand": {

@@ -5,7 +5,7 @@
  "model": {
   "parish": "st-john-damascus-tyler",
   "parishName": "St John of Damascus, Tyler",
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-22",
   "year": 2026,
   "classes": {
    "sat-great-vespers": {
@@ -15,7 +15,7 @@
     "unit": "Saturdays",
     "id": "sat-great-vespers",
     "services": 52,
-    "packets": 18,
+    "packets": 19,
     "fixedRows": [
      {
       "section": "Paschal Troparion",
@@ -167,8 +167,8 @@
       "kind": "saint",
       "pos": 62,
       "counts": {
-       "none": 16,
-       "part": 17,
+       "none": 15,
+       "part": 18,
        "diff": 2
       },
       "total": 35
@@ -176,23 +176,23 @@
      {
       "section": "Aposticha",
       "kind": "saint",
-      "pos": 149,
+      "pos": 145,
       "counts": {
-       "none": 16,
+       "none": 17,
        "ok": 2,
        "diff": 7,
-       "part": 4
+       "part": 5
       },
-      "total": 29
+      "total": 31
      },
      {
       "section": "Troparia",
       "kind": "saint",
       "pos": 161,
       "counts": {
-       "none": 29,
+       "none": 28,
        "diff": 4,
-       "part": 1
+       "part": 2
       },
       "total": 34
      },
@@ -233,8 +233,8 @@
       "none": 2
      },
      "dated": {
-      "none": 33,
-      "part": 18,
+      "none": 32,
+      "part": 19,
       "diff": 1
      }
     },
@@ -248,15 +248,15 @@
       "ok": 32
      },
      "dated": {
-      "none": 361,
+      "none": 359,
       "part": 1,
-      "diff": 56,
+      "diff": 60,
       "ok": 10
      }
     },
     "sung": {
-     "none": 1673,
-     "diff": 175,
+     "none": 1671,
+     "diff": 179,
      "ok": 156
     }
    },
@@ -267,7 +267,7 @@
     "unit": "Wednesdays",
     "id": "wed-daily-vespers",
     "services": 49,
-    "packets": 9,
+    "packets": 10,
     "fixedRows": [
      {
       "section": "Paschal Troparion",
@@ -384,7 +384,7 @@
      {
       "section": "Lord, I Have Cried",
       "kind": "saint",
-      "pos": 43,
+      "pos": 37,
       "counts": {
        "none": 32,
        "part": 7,
@@ -409,8 +409,9 @@
       "kind": "saint",
       "pos": 101,
       "counts": {
-       "none": 41,
-       "diff": 1
+       "none": 40,
+       "diff": 1,
+       "part": 1
       },
       "total": 42
      },
@@ -433,8 +434,8 @@
       "none": 6
      },
      "dated": {
-      "none": 38,
-      "part": 11
+      "none": 37,
+      "part": 12
      }
     },
     "texts": {
@@ -447,14 +448,14 @@
       "ok": 3
      },
      "dated": {
-      "none": 252,
+      "none": 258,
       "ok": 7,
-      "diff": 22
+      "diff": 23
      }
     },
     "sung": {
      "none": 695,
-     "diff": 92,
+     "diff": 89,
      "ok": 27
     }
    },
@@ -465,7 +466,7 @@
     "unit": "Sundays",
     "id": "sun-liturgy",
     "services": 49,
-    "packets": 17,
+    "packets": 18,
     "fixedRows": [
      {
       "section": "Opening Doxology",
@@ -935,7 +936,7 @@
       "none": 24
      },
      "dated": {
-      "none": 145,
+      "none": 147,
       "diff": 11
      }
     },
@@ -953,7 +954,7 @@
     "unit": "feasts",
     "id": "feast-liturgy",
     "services": 13,
-    "packets": 4,
+    "packets": 5,
     "fixedRows": [
      {
       "section": "Opening Doxology",
@@ -1214,7 +1215,8 @@
       "kind": "feast",
       "pos": 69,
       "counts": {
-       "none": 13
+       "none": 12,
+       "diff": 1
       },
       "total": 13
      },
@@ -1273,8 +1275,8 @@
      },
      "tones": {},
      "dated": {
-      "none": 9,
-      "part": 4
+      "none": 8,
+      "part": 5
      }
     },
     "texts": {
@@ -1285,395 +1287,44 @@
      },
      "tones": {},
      "dated": {
-      "none": 66,
-      "part": 4
+      "none": 65,
+      "part": 5
      }
     },
     "sung": {
      "ok": 163,
-     "none": 219,
-     "diff": 6
+     "none": 218,
+     "diff": 7
     }
    }
   },
   "upcoming": [
    {
-    "cls": "sun-liturgy",
-    "date": "2026-12-13",
-    "label": "28th Sunday after Pentecost",
-    "packet": true,
-    "parts": [
-     {
-      "section": "Troparia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Let the heavens rejoice! Let the earth be…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "saint",
-      "state": "part",
-      "note": "sheet liturgy-2026-12-13: “—” where we print “o”; “a las” where we print “alaska”; “a mer i ca” where we print “in america let”; “this troparion is originally from the moleben to st herman” where we print “singing his holy resurrection”",
-      "incipit": "Through faith Thou didst justify the Forefathers, betrothing…"
-     },
-     {
-      "section": "Kontakia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "On this day Thou didst rise from the…"
-     },
-     {
-      "section": "Kontakia",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "The eternal light of Christ our Savior guided…"
-     },
-     {
-      "section": "Prokeimenon",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Blessed art Thou, O Lord God of our…"
-     },
-     {
-      "section": "Prokeimenon",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Precious in the sight of the Lord is…"
-     },
-     {
-      "section": "Communion Hymn",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Rejoice in the Lord, O you righteous; praise…"
-     }
-    ],
-    "fixedTodo": [
-     {
-      "section": "Troparia",
-      "state": "none",
-      "incipit": "Thou wast a holy instrument…"
-     },
-     {
-      "section": "Kontakia",
-      "state": "none",
-      "incipit": "Let us praise the illustrious…"
-     },
-     {
-      "section": "Communion Hymn",
-      "state": "none",
-      "incipit": "Praise the Lord from the…"
-     },
-     {
-      "section": "While the Clergy Commune",
-      "state": "part",
-      "incipit": "O Lord, born of the…"
-     },
-     {
-      "section": "Communion of the Faithful",
-      "state": "none",
-      "incipit": "Blessed is He that comes…"
-     },
-     {
-      "section": "Post-Communion Blessing",
-      "state": "none",
-      "incipit": "We have seen the true…"
-     },
-     {
-      "section": "Hymn of Thanksgiving",
-      "state": "none",
-      "incipit": "Amen."
-     },
-     {
-      "section": "Blessed be the Name",
-      "state": "none",
-      "incipit": "Blessed be the name of…"
-     },
-     {
-      "section": "Prayers of Thanksgiving",
-      "state": "none",
-      "incipit": "Amen."
-     }
-    ]
-   },
-   {
-    "cls": "wed-daily-vespers",
-    "date": "2026-12-16",
-    "label": "",
-    "packet": true,
-    "parts": [
-     {
-      "section": "Lord, I Have Cried",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Through the prayers of Thine honorable and holy…"
-     },
-     {
-      "section": "Lord, I Have Cried",
-      "kind": "saint",
-      "state": "part",
-      "note": "sheet daily-vespers-2026-12-16: “o” where we print “—” · sheet daily-vespers-2026-12-16: “ynharmed” where we print “unharmed”",
-      "incipit": "You acquired a pure heart, O wondrous Daniel;…"
-     },
-     {
-      "section": "Aposticha",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Thy proclamation hath gone out into all the…"
-     },
-     {
-      "section": "Aposticha",
-      "kind": "saint",
-      "state": "diff",
-      "note": "found on daily-vespers-2026-12-16, wording not confirmed",
-      "incipit": "Daniel, the Man of Desires, when he saw…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "saint",
-      "state": "diff",
-      "note": "sheet daily-vespers-2026-12-16: “—” where we print “are”; “c com plish ments” where we print “accomplishments”; “—” where we print “as”; “wa ters” where we print “waters of”; and 1 more",
-      "incipit": "Great are the accomplishments of faith, for the…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Through thee, O ever-Virgin Theotokos, we have become…"
-     }
-    ],
-    "fixedTodo": [
-     {
-      "section": "Gladsome Light",
-      "state": "none",
-      "incipit": "O Gladsome Light of the…"
-     },
-     {
-      "section": "Evening Prokeimenon",
-      "state": "none",
-      "incipit": "And to thy spirit."
-     }
-    ]
-   },
-   {
-    "cls": "sat-great-vespers",
-    "date": "2026-12-19",
-    "label": "29th Sunday after Pentecost",
-    "packet": false,
-    "parts": [
-     {
-      "section": "Lord, I Have Cried",
-      "kind": "tone",
-      "state": "ok",
-      "note": "",
-      "incipit": ""
-     },
-     {
-      "section": "Lord, I Have Cried",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "The never-setting Sun presses forward to rise, enlightening…"
-     },
-     {
-      "section": "Aposticha",
-      "kind": "tone",
-      "state": "part",
-      "note": "found on great-vespers-2026-08-29, wording not confirmed",
-      "incipit": "By ascending the Cross, O Lord, Thou hast…"
-     },
-     {
-      "section": "Aposticha",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Rejoice, O honored Prophets, who laid well the…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "When the women disciples of the Lord learned…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Great are the accomplishments of faith, for the…"
-     }
-    ],
-    "fixedTodo": [
-     {
-      "section": "Kathisma",
-      "state": "none",
-      "incipit": "Blessed is the man who…"
-     },
-     {
-      "section": "Gladsome Light",
-      "state": "none",
-      "incipit": "O Gladsome Light of the…"
-     },
-     {
-      "section": "Evening Prokeimenon",
-      "state": "none",
-      "incipit": "And to thy spirit."
-     }
-    ]
-   },
-   {
-    "cls": "sun-liturgy",
-    "date": "2026-12-20",
-    "label": "29th Sunday after Pentecost",
-    "packet": false,
-    "parts": [
-     {
-      "section": "Troparia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "When the women disciples of the Lord learned…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Great are the accomplishments of faith, for the…"
-     },
-     {
-      "section": "Kontakia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "My Savior and Redeemer as God rose from…"
-     },
-     {
-      "section": "Kontakia",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Be glad, O Bethlehem! Prepare thyself, O Ephratha;…"
-     },
-     {
-      "section": "Prokeimenon",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "Blessed art Thou, O Lord God of our…"
-     },
-     {
-      "section": "Communion Hymn",
-      "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Rejoice in the Lord, O you righteous; praise…"
-     }
-    ],
-    "fixedTodo": [
-     {
-      "section": "Troparia",
-      "state": "none",
-      "incipit": "Thou wast a holy instrument…"
-     },
-     {
-      "section": "Kontakia",
-      "state": "none",
-      "incipit": "Let us praise the illustrious…"
-     },
-     {
-      "section": "Communion Hymn",
-      "state": "none",
-      "incipit": "Praise the Lord from the…"
-     },
-     {
-      "section": "While the Clergy Commune",
-      "state": "part",
-      "incipit": "O Lord, born of the…"
-     },
-     {
-      "section": "Communion of the Faithful",
-      "state": "none",
-      "incipit": "Blessed is He that comes…"
-     },
-     {
-      "section": "Post-Communion Blessing",
-      "state": "none",
-      "incipit": "We have seen the true…"
-     },
-     {
-      "section": "Hymn of Thanksgiving",
-      "state": "none",
-      "incipit": "Amen."
-     },
-     {
-      "section": "Blessed be the Name",
-      "state": "none",
-      "incipit": "Blessed be the name of…"
-     },
-     {
-      "section": "Prayers of Thanksgiving",
-      "state": "none",
-      "incipit": "Amen."
-     }
-    ]
-   },
-   {
     "cls": "wed-daily-vespers",
     "date": "2026-12-23",
     "label": "",
-    "packet": false,
+    "packet": true,
     "parts": [
      {
       "section": "Lord, I Have Cried",
-      "kind": "tone",
-      "state": "part",
-      "note": "sheet daily-vespers-2026-09-02: “ap stles” where we print “apostles”; “ye” where we print “thou”; “fr nt” where we print “front” · sheet daily-vespers-2026-09-02: “thou” where we print “thy”; “c ll” where we print “call” · sheet daily-vespers-2026-09-02: “—” where we print “o”; “—” where we print “and”; “the” where we print “—”; “seven ty postles” where we print “seventy apostles”",
-      "incipit": "O Glorious apostles, soldiers who fought with the…"
-     },
-     {
-      "section": "Lord, I Have Cried",
       "kind": "saint",
       "state": "none",
       "note": "",
-      "incipit": "O Thou Who art completely perfect, thou bearest…"
-     },
-     {
-      "section": "Aposticha",
-      "kind": "tone",
-      "state": "part",
-      "note": "sheet daily-vespers-2026-09-02: “christ by the holy spirit ye enlightened the choir of… (69 words)” where we print “—”; “—” where we print “o”",
-      "incipit": "Christ, by the Holy Spirit Thou enlightened the…"
+      "incipit": "You, my Son, are the all-perfect God, yet…"
      },
      {
       "section": "Aposticha",
       "kind": "saint",
       "state": "none",
       "note": "",
-      "incipit": "Celebrate, Zion! Rejoice, Jerusalem! City of Christ our…"
+      "incipit": "The kings of the east have come to…"
      },
      {
       "section": "Troparia",
       "kind": "saint",
-      "state": "none",
-      "note": "",
-      "incipit": "Mary was of David's seed, so she went…"
-     },
-     {
-      "section": "Troparia",
-      "kind": "tone",
-      "state": "none",
-      "note": "",
-      "incipit": "The Word of the Father, even Christ our…"
+      "state": "part",
+      "note": "sheet daily-vespers-2026-12-23: “mar tyrs” where we print “martyrs o”; “—” where we print “you”; “—” where we print “god”; “—” where we print “of demons through their intercessions save our souls”",
+      "incipit": "Your holy martyrs, O Lord, through their sufferings…"
      }
     ],
     "fixedTodo": [
@@ -1693,7 +1344,7 @@
     "cls": "feast-liturgy",
     "date": "2026-12-25",
     "label": "The Nativity of Christ",
-    "packet": false,
+    "packet": true,
     "parts": [
      {
       "section": "Entrance Hymn",
@@ -1705,8 +1356,8 @@
      {
       "section": "Troparia",
       "kind": "feast",
-      "state": "none",
-      "note": "",
+      "state": "diff",
+      "note": "sheet liturgy-2026-12-25: “nativiy b” where we print “nativity o”; “newlersion” where we print “—”; “stak” where we print “star”",
       "incipit": "Thy Nativity, O Christ our God, has shone…"
      },
      {
@@ -1721,7 +1372,7 @@
       "kind": "feast",
       "state": "none",
       "note": "",
-      "incipit": "All the earth shall worship Thee and shall…"
+      "incipit": "Let all the earth worship Thee and praise…"
      },
      {
       "section": "Hymn to the Theotokos",
@@ -1849,11 +1500,311 @@
       "incipit": "And to thy spirit."
      }
     ]
+   },
+   {
+    "cls": "sun-liturgy",
+    "date": "2026-12-27",
+    "label": "30th Sunday after Pentecost",
+    "packet": false,
+    "parts": [
+     {
+      "section": "Troparia",
+      "kind": "tone",
+      "state": "diff",
+      "note": "sheet liturgy-2026-11-01: “—” where we print “let us”; “—” where we print “he”; “—” where we print “to”; “—” where we print “up on”; and 3 more",
+      "incipit": "Let us, the faithful praise and worship the…"
+     },
+     {
+      "section": "Troparia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Thy Nativity, O Christ our God, has shone…"
+     },
+     {
+      "section": "Kontakia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Today the godly David is filled with gladness…"
+     },
+     {
+      "section": "Prokeimenon",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "Thou, O Lord, shalt protect us and preserve…"
+     },
+     {
+      "section": "Prokeimenon",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "God is wondrous in His saints, the God…"
+     },
+     {
+      "section": "Communion Hymn",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Rejoice in the Lord, O you righteous; praise…"
+     }
+    ],
+    "fixedTodo": [
+     {
+      "section": "Troparia",
+      "state": "none",
+      "incipit": "Thou wast a holy instrument…"
+     },
+     {
+      "section": "Kontakia",
+      "state": "none",
+      "incipit": "Let us praise the illustrious…"
+     },
+     {
+      "section": "Hymn to the Theotokos",
+      "state": "recheck",
+      "incipit": "Magnify, O my soul, the…"
+     },
+     {
+      "section": "Communion Hymn",
+      "state": "none",
+      "incipit": "Praise the Lord from the…"
+     },
+     {
+      "section": "While the Clergy Commune",
+      "state": "none",
+      "incipit": "O Lord, born of the…"
+     },
+     {
+      "section": "Communion of the Faithful",
+      "state": "none",
+      "incipit": "Blessed is He that comes…"
+     },
+     {
+      "section": "Post-Communion Blessing",
+      "state": "none",
+      "incipit": "We have seen the true…"
+     },
+     {
+      "section": "Hymn of Thanksgiving",
+      "state": "none",
+      "incipit": "Amen."
+     },
+     {
+      "section": "Blessed be the Name",
+      "state": "none",
+      "incipit": "Blessed be the name of…"
+     },
+     {
+      "section": "Prayers of Thanksgiving",
+      "state": "none",
+      "incipit": "Amen."
+     }
+    ]
+   },
+   {
+    "cls": "wed-daily-vespers",
+    "date": "2026-12-30",
+    "label": "",
+    "packet": false,
+    "parts": [
+     {
+      "section": "Lord, I Have Cried",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "Thou went out over all the earth, sowing…"
+     },
+     {
+      "section": "Lord, I Have Cried",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Come, let us greatly rejoice in the Lord…"
+     },
+     {
+      "section": "Aposticha",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "Disciples of the Saviour, thou wert eye-witnesses of…"
+     },
+     {
+      "section": "Troparia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Thy Nativity, O Christ our God, has shone…"
+     }
+    ],
+    "fixedTodo": [
+     {
+      "section": "Gladsome Light",
+      "state": "none",
+      "incipit": "O Gladsome Light of the…"
+     },
+     {
+      "section": "Evening Prokeimenon",
+      "state": "none",
+      "incipit": "And to thy spirit."
+     }
+    ]
+   },
+   {
+    "cls": "sat-great-vespers",
+    "date": "2027-01-02",
+    "label": "31st Sunday after Pentecost",
+    "packet": false,
+    "parts": [
+     {
+      "section": "Lord, I Have Cried",
+      "kind": "tone",
+      "state": "part",
+      "note": "",
+      "incipit": "In thy cross, we glory, O Christ. We…"
+     },
+     {
+      "section": "Lord, I Have Cried",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Beholding the words that came forth from thy…"
+     },
+     {
+      "section": "Aposticha",
+      "kind": "tone",
+      "state": "part",
+      "note": "found on great-vespers-2026-09-12, wording not confirmed",
+      "incipit": "Thy resurrection, O Christ our Savior, the angels…"
+     },
+     {
+      "section": "Troparia",
+      "kind": "tone",
+      "state": "diff",
+      "note": "sheet great-vespers-2026-11-07: “be came” where we print “became as”; “—” where we print “mary”; “scaring” where we print “seeking”; “nader paire” where we print “most pure body”; and 4 more",
+      "incipit": "The Angelic Powers were at Thy tomb; the…"
+     },
+     {
+      "section": "Troparia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Prepare, O Zebulon, and adorn thyself, O Naphtali;…"
+     }
+    ],
+    "fixedTodo": [
+     {
+      "section": "Kathisma",
+      "state": "none",
+      "incipit": "Blessed is the man who…"
+     },
+     {
+      "section": "Gladsome Light",
+      "state": "none",
+      "incipit": "O Gladsome Light of the…"
+     },
+     {
+      "section": "Evening Prokeimenon",
+      "state": "none",
+      "incipit": "And to thy spirit."
+     }
+    ]
+   },
+   {
+    "cls": "sun-liturgy",
+    "date": "2027-01-03",
+    "label": "31st Sunday after Pentecost",
+    "packet": false,
+    "parts": [
+     {
+      "section": "Troparia",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "The Angelic Powers were at Thy tomb; the…"
+     },
+     {
+      "section": "Troparia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Prepare, O Zebulon, and adorn thyself, O Naphtali;…"
+     },
+     {
+      "section": "Kontakia",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "When Christ God, the Giver of Life, raised…"
+     },
+     {
+      "section": "Kontakia",
+      "kind": "saint",
+      "state": "none",
+      "note": "",
+      "incipit": "Today the Lord enters the Jordan and cries…"
+     },
+     {
+      "section": "Prokeimenon",
+      "kind": "tone",
+      "state": "none",
+      "note": "",
+      "incipit": "O Lord, save Thy people, and bless Thine…"
+     }
+    ],
+    "fixedTodo": [
+     {
+      "section": "Troparia",
+      "state": "none",
+      "incipit": "Thou wast a holy instrument…"
+     },
+     {
+      "section": "Kontakia",
+      "state": "none",
+      "incipit": "Let us praise the illustrious…"
+     },
+     {
+      "section": "Communion Hymn",
+      "state": "none",
+      "incipit": "Praise the Lord from the…"
+     },
+     {
+      "section": "While the Clergy Commune",
+      "state": "none",
+      "incipit": "O Lord, born of the…"
+     },
+     {
+      "section": "Communion of the Faithful",
+      "state": "none",
+      "incipit": "Blessed is He that comes…"
+     },
+     {
+      "section": "Post-Communion Blessing",
+      "state": "none",
+      "incipit": "We have seen the true…"
+     },
+     {
+      "section": "Hymn of Thanksgiving",
+      "state": "none",
+      "incipit": "Amen."
+     },
+     {
+      "section": "Blessed be the Name",
+      "state": "none",
+      "incipit": "Blessed be the name of…"
+     },
+     {
+      "section": "Prayers of Thanksgiving",
+      "state": "none",
+      "incipit": "Amen."
+     }
+    ]
    }
   ],
   "sources": {
-   "sheets": 51,
-   "packets": 20,
+   "sheets": 55,
+   "packets": 21,
    "hand": 17
   },
   "dropped": {
@@ -1863,56 +1814,246 @@
    "feast-liturgy": 0
   },
   "prompt": {
-   "from": "2026-12-13",
-   "to": "2026-12-19",
+   "from": "2026-12-22",
+   "to": "2026-12-28",
    "days": 7,
    "services": [
     {
-     "cls": "sun-liturgy",
-     "date": "2026-12-13",
-     "label": "Sunday Divine Liturgy",
-     "day": "28th Sunday after Pentecost",
+     "cls": "wed-daily-vespers",
+     "date": "2026-12-23",
+     "label": "Wednesday Daily Vespers",
+     "day": "",
      "packet": true,
      "checked": 0,
-     "parts": 7,
+     "parts": 3,
      "groups": {
       "recheck": [],
       "diff": [],
       "none": [
        {
+        "section": "Lord, I Have Cried",
+        "kind": "saint",
+        "state": "none",
+        "note": "",
+        "incipit": "You, my Son, are the all-perfect God, yet…"
+       },
+       {
+        "section": "Aposticha",
+        "kind": "saint",
+        "state": "none",
+        "note": "",
+        "incipit": "The kings of the east have come to…"
+       }
+      ],
+      "part": [
+       {
+        "section": "Troparia",
+        "kind": "saint",
+        "state": "part",
+        "note": "sheet daily-vespers-2026-12-23: “mar tyrs” where we print “martyrs o”; “—” where we print “you”; “—” where we print “god”; “—” where we print “of demons through their intercessions save our souls”",
+        "incipit": "Your holy martyrs, O Lord, through their sufferings…"
+       }
+      ]
+     },
+     "fixedNever": [
+      "Gladsome Light",
+      "Evening Prokeimenon"
+     ]
+    },
+    {
+     "cls": "feast-liturgy",
+     "date": "2026-12-25",
+     "label": "Great-feast Liturgy",
+     "day": "The Nativity of Christ",
+     "packet": true,
+     "checked": 0,
+     "parts": 7,
+     "groups": {
+      "recheck": [],
+      "diff": [
+       {
+        "section": "Troparia",
+        "kind": "feast",
+        "state": "diff",
+        "note": "sheet liturgy-2026-12-25: “nativiy b” where we print “nativity o”; “newlersion” where we print “—”; “stak” where we print “star”",
+        "incipit": "Thy Nativity, O Christ our God, has shone…"
+       }
+      ],
+      "none": [
+       {
+        "section": "Entrance Hymn",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "Come, let us worship and fall down before…"
+       },
+       {
+        "section": "Kontakia",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "Today the Virgin gives birth to the Transcendent…"
+       },
+       {
+        "section": "Prokeimenon",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "Let all the earth worship Thee and praise…"
+       },
+       {
+        "section": "Hymn to the Theotokos",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "Magnify, O my soul, the most pure Virgin…"
+       },
+       {
+        "section": "Communion Hymn",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "The Lord has sent redemption to His people.…"
+       },
+       {
+        "section": "Dismissal Troparia",
+        "kind": "feast",
+        "state": "none",
+        "note": "",
+        "incipit": "Thy Nativity, O Christ our God, has shone…"
+       }
+      ],
+      "part": []
+     },
+     "fixedNever": [
+      "Trisagion",
+      "While the Clergy Commune",
+      "Communion of the Faithful",
+      "Post-Communion Blessing",
+      "Hymn of Thanksgiving",
+      "Blessed be the Name",
+      "Prayers of Thanksgiving"
+     ]
+    },
+    {
+     "cls": "sat-great-vespers",
+     "date": "2026-12-26",
+     "label": "Saturday Great Vespers",
+     "day": "30th Sunday after Pentecost",
+     "packet": false,
+     "checked": 0,
+     "parts": 6,
+     "groups": {
+      "recheck": [],
+      "diff": [],
+      "none": [
+       {
+        "section": "Lord, I Have Cried",
+        "kind": "tone",
+        "state": "none",
+        "note": "",
+        "incipit": "By Thy precious Cross, O Christ, Thou hast…"
+       },
+       {
+        "section": "Lord, I Have Cried",
+        "kind": "saint",
+        "state": "none",
+        "note": "",
+        "incipit": "Come, let us greatly rejoice in the Lord,…"
+       },
+       {
+        "section": "Aposticha",
+        "kind": "saint",
+        "state": "none",
+        "note": "",
+        "incipit": "Thy Nativity became the commemoration of priests, and…"
+       },
+       {
         "section": "Troparia",
         "kind": "tone",
         "state": "none",
         "note": "",
-        "incipit": "Let the heavens rejoice! Let the earth be…"
+        "incipit": "Let us, the faithful praise and worship the…"
        },
        {
-        "section": "Kontakia",
-        "kind": "tone",
+        "section": "Troparia",
+        "kind": "saint",
         "state": "none",
         "note": "",
-        "incipit": "On this day Thou didst rise from the…"
+        "incipit": "O Joseph, proclaim the wonders to David, the…"
+       }
+      ],
+      "part": [
+       {
+        "section": "Aposticha",
+        "kind": "tone",
+        "state": "part",
+        "note": "found on great-vespers-2026-07-11, wording not confirmed",
+        "incipit": "We magnify Thee in songs of praise, O…"
+       }
+      ]
+     },
+     "fixedNever": [
+      "Kathisma",
+      "Gladsome Light",
+      "Evening Prokeimenon"
+     ]
+    },
+    {
+     "cls": "sun-liturgy",
+     "date": "2026-12-27",
+     "label": "Sunday Divine Liturgy",
+     "day": "30th Sunday after Pentecost",
+     "packet": false,
+     "checked": 0,
+     "parts": 6,
+     "groups": {
+      "recheck": [
+       {
+        "section": "Hymn to the Theotokos",
+        "kind": "fixed",
+        "state": "recheck",
+        "note": "",
+        "incipit": "Magnify, O my soul, the…"
+       }
+      ],
+      "diff": [
+       {
+        "section": "Troparia",
+        "kind": "tone",
+        "state": "diff",
+        "note": "sheet liturgy-2026-11-01: “—” where we print “let us”; “—” where we print “he”; “—” where we print “to”; “—” where we print “up on”; and 3 more",
+        "incipit": "Let us, the faithful praise and worship the…"
+       }
+      ],
+      "none": [
+       {
+        "section": "Troparia",
+        "kind": "saint",
+        "state": "none",
+        "note": "",
+        "incipit": "Thy Nativity, O Christ our God, has shone…"
        },
        {
         "section": "Kontakia",
         "kind": "saint",
         "state": "none",
         "note": "",
-        "incipit": "The eternal light of Christ our Savior guided…"
+        "incipit": "Today the godly David is filled with gladness…"
        },
        {
         "section": "Prokeimenon",
         "kind": "tone",
         "state": "none",
         "note": "",
-        "incipit": "Blessed art Thou, O Lord God of our…"
+        "incipit": "Thou, O Lord, shalt protect us and preserve…"
        },
        {
         "section": "Prokeimenon",
         "kind": "saint",
         "state": "none",
         "note": "",
-        "incipit": "Precious in the sight of the Lord is…"
+        "incipit": "God is wondrous in His saints, the God…"
        },
        {
         "section": "Communion Hymn",
@@ -1922,163 +2063,28 @@
         "incipit": "Rejoice in the Lord, O you righteous; praise…"
        }
       ],
-      "part": [
-       {
-        "section": "Troparia",
-        "kind": "saint",
-        "state": "part",
-        "note": "sheet liturgy-2026-12-13: “—” where we print “o”; “a las” where we print “alaska”; “a mer i ca” where we print “in america let”; “this troparion is originally from the moleben to st herman” where we print “singing his holy resurrection”",
-        "incipit": "Through faith Thou didst justify the Forefathers, betrothing…"
-       },
-       {
-        "section": "While the Clergy Commune",
-        "kind": "fixed",
-        "state": "part",
-        "note": "",
-        "incipit": "O Lord, born of the…"
-       }
-      ]
+      "part": []
      },
      "fixedNever": [
       "Troparia (“Thou wast a holy instrument…”)",
       "Kontakia (“Let us praise the illustrious…”)",
       "Communion Hymn (“Praise the Lord from the…”)",
+      "While the Clergy Commune",
       "Communion of the Faithful",
       "Post-Communion Blessing",
       "Hymn of Thanksgiving",
       "Blessed be the Name",
       "Prayers of Thanksgiving"
      ]
-    },
-    {
-     "cls": "wed-daily-vespers",
-     "date": "2026-12-16",
-     "label": "Wednesday Daily Vespers",
-     "day": "",
-     "packet": true,
-     "checked": 0,
-     "parts": 6,
-     "groups": {
-      "recheck": [],
-      "diff": [
-       {
-        "section": "Aposticha",
-        "kind": "saint",
-        "state": "diff",
-        "note": "found on daily-vespers-2026-12-16, wording not confirmed",
-        "incipit": "Daniel, the Man of Desires, when he saw…"
-       },
-       {
-        "section": "Troparia",
-        "kind": "saint",
-        "state": "diff",
-        "note": "sheet daily-vespers-2026-12-16: “—” where we print “are”; “c com plish ments” where we print “accomplishments”; “—” where we print “as”; “wa ters” where we print “waters of”; and 1 more",
-        "incipit": "Great are the accomplishments of faith, for the…"
-       }
-      ],
-      "none": [
-       {
-        "section": "Lord, I Have Cried",
-        "kind": "tone",
-        "state": "none",
-        "note": "",
-        "incipit": "Through the prayers of Thine honorable and holy…"
-       },
-       {
-        "section": "Aposticha",
-        "kind": "tone",
-        "state": "none",
-        "note": "",
-        "incipit": "Thy proclamation hath gone out into all the…"
-       },
-       {
-        "section": "Troparia",
-        "kind": "tone",
-        "state": "none",
-        "note": "",
-        "incipit": "Through thee, O ever-Virgin Theotokos, we have become…"
-       }
-      ],
-      "part": [
-       {
-        "section": "Lord, I Have Cried",
-        "kind": "saint",
-        "state": "part",
-        "note": "sheet daily-vespers-2026-12-16: “o” where we print “—” · sheet daily-vespers-2026-12-16: “ynharmed” where we print “unharmed”",
-        "incipit": "You acquired a pure heart, O wondrous Daniel;…"
-       }
-      ]
-     },
-     "fixedNever": [
-      "Gladsome Light",
-      "Evening Prokeimenon"
-     ]
-    },
-    {
-     "cls": "sat-great-vespers",
-     "date": "2026-12-19",
-     "label": "Saturday Great Vespers",
-     "day": "29th Sunday after Pentecost",
-     "packet": false,
-     "checked": 1,
-     "parts": 6,
-     "groups": {
-      "recheck": [],
-      "diff": [],
-      "none": [
-       {
-        "section": "Lord, I Have Cried",
-        "kind": "saint",
-        "state": "none",
-        "note": "",
-        "incipit": "The never-setting Sun presses forward to rise, enlightening…"
-       },
-       {
-        "section": "Aposticha",
-        "kind": "saint",
-        "state": "none",
-        "note": "",
-        "incipit": "Rejoice, O honored Prophets, who laid well the…"
-       },
-       {
-        "section": "Troparia",
-        "kind": "tone",
-        "state": "none",
-        "note": "",
-        "incipit": "When the women disciples of the Lord learned…"
-       },
-       {
-        "section": "Troparia",
-        "kind": "saint",
-        "state": "none",
-        "note": "",
-        "incipit": "Great are the accomplishments of faith, for the…"
-       }
-      ],
-      "part": [
-       {
-        "section": "Aposticha",
-        "kind": "tone",
-        "state": "part",
-        "note": "found on great-vespers-2026-08-29, wording not confirmed",
-        "incipit": "By ascending the Cross, O Lord, Thou hast…"
-       }
-      ]
-     },
-     "fixedNever": [
-      "Kathisma",
-      "Gladsome Light",
-      "Evening Prokeimenon"
-     ]
     }
    ],
    "counts": {
-    "services": 3,
-    "recheck": 0,
+    "services": 4,
+    "recheck": 1,
     "diff": 2,
-    "none": 13,
-    "part": 4,
-    "fixedNever": 13
+    "none": 18,
+    "part": 2,
+    "fixedNever": 21
    }
   },
   "changes": [
@@ -2636,6 +2642,28 @@
      }
     ],
     "incipit": "O venerable father,\nreport of thy corrections hath gone forth into all"
+   },
+   {
+    "sheet": "great-vespers-2026-12-19",
+    "section": "Lord, I Have Cried",
+    "kind": "saint",
+    "hunks": [
+     {
+      "sheet": [],
+      "ours": [
+       "o"
+      ]
+     },
+     {
+      "sheet": [
+       "dweilers"
+      ],
+      "ours": [
+       "dwellers"
+      ]
+     }
+    ],
+    "incipit": "O Cave, make ready, for the ewe lamb comes,\nbearing Christ in her womb"
    },
    {
     "sheet": "liturgy-2026-08-06",

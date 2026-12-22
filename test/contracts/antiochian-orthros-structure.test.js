@@ -35,6 +35,7 @@ const { spawn } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
 const { getOverlayRubrics } = require('../../server-lib/overlays/rubrics');
+const { readOverlayManifest } = require('../../server-lib/overlays/manifest');
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
 const MATINS_FIXED = require(path.join(ROOT, 'fixed-texts', 'matins-fixed.json'));
 
@@ -120,13 +121,13 @@ describe('Antiochian Orthros structure (GL-081)', () => {
     }
   });
 
-  it('INV-0b: the antiochian manifest holds ONE rubrics block, with the Menaion text source and the five Matins knobs', () => {
+  it('INV-0b: the antiochian overlay declares the Menaion text source and the five Matins knobs once each, wherever they are declared', () => {
     // A second "rubrics" key would parse silently: JSON keeps the last one and
-    // the other block's keys vanish (GL-133 owns menaion.textSource).
-    const file = path.join(ROOT, 'fixed-texts', 'translations', 'antiochian', 'manifest.json');
-    const raw = fs.readFileSync(file, 'utf8');
-    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'exactly one "rubrics" key in the manifest');
-    const m = JSON.parse(raw);
+    // the other block's keys vanish (GL-133 owns menaion.textSource). Since
+    // GL-147 the knobs may sit in manifest.json or rubrics/<namespace>.json;
+    // the loader refuses any key declared twice and folds the rest.
+    const { manifest: m, errors } = readOverlayManifest('antiochian');
+    assert.deepEqual(errors, [], 'no key declared twice, no broken fragment');
     assert.equal(m.rubrics?.menaion?.textSource, 'antiochian', 'menaion.textSource (GL-133) survives');
     for (const k of ['omitPsalterKathismata', 'canonKatavasiaeOnly', 'laudsFourPlusFour',
       'greatDoxologyInDoxastikonTone', 'troparionAfterDoxologyByToneBlock']) {

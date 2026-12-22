@@ -37,6 +37,7 @@ const { spawn } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
 const { getOverlayRubrics, mergeRubrics } = require('../../server-lib/overlays/rubrics');
+const { readOverlayManifest } = require('../../server-lib/overlays/manifest');
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
 
 const PORT  = offsetPort(3082); // distinct: enforced by test/contracts/port-ledger.test.js
@@ -176,13 +177,15 @@ describe('Antiochian Vespers structure (GL-075)', () => {
     assert.equal(getOverlayRubrics('oca').vespers?.omitSaturdayKathisma, undefined);
   });
 
-  it('INV-0a: the antiochian manifest has ONE rubrics block, holding GL-133\'s Menaion layer and these knobs', () => {
+  it('INV-0a: the antiochian overlay declares each knob once, beside GL-133\'s Menaion layer, wherever it is declared', () => {
     // JSON.parse keeps the LAST of two same-named keys, so a second "rubrics"
-    // block would silently drop the first one's keys. Read the raw text.
-    const file = path.join(ROOT, 'fixed-texts', 'translations', JUR, 'manifest.json');
-    const raw = fs.readFileSync(file, 'utf8');
-    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'exactly one "rubrics" key');
-    const rub = JSON.parse(raw).rubrics;
+    // block would silently drop the first one's keys. Since GL-147 the knobs
+    // may sit in manifest.json or in rubrics/<namespace>.json; the loader
+    // refuses a key declared twice (in one file or across files) and folds
+    // the rest, so assert no such error and the folded knobs.
+    const { manifest, errors } = readOverlayManifest(JUR);
+    assert.deepEqual(errors, [], 'no key declared twice, no broken fragment');
+    const rub = manifest.rubrics;
     assert.equal(rub.menaion?.textSource, 'antiochian', 'GL-133: menaion.textSource');
     assert.equal(rub.vespers?.omitSaturdayKathisma, true);
     assert.equal(rub.vespers?.omitReadKathisma, true);

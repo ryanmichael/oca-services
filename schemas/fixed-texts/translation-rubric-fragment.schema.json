@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oca-services.local/schemas/fixed-texts/translation-rubric-fragment.schema.json",
+  "title": "Translation overlay rubric fragment",
+  "description": "fixed-texts/translations/<id>/rubrics/<namespace>.json (GL-147). Holds ONE rubrics namespace of the overlay (the file name is the namespace: vespers.json is manifest.rubrics.vespers). Folded into manifest.rubrics by server-lib/overlays/manifest.js loadOverlayManifest; a key also declared in manifest.json or another fragment is an error, never last-wins.",
+  "type": "object",
+  "additionalProperties": true
+}

@@ -33,9 +33,10 @@
  *          patron's day are left as they are, Matins joined.
  *   INV-8  Search: redate moves only the row on the entry's own month-day;
  *          `added` lists no layer title beside its own OCA row on that day.
- *   INV-9  fixed-texts/translations/antiochian/manifest.json has ONE
- *          "rubrics" key holding menaion.textSource (GL-133) and
- *          calendarLayer: a second key drops the first one's silently.
+ *   INV-9  the antiochian overlay (manifest.json + its rubrics/ fragments,
+ *          GL-147) declares menaion.textSource (GL-133) and calendarLayer
+ *          once each: a second "rubrics" key drops the first one's silently,
+ *          so the loader refuses any key declared twice.
  *
  * FALSIFIED (2026-12-21), each restored after:
  *   - the Aposticha fallback in assemble/for-date.js off: INV-6 fails.
@@ -331,14 +332,14 @@ describe('jurisdiction calendar layer (GL-090)', () => {
     assert.deepEqual(hits.map(h => h.feastDate), [jc.nextKept(entry('ignatius-of-antioch'), today)]);
   });
 
-  it('INV-9: the antiochian manifest holds ONE rubrics block, with the Menaion source and the layer', () => {
-    const fs = require('node:fs');
-    const file = path.join(ROOT, 'fixed-texts', 'translations', 'antiochian', 'manifest.json');
-    const raw = fs.readFileSync(file, 'utf8');
+  it('INV-9: the antiochian overlay declares the Menaion source and the layer once each, wherever they are declared', () => {
     // JSON.parse keeps the last of two "rubrics" keys and drops the other's
     // keys silently: a plain merge of GL-090 after GL-133 did exactly that.
-    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'one "rubrics" key');
-    const m = JSON.parse(raw);
+    // Since GL-147 the loader refuses a key declared twice (in one file, or in
+    // manifest.json and a rubrics/<namespace>.json fragment) and folds the rest.
+    const { readOverlayManifest } = require('../../server-lib/overlays/manifest');
+    const { manifest: m, errors } = readOverlayManifest('antiochian');
+    assert.deepEqual(errors, [], 'no key declared twice, no broken fragment');
     assert.equal(m.rubrics.menaion?.textSource, 'antiochian', 'menaion.textSource (GL-133)');
     assert.equal(m.rubrics.calendarLayer, 'antiochian', 'calendarLayer (GL-090)');
     const r = ctx.getOverlayRubrics('antiochian');

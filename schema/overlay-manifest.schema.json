@@ -49,7 +49,7 @@
     },
     "rubrics": {
       "type": "object",
-      "description": "Non-text rubrical preferences that adjust assembler branching without changing any text. Merged across the extends chain (child wins). Mirrors validation in `server.js#validateManifest` rubrics branch.",
+      "description": "Non-text rubrical preferences that adjust assembler branching without changing any text. Merged across the extends chain (child wins). Namespaces may instead live in rubrics/<namespace>.json beside the manifest (GL-147, folded in by loadOverlayManifest; a key declared twice is an error). Mirrors validation in `server.js#validateManifest` rubrics branch.",
       "additionalProperties": true,
       "properties": {
         "omitCatechumensSeasons": {

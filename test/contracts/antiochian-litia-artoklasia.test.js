@@ -37,6 +37,7 @@ const { spawn } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
 const { getOverlayRubrics } = require('../../server-lib/overlays/rubrics');
+const { readOverlayManifest } = require('../../server-lib/overlays/manifest');
 const { applyLitiaPropers, applyServicePropers, LITIA_SECTION } =
   require('../../server-lib/overlays/jurisdiction-propers');
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
@@ -158,14 +159,14 @@ after(() => {
 });
 
 describe('Antiochian Litia and Artoklasia (GL-076)', () => {
-  it('INV-0: the knob is a registry boolean, default off; the antiochian manifest turns it on in its one rubrics block', () => {
+  it('INV-0: the knob is a registry boolean, default off; the antiochian overlay turns it on, declared once', () => {
     const r = REGISTRY.rubrics.litiaArtoklasia;
     assert.ok(r, 'litiaArtoklasia missing from the registry');
     assert.equal(r.type, 'boolean');
     assert.equal(r.default, false, 'the OCA default must stay off');
     assert.equal(r.namespace, 'vespers.litiaArtoklasia');
-    const raw = fs.readFileSync(path.join(ROOT, 'fixed-texts', 'translations', JUR, 'manifest.json'), 'utf8');
-    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1, 'exactly one "rubrics" key');
+    // GL-147: manifest.json or rubrics/<namespace>.json; a key declared twice is refused.
+    assert.deepEqual(readOverlayManifest(JUR).errors, [], 'no key declared twice, no broken fragment');
     const rub = getOverlayRubrics(JUR);
     assert.equal(rub.vespers?.litiaArtoklasia, true);
     assert.equal(rub.vespers?.omitSaturdayKathisma, true, 'GL-075 knobs kept beside it');

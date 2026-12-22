@@ -34,7 +34,7 @@
     "listed":      { "type": "boolean" },
     "rubrics":     {
       "type": "object",
-      "description": "Non-text parish/jurisdiction preferences (free-form).",
+      "description": "Non-text parish/jurisdiction preferences (free-form). Namespaces may instead live in rubrics/<namespace>.json beside the manifest (GL-147); the loader folds them in and refuses a key declared in both.",
       "additionalProperties": true
     }
   },

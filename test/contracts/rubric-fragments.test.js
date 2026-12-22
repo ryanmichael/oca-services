@@ -98,19 +98,20 @@ describe('Rubric fragments (GL-147)', () => {
     const dir = path.join(TRANSLATIONS_DIR, 'antiochian');
     const raw = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
     const fragments = fs.readdirSync(path.join(dir, 'rubrics')).sort();
-    assert.deepEqual(fragments, ['antiphons.json', 'lordICall.json', 'matins.json', 'menaion.json', 'vespers.json']);
+    assert.deepEqual(fragments, ['antiphons.json', 'liturgy.json', 'lordICall.json', 'matins.json', 'menaion.json', 'vespers.json']);
     for (const f of fragments) {
       const ns = f.replace(/\.json$/, '');
       assert.equal(raw.rubrics?.[ns], undefined, `${ns} is declared in its fragment, not in manifest.json`);
     }
     const r = getOverlayRubrics('antiochian');
-    // Every knob the GL-062/075/076/081/082/090/133 contracts read, resolved.
+    // Every knob the GL-062/075/076/081/082/090/133/150 contracts read, resolved.
     assert.deepEqual(r, {
       calendarLayer: 'antiochian',
       menaion: { textSource: 'antiochian' },
       vespers: { omitSaturdayKathisma: true, omitReadKathisma: true, litiaArtoklasia: true },
       lordICall: { dailyMenaionUpToSix: true },
       antiphons: { sundayRefrainsOnly: true },
+      liturgy: { omitDismissalTroparia: true },
       matins: {
         omitPsalterKathismata: true, canonKatavasiaeOnly: true, laudsFourPlusFour: true,
         greatDoxologyInDoxastikonTone: true, troparionAfterDoxologyByToneBlock: true,

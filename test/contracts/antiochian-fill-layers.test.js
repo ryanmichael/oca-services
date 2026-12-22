@@ -22,6 +22,16 @@
  *          fills the layers, and the render with those layers puts each
  *          placeholder back at the block that addressed it (by id), through
  *          the GL-119 overlay and the GL-133 Menaion layer.
+ *   INV-14 (review 2026-12-22) The texts at one address are grouped into
+ *          HYMNS by word overlap: (a) the hymn on the most dates is written,
+ *          a different hymn on the newest date is reported as another hymn;
+ *          (b) a tie writes nothing and is reported ambiguous; (c) a re-edit
+ *          (same words, small change) on fewer dates is still the newest
+ *          edition of the written hymn; (d) a verse pairs only together with
+ *          the hymn it introduces; (e) a Lauds array of { text, verse } is
+ *          written with the Guide's verses, never the base's.
+ *          FALSIFIED BY: newest-overall (a), no tie rule (b), no grouping (c),
+ *          no verse rule (d), an object's `text` as its only sung leaf (e).
  *
  * Synthetic placeholders only: no licensed text in this file, ever
  * (projects/antiochian-liturgy/CLAUDE.md). In process, no port.
@@ -52,6 +62,11 @@ const OCTO = {
     lordICall: { resurrectional: { note: 'synthetic', hymns: [{ order: 1, text: 'BASE O1 A' }, { order: 2, text: 'BASE O1 B' }] } },
     troparion: { tone: 1, text: 'BASE O1 TROPARION' },
   } } },
+  // INV-14: a Sunday Matins prokeimenon and a Lauds array of { text, verse }.
+  tone3: { sunday: { matins: {
+    prokeimenon: { refrain: 'BASE PROK', verse: 'BASE PROK VERSE' },
+    laudsStichera: [{ text: 'BASE L0', verse: 'BASE LV0', label: 'x' }, { text: 'BASE L1', verse: 'BASE LV1' }],
+  } }, saturday: { vespers: { troparion: { tone: 3, text: 'BASE O3 TROPARION' } } } },
   tone2: { saturday: { vespers: {
     lordICall: { resurrectional: { hymns: ['BASE O2 A', 'BASE O2 B', 'BASE O2 C'] } },
   } } },
@@ -462,6 +477,7 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
     const OCTO2 = { t: {
       arr: [{ verses: ['A', ['B']], label: 'L', note: 'N', _x: 'Y', n: 3, z: null }, { text: 'T', refrainNote: 'E' }],
       composite: { verses: ['C'] }, nul: { text: null },
+      lauds: [{ text: 'LT', verse: 'LV', canon: 'c', label: 'L' }],
     } };
     const b2 = { ...base, node: () => OCTO2,
       commemoration: (id) => (id === 999 ? null : base.commemoration(id)),
@@ -476,6 +492,7 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
     put({ kind: 'node', file: 'o.json', path: ['t', 'missing'] }, 'GM');
     put({ kind: 'node', file: 'o.json', path: ['t', 'composite'] }, 'GC');
     put({ kind: 'node', file: 'o.json', path: ['t', 'nul'] }, 'GN');
+    put({ kind: 'node', file: 'o.json', path: ['t', 'lauds', 0] }, 'GL');      // its verse is not covered
     put(st(999, 1), 'NO COMM');               // a commemoration the base lacks
     put(st(501, 8), 'NO ROW');                // a row the base lacks
     put(st(501, 7), 'NULL ROW TEXT');
@@ -484,6 +501,9 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
       ['add stichera 501 lordICall 3', { add: { key: 'add stichera 501 lordICall 3', commemoration: 501, section: 'lordICall', order: 3 }, obs: obs('TAKEN') }],
       ['add stichera 999 lordICall 4', { add: { key: 'add stichera 999 lordICall 4', commemoration: 999, section: 'lordICall', order: 4 }, obs: obs('ORPHAN') }],
     ]);
+    // Two different Guide-only hymns at one add address, one date each: a tie.
+    adds.set('add stichera 501 lordICall 5', { add: { key: 'add stichera 501 lordICall 5', commemoration: 501, section: 'lordICall', order: 5 },
+      obs: [{ date: '2025-01-01', text: 'MARTYRS CROWNS CONTEST', tone: null }, { date: '2026-01-01', text: 'VIRGINS LAMPS SHINING', tone: null }] });
     const res = fill.build({ pairs, adds, gaps: new Map(), guideOnly: [], sections: { aligned: 0, notInRender: [], notInGuide: new Map() },
       unrendered: [], keptSlots: 0 }, { base: b2, layer: 'antiochian' });
     assert.deepEqual(res.overlays.get('o.json').t,
@@ -500,9 +520,15 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
       ['add stichera 999 lordICall 4', 'no commemoration'],
     ]);
     assert.deepEqual(res.report.unlayerable.map(u => u.kind), ['code:code']);
-    assert.deepEqual(res.menaion.entries, []);
+    assert.deepEqual(res.menaion.entries, [], 'nothing written: not even the tied add');
+    assert.deepEqual(res.report.ambiguous.map(a => [a.address, a.hymns.length]), [['add stichera 501 lordICall 5', 2]]);
     assert.deepEqual(fill.textLeaves(OCTO2.t.arr).map(p => p.join('/')), ['0/verses/0', '0/verses/1/0', '1/text'],
-      'an object\'s text is its one hymn; other strings in it are not');
+      'an object\'s text is a hymn; strings beside it that are not sung are not');
+    assert.deepEqual(fill.textLeaves(OCTO2.t.lauds).map(p => p.join('/')), ['0/text', '0/verse'],
+      'a verse beside the text is sung: the array needs it covered too');
+    assert.deepEqual(res.report.pendingArrays.find(a => a.address === 'node o.json t/lauds'),
+      { address: 'node o.json t/lauds', covered: 1, of: 2 }, 'never written whole with the base verse left in');
+    assert.equal(res.overlays.get('o.json').t.lauds, undefined);
   });
 
   it('INV-12: a rewrite removes only its own stale files', () => {
@@ -547,6 +573,125 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
       });
       assert.doesNotMatch(JSON.stringify(skipped), /SECRET/);
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+
+  describe('INV-14: hymns, not texts: the best-attested hymn is written; verses go with their hymns', () => {
+    const MP = 'Matins Prokeimenon';
+    const T3 = (...p) => node('tone3', ...p);
+    const versesBlock = (section, id, src) => ({ section, id, type: 'verse', src, text: `base ${id}` });
+    const R14 = {
+      matins: [
+        hymn(MP, 'mat-prok-refrain', 3, T3('sunday', 'matins', 'prokeimenon', 'refrain')),
+        versesBlock(MP, 'mat-prok-verse', T3('sunday', 'matins', 'prokeimenon', 'verse')),
+        hymn(MP, 'mat-prok-refrain-2', 3, T3('sunday', 'matins', 'prokeimenon', 'refrain')),
+        versesBlock('Lauds', 'lauds-verse-0', T3('sunday', 'matins', 'laudsStichera', 0, 'verse')),
+        hymn('Lauds', 'lauds-hymn-0', 3, T3('sunday', 'matins', 'laudsStichera', 0)),
+        versesBlock('Lauds', 'lauds-verse-1', T3('sunday', 'matins', 'laudsStichera', 1, 'verse')),
+        hymn('Lauds', 'lauds-hymn-1', 3, T3('sunday', 'matins', 'laudsStichera', 1)),
+      ],
+      vespers: [hymn('Troparia', 'troparion-1', 3, T3('saturday', 'vespers', 'troparion'))],
+    };
+    const r14 = async (service) => R14[service] || null;
+    const mfile = (date, sections) => ({ rel: `antiochian/matins/${date}.json`,
+      data: { date, jurisdiction: 'antiochian', service: 'matins', sections } });
+    const WEEKLY = 'WEEKLY PROKEIMENON ARISE LORD', WEEKLY_V = 'WEEKLY VERSE PRAISE MIGHTY';
+    const FEAST = 'FEAST PROKEIMENON SHINING GLORIOUS', FEAST_V = 'FEAST VERSE THRONE HEAVENLY';
+    const L0 = 'LAUDS ALPHA BRAVO CHARLIE DELTA', L0_EDIT = 'LAUDS ALPHA BRAVO CHARLIE DELTAS';
+    const L1 = 'LAUDS ECHO FOXTROT GOLF HOTEL';
+    const LV0 = 'PSALM VERSE ZERO HEAVENS', LV1 = 'PSALM VERSE ANGELS HOSTS';
+    const SAINT_V = 'SAINT VERSE MARTYR CROWNS';
+    const lauds = (l0, tone0 = 3, v0 = LV0) => [gv('lv0', v0), g('l0', tone0, l0), gv('lv1', LV1), g('l1', 3, L1)];
+    const prok = (refrain, verse) => [g('p', 3, refrain), gv('pv', verse), g('p2', 3, refrain)];
+    const FILES14 = [
+      // (a) The weekly prokeimenon on three dates; (c) the Lauds hymn's older edition on the same three.
+      mfile('2025-01-05', { [MP]: prok(WEEKLY, WEEKLY_V), Lauds: lauds(L0) }),
+      mfile('2025-03-02', { [MP]: prok(WEEKLY, WEEKLY_V), Lauds: lauds(L0) }),
+      mfile('2025-04-27', { [MP]: prok(WEEKLY, WEEKLY_V), Lauds: lauds(L0) }),
+      // (a) A feast's prokeimenon on the NEWEST date pairs with the same slot.
+      // (c) The Lauds hymn re-edited (one word changed) on that date only.
+      mfile('2026-01-04', { [MP]: prok(FEAST, FEAST_V), Lauds: lauds(L0_EDIT) }),
+      // (d) A saint's verse before a hymn that cannot pair (its tone conflicts).
+      mfile('2026-03-01', { Lauds: lauds('SAINT STICHERON UNPAIRED WORDS', 5, SAINT_V) }),
+      // (b) Two different troparia, each on two dates: a tie.
+      file('2025-05-03', { Troparia: [g('t', 3, 'TROPARION XRAY YANKEE ZULU')] }),
+      file('2025-06-28', { Troparia: [g('t', 3, 'TROPARION XRAY YANKEE ZULU')] }),
+      file('2026-05-02', { Troparia: [g('t', 3, 'KONTAKION HOTEL INDIA JULIET')] }),
+      file('2026-06-27', { Troparia: [g('t', 3, 'KONTAKION HOTEL INDIA JULIET')] }),
+    ];
+    let res;
+    before(async () => { res = await fill.fillLayers({ files: FILES14, render: r14, base, layer: 'antiochian' }); });
+    const W3 = ['2025-01-05', '2025-03-02', '2025-04-27'];
+    const ed = (text, dates) => ({ sha256: nsha(text), dates });
+
+    it('(a) the weekly prokeimenon (3 dates) is written; the feast one (newest) is another hymn', () => {
+      const oct = res.overlays.get('octoechos.json');
+      assert.deepEqual(oct.tone3.sunday.matins.prokeimenon, { refrain: WEEKLY, verse: WEEKLY_V });
+      assert.deepEqual(oct._fill.entries['tone3/sunday/matins/prokeimenon/refrain'], {
+        sources: W3, editions: [ed(WEEKLY, W3)],
+        otherHymns: [{ dates: ['2026-01-04'], editions: [ed(FEAST, ['2026-01-04'])] }],
+      });
+      const other = res.report.otherHymns.find(o => o.address === 'node octoechos.json tone3/sunday/matins/prokeimenon/refrain');
+      assert.deepEqual(other, { address: other.address,
+        written: { sha256: nsha(WEEKLY).slice(0, 12), editions: 1, dates: W3 },
+        hymns: [{ sha256: nsha(FEAST).slice(0, 12), editions: 1, dates: ['2026-01-04'] }] });
+      assert.equal(res.report.counts.otherHymns, 2, 'the refrain and its verse');
+      assert.doesNotMatch(JSON.stringify(res.report), /PROKEIMENON|VERSE|LAUDS|TROPARION|KONTAKION/, 'no text');
+    });
+
+    it('(b) two hymns on as many dates: nothing written, reported ambiguous', () => {
+      const oct = res.overlays.get('octoechos.json');
+      assert.equal(oct.tone3.saturday, undefined);
+      assert.equal(oct._fill.entries['tone3/saturday/vespers/troparion/text'], undefined);
+      assert.equal(res.report.counts.ambiguous, 1);
+      assert.deepEqual(res.report.ambiguous, [{ address: 'node octoechos.json tone3/saturday/vespers/troparion',
+        hymns: [{ sha256: nsha('KONTAKION HOTEL INDIA JULIET').slice(0, 12), editions: 1, dates: ['2026-05-02', '2026-06-27'] },
+          { sha256: nsha('TROPARION XRAY YANKEE ZULU').slice(0, 12), editions: 1, dates: ['2025-05-03', '2025-06-28'] }] }]);
+    });
+
+    it('the grouping does not chain, and seeds from the best-attested edition', () => {
+      // B overlaps A and C; A and C share nothing. C is best attested, so B joins C.
+      const A = 'ALPHA BRAVO CHARLIE DELTA', B = 'CHARLIE DELTA ECHO FOXTROT', C = 'ECHO FOXTROT GOLF HOTEL';
+      assert.ok(fill.overlap(A, B) >= fill.SAME_HYMN && fill.overlap(B, C) >= fill.SAME_HYMN && fill.overlap(A, C) < fill.SAME_HYMN);
+      const o = (text, ...dates) => dates.map(date => ({ date, text, tone: null }));
+      const obs = [...o(A, '2023-01-01', '2024-01-01'), ...o(B, '2025-01-01'), ...o(C, '2020-01-01', '2021-01-01', '2022-01-01')];
+      const hymns = fill.hymnsOf(obs);
+      assert.deepEqual(hymns.map(h => h.editions.map(e => e.text)), [[B, C], [A]]);
+      const { hymn, others } = fill.chooseHymn(obs);
+      assert.equal(hymn.editions[0].text, B, 'the newest edition of the best-attested hymn');
+      assert.deepEqual(others.map(h => h.dates), [['2023-01-01', '2024-01-01']]);
+    });
+
+    it('(c) a re-edit on fewer dates is still the newest edition of the written hymn', () => {
+      const four = [...W3, '2026-01-04'];
+      assert.deepEqual(res.overlays.get('octoechos.json')._fill.entries['tone3/sunday/matins/laudsStichera/0/text'],
+        { sources: four, editions: [ed(L0_EDIT, ['2026-01-04']), ed(L0, W3)] });
+      assert.ok(res.report.editions.some(e => e.address === 'node octoechos.json tone3/sunday/matins/laudsStichera/0'));
+      assert.ok(fill.overlap(L0, L0_EDIT) >= fill.SAME_HYMN && fill.overlap(WEEKLY, FEAST) < fill.SAME_HYMN);
+    });
+
+    it('(d) a verse whose hymn does not pair does not pair; (e) the Lauds array is written with the Guide verses', () => {
+      const oct = res.overlays.get('octoechos.json');
+      const v0 = 'tone3/sunday/matins/laudsStichera/0/verse';
+      // Without the verse rule the saint's verse pairs on 2026-03-01 (another hymn there).
+      assert.deepEqual(oct._fill.entries[v0], { sources: [...W3, '2026-01-04'], editions: [ed(LV0, [...W3, '2026-01-04'])] });
+      assert.deepEqual(res.report.gaps.find(x => x.address === `node octoechos.json ${v0}`),
+        { address: `node octoechos.json ${v0}`, service: 'matins', section: 'Lauds', dates: 1, filledElsewhere: true });
+      // The verse before a hymn that pairs still pairs on that date.
+      assert.deepEqual(oct._fill.entries['tone3/sunday/matins/laudsStichera/1/verse'].sources, [...W3, '2026-01-04', '2026-03-01']);
+      // The prokeimenon verse has no hymn slot after it (its refrain repeats are one slot): it stands alone.
+      assert.ok(oct._fill.entries['tone3/sunday/matins/prokeimenon/verse']);
+      assert.deepEqual(oct.tone3.sunday.matins.laudsStichera,
+        [{ text: L0_EDIT, verse: LV0, label: 'x' }, { text: L1, verse: LV1 }], 'written whole, every sung leaf from the Guide');
+      // Direct: a verse pairs only when the next hymn after it pairs with the next hymn slot.
+      const S = [{ type: 'verse' }, { type: 'hymn' }, { type: 'verse' }];
+      const I = [{ type: 'verse' }, { type: 'hymn' }, { type: 'verse' }];
+      assert.deepEqual(fill.versesWithTheirHymns(I, S, [[0, 0], [1, 1], [2, 2]]), [[0, 0], [1, 1], [2, 2]]);
+      assert.deepEqual(fill.versesWithTheirHymns(I, S, [[0, 0], [2, 2]]), [[2, 2]], 'hymn unpaired: its verse goes');
+      assert.deepEqual(fill.versesWithTheirHymns([{ type: 'verse' }], S, [[0, 0]]), [], 'no Guide hymn after the verse');
+      // Two render verses before one hymn: the verse's hymn is the next HYMN slot, not the next slot.
+      assert.deepEqual(fill.versesWithTheirHymns([{ type: 'verse' }, { type: 'hymn' }], [{ type: 'verse' }, { type: 'verse' }, { type: 'hymn' }],
+        [[0, 0], [1, 2]]), [[0, 0], [1, 2]]);
+    });
   });
 
   describe('INV-6: end to end on a real render', () => {

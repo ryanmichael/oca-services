@@ -35,11 +35,18 @@
 //                verified by the sha256 of the base row
 //      A Guide hymn with no slot, next to a commemoration's stichera, becomes
 //      an `add` entry of that commemoration (GL-133).
-//   4. ONE entry per address, listing every source date. Different texts at
-//      one address are EDITIONS: the newest (latest source date) is written,
-//      every edition is listed (by sha256 and dates, never text).
-//   5. The report is by address and count only: paired, editions, Guide-only
-//      hymns, gaps. It never carries text.
+//   4. ONE entry per address, listing every source date. The texts at one
+//      address are first grouped into HYMNS by word overlap (SAME_HYMN): the
+//      archive pairs different hymns with one slot (a feast's prokeimenon on
+//      the weekly one). The hymn attested on the most dates is written, as its
+//      newest EDITION (re-edit); the outvoted hymns are listed as other hymns.
+//      Two hymns on as many dates: ambiguous, nothing written. All by sha256
+//      and dates, never text.
+//   5. The report is by address and count only: paired, editions, other
+//      hymns, ambiguous, Guide-only hymns, gaps. It never carries text.
+//
+// A verse pairs only together with the hymn it introduces (Lauds, Aposticha):
+// see versesWithTheirHymns.
 //
 // Arrays. The overlay merge (server-lib/overlays/cascade.js deepMergeOverlay)
 // replaces an array WHOLE, so a node inside an array can only be written as the
@@ -228,6 +235,28 @@ function align(items, slots) {
   return pairs;
 }
 
+/**
+ * A verse pairs only together with the hymn it introduces (Lauds, Aposticha):
+ * when the render's verse slot is followed by a hymn slot, the Guide's verse
+ * must be followed by a hymn that pairs with THAT slot, or the verse does not
+ * pair. (A saint's verse whose hymn found no slot would otherwise land on an
+ * Octoechos verse.) A render verse with no hymn slot after it (a prokeimenon's
+ * verses: its refrain repeats are one slot) stands alone.
+ */
+function versesWithTheirHymns(items, slots, pairs) {
+  const slotOf = new Map(pairs);
+  const nextHymn = (list, k) => {
+    for (let x = k + 1; x < list.length; x++) if (list[x].type === 'hymn') return x;
+    return -1;
+  };
+  return pairs.filter(([i, j]) => {
+    if (items[i].type !== 'verse') return true;
+    const sj = nextHymn(slots, j);
+    if (sj < 0) return true;
+    return slotOf.get(nextHymn(items, i)) === sj;     // no Guide hymn after it (-1): never a slot
+  });
+}
+
 // ── The archive ──────────────────────────────────────────────────────────────
 
 /** Every converted file under `dir`: [{ rel, data }], sorted by date, service.
@@ -350,6 +379,17 @@ function makeRenderer({ layer = 'antiochian', root = ROOT } = {}) {
 
 // ── Collecting pairs ─────────────────────────────────────────────────────────
 
+/**
+ * Two texts at one address are the SAME HYMN (editions: re-edits of one
+ * translation) when their word overlap reaches this; below it they are
+ * different hymns. The archive pairs different hymns with one slot when type,
+ * tone and marks agree (a feast's prokeimenon on the weekly prokeimenon slot,
+ * a saint's verse on an Octoechos verse slot), so "newest wins" over all texts
+ * would write the wrong hymn. Checked on the archive (GL-128 handoff,
+ * 2026-12-22): see projects/antiochian-liturgy/NOTES.md.
+ */
+const SAME_HYMN = 0.3;
+
 /** An address's observations → its editions, newest first. */
 function editionsOf(obs) {
   const by = new Map();
@@ -363,6 +403,45 @@ function editionsOf(obs) {
   return [...by.values()]
     .map(e => ({ ...e, dates: [...e.dates].sort() }))
     .sort((a, b) => b.latest.localeCompare(a.latest) || a.sha256.localeCompare(b.sha256));
+}
+
+/**
+ * An address's observations → its HYMNS: editions grouped by word overlap
+ * (SAME_HYMN). An edition joins a hymn only when it overlaps EVERY edition
+ * already in it: short texts (psalm verses) share common words, and joining on
+ * any one overlap would chain different verses into one "hymn". Editions are
+ * taken most-attested first (a stable sort of editionsOf's newest-then-sha256
+ * order), so the grouping does not depend on reading order: when A and C are
+ * different hymns and B overlaps both, B joins the better-attested one. Each
+ * hymn: its editions in editionsOf's order (newest first), and every date it
+ * was sung. Best-attested first (most dates), then newest, then sha256.
+ */
+function hymnsOf(obs) {
+  const eds = editionsOf(obs);
+  const rank = new Map(eds.map((e, i) => [e, i]));
+  const seedOrder = [...eds].sort((a, b) => b.dates.length - a.dates.length);
+  const groups = [];
+  for (const e of seedOrder) {
+    const home = groups.find(gr => gr.every(x => overlap(x.text, e.text) >= SAME_HYMN));
+    if (home) home.push(e); else groups.push([e]);
+  }
+  return groups
+    .map(gr => gr.sort((a, b) => rank.get(a) - rank.get(b)))
+    .map(editions => ({ editions, dates: [...new Set(editions.flatMap(e => e.dates))].sort() }))
+    .sort((a, b) => b.dates.length - a.dates.length
+      || b.editions[0].latest.localeCompare(a.editions[0].latest)
+      || a.editions[0].sha256.localeCompare(b.editions[0].sha256));
+}
+
+/**
+ * Which hymn an address takes: the one attested on the most dates, and of it
+ * the newest edition. Two hymns attested on as many dates: AMBIGUOUS, nothing
+ * written. Returns { hymn | null, others: the hymns not written }.
+ */
+function chooseHymn(obs) {
+  const hymns = hymnsOf(obs);
+  if (hymns.length > 1 && hymns[1].dates.length === hymns[0].dates.length) return { hymn: null, others: hymns };
+  return { hymn: hymns[0], others: hymns.slice(1) };
 }
 
 /**
@@ -395,7 +474,7 @@ async function collect(files, render) {
       const { items, keep } = guideItems(entries);
       const { slots, kept: k } = renderSlots(blocks, section, keep);
       keptSlots += k;
-      const paired = align(items, slots);
+      const paired = versesWithTheirHymns(items, slots, align(items, slots));
       const slotOf = new Map(paired);
       const pairedSlots = new Set(paired.map(([, j]) => j));
 
@@ -478,11 +557,22 @@ function setIn(root, p, value) {
   cur[p[p.length - 1]] = value;
 }
 
-/** The sung-text leaves under a node: strings, or an object's `text`. */
+// Sung text an object can hold BESIDE its `text` (a Lauds sticheron's verse, a
+// canon troparion's refrain, a kontakion's ikos …). Surveyed over
+// variable-sources/ (2026-12-22); the other strings beside `text` there are
+// labels, melodies, canon ids, `_` notes, or fixed doxology connectors.
+const SUNG_BESIDE_TEXT = ['verse', 'psalmVerse', 'refrain', 'ikos', 'glory', 'bothNow'];
+
+/** The sung-text leaves under a node: strings, or an object's `text` and the
+ *  sung text beside it (SUNG_BESIDE_TEXT). An array is complete only when the
+ *  archive covers every one: otherwise writing it whole would leave base text
+ *  (another translation) in it. */
 function textLeaves(node, at = []) {
   if (typeof node === 'string') return [at];
   if (!isObj(node)) return [];
-  if (typeof node.text === 'string') return [[...at, 'text']];
+  if (typeof node.text === 'string') {
+    return [[...at, 'text'], ...SUNG_BESIDE_TEXT.filter(k => k in node).flatMap(k => textLeaves(node[k], [...at, k]))];
+  }
   // An array's keys are its indices ('0', '1'…), as pathStr writes them.
   return Object.entries(node)
     .filter(([k]) => !k.startsWith('_') && !META_KEYS.has(k))
@@ -501,8 +591,9 @@ function build(collected, { base, layer = 'antiochian', files = [] }) {
     layer,
     counts: { files: files.length, sectionsAligned: sections.aligned, pairedAddresses: 0, pairedObservations: 0,
       written: 0, editions: 0, guideOnly: guideOnly.length, guideOnlyAttached: 0, adds: 0, gapAddresses: 0,
-      gapsNeverFilled: 0, pendingArrays: 0, unlayerable: 0, unresolved: 0, keptSlots },
-    paired: [], editions: [], guideOnly: [], gaps: [], pendingArrays: [], unlayerable: [], unresolved: [],
+      gapsNeverFilled: 0, pendingArrays: 0, unlayerable: 0, unresolved: 0, otherHymns: 0, ambiguous: 0, keptSlots },
+    paired: [], editions: [], otherHymns: [], ambiguous: [], guideOnly: [], gaps: [], pendingArrays: [], unlayerable: [],
+    unresolved: [],
     sectionsNotInRender: sections.notInRender, sectionsNotInGuide: Object.fromEntries([...sections.notInGuide].sort()),
     unrendered,
   };
@@ -510,29 +601,46 @@ function build(collected, { base, layer = 'antiochian', files = [] }) {
   const overlays = new Map();   // rel → { tree, fill: { entries, pending } }
   const arrays = new Map();     // `${rel} ${arrayPath}` → { rel, at, leaves: Map(leafPath → value) }
   const entries = [];
-  const metaOf = (eds) => ({ sources: [...new Set(eds.flatMap(e => e.dates))].sort(),
-    editions: eds.map(e => ({ sha256: e.sha256, dates: e.dates })) });
+  const editionsMeta = (eds) => eds.map(e => ({ sha256: e.sha256, dates: e.dates }));
+  const short = (h) => ({ sha256: h.editions[0].sha256.slice(0, 12), editions: h.editions.length, dates: h.dates });
+  /** The hymn an address takes (chooseHymn), reported; null when ambiguous. */
+  const decide = (key, obs) => {
+    const { hymn, others } = chooseHymn(obs);
+    if (!hymn) {
+      report.counts.ambiguous++;
+      report.ambiguous.push({ address: key, hymns: others.map(short) });
+      return null;
+    }
+    if (hymn.editions.length > 1) {
+      report.counts.editions++;
+      report.editions.push({ address: key, editions: hymn.editions.map(e => ({ sha256: e.sha256.slice(0, 12), dates: e.dates })) });
+    }
+    if (others.length) {
+      report.counts.otherHymns++;
+      report.otherHymns.push({ address: key, written: short(hymn), hymns: others.map(short) });
+    }
+    const meta = { sources: hymn.dates, editions: editionsMeta(hymn.editions),
+      ...(others.length ? { otherHymns: others.map(h => ({ dates: h.dates, editions: editionsMeta(h.editions) })) } : {}) };
+    return { newest: hymn.editions[0], meta };
+  };
   const overlay = (rel) => {
     if (!overlays.has(rel)) overlays.set(rel, { tree: {}, fill: { entries: {}, pending: {} } });
     return overlays.get(rel);
   };
 
   for (const [key, { addr, obs }] of [...pairs].sort(([a], [b]) => a.localeCompare(b))) {
-    const eds = editionsOf(obs);
-    const newest = eds[0];
-    const meta = metaOf(eds);
+    const dates = new Set(obs.map(o => o.date)).size;
     report.counts.pairedAddresses++;
     report.counts.pairedObservations += obs.length;
-    report.paired.push({ address: key, dates: meta.sources.length });
-    if (eds.length > 1) {
-      report.counts.editions++;
-      report.editions.push({ address: key, editions: meta.editions.map(e => ({ sha256: e.sha256.slice(0, 12), dates: e.dates })) });
-    }
+    report.paired.push({ address: key, dates });
     if (!addr.layerable) {
       report.counts.unlayerable++;
-      report.unlayerable.push({ address: key, kind: addr.kind, dates: meta.sources.length });
+      report.unlayerable.push({ address: key, kind: addr.kind, dates });
       continue;
     }
+    const chosen = decide(key, obs);
+    if (!chosen) continue;
+    const { newest, meta } = chosen;
     if (addr.kind === 'node') {
       const tree = base.node(addr.rel);
       const v = getIn(tree, addr.path);
@@ -604,13 +712,9 @@ function build(collected, { base, layer = 'antiochian', files = [] }) {
       report.unresolved.push({ address: key, why: comm ? 'the base holds this address' : 'no commemoration' });
       continue;
     }
-    const eds = editionsOf(obs);
-    const newest = eds[0];
-    const meta = metaOf(eds);
-    if (eds.length > 1) {
-      report.counts.editions++;
-      report.editions.push({ address: key, editions: meta.editions.map(e => ({ sha256: e.sha256.slice(0, 12), dates: e.dates })) });
-    }
+    const chosen = decide(key, obs);
+    if (!chosen) continue;
+    const { newest, meta } = chosen;
     entries.push({
       key: layer,
       kind: 'add',
@@ -706,7 +810,8 @@ function summary(report) {
   return [
     `files ${c.files}, sections aligned ${c.sectionsAligned}, render slots kept as base ${c.keptSlots}`,
     `paired: ${c.pairedAddresses} addresses (${c.pairedObservations} pairs), ${c.written} written, ${c.pendingArrays} arrays incomplete (pending)`,
-    `editions: ${c.editions} addresses with more than one text (newest written)`,
+    `editions: ${c.editions} addresses whose written hymn has re-edits (its newest written)`,
+    `other hymns: ${c.otherHymns} addresses where a different hymn was outvoted (best-attested written); ambiguous: ${c.ambiguous} (a tie, nothing written)`,
     `Guide-only hymns: ${c.guideOnly} (${c.guideOnlyAttached} attached; ${c.adds} add entries)`,
     `gaps: ${c.gapAddresses} addresses unpaired on some date, ${c.gapsNeverFilled} with no Guide text at all`,
     `unlayerable: ${c.unlayerable} addresses (no layer holds them), unresolved: ${c.unresolved}`,
@@ -767,6 +872,6 @@ if (require.main === module) {
 
 module.exports = {
   fillLayers, collect, build, readConverted, makeBase, makeRenderer, writeLayers, summary,
-  align, guideItems, renderSlots, addressOf, markOf, marksPair, overlap, textLeaves, editionsOf,
-  GENERATED_BY, RENDER_STACK,
+  align, versesWithTheirHymns, guideItems, renderSlots, addressOf, markOf, marksPair, overlap, textLeaves, editionsOf,
+  hymnsOf, chooseHymn, SAME_HYMN, GENERATED_BY, RENDER_STACK,
 };

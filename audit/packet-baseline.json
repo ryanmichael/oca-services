@@ -18,22 +18,22 @@
     "inOrder": 52
   },
   "liturgy": {
-    "sheets": 23,
-    "pieces": 105,
-    "own": 65,
+    "sheets": 24,
+    "pieces": 109,
+    "own": 69,
     "crossService": 40,
-    "located": 30,
+    "located": 31,
     "verbatim": 3,
-    "inOrder": 30
+    "inOrder": 31
   },
   "_all": {
-    "sheets": 54,
-    "pieces": 373,
-    "own": 333,
+    "sheets": 55,
+    "pieces": 377,
+    "own": 337,
     "crossService": 40,
-    "located": 273,
+    "located": 274,
     "verbatim": 116,
-    "inOrder": 273
+    "inOrder": 274
   },
   "_sheets": {
     "great-vespers-2026-07-11": {
@@ -517,6 +517,15 @@
       "service": "daily-vespers",
       "pieces": 8,
       "own": 8,
+      "crossService": 0,
+      "located": 1,
+      "inOrder": 1,
+      "verbatim": 0
+    },
+    "liturgy-2026-12-25": {
+      "service": "liturgy",
+      "pieces": 4,
+      "own": 4,
       "crossService": 0,
       "located": 1,
       "inOrder": 1,

@@ -17,12 +17,15 @@
  *          resurrectional troparion of the tone, the same hymn the Troparia
  *          open with. With a file it is the file's own words; without one the
  *          base's (rubric antiphons.sundayRefrainsOnly).
- *   INV-3  Exactly ONE kontakion, after the troparia (and after the patron
- *          slot), directly before the litany that leads to the Trisagion. The
- *          base's resurrectional kontakion is gone.
+ *   INV-3  Exactly ONE kontakion, after the troparia, directly before the
+ *          litany that leads to the Trisagion. The base's resurrectional
+ *          kontakion is gone.
  *   INV-4  Troparia in order: Resurrection, feast or season, the day's saint,
- *          then the parish patron's SLOT, empty while no parish names one.
- *          On a Theotokos feast ("Do NOT sing") there is no slot.
+ *          then the parish patron. While no parish names one the patron
+ *          slot is REMOVED (GL-065, ruling 2026-12-21): no patron block at
+ *          all, the saint's apolytikion closes the Troparia and the next
+ *          block opens the Kontakia. On a Theotokos feast ("Do NOT sing")
+ *          there is no slot either.
  *   INV-5  One Epistle and one Gospel. On a ranked saint's Sunday where the
  *          OCA reads two Epistles: the file's (saint's) prokeimenon and
  *          Epistle, then the Alleluia, then the file's (Sunday) Gospel.
@@ -41,6 +44,11 @@
  *     fails (the Third Antiphon is the OCA wording of the troparion).
  *   - the converter keeping the base kontakia beside its own: INV-3 fails.
  *   - the converter putting the patron slot before the troparia: INV-4 fails.
+ *   (2026-12-22, after GL-065 removes the slot when no patron is named:)
+ *   - the converter emitting the saint's apolytikion before the season's:
+ *     INV-4 fails ("troparia order").
+ *   - jurisdiction-patron.js keeping the empty slot when no parish names a
+ *     patron: INV-4 fails ("a patron block in a render with no patron").
  *   - the converter keeping the base's second Epistle: INV-5 fails.
  *   - applyJurisdictionPropers appending a section's new blocks at the end
  *     of the service instead of in its place: INV-1, 2, 3 and 5 fail.
@@ -269,7 +277,7 @@ describe('Antiochian Sunday Liturgy structure (GL-062)', () => {
     }
   });
 
-  it('INV-4: troparia Resurrection, season, saint, then the empty patron slot; none on a Theotokos feast', async () => {
+  it('INV-4: troparia Resurrection, season, saint, then straight to the kontakion (no patron named: slot removed); none on a Theotokos feast', async () => {
     for (const tag of ['ord', 'saint']) {
       const date = tag === 'ord' ? ORD : SAINT;
       const bs = (await ant(date)).blocks;
@@ -277,18 +285,24 @@ describe('Antiochian Sunday Liturgy structure (GL-062)', () => {
       assert.deepEqual(trop.filter(b => b.type === 'hymn').map(b => b.text),
         [S(`${tag} resurrectional apolytikion`), S(`${tag} season apolytikion`), S(`${tag} saint apolytikion`)],
         `${date}: troparia order`);
-      // The patron SLOT closes the Troparia, and nothing fills it.
-      const last = trop[trop.length - 1];
-      assert.equal(last.slot, 'patron', `${date}: the Troparia do not end with the patron slot`);
-      assert.equal(last.type, 'rubric', `${date}: the patron slot is sung text`);
-      assert.equal(trop.filter(b => b.slot === 'patron').length, 1, `${date}: patron slots`);
+      // No parish names a patron, so GL-065 removes the slot: no block
+      // anywhere is the patron's, neither the Guide's rubric nor a filled hymn.
+      assert.ok(!bs.some(b => b.slot === 'patron' || b.role === 'patron'),
+        `${date}: a patron block in a render with no patron`);
+      // The saint's apolytikion closes the Troparia, and the very next block
+      // opens the Kontakia.
+      const lastTrop = lastAt(bs, 'Troparia');
+      assert.equal(bs[lastTrop].type, 'hymn', `${date}: the Troparia do not end with a hymn`);
+      assert.equal(bs[lastTrop].text, S(`${tag} saint apolytikion`), `${date}: the Troparia do not end with the saint`);
+      assert.equal(bs[lastTrop + 1]?.section, 'Kontakia', `${date}: the block after the Troparia is not the Kontakia`);
       // OCA control: its Troparia hold the OCA's own hymns, none of the file's.
       const baseTrop = hymns((await oca(date)).blocks, 'Troparia').map(b => b.text);
       assert.ok(baseTrop.length >= 2 && !baseTrop.includes(S(`${tag} season apolytikion`)));
     }
-    const feast = inSection((await ant(DORMITION)).blocks, 'Troparia');
+    const feastBs = (await ant(DORMITION)).blocks;
+    const feast = inSection(feastBs, 'Troparia');
     assert.deepEqual(feast.filter(b => b.type === 'hymn').map(b => b.text), ['feast apolytikion words']);
-    assert.ok(!feast.some(b => b.slot === 'patron'), 'a patron slot on a Theotokos feast');
+    assert.ok(!feastBs.some(b => b.slot === 'patron' || b.role === 'patron'), 'a patron block on a Theotokos feast');
   });
 
   it('INV-5: one Epistle and one Gospel; a ranked saint keeps his prokeimenon and Epistle, the Sunday its Gospel', async () => {

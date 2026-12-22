@@ -281,6 +281,9 @@ function readingKey(r) {
   return String(r.display || r.pericope?.display || r.desc || '').trim().toLowerCase();
 }
 
+/** Pauline epistles addressed to a person: announced "to Timothy", not "to the". */
+const PAULINE_TO_A_PERSON = new Set(['Timothy', 'Titus', 'Philemon']);
+
 function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', opts = {}) {
   // opts.includeLesserSaints — when true, include every Menaion commemoration
   //   with a troparion/kontakion at Liturgy. Default (false) renders only the
@@ -423,7 +426,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // actual book lives in the display field (e.g. "Acts 16.16-34",
   // "Romans 6.18-23"). Derive a proper liturgical announcement from it.
   //   Acts → "the Acts of the Holy Apostles"
-  //   Pauline → "the Epistle of the Holy Apostle Paul to the X"
+  //   Pauline → "the Epistle of the Holy Apostle Paul to the X" (to a
+  //             church) or "… Paul to X" (to a person: Timothy, Titus, Philemon)
   //   Catholic → "the Epistle of the Holy Apostle X"
   function announceEpistleBook(display) {
     if (!display) return 'Epistle';
@@ -443,7 +447,13 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
       Titus: 'Titus', Philemon: 'Philemon', Hebrews: 'Hebrews',
     };
     if (book in paulineMap) {
-      return `Epistle of the Holy Apostle Paul to the ${paulineMap[book]}`;
+      // A letter to a church takes the article, one to a person does not:
+      // "to the Romans", "to Timothy". OCA's Sluzhebnik (St Tikhon's,
+      // Liturgy of St Basil, p. 114): "the first (or second) Epistle of the
+      // holy Apostle Paul to (the) ___", for Corinthians or Timothy.
+      const addressee = paulineMap[book];
+      const to = PAULINE_TO_A_PERSON.has(addressee) ? addressee : `the ${addressee}`;
+      return `Epistle of the Holy Apostle Paul to ${to}`;
     }
     const catholicMap = {
       James: 'James', '1 Peter': 'Peter', '2 Peter': 'Peter',

@@ -37,6 +37,9 @@
     "menaion": {
       "textSource": "raphaela"
     },
+    "royalHours": {
+      "omitTypika": true
+    },
     "temple": {
       "naturalKey": "12-04/john-of-damascus",
       "title": "Venerable John of Damascus",

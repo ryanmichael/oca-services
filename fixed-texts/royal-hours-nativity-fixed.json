@@ -23,6 +23,26 @@
     "exclamation": "For Thine is the Kingdom, and the power, and the glory: of the Father, and of the Son, and of the Holy Spirit, now and ever and unto ages of ages.",
     "lordHaveMercy12": "Lord, have mercy. (×12)"
   },
+  "hourStructure": {
+    "_note": "The parts of each Hour the OCA 2024-1224 Royal Hours file does not print (\"Begins as usual\"; the reader's lines around the troparion). Hours 3, 6 and 9 begin with \"Come, let us worship\" (opening.comeLet), as the First Hour does after the opening prayers.",
+    "_source": "Tyler choir packet 2026-12-17, docs/choir-packets/2026-12-17/pdf/royal-hours-2026-12-24.pdf p1, p7 (\"(Begins as usual. In place of the usual 3 Psalms)\"; \"Reader: Alleluia … (3x) / Glory to the Father …\"; troparion; \"Reader: Both now and ever… (and the Theotokion)\"), p2, p8",
+    "beginWithComeLet": true,
+    "afterPsalms": "Alleluia, alleluia, alleluia, glory to Thee, O God! (×3)",
+    "gloryBeforeTroparion": "Glory to the Father, and to the Son, and to the Holy Spirit,",
+    "nowBeforeTheotokion": "now and ever and unto ages of ages. Amen.",
+    "theotokionSpeaker": "reader"
+  },
+  "gospelDialogue": {
+    "_note": "Said before and after the Gospel of every Hour.",
+    "_source": "Tyler choir packet 2026-12-17, docs/choir-packets/2026-12-17/pdf/royal-hours-2026-12-24.pdf p5 (\"The Gospel Reading\"; same page at p11, p17, p25)",
+    "worthy": "That we may be accounted worthy to listen to the Holy Gospel, let us pray to the Lord God.",
+    "lordHaveMercy": "Lord, have mercy. Lord, have mercy. Lord, have mercy.",
+    "wisdom": "Wisdom! Attend! Let us listen to the Holy Gospel! Peace be unto all!",
+    "andToThySpirit": "And to thy spirit.",
+    "readingFromTemplate": "The reading from the Holy Gospel according to St. (book).",
+    "gloryToThee": "Glory to Thee, O Lord, glory to Thee.",
+    "letUsAttend": "Let us attend!"
+  },
   "hours": {
     "first": {
       "psalms": [
@@ -325,6 +345,14 @@
       "text": "Today the Virgin comes to the cave\nto give birth to the Eternal Word.\nHear the glad tidings and rejoice, O universe!\nGlorify with the Angels and the shepherds\nthe Eternal God, Who is willing to appear as a little Child!",
       "label": "Kontakion of the Forefeast"
     }
+  },
+  "hoursDismissal": {
+    "_note": "Read only when the parish omits the Typika (rubrics.royalHours.omitTypika): the Ninth Hour ends with the Hours' own dismissal. The sheet's printed \"Wisdom!\" and both \"O most holy Theotokos, save us!\" are struck in pen; the priest's line is written in by hand.",
+    "_source": "Tyler choir packet 2026-12-17, docs/choir-packets/2026-12-17/pdf/royal-hours-2026-12-24.pdf p27 (\"Dismissal:\")",
+    "meetItIs": "Meet it is in truth to bless thee, O Theotokos,\nWho art ever-blessed and all blameless and the mother of our God.",
+    "moreHonorable": "More honorable than the Cherubim, and more glorious without compare than the Seraphim,\nWho without corruption gavest birth to God the Word,\nVerily Theotokos, we magnify thee!",
+    "priestGlory": "Glory to Thee, O God, glory to Thee.",
+    "gloryNowFatherBless": "Glory to the Father, and to the Son, and to the Holy Spirit,\nnow and ever and unto ages of ages. Amen.\nLord, have mercy. Lord, have mercy. Lord, have mercy.\nFather, bless."
   },
   "dismissal": {
     "text": "May Christ our true God, through the prayers of His most pure Mother, and of all the saints, have mercy on us and save us, for He is good and loveth mankind.",

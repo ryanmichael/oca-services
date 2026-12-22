@@ -97,6 +97,9 @@ function legacyBuildRubrics(row, picks = {}) {
   // Registry-only enum, default 'base'. Emitted only when the parish differs.
   if (picked('menaionTextSource') && coerce(picks.menaionTextSource, 'enum') !== 'base')
     r.menaion = { ...(r.menaion || {}), textSource: coerce(picks.menaionTextSource, 'enum') };
+  // Registry-only boolean, default false (2026-12-22, Tyler Royal Hours p27).
+  if (picked('royalHoursOmitTypika') && coerce(picks.royalHoursOmitTypika, 'boolean') === true)
+    r.royalHours = { ...(r.royalHours || {}), omitTypika: true };
 
   // Typed column, enum, default 'tt'. Emitted only when the parish differs.
   // (paschalCommunionYearRound is deliberately NOT here: production skips every

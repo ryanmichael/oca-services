@@ -9,9 +9,13 @@ const { getPsalter } = require('../oca-psalter');
  * 100% fixed — same every year.
  *
  * @param {Object} f - Parsed royal-hours-fixed.json
+ * @param {Object} [opts]
+ * @param {Object} [opts.rubrics] - the overlay's rubrics; `royalHours.omitTypika`
+ *   ends the Ninth Hour with the Hours' own dismissal instead of the Typika.
  * @returns {ServiceBlock[]}
  */
-function assembleRoyalHours(f) {
+function assembleRoyalHours(f, opts = {}) {
+  const omitTypika = opts.rubrics?.royalHours?.omitTypika === true;
   warnings.reset();
   const blocks = [];
   const S = (id, section, type, speaker, text, extras) =>
@@ -44,8 +48,13 @@ function assembleRoyalHours(f) {
     const name = hourNames[h];
     const pfx = key.substring(0, 2); // fi, th, si, ni
 
-    // Psalms
+    // Psalms. Hours 3, 6 and 9 "begin as usual" with "Come, let us worship"
+    // (hourStructure; the First Hour sang it after the opening prayers).
+    const hs = f.hourStructure;
     const psSection = `${name} — Psalms`;
+    if (hs?.beginWithComeLet && h > 0) {
+      blocks.push(S(`${pfx}-comelet`, psSection, 'prayer', 'reader', f.opening.comeLet));
+    }
     for (let i = 0; i < hour.psalms.length; i++) {
       const psNum = hour.psalms[i];
       const ps = psalter[String(psNum)];
@@ -59,6 +68,12 @@ function assembleRoyalHours(f) {
 
     // Troparion
     const tropSection = `${name} — Troparia`;
+    if (hs?.afterPsalms) {
+      blocks.push(S(`${pfx}-alleluia`, tropSection, 'prayer', 'reader', hs.afterPsalms));
+    }
+    if (hs?.gloryBeforeTroparion && !hour.glory) {
+      blocks.push(S(`${pfx}-glory-label`, tropSection, 'doxology', 'reader', hs.gloryBeforeTroparion));
+    }
     blocks.push(S(`${pfx}-trop`, tropSection, 'hymn', 'choir', hour.troparion.text,
       hour.troparion.label ? { tone: hour.troparion.tone, label: hour.troparion.label }
                            : { tone: hour.troparion.tone }));
@@ -69,13 +84,17 @@ function assembleRoyalHours(f) {
         hour.glory.tone ? { tone: hour.glory.tone } : undefined));
       blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', null,
         'Now and ever and unto ages of ages. Amen.'));
+    } else if (hs?.gloryBeforeTroparion) {
+      // Nativity (Tyler packet p1-2): the reader's "Glory…" before the
+      // troparion, then "now and ever…" and the Theotokion of the Hour, read.
+      blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', 'reader', hs.nowBeforeTheotokion));
     } else {
-      // Nativity: the troparion, then ONE "Glory… now and ever…" and the
-      // Theotokion of the Hour — no separate Glory hymn.
+      // The troparion, then ONE "Glory… now and ever…" and the Theotokion.
       blocks.push(S(`${pfx}-now-label`, tropSection, 'doxology', null,
         'Glory to the Father, and to the Son, and to the Holy Spirit, now and ever and unto ages of ages. Amen.'));
     }
-    blocks.push(S(`${pfx}-theot`, tropSection, 'hymn', 'choir', hour.theotokion.text));
+    blocks.push(S(`${pfx}-theot`, tropSection, 'hymn', hs?.theotokionSpeaker || 'choir',
+      hour.theotokion.text));
 
     // Stichera — after the Theotokion, BEFORE the prokeimenon and readings
     // (the Royal Hours' order on both days: OCA 2024-1224 Royal Hours texts and
@@ -129,8 +148,23 @@ function assembleRoyalHours(f) {
     // Gospel
     blocks.push(S(`${pfx}-gos-intro`, readSection, 'rubric', null,
       `The Reading from the Holy Gospel according to ${hour.gospel.book} (${hour.gospel.pericope})`));
-    blocks.push(S(`${pfx}-gospel`, readSection, 'prayer', 'deacon',
+    const gd = f.gospelDialogue;
+    if (gd) {
+      // Tyler packet p5: the dialogue before and after each Hour's Gospel.
+      blocks.push(S(`${pfx}-gos-worthy`, readSection, 'prayer', 'priest', gd.worthy));
+      blocks.push(S(`${pfx}-gos-lhm`, readSection, 'response', 'choir', gd.lordHaveMercy));
+      blocks.push(S(`${pfx}-gos-wisdom`, readSection, 'prayer', 'priest', gd.wisdom));
+      blocks.push(S(`${pfx}-gos-spirit`, readSection, 'response', 'choir', gd.andToThySpirit));
+      blocks.push(S(`${pfx}-gos-announce`, readSection, 'prayer', 'priest',
+        gd.readingFromTemplate.replace('(book)', hour.gospel.book)));
+      blocks.push(S(`${pfx}-gos-glory`, readSection, 'response', 'choir', gd.gloryToThee));
+      blocks.push(S(`${pfx}-gos-attend`, readSection, 'prayer', 'priest', gd.letUsAttend));
+    }
+    blocks.push(S(`${pfx}-gospel`, readSection, 'prayer', gd ? 'priest' : 'deacon',
       hour.gospel.text));
+    if (gd) {
+      blocks.push(S(`${pfx}-gos-glory-after`, readSection, 'response', 'choir', gd.gloryToThee));
+    }
 
     // Trisagion → Our Father before Kontakion
     const closeSec = `${name} — Closing`;
@@ -149,7 +183,16 @@ function assembleRoyalHours(f) {
   }
 
   // ── Typika (Nativity: only its kontakion is given) ────────────────────────
-  if (f.typika) {
+  // A parish that omits the Typika (rubrics.royalHours.omitTypika) ends the
+  // Ninth Hour with the Hours' own dismissal (Tyler packet 2026-12-17 p27).
+  const hd = f.hoursDismissal;
+  if (f.typika && omitTypika && hd) {
+    const sec = 'Dismissal';
+    blocks.push(S('hd-meet', sec, 'hymn', 'choir', hd.meetItIs));
+    blocks.push(S('hd-more-honorable', sec, 'hymn', 'choir', hd.moreHonorable));
+    blocks.push(S('hd-priest-glory', sec, 'prayer', 'priest', hd.priestGlory));
+    blocks.push(S('hd-glory-now', sec, 'prayer', 'reader', hd.gloryNowFatherBless));
+  } else if (f.typika) {
     blocks.push(S('typika-rubric', 'Typika', 'rubric', null, f.typika.rubric));
     if (f.typika.kontakion) {
       blocks.push(S('typika-kontakion', 'Typika', 'hymn', 'choir', f.typika.kontakion.text,

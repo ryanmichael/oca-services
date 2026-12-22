@@ -84,7 +84,8 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        blocks = assembleRoyalHours(getOverlayFixed(KIND.service, translation) || KIND.fixed);
+        blocks = assembleRoyalHours(getOverlayFixed(KIND.service, translation) || KIND.fixed,
+          { rubrics: getOverlayRubrics(translation) });
       } catch (err) {
         console.error('assembleRoyalHours error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });

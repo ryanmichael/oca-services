@@ -411,6 +411,16 @@
       "appliesTo": [
         "matins"
       ]
+    },
+    "royalHoursOmitTypika": {
+      "label": "Royal Hours: end with the Hours' dismissal (no Typika)",
+      "description": "When on, the Royal Hours of the Nativity end after the Ninth Hour with the Hours' own dismissal (“Meet it is”, “More honorable”, “Glory… now and ever…”, “Lord, have mercy” ×3, “Father, bless”) instead of the Typika the OCA order appoints. St John of Damascus, Tyler, serves it this way (choir packet 2026-12-17, Royal Hours p27).",
+      "namespace": "royalHours.omitTypika",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "royal-hours"
+      ]
     }
   }
 }

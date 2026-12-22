@@ -183,16 +183,83 @@ const GENERAL_MENAION_FALLBACK = {
 };
 
 /**
+ * The feminine General Menaion set for a saint type whose set is written for
+ * a man (GL-137). Only types with an exact feminine counterpart in the St.
+ * Sergius General Menaion: "Martyress" for a martyr, "Nun-Martyr" for a
+ * monastic martyr.
+ */
+const FEMININE_TYPE = {
+  martyr:         'maidenMartyr',
+  monasticMartyr: 'nunMartyr',
+};
+
+/**
+ * How the OCA Menaion's own troparion and kontakion speak of a woman saint.
+ * These are fixed formulas, not pronoun counts. A bare "she"/"her" is no
+ * evidence: in a man's troparion it is the Church, a city or his homeland
+ * ("Today the Queen of cities… invites every city to join her", Andrew of
+ * Crete). Measured 2026-12-21 over every commemoration's tt troparia: each
+ * `martyr`/`monasticMartyr` match was a woman except one couple (Timothy
+ * "with Maura his faithful fellow-athlete, and bride of Christ"), which the
+ * masculine veto below excludes.
+ */
+const WOMAN_FORMULAS = [
+  /\b(?:Thy|Your) lamb\b/,  // "Thy lamb N calls out to Thee, O Jesus": common troparion of a woman martyr
+  /\b(?:through|by) her (?:sufferings|contest|struggles?|intercessions?|supplications?|prayers)\b/i,
+  /\b(?:virgin|maiden)[- ]martyr\b/i,
+  /\bmartyress\b/i,
+  /\b(?:thy|your|my) bridegroom\b/i,
+  /\bbride of Christ\b/i,
+  /\bbetrothed to (?:Christ|the Word)\b/i,
+  /\bvirgin of Christ\b/i,
+  /\bfeminine weakness\b/i,
+];
+// Lowercase only: OCA capitalizes pronouns for God, so a lowercase "his" is a
+// man named in the saint's own texts, and the formulas may be about someone else.
+const MASCULINE = /\b(?:he|his|him|himself)\b/;
+
+/**
+ * Is this commemoration a woman, by the OCA texts we hold for it (its own
+ * tt troparion and kontakion)? False when there is no evidence either way.
+ */
+function isWomanByOwnTexts(texts) {
+  const all = texts.filter(Boolean).join('\n');
+  return WOMAN_FORMULAS.some(re => re.test(all)) && !MASCULINE.test(all);
+}
+
+/**
+ * The saint type to draw General Menaion texts from: the classified type,
+ * unless it has a feminine counterpart and the commemoration is a woman.
+ * The classifier works from the title alone ("Martyr Agrippina of Rome" ->
+ * `martyr`), so it sang "Agrippina, who bravely finished his course… he hath
+ * passed" (06-22 eve, GL-137).
+ */
+function resolveSaintType(saintType, commemorationId, db) {
+  const fem = FEMININE_TYPE[saintType];
+  if (!fem) return saintType;
+  const texts = db.prepare(`
+    SELECT text FROM troparia
+    WHERE commemoration_id = ? AND pronoun = 'tt' AND type IN ('troparion', 'kontakion')
+  `).all(commemorationId ?? null).map(r => r.text);   // no id: no texts, no evidence
+  return isWomanByOwnTexts(texts) ? fem : saintType;
+}
+
+/**
  * Fetches General Menaion texts for a given saint type, substituting
  * the (name) placeholder with the actual saint's name.
  *
+ * `commemorationId` (optional) lets the type follow the saint: a woman
+ * martyr gets the feminine set (see resolveSaintType).
+ *
  * Returns stichera-compatible rows or null if none found.
  */
-function getGeneralMenaionTexts(saintType, title) {
+function getGeneralMenaionTexts(saintType, title, commemorationId) {
   let db;
   try {
     db = openDb();
     if (!db) return null;
+
+    saintType = resolveSaintType(saintType, commemorationId, db);
 
     // Try exact type, then fallback
     const types = [saintType];
@@ -217,10 +284,33 @@ function getGeneralMenaionTexts(saintType, title) {
         // stichera 0/1/2 → 1/2/3; Glory 90 → 0; drop the redundant Now (91) — the
         // Now is supplied by the Octoechos week-Theotokion, and combinesGloryNow
         // renders "Glory…, Now…: Theotokion" when no distinct week Theotokion.
+        //
+        // When 90 and 91 carry the SAME text, the 90 is not a doxastikon (GL-137).
+        // The source prints ONE hymn under "Glory…, Both now…:", and the scraper
+        // stored it under both orders. Sung as the Glory it put a Theotokion in
+        // the Glory slot ("O all-immaculate one, entreat thy Son", martyr, 06-22
+        // eve) with a second Theotokion at the Now. The book sings it once,
+        // under "Glory… now and ever…":
+        //   - Lord I Call: it becomes the Menaion's own Now (order -1), which the
+        //     assembler already sings under a combined "Glory… now and ever…"
+        //     when there is no Glory, and which Saturday evening leaves to the
+        //     Dogmatikon.
+        //   - Aposticha: the Now there is only resolved under a Glory, so the
+        //     hymn keeps the Glory slot and claims the Now (`claimsNow`). For
+        //     the angels, cross and Theotokos sets it is the feast's own hymn,
+        //     not a Theotokion, so it must not be dropped.
+        const textAt = (section, order) =>
+          rows.find(r => r.section === section && r.order === order)?.text;
+        const combined = new Set(rows
+          .filter(r => r.order === 91 && r.text === textAt(r.section, 90))
+          .map(r => r.section));
+        const NOW_SLOT = 'lordICall';
         return rows
-          .filter(r => r.order !== 91)
+          .filter(r => r.order !== 91 || (combined.has(r.section) && r.section === NOW_SLOT))
+          .filter(r => !(r.order === 90 && combined.has(r.section) && r.section === NOW_SLOT))
           .map(r => withSrc({
-            order:    r.order === 90 ? 0 : r.order + 1,
+            order:    r.order === 91 ? -1 : r.order === 90 ? 0 : r.order + 1,
+            ...(r.order === 90 && combined.has(r.section) ? { claimsNow: true } : {}),
             section:  r.section,
             tone:     r.tone,
             label:    r.label,
@@ -241,4 +331,7 @@ function getGeneralMenaionTexts(saintType, title) {
   }
 }
 
-module.exports = { extractShortName, GENERAL_MENAION_FALLBACK, getGeneralMenaionTexts };
+module.exports = {
+  extractShortName, GENERAL_MENAION_FALLBACK, getGeneralMenaionTexts,
+  FEMININE_TYPE, isWomanByOwnTexts,
+};

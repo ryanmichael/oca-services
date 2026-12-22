@@ -302,7 +302,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     // General Menaion fallback: when no day-specific stichera exist,
     // use generic texts for this saint's category
     if (!sticheraData && primary?.saint_type) {
-      const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title);
+      const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title, primary.id);
       if (gmTexts) {
         sticheraData = [{ id: primary.id, title: primary.title,
           rank: primary.rank, stichera: gmTexts }];
@@ -969,7 +969,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       const serviceHasOwnAposticha = dayRank === 'polyeleos' || dayRank === 'vigil' || templePrincipal;
       if (apostStichera.length === 0 && !apostGlory && primary?.saint_type && !parishSetForDay
           && (!dayHasOwnService || serviceHasOwnAposticha)) {
-        const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title);
+        const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title, primary.id);
         if (gmTexts) {
           const gmApost = gmTexts.filter(r => r.section === 'aposticha' && r.order >= 1).slice(0, 3);
           const gmGlory = gmTexts.find(r => r.section === 'aposticha' && r.order === 0) ?? null;
@@ -1094,7 +1094,10 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
         // reference/scrape/2024-11-25.docx). See leavetakingFeastGlory.
         const gloryClaimsNow = (isGreatFeast && !greatFeastOwnNow)
           || MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.apostichaGloryClaimsNow === true
-          || leavetakingFeastGlory(...adjustedMD(), primary, apostGlory);
+          || leavetakingFeastGlory(...adjustedMD(), primary, apostGlory)
+          // A General Menaion set that prints ONE hymn under "Glory…, Both
+          // now…:" (sources/general-menaion.js, GL-137).
+          || apostGlory?.claimsNow === true;
 
         if (apostGlory && !triodionOwnsGlory) {
           // A multi-saint Sunday can hand the Glory to a different saint than

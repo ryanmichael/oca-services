@@ -27,7 +27,9 @@
  * Tyler. INV-0 proves each still IS a fallback date, so nothing passes vacuously.
  *
  *   2027-07-07  weekday, martyr (Procopius): Lord I Call ends on ONE combined
- *               "Glory… now and ever…" label and ONE hymn, the book's Theotokion.
+ *               "Glory… now and ever…" label and ONE hymn. Base: the book's
+ *               Theotokion. Tyler (lordICall.theotokionWeekTone): the Octoechos
+ *               Theotokion of the week's tone (ruling, Ryan 2026-12-22).
  *   2027-06-22  weekday, woman martyr (Agrippina): the feminine set at v3–v1 and
  *               the Aposticha Glory; no masculine pronoun in any fallback hymn.
  *   2027-05-27  Great Vespers with a Dogmatikon (Niketas): the Dogmatikon alone
@@ -36,6 +38,22 @@
  *               Gabriel): that hymn once, under "Glory… now and ever…", and no
  *               Theotokion after it. It is the Archangels' hymn, so dropping it
  *               would be wrong too.
+ *
+ *   Saturday eves, Sunday Great Vespers, fallback saint with no Glory (ruling,
+ *   Ryan 2026-12-22, after OCA order 2026-1129, Paramon): 7 Resurrection + 3
+ *   of the saint, then ONE "Glory… now and ever…" + the Dogmatikon.
+ *     2026-01-24  Tone 8 (Gregory the Theologian), no order for the date: the
+ *                 tone's numbered doxastichon is the 7th, nothing repeats.
+ *     2028-07-22  Tone 6 and 2028-10-21 Tone 3: those tones' doxastichon is
+ *                 framed for the Glory and the OCA chant books print only 6,
+ *                 so the count stays the engine's (base doubles the first,
+ *                 Tyler sings 6). The Glory is still the Dogmatikon alone, as
+ *                 the orders print it for such a Sunday in those tones
+ *                 (2023-0723, 2024-1201 Tone 6; 2024-1110 Tone 3).
+ *     2029-07-07  Tone 5 (Procopius): 7 printed, Dogmatikon already at Glory.
+ *     2028-04-07  is NOT a Saturday eve: it is the eve of Lazarus Saturday,
+ *                 whose Triodion "Glory and Now" closes Lord I Call; the
+ *                 fallback Theotokion used to stand in its place.
  *
  * INV-5 checks the woman detector on stored data: it must not fire on a man
  * whose texts say "she" of a city, nor on a couple led by a man.
@@ -124,15 +142,16 @@ const isBareGloryLabel = (b) => b?.type === 'doxology' && /^Glory/i.test(b.text 
 const isNowLabel = (b) => b?.type === 'doxology' && /^Now and ever/i.test(b.text || '');
 
 const cache = new Map();
-async function vespers(date, tr) {
+async function service(date, tr) {
   const key = `${date}|${tr}`;
   if (!cache.has(key)) {
     const r = await get(`/api/service?service=vespers&date=${date}&format=json${tr ? `&translation=${tr}` : ''}`);
     assert.equal(r.status, 200, `${key}: HTTP ${r.status}`);
-    cache.set(key, r.json.blocks);
+    cache.set(key, r.json);
   }
   return cache.get(key);
 }
+const vespers = async (date, tr) => (await service(date, tr)).blocks;
 const section = (blocks, name) => blocks.filter(b => b.section === name);
 /** The section's closing blocks from its first Glory/Now label on. */
 function tail(blocks) {
@@ -146,7 +165,14 @@ const CASES = {
   womanMartyr:   '2027-06-22',
   dogmatikon:    '2027-05-27',
   apostCombined: '2027-07-12',
+  satEveTone8:   '2026-01-24',
+  satEveTone6:   '2028-07-22',
+  satEveTone3:   '2028-10-21',
+  satEveTone5:   '2029-07-07',
+  lazarusEve:    '2028-04-07',
 };
+// Not fallback dates: INV-11 checks that GL-137 leaves them alone.
+const SCOPE = { tylerOwnNow: '2026-12-15', ownNoGlorySunday: '2027-07-24' };
 
 describe('Feature contract: General Menaion fallback Glory/Now and gender (GL-137)', () => {
   it('INV-0: every case date still renders the General Menaion fallback', async () => {
@@ -158,13 +184,27 @@ describe('Feature contract: General Menaion fallback Glory/Now and gender (GL-13
     }
   });
 
-  it('INV-1: weekday — Lord I Call ends on ONE "Glory… now and ever…" and ONE hymn, the book\'s Theotokion', async () => {
+  it('INV-1: weekday — Lord I Call ends on ONE "Glory… now and ever…" and ONE hymn (base: the book\'s Theotokion; Tyler: the week-tone Octoechos one)', async () => {
     for (const tr of TRANSLATIONS) {
-      const t = tail(section(await vespers(CASES.weekdayMartyr, tr), LIC));
+      const j = await service(CASES.weekdayMartyr, tr);
+      const t = tail(section(j.blocks, LIC));
       const where = `${CASES.weekdayMartyr} ${at(tr)}`;
       assert.equal(t.length, 2, `${where}: Lord I Call tail is ${t.map(b => b.id).join(', ')}`);
       assert.ok(isGloryNowLabel(t[0]), `${where}: expected a combined Glory… now and ever… label, got "${t[0]?.text}"`);
-      assert.match(t[1].text, /^Woe unto me the sinful one/, `${where}: the combined slot should sing the set's own Theotokion`);
+      if (tr === 'st-john-damascus-tyler') {
+        // Ruling (b), 2026-12-22: the parish's lordICall.theotokionWeekTone
+        // keeps the Octoechos Theotokion of the week's tone; the General
+        // Menaion's own is not sung.
+        assert.ok(!isGm(t[1]), `${where}: Tyler sings the General Menaion Theotokion`);
+        assert.equal(t[1].source, 'octoechos', `${where}: the combined slot is from "${t[1].source}", not the Octoechos`);
+        assert.ok(Number.isInteger(j.tone), `${where}: no week tone on the response`);
+        assert.equal(t[1].tone, j.tone, `${where}: Theotokion in Tone ${t[1].tone}, the week is Tone ${j.tone}`);
+        assert.ok(!section(j.blocks, LIC).some(b => /^Woe unto me the sinful one/.test(b.text || '')),
+          `${where}: the General Menaion Theotokion is still sung somewhere in Lord I Call`);
+      } else {
+        assert.ok(isGm(t[1]), `${where}: the combined slot is not the General Menaion's`);
+        assert.match(t[1].text, /^Woe unto me the sinful one/, `${where}: the combined slot should sing the set's own Theotokion`);
+      }
     }
   });
 
@@ -212,6 +252,105 @@ describe('Feature contract: General Menaion fallback Glory/Now and gender (GL-13
       assert.match(t[1].text, /^As the defenders and commanders of the Angels/, `${where}: wrong hymn`);
       assert.ok(!t.some(isNowLabel), `${where}: a separate Now follows`);
     }
+  });
+
+  it('INV-8: Saturday eve, fallback saint with no Glory — 7 Resurrection + 3, then ONE "Glory… now and ever…" + the Dogmatikon', async () => {
+    const numbered = (lic) => lic.filter(b => b.type === 'hymn' && /^lic-hymn-v\d+$/.test(b.id));
+    const DOXASTICHON = /Doxastichon/i;
+    for (const [date, tone, sevenDistinct] of [
+      [CASES.satEveTone8, 8, true],
+      [CASES.satEveTone6, 6, false],
+      [CASES.satEveTone3, 3, false],
+      // Tone 5 prints 7 and ships the Dogmatikon AT Glory: the collapse must
+      // leave it alone (dropping its key guard lost the Dogmatikon entirely).
+      [CASES.satEveTone5, 5, true],
+    ]) {
+      for (const tr of TRANSLATIONS) {
+        const j = await service(date, tr);
+        const where = `${date} ${at(tr)}`;
+        assert.equal(j.tone, tone, `${where}: week tone ${j.tone}`);
+        const lic = section(j.blocks, LIC);
+        const hymns = numbered(lic);
+        // The saint's 3 close the numbered stichera, all from the fallback.
+        const last3 = hymns.slice(-3);
+        assert.ok(last3.length === 3 && last3.every(isGm), `${where}: the last 3 stichera are not the fallback set`);
+        const res = hymns.slice(0, -3);
+        assert.ok(res.every(b => b.source === 'octoechos' && !isGm(b)), `${where}: a non-Octoechos hymn among the Resurrection stichera`);
+        if (sevenDistinct) {
+          // Tone 8 numbers its doxastichon: 7 Resurrection, none repeated.
+          assert.equal(hymns.length, 10, `${where}: ${hymns.length} Lord I Call stichera`);
+          assert.equal(new Set(res.map(b => b.text)).size, 7, `${where}: a Resurrection sticheron repeats`);
+        }
+        // The Glory: one combined label, then the Dogmatikon as the LAST hymn.
+        const t = tail(lic);
+        assert.equal(t.length, 2, `${where}: Lord I Call tail is ${t.map(b => `${b.id}[${b.label || ''}]`).join(', ')}`);
+        assert.ok(isGloryNowLabel(t[0]), `${where}: expected a combined label, got "${t[0]?.text}"`);
+        assert.equal(t[1].source, 'octoechos', `${where}: the Glory/Now hymn is from "${t[1].source}"`);
+        assert.match(t[1].label || '', /Dogmatikon/, `${where}: the Glory/Now hymn is "${t[1].label}", not the Dogmatikon`);
+        assert.equal(lic.filter(b => b.type === 'hymn').at(-1), t[1], `${where}: the Dogmatikon is not the last hymn`);
+        assert.ok(!lic.some(b => DOXASTICHON.test(b.label || '')), `${where}: a Resurrectional Doxastichon is sung at Glory`);
+      }
+    }
+  });
+
+  it('INV-11: scope — only a fallback set changes; a saint\'s own Now and a saint\'s own no-Glory Sunday are untouched', async () => {
+    // Tyler's week-tone rule overrides only the General Menaion's generic
+    // Theotokion. A Menaion day that prints its OWN Now (2026-12-15 eve:
+    // "The unblemished heifer…", St. Sergius) keeps it, as before GL-137.
+    {
+      const tr = 'st-john-damascus-tyler';
+      const blocks = await vespers(SCOPE.tylerOwnNow, tr);
+      const where = `${SCOPE.tylerOwnNow} ${at(tr)}`;
+      assert.ok(!blocks.some(isGm), `${where}: now a fallback date, pick another`);
+      const t = tail(section(blocks, LIC));
+      assert.equal(t.length, 2, `${where}: Lord I Call tail is ${t.map(b => b.id).join(', ')}`);
+      assert.ok(isGloryNowLabel(t[0]), `${where}: expected a combined label, got "${t[0]?.text}"`);
+      assert.equal(t[1].source, 'menaion', `${where}: the Menaion's own Now was replaced by "${t[1].source}"`);
+    }
+    // The Paramon ruling covers a FALLBACK saint. A saint with his own
+    // stichera and no Glory (2027-07-24 eve, Righteous Anna, Tone 4) keeps
+    // the engine's shape until a ruling says otherwise: the Resurrectional
+    // Doxastichon at Glory, the Dogmatikon at Now. This pins the scope of
+    // GL-137, not the rightness of that shape (see the GL-137 handoff).
+    for (const tr of TRANSLATIONS) {
+      const blocks = await vespers(SCOPE.ownNoGlorySunday, tr);
+      const where = `${SCOPE.ownNoGlorySunday} ${at(tr)}`;
+      assert.ok(!blocks.some(isGm), `${where}: now a fallback date, pick another`);
+      const t = tail(section(blocks, LIC));
+      assert.ok(isBareGloryLabel(t[0]), `${where}: Lord I Call tail opens "${t[0]?.text}"`);
+      assert.match(t[1]?.label || '', /Doxastichon/, `${where}: Glory is "${t[1]?.label}"`);
+      assert.ok(isNowLabel(t[2]), `${where}: no separate Now`);
+      assert.match(t[3]?.label || '', /Dogmatikon/, `${where}: Now is "${t[3]?.label}"`);
+    }
+  });
+
+  it('INV-9: the eve of Lazarus Saturday keeps the Triodion\'s Glory and Now, not the fallback Theotokion', async () => {
+    for (const tr of TRANSLATIONS) {
+      const blocks = await vespers(CASES.lazarusEve, tr);
+      const where = `${CASES.lazarusEve} ${at(tr)}`;
+      const t = tail(section(blocks, LIC));
+      assert.equal(t.length, 2, `${where}: Lord I Call tail is ${t.map(b => b.id).join(', ')}`);
+      assert.ok(isGloryNowLabel(t[0]), `${where}: expected a combined label, got "${t[0]?.text}"`);
+      assert.ok(!isGm(t[1]), `${where}: the General Menaion Theotokion holds the Glory/Now`);
+      assert.equal(t[1].source, 'triodion', `${where}: the Glory/Now hymn is from "${t[1].source}"`);
+    }
+  });
+
+  it('INV-10: a fallback hymn with the saint\'s name put in still resolves to the General Menaion', async () => {
+    // The translation index keys stored rows; a "(name)" row reaches the page
+    // with the name in. The feminine set names her in every sticheron, so
+    // without the index's name patterns Agrippina's hymns read "unresolved"
+    // in audit:provenance:check (the review's 600 -> 602).
+    const { familyOfText } = require(path.join(ROOT, 'server-lib', 'sources', 'translation-provenance'));
+    for (const tr of TRANSLATIONS) {
+      const gm = (await vespers(CASES.womanMartyr, tr)).filter(isGm);
+      const named = gm.filter(b => /Agrippina/.test(b.text || ''));
+      assert.ok(named.length >= 3, `${CASES.womanMartyr} ${at(tr)}: only ${named.length} fallback hymns name her`);
+      for (const b of gm) {
+        assert.equal(familyOfText(b.text), 'stsergius-general', `${CASES.womanMartyr} ${at(tr)} ${b.id}: unresolved`);
+      }
+    }
+    assert.equal(familyOfText('O glorious martyr Agrippina'), 'unknown', 'a fragment must not match a whole-row pattern');
   });
 
   it('INV-5: the woman detector reads the saint\'s own texts, not stray pronouns', () => {

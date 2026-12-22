@@ -183,6 +183,13 @@ const GENERAL_MENAION_FALLBACK = {
 };
 
 /**
+ * The stored rows' stand-in for the saint's name, replaced by
+ * getGeneralMenaionTexts. Exported so the translation index can recognise a
+ * row after the name is put in (sources/translation-provenance.js).
+ */
+const NAME_PLACEHOLDER = /\(name(?:\s+of\s+the\s+event\/Icon)?\)/gi;
+
+/**
  * The feminine General Menaion set for a saint type whose set is written for
  * a man (GL-137). Only types with an exact feminine counterpart in the St.
  * Sergius General Menaion: "Martyress" for a martyr, "Nun-Martyr" for a
@@ -274,7 +281,7 @@ function getGeneralMenaionTexts(saintType, title, commemorationId) {
 
       if (rows.length > 0) {
         const shortName = extractShortName(title);
-        const sub = t => t.replace(/\(name(?:\s+of\s+the\s+event\/Icon)?\)/gi, shortName);
+        const sub = t => t.replace(NAME_PLACEHOLDER, shortName);
         // Order-convention reconcile: general_menaion uses order 0–2 = numbered
         // stichera, 90 = Glory doxastikon, 91 = Now/Theotokion. But the assembler
         // (for-date.js) expects the proper-stichera convention — order 0 = Glory,
@@ -333,5 +340,5 @@ function getGeneralMenaionTexts(saintType, title, commemorationId) {
 
 module.exports = {
   extractShortName, GENERAL_MENAION_FALLBACK, getGeneralMenaionTexts,
-  FEMININE_TYPE, isWomanByOwnTexts,
+  FEMININE_TYPE, isWomanByOwnTexts, NAME_PLACEHOLDER,
 };

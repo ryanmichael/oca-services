@@ -304,8 +304,10 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     if (!sticheraData && primary?.saint_type) {
       const gmTexts = getGeneralMenaionTexts(primary.saint_type, primary.title, primary.id);
       if (gmTexts) {
+        // `generalMenaion`: the set is the book's generic one for the saint's
+        // type, not the saint's own (GL-137 rulings below read it).
         sticheraData = [{ id: primary.id, title: primary.title,
-          rank: primary.rank, stichera: gmTexts }];
+          rank: primary.rank, stichera: gmTexts, generalMenaion: true }];
       }
     }
 
@@ -608,10 +610,18 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           // the 7th is this text, sung numbered, and nothing is sung at Glory
           // but the Dogmatikon. Without this the text sang at Glory as a
           // doxastichon and the Resurrection ran 6 (Tyler packet 11.28.26).
+          //
+          // A General Menaion fallback saint with no Glory of his own takes the
+          // same shape with or without an order for the date (ruling, Ryan
+          // 2026-12-22, GL-137): 7 Resurrection + 3 of the saint, then one
+          // "Glory… now and ever…" + the Dogmatikon. Without it, a no-order
+          // date (2026-01-24, Tone 8) doubled the first Resurrection sticheron
+          // and sang the doxastichon at Glory.
           const publishedRes = Array.isArray(resNode?.hymns) ? resNode.hymns.length : 6;
           const orderWantsSeventh = appointedRes != null && appointedRes > publishedRes;
+          const gmWantsSeventh = sticheraData?.[0]?.generalMenaion === true && !licGlory;
           const displacedGlory =
-            (octoGlory?.text && octoGlory._alsoNumberedSticheron && (licGlory || orderWantsSeventh))
+            (octoGlory?.text && octoGlory._alsoNumberedSticheron && (licGlory || orderWantsSeventh || gmWantsSeventh))
               ? octoGlory : null;
 
           if (opts.rubrics?.lordICall?.noLeadingRepeat && totalStichera === 10) {
@@ -646,6 +656,15 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
                 lic.glory = { ...lic.now, combinesGloryNow: true };
                 lic.now   = null;
               }
+            } else if (gmWantsSeventh && /\.lordICall\.glory$/.test(lic.glory?.key || '')) {
+              // A General Menaion fallback with no Glory collapses the same way
+              // in EVERY tone (GL-137 ruling): the orders print "Glory… now and
+              // ever… Dogmatic Theotokion" for such a Sunday in tones whose
+              // doxastichon cannot be numbered too (Tone 6: orders 2023-0723,
+              // 2024-1201; Tone 3: 2024-1110). The count stays the engine's
+              // there (above): OCA's chant books print 6 Resurrection stichera.
+              lic.glory = { ...lic.now, combinesGloryNow: true };
+              lic.now   = null;
             }
           }
           lic.slots.push({
@@ -891,7 +910,13 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
           const crossDay = dow === 'wednesday' || dow === 'friday';
           const eve      = VESPERS_SUNG_EVE[dow] || dow;
           const weekTone = calendarEntry.liturgicalContext?.tone;
-          const own = sticheraData?.[0]?.stichera.find(
+          // A parish that sings the week's tone (lordICall.theotokionWeekTone)
+          // keeps the Octoechos Theotokion over a General Menaion fallback's
+          // generic one (ruling, Ryan 2026-12-22, GL-137): the book's
+          // Theotokion is not this saint's own, so the parish's rule stands.
+          const weekToneOverGM = !!opts.rubrics?.lordICall?.theotokionWeekTone
+            && sticheraData?.[0]?.generalMenaion === true;
+          const own = weekToneOverGM ? null : sticheraData?.[0]?.stichera.find(
             s => s.section === 'lordICall' && s.order === -1
               && (crossDay || s.groupRole !== 'stavrotheotokion'));
           if (own) {

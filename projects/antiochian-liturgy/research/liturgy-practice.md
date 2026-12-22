@@ -139,6 +139,8 @@ Great-feast files (Aug 6, Aug 15, Sep 8, Nov 21, Feb 2, Mar 25) print:
 
 ### B.2 Source map for sections the Guide does not (always) print
 
+> **Corrected 2026-12-22.** The rows below were checked against 2026 files only. The full archive (2018 on) does print the ordinary Sunday texts: the First and Second Antiphon refrains (226 and 117 English READ files), and the Sunday entrance hymn under its own heading "OF ORDINARY SUNDAYS" (2018 and 2019 files). The Sunday communion hymn's words are in the Jan 1 READ files and the Nativity and Theophany eve Vesperal Liturgies. The pew book is not needed for these (GL-151). The alleluia row stands: no READ file prints alleluia verses.
+
 | Section | Where it is carried | Fixed / Tone / Feast / Date | Evidence |
 |---|---|---|---|
 | **Sunday antiphon refrains** (1st: Theotokos; 2nd: Son of God risen + Only-begotten; 3rd: resurrectional apolytikion) | **2024 pew book "The Divine Liturgy for Clergy and Laity"** (pp. 18, 20, 24 per All Saints MO), the Liturgikon (4th ed., 2021), and SML "First/Second Antiphon" | **FIXED** (refrains). The 3rd antiphon's refrain = resurrectional apolytikion **BY TONE**. The verses used (Typical Ps 102/145 selections vs none) vary by parish | All Saints MO bulletin; Kansas full text; SML. Guide omits them on ordinary Sundays |

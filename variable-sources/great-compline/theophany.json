@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "description": "Great Compline propers for The Holy Theophany of our Lord and Savior Jesus Christ: the feast troparion (after the Trisagion prayers of Part I), the kontakion (Part II), the Litya, the Aposticha and the troparion thrice.",
+    "source": "reference/oca-service-texts/2025-0106-texts-grtcomp-tt.docx",
+    "translation": "OCA: \"modified versions of translations provided by the Department of Religious Education, Orthodox Church in America\""
+  },
+  "troparion": {
+    "tone": 1,
+    "text": "When Thou, O Lord, wast baptized in the Jordan,\nthe worship of the Trinity was made manifest.\nFor the voice of the Father bore witness to Thee,\nand called Thee His beloved Son;\nand the Spirit in the form of a dove\nconfirmed the truthfulness of His word.\nO Christ our God, Who hast revealed Thyself//\nand hast enlightened the world, glory to Thee."
+  },
+  "kontakion": {
+    "tone": 4,
+    "text": "Today Thou hast shone forth to the world, O Lord,\nand the light of Thy countenance has been marked on us.\nKnowing Thee, we sing Thy praises:\n“Thou hast come and revealed Thyself,//\nO unapproachable Light.”"
+  },
+  "litya": {
+    "stichera": [
+      {
+        "tone": 4,
+        "text": "He Who covers Himself with light as with a garment\nfor our sake saw fit to become like us.\nToday He covers Himself with the streams of the Jordan.\nHe has no need of their cleansing,\nbut He secures new birth for us.\nO the wonder!\nWithout fire He re-forges,\nWithout breaking He re-forms.\nHe saves those enlightened in Him://\nChrist God, the Savior of our souls.",
+        "attribution": "Cosmas the Monk"
+      },
+      {
+        "tone": 4,
+        "text": "By fire and the Spirit,\nThou dost wash away the sin of the world.\nWhen the Baptist saw Thee coming, he was afraid.\nHe trembled and cried out, saying:\n“I dare not hold Thy spotless head.//\nSanctify me with Thine Epiphany, O Master Who lovest mankind!”",
+        "attribution": "Cosmas the Monk"
+      },
+      {
+        "tone": 4,
+        "text": "Let us imitate the wise virgins,\nlet us go and meet the Master Who appears;\nlike a bridegroom He comes forth to John.\nSeeing Thee the Jordan holds back in fear.\nJohn cries out: “I dare not hold Thine immortal head.”\nThe Spirit comes down in the form of a dove to sanctify the waters.\nAnd a voice from heaven resounds:\n“This is My Son, Who comes to the world to save the human race.”//\nO Lord, glory to Thee!",
+        "attribution": "Cosmas the Monk"
+      },
+      {
+        "tone": 4,
+        "text": "Christ is baptized.\nHe comes up from the water.\nWith Himself He raises up the world.\nHe sees the heavens opened which Adam had shut\nagainst himself and his posterity.\nThe Spirit affirms the divinity,\nsince He rushes to join Him Who is also divine.\nA voice comes from heaven,\nfor from heaven comes He Whom the Spirit affirms://\nHe is the Savior of our souls.",
+        "attribution": "Cosmas the Monk"
+      },
+      {
+        "tone": 4,
+        "text": "Touching Thy spotless head, the hand of the Baptist trembled.\nNot daring to minister to Thee, the River Jordan turned back.\nSince it stood in awe of Joshua, the son of Nun,\nHow could it not fear Thee, his Maker?\nBut Thou, our Savior, didst fulfill Thy plan to save the world by Thine Epiphany,//\nO God Who lovest mankind.",
+        "attribution": "Cosmas the Monk"
+      }
+    ],
+    "glory": {
+      "tone": 8,
+      "text": "Wishing to fulfill what Thou didst ordain from the ages, O Lord,\nfrom all creation Thou didst accept ministers of Thy mystery,\nfrom the Angels Thou didst take Gabriel,\nfrom men Thou didst take the Virgin,\nfrom the heavens Thou didst take the star,\nfrom the waters Thou didst take the Jordan, in which Thou didst wash away the sin of the world.//\nO our Savior, glory to Thee!",
+      "attribution": "John the Monk"
+    },
+    "now": {
+      "tone": 8,
+      "text": "Today creation is enlightened.\nToday all things rejoice, in heaven and on earth together.\nAngels and men join forces,\nfor where the King is, there His army must be.\nTherefore let us all run to the Jordan!\nLet us see how John baptizes the sinless brow of One not made by human hands!\nLet us in unison join in the Apostle’s song:\n“The grace of God has appeared for the salvation of all,//\nshining on the faithful and granting them great mercy.”",
+      "attribution": "Anatolios"
+    }
+  },
+  "aposticha": {
+    "stichera": [
+      {
+        "tone": 2,
+        "text": "John saw Thee coming to him in the Jordan, O Christ God,\nand he said: “Thou hast no uncleanness, O Lord,\nwhy dost Thou come to Thy servant?\nIn whose Name will I baptize Thee?\nIn the Name of the Father?\nBut in Thyself Thou bearest the Father.\nIn the Name of the Son?\nBut Thou Thyself art the Son incarnate.\nIn the Name of the Holy Spirit?\nBut by Thy breath Thou canst give the Spirit to the faithful.”//\nO God Who hast shone forth, have mercy on us!",
+        "attribution": "Anatolius"
+      },
+      {
+        "tone": 2,
+        "text": "The waters saw Thee, O God,\nthe waters saw Thee and were afraid.\nFor the Cherubim cannot lift up their eyes to Thy glory,\nand the Seraphim cannot gaze at Thee;\nbut they stand by Thee in fear:\nthe Cherubim bear Thee up, and the Seraphim glorify Thy might.\nWith them, O merciful Lord, we proclaim Thy praise and say://\n“O God Who hast shone forth, have mercy on us!”",
+        "attribution": "Anatolius"
+      },
+      {
+        "tone": 2,
+        "text": "Today the Maker of heaven and earth comes to the Jordan in human flesh.\nHe Who is sinless asks to be baptized,\nthat He may cleanse the world from the error of the Enemy.\nThe Master of all is baptized by a servant;\nthrough water He gives cleansing to the human race.\nLet us cry aloud to Him://\n“O God Who hast shone forth, glory to Thee!”",
+        "attribution": "Anatolius"
+      }
+    ],
+    "verses": [
+      "The sea looked and fled, Jordan turned back. (Ps. 113:3)",
+      "What ailed thee, O sea, that thou fleddest? O Jordan, that thou didst turn back? (Ps. 113:5)"
+    ],
+    "gloryNow": {
+      "tone": 6,
+      "text": "When the Son Who was born of a Virgin\nasked to be baptized in the Jordan,\nthe Shining Lamp, born of a barren woman, cried to Him in fear and joy://\n“Sanctify me, O Master, by Thy divine Epiphany!”",
+      "attribution": "Theophanes"
+    }
+  },
+  "troparionThrice": {
+    "tone": 1,
+    "text": "When Thou, O Lord, wast baptized in the Jordan,\nthe worship of the Trinity was made manifest.\nFor the voice of the Father bore witness to Thee,\nand called Thee His beloved Son;\nand the Spirit in the form of a dove\nconfirmed the truthfulness of His word.\nO Christ our God, Who hast revealed Thyself//\nand hast enlightened the world, glory to Thee."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "description": "Great Compline propers for The Nativity according to the Flesh of our Lord, God, and Savior Jesus Christ: the feast troparion (after the Trisagion prayers of Part I), the kontakion (Part II), the Litya, the Aposticha and the troparion thrice.",
+    "source": "reference/oca-service-texts/2024-1225-texts-grtcomp-tt.docx (the 2025 file is identical)",
+    "translation": "OCA: \"modified versions of translations provided by the Department of Religious Education, Orthodox Church in America\""
+  },
+  "troparion": {
+    "tone": 4,
+    "text": "Thy Nativity, O Christ our God,\nhas shone to the world the light of wisdom!\nFor by it, those who worshipped the stars,\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.//\nO Lord, glory to Thee!"
+  },
+  "kontakion": {
+    "tone": 3,
+    "text": "Today the Virgin gives birth to the Transcendent One,\nand the earth offers a cave to the Unapproachable One.\nAngels with shepherds glorify Him;\nThe Wise Men journey with the star,//\nsince for our sake the eternal God was born as a little Child."
+  },
+  "litya": {
+    "stichera": [
+      {
+        "tone": 1,
+        "text": "Make merry, O heaven and earth, as the Prophets foretold!\nCelebrate in the spirit, O Angels and men!\nGod is born from a woman and appears in the flesh\nto those who sit in darkness and shadow.\nA cave and a manger welcome Him.\nShepherds announce the wonder.\nWise Men from the East offer gifts in Bethlehem.\nLet us from our unworthy lips offer praise like the Angels:\n“Glory to God in the highest, and on earth peace!”\nThe Expectation of the Nations has come.//\nHe has come and saved us from bondage to the Enemy.",
+        "attribution": "John the Monk"
+      },
+      {
+        "tone": 1,
+        "text": "Today heaven and earth are united, for Christ is born.\nToday God has come to earth, and man ascends to heaven.\nToday God, Who by nature cannot be seen,\nis seen in the flesh for our sake.\nLet us glorify Him, crying:\n“Glory to God in the highest, and on earth peace!\nThy coming has brought peace to us.//\nGlory to Thee, O our Savior!”",
+        "attribution": "John the Monk"
+      },
+      {
+        "tone": 1,
+        "text": "“Glory to God in the highest,”\nI hear the Angels sing today in Bethlehem.\nGlory to Him Whose good pleasure it was\nthat peace should come upon earth.\nThe Virgin is now more spacious than the heavens.\nLight has shone on those in darkness;\nit has exalted the lowly, who sing like the Angels://\n“Glory to God in the highest!”",
+        "attribution": "John the Monk"
+      },
+      {
+        "tone": 1,
+        "text": "Man was created in God’s image and likeness,\nbut when Jesus saw him fallen through transgression,\nHe bowed the heavens and came down, dwelling in a Virgin’s womb,\nwithout forsaking His divinity.\nAdam, once corrupted, was refashioned.\nHe cried out: “Glory to Thine appearing,//\nO my Redeemer and my God!”",
+        "attribution": "John the Monk"
+      }
+    ],
+    "glory": {
+      "tone": 5,
+      "text": "The Wise Men, kings from Persia,\nperceived without any doubt\nthat Thou wast born on earth, O Heavenly King.\nDrawn by the light of a star, they hurried to Bethlehem.\nThey offered Thee acceptable gifts:\ngold, myrrh, and frankincense.\nThey fell down before Thee and worshipped Thee,\nseeing Thee, the Timeless One,//\nlying in the cave as an infant.",
+      "attribution": "John the Monk"
+    },
+    "now": {
+      "tone": 6,
+      "text": "All the Angels in heaven make merry and dance today.\nAll creation leaps for joy.\nThe Lord and Savior is born in Bethlehem.\nEvery deception of idols is swept away,//\nand Christ reigns unto all ages.",
+      "attribution": "Germanus"
+    }
+  },
+  "aposticha": {
+    "stichera": [
+      {
+        "tone": 2,
+        "text": "A great and wondrous mystery unfolds today.\nA Virgin gives birth and remains a virgin.\nThe Word is made flesh without leaving His Father.\nAngels and shepherds glorify Him.\nLet us join in their song://\n“Glory to God in the highest, and on earth, peace!”",
+        "attribution": "Germanos"
+      },
+      {
+        "tone": 3,
+        "text": "Today the Virgin gives birth to the Maker of all.\nEden offers a cave.\nTo those in darkness, a star reveals Christ, the Sun.\nWise Men are enlightened by faith and worship with gifts.\nShepherds behold the wonder, and the Angels sing://\n“Glory to God in the highest!”",
+        "attribution": "Germanos"
+      },
+      {
+        "tone": 3,
+        "text": "When Jesus the Lord was born in Bethlehem of Judah,\nWise Men came from the East to worship God made man.\nEagerly opening their treasures,\nthey offered precious gifts to Him:\npurest gold for the King of the ages;\nfrankincense, for the God of all;\nmyrrh, for the Immortal One,\nas though He were dead three days.\nCome, all you nations, let us worship Him!//\nHe is born to save our souls.",
+        "attribution": "Anatolius"
+      }
+    ],
+    "verses": [
+      "The Lord said to my Lord: “Sit at My right hand until I make Thine enemies Thy footstool!” (Ps. 109:1)",
+      "Out of the womb before the morning star have I begotten Thee. (Ps. 109:4a)"
+    ],
+    "glory": {
+      "tone": 4,
+      "text": "Sing, O Jerusalem!\nMake merry, all who love Zion!\nToday Adam’s ancient bonds are broken.\nParadise is opened to us.\nThe serpent is cast down.\nLong ago our first mother was deceived by him.\nNow he sees a woman become mother of the Creator.\nOh, the depth of the riches of the wisdom and knowledge of God!\nThrough Eve, woman became the tool of sin,\nbringing death to all flesh,\nbut through Mary, she becomes the first-fruits of salvation for all the world,\nfor God, the All-perfect, is born of her.\nBy His birth He seals her virginity.\nHe is bound in swaddling clothes to loose the bonds of sin.\nThrough His birth, the pains of Eve are healed.\nLet all creation sing and dance for joy,//\nfor Christ has come to restore it and to save our souls!",
+      "attribution": "John the Monk"
+    },
+    "now": {
+      "tone": 4,
+      "text": "Thou hast dwelt in a cave, O Christ our God,\nand a manger welcomed Thee;\nshepherds and Wise Men worshipped Thee.\nThen were the words of the Prophets fulfilled,\nand the hosts of Angels marveled and cried://\n“Glory to Thy condescension, O only Lover of Man!”",
+      "attribution": "Anatolius"
+    }
+  },
+  "troparionThrice": {
+    "tone": 4,
+    "text": "Thy Nativity, O Christ our God,\nhas shone to the world the light of wisdom!\nFor by it, those who worshipped the stars,\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.//\nO Lord, glory to Thee!"
+  }
+}

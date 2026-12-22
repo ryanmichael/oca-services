@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "description": "Great Compline as the first half of the All-Night Vigil on the eves of the Nativity (12-24) and Theophany (01-05), the years Vespers has already been served that day with the Liturgy of St. Basil. Then Matins follows.",
+    "tradition": "OCA (Orthodox Church in America)",
+    "version": "1.0.0",
+    "practice": "OCA: \"At Vigil on the evening of the twenty-fourth, Great Compline is followed by Matins\" (oca.org/saints/lives/2025/12/24/103630-eve-of-the-nativity-of-christ); \"On days when Vespers is connected to the Divine Liturgy, such as the eves of Christmas and Epiphany, Great Compline is added to Matins to form a Vigil service\" (oca.org/orthodoxy/the-orthodox-faith/worship/the-daily-cycles-of-prayer/hours-compline-and-nocturne). When the feast falls on a Sunday or Monday there is no Vesperal Liturgy the day before and the Vigil begins with Great Vespers (calendar/holy-week-services.js).",
+    "order": "OCA publishes no Great Compline ordinary. The order is the Horologion festal Great Compline with Litya: Parts I and II whole, Part III to Psalm 142, then the Litya, Aposticha, St. Symeon, the troparion thrice and the Blessing of Bread. Checked against three printed orders: St. Nicholas OCA (Bethlehem PA) Nativity Vigil book rev. 2023-12-21; St. Jonah OCA (Spring TX) Great Compline; the Antiochian Archdiocese Dec 24 Vigil (local-sources, structure only). The feast troparion follows the Trisagion prayers of Part I and the kontakion those of Part II: OCA 2025-0106 says \"after the 1st / 2nd Trisagion\", OCA 2024-1225 says \"after the 2nd / 3rd\", counting the one in the opening prayers.",
+    "sources": {
+      "propers": "OCA service texts 2024-1225-texts-grtcomp-tt.docx (Nativity; the 2025 file is identical) and 2025-0106-texts-grtcomp-tt.docx (Theophany), reference/oca-service-texts/. \"Modified versions of translations provided by the Department of Religious Education, OCA (The Services of Christmas, 1981).\" The sung texts live under variable-sources/great-compline/ (common.json, nativity.json, theophany.json), where every hymn has a source address (GL-134).",
+      "ordinary": "OCA Horologion, The Office of Small Compline (oca.org/PDF/Music/Rubrics/Horologion/office-small-compline.pdf, rev. 2023-02-28): gloryToThee, lordHaveMercy40, inTheName, throughThePrayers. Shared prayers come from vespers-fixed.json and the Creed from liturgy-fixed.json; psalms from fixed-texts/psalter.json, as every other service reads them.",
+      "godIsWithUs": "OCA \"God Is With Us (at Great Compline)\", Kievan Chant Tone 8 (oca.org/PDF/Music/Webinar/2021-0123-web1-god-with-us-kievan-melodyison.pdf): refrain, the verses rubric, the final repeat and Glory/Now. OCA prints no Isaiah verses; the citation is from the St. Nicholas OCA book."
+    },
+    "sourceGaps": "No OCA wording on hand for the Isaiah verses of God Is With Us, the Intercessions, the Prayer of St. Basil, the Prayer of Manasseh or the prayer after the kontakion: each prints as a rubric. A parish file may supply its own (variable-sources/parish-texts/great-compline-<parish>.json)."
+  },
+  "ordinary": {
+    "gloryToThee": "Glory to Thee, our God, glory to Thee.",
+    "lordHaveMercy40": "Lord, have mercy. (40 times)",
+    "inTheName": "In the Name of the Lord, Father, bless.",
+    "throughThePrayers": "Through the prayers of our holy Fathers, O Lord Jesus Christ, Son of God, have mercy on us.",
+    "partOnePsalms": [
+      [
+        4,
+        6,
+        12
+      ],
+      [
+        24,
+        30,
+        90
+      ]
+    ],
+    "partTwoPsalms": [
+      50,
+      101
+    ],
+    "partThreePsalms": [
+      69,
+      142
+    ]
+  },
+  "godIsWithUs": {
+    "versesRubric": "The Reader chants the appointed verses from Isaiah (8:8–10, 12–14, 17–18; 9:2, 6). The refrain is sung after each verse:",
+    "finalRubric": "After the final verse, the Choir repeats:"
+  },
+  "rubrics": {
+    "intercessions": "The Intercessions are sung: to the Theotokos, the Angels, the Forerunner, the Apostles, Prophets and Martyrs, the holy Fathers and the patron of the temple, and to the power of the Cross; then \"O God, cleanse us sinners\".",
+    "basilPrayer": "The Prayer of St. Basil the Great is read.",
+    "manasseh": "The Prayer of King Manasseh is read.",
+    "partTwoPrayer": "The Prayer of St. Mardarius is read.",
+    "toMatins": "Matins follows immediately, beginning with the Six Psalms."
+  }
+}

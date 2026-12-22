@@ -37,6 +37,23 @@ function isNativityVesperalLiturgyDay(date, style = 'new') {
 }
 
 /**
+ * Which feast's All-Night Vigil opens with Great Compline on this evening:
+ * 'nativity' | 'theophany' | null. `date` is the civil EVENING (the vigil's
+ * API date). On the eves of the Nativity and Theophany, Vespers has already
+ * been served that day with the Liturgy of St. Basil, so the Vigil is Great
+ * Compline + Matins (OCA, fixed-texts/great-compline-fixed.json _meta). When
+ * the feast falls on a Sunday or Monday the eve is a Saturday or Sunday,
+ * there is no Vesperal Liturgy, and the Vigil begins with Great Vespers.
+ */
+function getGreatComplineFeast(date, style = 'new') {
+  const { month, day, dow } = nativityEveParts(date, style);
+  if (['saturday', 'sunday'].includes(dow)) return null;
+  if (month === 12 && day === 24) return 'nativity';
+  if (month === 1 && day === 5) return 'theophany';
+  return null;
+}
+
+/**
  * Which Royal Hours are served on this date: 'greatFriday' | 'nativity' | null.
  */
 function getRoyalHoursKind(date, style = 'new') {
@@ -122,4 +139,5 @@ module.exports = {
   isBurialVespersDay,
   getRoyalHoursKind,
   getVesperalLiturgyKind,
+  getGreatComplineFeast,
 };

@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "description": "St. John of Damascus (Tyler) texts for Great Compline at the Nativity and Theophany Vigils, as the parish sings them. Read by assemblers/great-compline.js for ?translation=st-john-damascus-tyler only; the OCA base never sees this file.",
+    "rule": "Tyler follows the choir director packet in text, tone and register (memory feedback_tyler_match_connie).",
+    "packet": "docs/choir-packets/2026-12-17/pdf/_unclassified/Compline 12.24.26.pdf (\"Vigil: Great Compline & Matins\")",
+    "sources": {
+      "intercessions": "packet p2, typed (the first line from the music line above it; \"interceed\" there is a typo for intercede, as every typed line spells it)",
+      "litya": "packet p5: the two stichera the sheet prints (Raphaela Menaion, December 25, Litya, Tone 1, by John the Monk). The sheet stops after these two and goes straight to the Prayers of the Litya (p6), so Tyler sings no third or fourth sticheron and no Glory/Now here.",
+      "aposticha": "packet p7-p10 (Raphaela Menaion, December 25, Apostikha), checked line by line against the scans; p9 reads \"looses the bonds of sin\" where the Raphaela corpus has \"bands\": the sheet wins."
+    }
+  },
+  "intercessions": [
+    "All holy Lady Theotokos, intercede for us sinners!",
+    "All ye heavenly Powers of the holy angels and archangels, intercede for us sinners.",
+    "O holy John, Prophet and Forerunner and Baptist of our Lord Jesus Christ, intercede for us sinners.",
+    "Ye holy glorious Apostles, Prophets, and Martyrs and all Saints, intercede for us sinners.",
+    "Ye our saintly God-bearing Fathers, Pastors and Ecumenical Teachers, intercede for us sinners.",
+    "O holy father John of Damascus, intercede for us sinners.",
+    "Invincible and incomprehensible and divine power of the honorable and life-creating Cross, forsake not us sinners.",
+    "O God, cleanse us sinners.",
+    "O God, cleanse us sinners and have mercy on us."
+  ],
+  "feasts": {
+    "nativity": {
+      "provenance": "raphaela",
+      "litya": {
+        "stichera": [
+          {
+            "tone": 1,
+            "attribution": "John the Monk",
+            "text": "Let heaven and earth rejoice prophetically!\nLet angels and mankind celebrate spiritually!\nFor God has appeared in the flesh from the Virgin\nto those who sat in darkness and the shadow of death.\nThe shepherds proclaim the miracle;\nthe wise men bring gifts from the east.\nWe offer unworthily the angelic song:\nGlory to God in the highest, and on earth, peace!\nThe Expectation of the nations has come//\nto save us from the works of the enemy."
+          },
+          {
+            "tone": 1,
+            "attribution": "John the Monk",
+            "text": "Heaven and earth are united today, for Christ is born!\nToday God has come upon earth, and mankind gone up to heaven.\nToday, for the sake of mankind,\nthe invisible one is seen in the flesh.\nTherefore let us glorify Him and cry aloud:\nGlory to God in the highest, and on earth peace//\nbestowed by Your coming, Savior: Glory to You!"
+          }
+        ]
+      },
+      "aposticha": {
+        "stichera": [
+          {
+            "tone": 2,
+            "text": "A great and marvelous wonder has come to pass this day:\nA Virgin bears a Child, and her womb suffers no corruption.\nThe Word is made flesh, yet does not cease to dwell with the Father.\nAngels and shepherds give glory,\nand with them we cry aloud://\nGlory to God in the highest, and on earth peace.",
+            "attribution": "Germanus"
+          },
+          {
+            "tone": 3,
+            "text": "Today the Virgin gives birth to the maker of all;\nEden offers a cave;\na star discloses Christ the sun to those in darkness;\nMagi, enlightened by faith, worship with gifts.\nShepherds behold the wonder and angels sing praises, saying://\nGlory to God in the highest."
+          },
+          {
+            "tone": 3,
+            "text": "When the Lord Jesus was born in Bethlehem of Judah,\nMagi coming from the east worshipped God made Man.\nAnd eagerly opening their treasures,\nthey offered to Him precious gifts:\nRefined gold, as to the King of the ages,\nand frankincense, as to the God of all;\nmyrrh they offered to the immortal,\nas to one three days dead.\nCome all nations, and let us worship Him//\nWho was born to save our souls.",
+            "attribution": "Anatolius"
+          }
+        ],
+        "verses": [
+          "The Lord said unto my Lord: Sit at my right hand, until I make Your enemies Your footstool.",
+          "From the womb before the morning star have I begotten You."
+        ],
+        "glory": {
+          "tone": 4,
+          "text": "Rejoice, Jerusalem,\nand celebrate, all who love Zion!\nToday the ancient bond of the condemnation of Adam is loosed.\nParadise is opened to us:\nThe serpent is laid low.\nOf old he deceived the woman in Paradise,\nbut now he sees a woman become Mother of the Creator.\nO the depth of the riches of the wisdom and knowledge of God!\nThe sinful vessel that brought death upon all flesh\nhas become the first fruits of salvation through the Theotokos for all the world.\nFor from her the all-perfect God is born a Child,\nand by His birth He sets the seal on her virginity.\nThrough His swaddling clothes He looses the bonds of sin.\nand through becoming a Child He heals eve's pangs in travail.\nTherefore let all creation sing and dance for joy,//\nfor Christ has come to restore it and to save our souls!",
+          "attribution": "John the Monk"
+        },
+        "now": {
+          "tone": 4,
+          "text": "You have come to dwell in a cave, O Christ our God,\nand the manger received You;\nshepherds and Magi worshipped You.\nThen the preaching of the prophets was fulfilled,\nand the angelic powers marveled, crying aloud and saying://\nGlory to Your condescension, only Lover of mankind!",
+          "attribution": "Anatolius"
+        }
+      }
+    }
+  }
+}

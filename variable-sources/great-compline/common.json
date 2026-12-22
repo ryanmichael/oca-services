@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "description": "The hymns of festal Great Compline that do not change with the feast. Read by assemblers/great-compline.js; the order and the rest of the service are in fixed-texts/great-compline-fixed.json.",
+    "sources": {
+      "godIsWithUs": "OCA \"God Is With Us (at Great Compline)\", Kievan Chant Tone 8, oca.org/PDF/Music/Webinar/2021-0123-web1-god-with-us-kievan-melodyison.pdf",
+      "dayIsOver": "OCA 2024-1225-texts-grtcomp-tt.docx and 2025-0106-texts-grtcomp-tt.docx (identical in both), reference/oca-service-texts/"
+    }
+  },
+  "godIsWithUs": {
+    "tone": 8,
+    "refrain": "God is with us! Understand this, O nations, and submit yourselves, for God is with us!",
+    "shortRefrain": "…for God is with us!"
+  },
+  "dayIsOver": {
+    "tone": 8,
+    "stanzas": [
+      "The day is over; I thank Thee, O Lord!\nGrant me to pass this evening and this night without sin,//\nand save me, O Savior!",
+      "The day is over; I glorify Thee, O Master!\nGrant me to pass this evening and this night without giving offense,//\nand save me, O Savior!",
+      "The day is over; I sing to Thee, O Holy One!\nGrant me to pass this evening and this night free from temptation,//\nand save me, O Savior!"
+    ]
+  },
+  "bodilessCherubim": {
+    "tone": 6,
+    "text": "The bodiless Cherubim glorify Thee with never-ending songs.\nThe six-winged Seraphim exalt Thee with ceaseless voices.\nAll the hosts of Angels honor Thee with the thrice-holy hymn.\nFor Thou, O Father, art from all eternity, with Thy co-eternal Son,\nand with the Spirit of life, Who is equal to Thee;//\nThou hast revealed the unity of the Trinity.\nO most-holy Virgin and Mother of God,\nand you eye-witnesses and servants of the Word,\nall you choirs of prophets and martyrs, who enjoy eternal life,\nfervently pray for us all, who are in fearful distress,\nthat we may be delivered from the deceit of the Evil One,\nso that we may sing the song of the Angels:\nHoly, holy, holy, Thrice-holy Lord,//\nhave mercy on us and save us!"
+  }
+}

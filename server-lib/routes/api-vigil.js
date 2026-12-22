@@ -15,6 +15,10 @@
 // So one date parameter drives both halves — callers pass the evening, exactly
 // as they already do for /api/service.
 //
+// On the eves of the Nativity and Theophany (Mon-Fri) the first half is Great
+// Compline, not Great Vespers: Vespers was served that morning with the
+// Liturgy of St. Basil (assemblers/great-compline.js).
+//
 // The First Hour, which the OCA order appends ("The First Hour follows
 // immediately"), is NOT included: the four prayers it needs — "Thou Who at all
 // times…", "O Christ, the true Light…", the concluding kontakion and the small
@@ -26,6 +30,9 @@ const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const { matchOTReadings } = require('../_shared/match-ot-readings');
+const { getGreatComplineFeast } = require('../../calendar/holy-week-services');
+const assembleGreatCompline = require('../../assemblers/great-compline');
+const greatComplineFixed = require('../../fixed-texts/great-compline-fixed.json');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
@@ -92,12 +99,19 @@ function handle(req, res, ctx) {
     const namespace = (prefix, blocks) =>
       blocks.map(b => (b.id ? { ...b, id: `${prefix}-${b.id}` } : b));
 
-    // ── Part 1: Great Vespers ────────────────────────────────────────────────
+    // ── Part 1: Great Vespers, or Great Compline ─────────────────────────────
+    // On the eves of the Nativity and Theophany (Mon-Fri) Vespers was served
+    // that morning with the Liturgy of St. Basil, so the Vigil opens with Great
+    // Compline instead (getGreatComplineFeast). The Vespers half is still
+    // assembled below for its calendar entry, tone and dismissal, but not
+    // printed.
+    const complineFeast = getGreatComplineFeast(new Date(date + 'T12:00:00Z'), style);
+
     // Enrich the OT lessons with scripture text, exactly as /api/service does —
     // a Great Feast vigil is precisely the case that has them.
     let entryOverride = null;
     try {
-      if (vespersEntry?.vespers?.otReadings?.length > 0) {
+      if (!complineFeast && vespersEntry?.vespers?.otReadings?.length > 0) {
         const orthocalData = await fetchOrthocalDay(vespersDate);
         const vesperReadings = (orthocalData.readings || []).filter(r => r.source === 'Vespers');
         entryOverride = {
@@ -141,9 +155,25 @@ function handle(req, res, ctx) {
     const jurisdictionPropers = [];
     const vespersApplied = applyServicePropers(vespersResult.blocks,
       { translation, service: 'vespers', date });
-    if (vespersApplied.jurisdictionPropers) jurisdictionPropers.push(vespersApplied.jurisdictionPropers);
-    allBlocks.push(serviceTitle(1, 'Great Vespers'));
-    allBlocks.push(...namespace('gv', vespersApplied.blocks));
+    if (!complineFeast && vespersApplied.jurisdictionPropers) jurisdictionPropers.push(vespersApplied.jurisdictionPropers);
+    if (complineFeast) {
+      let complineBlocks;
+      try {
+        const liturgyFixedResolved = getOverlayFixed('liturgy', translation);
+        complineBlocks = assembleGreatCompline(greatComplineFixed, complineFeast,
+          vespersFixedResolved, liturgyFixedResolved, { translation });
+      } catch (err) {
+        console.error('vigil: assembleGreatCompline error:', err);
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+        return;
+      }
+      allBlocks.push(serviceTitle(1, 'Great Compline'));
+      allBlocks.push(...namespace('gc', complineBlocks));
+    } else {
+      allBlocks.push(serviceTitle(1, 'Great Vespers'));
+      allBlocks.push(...namespace('gv', vespersApplied.blocks));
+    }
 
     // ── Part 2: Matins ───────────────────────────────────────────────────────
     // Matins of the liturgical day the vigil enters — the same date the Vespers

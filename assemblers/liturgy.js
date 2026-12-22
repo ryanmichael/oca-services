@@ -395,8 +395,12 @@ function assembleLiturgy(calendarDay, liturgyFixed, sources, opts = {}) {
   //     Doxology ("Glory to Thee, O Christ our God and our hope…").
   blocks.push(..._litClosingDoxology(paschal.hasPaschalOpening, liturgyFixed));
 
-  // 36. Dismissal Troparia (feast / Pentecostarion repeat only; empty otherwise)
-  blocks.push(..._litDismissalTroparia(isBasil, liturgyFixed, spec.dismissalTroparia));
+  // 36. Dismissal Troparia (feast / Pentecostarion repeat only; empty otherwise).
+  //     `rubrics.liturgy.omitDismissalTroparia` leaves the repeat out: the
+  //     Closing Doxology goes straight to the dismissal (Antiochian, GL-150).
+  if (opts.rubrics?.liturgy?.omitDismissalTroparia !== true) {
+    blocks.push(..._litDismissalTroparia(isBasil, liturgyFixed, spec.dismissalTroparia));
+  }
 
   // 37. Dismissal
   blocks.push(..._litDismissal(spec.dismissal, isBasil, paschal.hasPaschalOpening, liturgyFixed));

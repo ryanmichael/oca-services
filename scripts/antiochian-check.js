@@ -32,6 +32,15 @@ const VARIABLE_SECTIONS = [
   'Gospel Reading', 'Communion Hymn', 'Dismissal',
 ];
 
+// Liturgy sections the render has on SOME dates only, that must not be OCA
+// text in a jurisdiction's render either. Checked on the render
+// (checkRendered), never counted as missing from a file (checkPropers): most
+// dates have no such section. 'Dismissal Troparia' is the OCA repeat of the
+// feast or Pentecostarion troparia before the dismissal; the Antiochian render
+// leaves it out (rubric liturgy.omitDismissalTroparia), so a block of it there
+// is a leak of OCA text (GL-150).
+const SOMETIMES_SECTIONS = ['Dismissal Troparia'];
+
 // The same, per propers service (GL-074). Vespers: the sections every Great
 // and Daily Vespers has (assemblers/vespers-parts/); the Old Testament
 // readings only on some evenings, so they are not counted as missing. Litia:
@@ -119,7 +128,7 @@ function checkRendered({ jurisdiction, file, blocks, report }) {
   const tag = `${jurisdiction}-propers`;
   const own = b => b.source === tag || ownIds.has(b.id);
   const stillOca = [], partlyOca = [];
-  for (const s of VARIABLE_SECTIONS) {
+  for (const s of [...VARIABLE_SECTIONS, ...SOMETIMES_SECTIONS]) {
     const inSection = (blocks || []).filter(b => b && b.section === s);
     if (!inSection.length) continue;
     const n = inSection.filter(own).length;
@@ -227,4 +236,4 @@ if (require.main === module) {
 }
 
 module.exports = { checkPropers, checkRendered, checkDate, formatUpcoming, hasProblems, VARIABLE_SECTIONS,
-  VARIABLE_SECTIONS_BY_SERVICE };
+  VARIABLE_SECTIONS_BY_SERVICE, SOMETIMES_SECTIONS };

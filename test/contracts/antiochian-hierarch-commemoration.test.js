@@ -68,6 +68,19 @@ function unregister(id) {
 }
 
 const BISHOP = /TESTNAME/;
+
+// The Archdiocesan forms (ruling 2026-12-22: liturgy-practice.md,
+// "Commemoration formula"). Litany of Peace: "For our father and metropolitan
+// N., (our bishop N.,) the honorable presbytery…" (no second "for");
+// augmented: "Again we pray for our Father and Metropolitan N., (and for our
+// Bishop N.)…"; Great Entrance: "our Father and Metropolitan N., and all our
+// brotherhood…" (the ending is the base commonCommemoration's).
+const GL_TAIL = 'the honorable presbytery, the diaconate in Christ, all the clergy and the people, let us pray to the Lord.';
+const GL_NO_BISHOP    = `For our Father and Metropolitan SABA, ${GL_TAIL}`;
+const GL_WITH_BISHOP  = `For our Father and Metropolitan SABA, our Bishop TESTNAME, ${GL_TAIL}`;
+const AL_NO_BISHOP    = 'Again we pray for our Father and Metropolitan SABA.';
+const AL_WITH_BISHOP  = 'Again we pray for our Father and Metropolitan SABA, and for our Bishop TESTNAME.';
+const GE_METROPOLITAN = 'Our Father and Metropolitan SABA, and all our brotherhood, may the Lord God remember in His Kingdom, always, now and ever, and unto ages of ages.';
 const SABA   = /Metropolitan SABA|SABA, Archbishop of New York/;
 
 describe('Antiochian hierarch commemorations (GL-066)', () => {
@@ -124,8 +137,8 @@ describe('Antiochian hierarch commemorations (GL-066)', () => {
   }
 
   function assertMetropolitanOnly(s, label) {
-    assert.match(s.greatLitany, /^For our Metropolitan SABA, for the honorable presbytery/, `${label}: Great Litany hierarch petition`);
-    assert.match(s.augmented, /^Again we pray for our Metropolitan SABA\.$/, `${label}: Augmented Litany hierarch petition`);
+    assert.equal(s.greatLitany, GL_NO_BISHOP, `${label}: Great Litany hierarch petition`);
+    assert.equal(s.augmented, AL_NO_BISHOP, `${label}: Augmented Litany hierarch petition`);
     assert.match(s.anaphora, /^Among the first remember, O Lord, His Eminence, the Most Reverend SABA, Archbishop of New York and Metropolitan of all North America, whom/, `${label}: Anaphora`);
     assert.doesNotMatch(s.all, /\bN\.|\[N\.\]|\{[a-z_]+\}/, `${label}: no placeholder survives`);
   }
@@ -133,8 +146,7 @@ describe('Antiochian hierarch commemorations (GL-066)', () => {
   function assertGreatEntranceMetropolitanOnly(s, label) {
     assert.ok(s.geCommon > 0, `${label}: Great Entrance has its common commemoration`);
     assert.equal(s.geBefore.length, 1, `${label}: exactly one hierarch commemoration before "All of you Orthodox Christians"`);
-    assert.match(s.geBefore[0], /^His Eminence, the Most Reverend SABA, Archbishop of New York and Metropolitan of all North America, may the Lord God remember/,
-      `${label}: the Metropolitan is commemorated at the Great Entrance`);
+    assert.equal(s.geBefore[0], GE_METROPOLITAN, `${label}: the Metropolitan is commemorated at the Great Entrance`);
     assert.doesNotMatch(s.geAll, BISHOP, `${label}: the diocesan bishop is never named at the Great Entrance`);
     assert.doesNotMatch(s.geAll, /Patriarch/, `${label}: a parish priest does not name the Patriarch`);
   }
@@ -153,8 +165,8 @@ describe('Antiochian hierarch commemorations (GL-066)', () => {
       assert.ok(bp >= 0, `${where}: names the diocesan bishop: ${text}`);
       assert.ok(m < bp, `${where}: the Metropolitan comes BEFORE the bishop: ${text}`);
     }
-    assert.match(s.greatLitany, /^For our Metropolitan SABA, for our Bishop TESTNAME, for the honorable presbytery/);
-    assert.match(s.augmented, /^Again we pray for our Metropolitan SABA, and for our Bishop TESTNAME\.$/);
+    assert.equal(s.greatLitany, GL_WITH_BISHOP);
+    assert.equal(s.augmented, AL_WITH_BISHOP);
     // Honorific by rank: an auxiliary bishop is His Grace; the Metropolitan
     // of an Antiochian archdiocese is His Eminence, never His Beatitude.
     assert.match(s.anaphora, /His Eminence, the Most Reverend SABA, Archbishop of New York and Metropolitan of all North America, and His Grace, the Right Reverend TESTNAME, Bishop of Worcester and New England, whom/);
@@ -185,7 +197,7 @@ describe('Antiochian hierarch commemorations (GL-066)', () => {
     for (const t of ['antiochian', WITH_BISHOP]) {
       const r = await get(`/api/liturgy?date=${SUNDAY}&translation=${t}`);
       const body = JSON.parse(r.body);
-      const hier = body.blocks.filter(x => ['gl-p3', 'ge-hierarch', 'comm-hierarchs'].includes(x.id) || /^Again we pray for our Metropolitan/.test(x.text || ''));
+      const hier = body.blocks.filter(x => ['gl-p3', 'ge-hierarch', 'comm-hierarchs'].includes(x.id) || /^Again we pray for our Father and Metropolitan/.test(x.text || ''));
       assert.equal(hier.length, 4, `${t}: the four hierarch slots render`);
       for (const x of hier) assert.ok(!x.attribution && x.provenance !== 'Antiochian pew book', `${t}: ${x.id} is credited to the pew book`);
     }

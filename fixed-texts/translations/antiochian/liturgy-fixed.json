@@ -1,13 +1,13 @@
 {
   "_note": "Jurisdiction-kind overlay. Text comes from the extends chain (antiochian-aocana -> base) EXCEPT the hierarch commemorations below (GL-066): the Archdiocese common practice names Metropolitan SABA only (his own diocese, or a vicar-led one). They are fixed-texts/derivation-templates/hierarch-commemoration-antiochian.json rendered from its defaults with no diocesan bishop; a parish overlay that names its diocese re-derives them with the bishop added after the Metropolitan (never at the Great Entrance). test/contracts/antiochian-hierarch-commemoration.test.js fails if the two drift: edit the template, then re-render these keys.",
   "hierarch-commemoration": {
-    "greatLitany": "For our Metropolitan SABA, for the honorable presbytery, the diaconate in Christ, all the clergy and the people, let us pray to the Lord.",
-    "augmentedLitany": "Again we pray for our Metropolitan SABA."
+    "greatLitany": "For our Father and Metropolitan SABA, the honorable presbytery, the diaconate in Christ, all the clergy and the people, let us pray to the Lord.",
+    "augmentedLitany": "Again we pray for our Father and Metropolitan SABA."
   },
   "anaphora-chrysostom": {
     "commemoration-hierarchs": "Among the first remember, O Lord, His Eminence, the Most Reverend SABA, Archbishop of New York and Metropolitan of all North America, whom do Thou grant unto Thy holy churches in peace, safety, honor, and health, for many years, rightly defining the word of Thy truth."
   },
   "great-entrance": {
-    "hierarchCommemoration": "His Eminence, the Most Reverend SABA, Archbishop of New York and Metropolitan of all North America, may the Lord God remember in His Kingdom, always, now and ever, and unto ages of ages."
+    "hierarchCommemoration": "Our Father and Metropolitan SABA, and all our brotherhood, may the Lord God remember in His Kingdom, always, now and ever, and unto ages of ages."
   }
 }

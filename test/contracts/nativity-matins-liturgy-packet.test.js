@@ -23,6 +23,8 @@
  *   INV-6 Liturgy 12-25: the priest says the Nativity entrance verse (Ps.
  *         109:3-4, OCA 2025-1225 divlit "Entrance Verse") right before the
  *         entrance hymn; the afterfeast (12-26) does not.
+ *   INV-7 Liturgy 12-25: prokeimenon and Alleluia verses in OCA's wording
+ *         (2025-1225 divlit), not "All the earth shall worship Thee".
  *
  * Run: npm run test:contracts
  */
@@ -194,6 +196,18 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
       const after = (await get(`/api/liturgy?date=2026-12-26${q}`)).json.blocks;
       assert.equal(after.filter(b => /morning star/.test(b.text || '') && /entrance/.test(b.id)).length, 0,
         `${q || 'base'}: no Nativity entrance verse on the afterfeast`);
+    }
+  });
+
+  it('INV-7: the 12-25 prokeimenon and Alleluia verses are OCA\'s wording', async () => {
+    for (const q of TRANSLATIONS) {
+      const bs = (await get(`/api/liturgy?date=2026-12-25${q}`)).json.blocks;
+      const t = (id) => norm(bs.find(b => b.id === id)?.text);
+      assert.equal(t('prok-refrain'), 'Let all the earth worship Thee and praise Thee; let it praise Thy Name, O Most High!', q || 'base');
+      assert.match(t('prok-verse'), /Make a joyful noise to God, all the earth! Sing of His Name, give glory to His praise!$/);
+      assert.match(t('all-v0'), /The heavens are telling the glory of God, and the firmament proclaims His handiwork\.$/);
+      assert.match(t('all-v1'), /Day to day pours forth speech, and night to night declares knowledge\.$/);
+      assert.equal(bs.filter(b => /All the earth shall worship Thee/.test(b.text || '')).length, 0);
     }
   });
 });

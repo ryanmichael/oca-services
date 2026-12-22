@@ -109,15 +109,17 @@
     ],
     "prokeimenon": {
       "tone": 8,
-      "refrain": "All the earth shall worship Thee and shall sing to Thee; they shall sing to Thy Name, O Most High!",
-      "verse": "Make a joyful noise unto God, all the earth; sing of the glory of His Name; give glory to His praise."
+      "refrain": "Let all the earth worship Thee and praise Thee; let it praise Thy Name, O Most High!",
+      "verse": "Make a joyful noise to God, all the earth! Sing of His Name, give glory to His praise!",
+      "_source": "Ps. 65:3 / 65:1, verbatim from reference/oca-service-texts/2025-1225-texts-divlit-tt.docx (\"Tone 8 Prokeimenon\"). Tyler packet 2026-12-17 Festal Liturgy sings \"Let all the earth worship Thee\" too."
     },
     "alleluia": {
       "tone": 1,
       "verses": [
-        "The heavens declare the glory of God, and the firmament proclaims the work of His hands.",
-        "Day unto day pours forth speech, and night unto night declares knowledge."
-      ]
+        "The heavens are telling the glory of God, and the firmament proclaims His handiwork.",
+        "Day to day pours forth speech, and night to night declares knowledge."
+      ],
+      "_source": "Ps. 18:1 / 18:2, verbatim from reference/oca-service-texts/2025-1225-texts-divlit-tt.docx (\"Tone 1 Alleluia\")."
     },
     "entranceHymn": "Come, let us worship and fall down before Christ. O Son of God, born of the Virgin, save us who sing to Thee: Alleluia!",
     "entranceVerse": "Out of the womb before the morning star have I begotten Thee. The Lord has sworn, and will not change His mind: “Thou art a priest forever, after the order of Melchizedek.”",

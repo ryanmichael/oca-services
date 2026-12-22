@@ -96,7 +96,7 @@ vigil and has no Nativity Matins.
 - **Vesperal Liturgy troparia after readings 1-3 and 4-6:** Raphaela verbatim ("You were born secretly in the cave" / "You have shone forth from a Virgin, O Christ", refrains "And it brought Magi…" / "You have led Magi…", verse "dwellings of Judah"). Not in our data anywhere.
 - **Vesperal Liturgy wording:** LIC v8 "O Lord, hear my voice"; "the wall which divided"; "born of a Virgin"; ep. prokeimenon "unto me".
 - **Matins:** canon irmoi, Lauds stichera, doxastikon, sedalia in Raphaela wording; troparion setting "dawned upon the world"; matins prokeimenon "hath sworn and will not repent".
-- **Festal Liturgy:** antiphon verses (different psalm translation; Antiphon 1 has 3 verses, ours 4); prokeimenon "Let all the earth worship Thee"; Ode 9 refrain + irmos wording at the Hymn to the Theotokos; canon irmoi at Communion; **final troparion alone, pen strikes Glory/Now + kontakion**; one Slavonic pass of "As many as".
+- **Festal Liturgy:** antiphon verses (different psalm translation; Antiphon 1 has 3 verses, ours 4); prokeimenon "Let all the earth worship Thee" (**misfiled here, corrected 12-22:** OCA 2025-1225 divlit has the same wording, so it was OUR defect; fixed with the Alleluia verses, see below); Ode 9 refrain + irmos wording at the Hymn to the Theotokos; canon irmoi at Communion; **final troparion alone, pen strikes Glory/Now + kontakion**; one Slavonic pass of "As many as".
 
 ## Packet issues (for Connie)
 
@@ -111,3 +111,12 @@ Royal Hours kontakia (×4) and 2nd prokeimenon; Vesperal LIC refrain + tone, sti
 ## Not covered by the packet
 
 Vesperal Liturgy Hymn to the Theotokos (our **Tyler** text "In thee rejoiceth all creation" ≠ OCA "All of creation rejoices", base = OCA) and Communion hymn; Matins Polyeleos psalms, Great Doxology; all ordinary responses.
+
+## Correction 2026-12-22 (after the fixes)
+
+- **Festal Liturgy prokeimenon and Alleluia:** listed above as Tyler parish practice. They are
+  our defect: OCA's `2025-1225-texts-divlit-tt.docx` (now in `reference/oca-service-texts/`)
+  reads "Let all the earth worship Thee and praise Thee…", as the packet does, and "The heavens
+  are telling… His handiwork" / "Day to day…". Ours had "All the earth shall worship Thee…" and
+  "The heavens declare… the work of His hands". Switched to OCA's wording.
+- **Entrance verse:** the OCA text is that file's "Entrance Verse" (Ps. 109:3-4); added.

@@ -99,6 +99,18 @@ after(() => {
 // it depends on the week: compare against the OCA render without it.
 const withoutDismissalRepeat = blocks => blocks.filter(b => b.section !== 'Dismissal Troparia');
 
+// The antiochian overlay names Metropolitan SABA at the Great Entrance, a
+// block the OCA render does not have (GL-066, antiochian-hierarch-
+// commemoration.test.js): the OCA order plus that one block, before
+// "All of you Orthodox Christians".
+function withGreatEntranceHierarch(ids) {
+  const out = [...ids];
+  const at = out.indexOf('ge-comm');
+  assert.ok(at > 0, 'the OCA render has no Great Entrance common commemoration');
+  out.splice(at, 0, 'ge-hierarch');
+  return out;
+}
+
 describe('Jurisdiction propers: the private store', () => {
 
   it('INV-1: a listed jurisdiction gets its store file with no ?preview, Troparia replaced in place', async () => {
@@ -107,7 +119,7 @@ describe('Jurisdiction propers: the private store', () => {
     const ocaIds = oca.blocks.map(b => b.id);
     const first = oca.blocks.findIndex(b => b.section === 'Troparia');
     assert.ok(first > 0, `${WITH_FILE}: the OCA render has no Troparia`);
-    const expected = ocaIds.filter((id, i) => oca.blocks[i].section !== 'Troparia');
+    const expected = withGreatEntranceHierarch(ocaIds.filter((id, i) => oca.blocks[i].section !== 'Troparia'));
     expected.splice(first, 0, 'st-trop');
     assert.deepEqual(ant.blocks.map(b => b.id), expected,
       'the store file did not replace the Troparia, and only them, where the OCA Troparia sat');
@@ -124,7 +136,7 @@ describe('Jurisdiction propers: the private store', () => {
 
   it('INV-2: a Sunday with no file renders unchanged, and the response says there was no file', async () => {
     const [oca, ant] = await Promise.all([liturgy(WITHOUT_FILE, 'oca'), liturgy(WITHOUT_FILE, 'antiochian')]);
-    assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), outsideAntiphons(withoutDismissalRepeat(oca.blocks)).map(b => b.id),
+    assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), withGreatEntranceHierarch(outsideAntiphons(withoutDismissalRepeat(oca.blocks)).map(b => b.id)),
       `${WITHOUT_FILE}: with no file the Antiochian render must keep the OCA block order`);
     assert.ok(!ant.blocks.some(b => b.source === 'antiochian-propers' || b.text === SENTINEL));
     assert.deepEqual(ant.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'no-file', applied: false });

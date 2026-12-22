@@ -249,6 +249,8 @@
   "great-entrance": {
     "_note": "The deacon and priest carry the Holy Gifts through the nave. The commemorations are variable.",
     "rubric": "Procession of the Holy Gifts.",
+    "_hierarchCommemoration": "The commemoration of the hierarch(s) said before the common commemoration. Empty in the base (renders nothing); a jurisdiction or parish overlay fills it. The Antiochian derivation (fixed-texts/derivation-templates/hierarch-commemoration-antiochian.json, GL-066) names the Metropolitan only here.",
+    "hierarchCommemoration": "",
     "commonCommemoration": "All of you Orthodox Christians, may the Lord God remember in His Kingdom, always, now and ever, and unto ages of ages.",
     "response": "Amen."
   },

@@ -15,8 +15,7 @@
 //     referenced by parish_settings.legacy_overlay_path.
 
 const { openDb }                 = require('../cache/sqlite');
-const { hierarchStyle }          = require('../derivations/hierarch-style');
-const { deriveOverlayForService } = require('../derivations');
+const { deriveOverlayForService, hierarchInputs } = require('../derivations');
 const { loadVariantLibrary, resolveVariant } = require('../variants');
 const { collectMenaionOverrides }           = require('../sources/menaion-overrides');
 const { loadPracticeLibrary }               = require('../practice/library');
@@ -101,24 +100,12 @@ function buildParishOverlay(row, picks, library, rubricPicks = {}, practice = {}
   };
 
   const data = {};
-  const rulingStyle = hierarchStyle(row.ruling_hierarch_name);
+  // Names + rank-derived honorifics (server-lib/derivations/index.js). A blank
+  // name takes the jurisdiction template's default (Antiochian: Metropolitan
+  // SABA, GL-066).
+  const inputs = hierarchInputs(row.jurisdiction, row);
   for (const service of SERVICES_WITH_DERIVATIONS) {
-    const derived = deriveOverlayForService({
-      jurisdiction: row.jurisdiction,
-      service,
-      inputs: {
-        primate_name:          row.primate_name          || '',
-        ruling_hierarch_name:  row.ruling_hierarch_name  || '',
-        primate_short:         row.primate_short         || '',
-        ruling_hierarch_short: row.ruling_hierarch_short || '',
-        // The honorific tracks the RANK, not the office: an archbishop is
-        // "His Eminence, the Most Reverend", a bishop "His Grace, the Right
-        // Reverend". Derived from the stored title so the two cannot drift.
-        ruling_hierarch_style:       rulingStyle.full,
-        ruling_hierarch_style_short: rulingStyle.short,
-      },
-    });
-    data[service] = derived;
+    data[service] = deriveOverlayForService({ jurisdiction: row.jurisdiction, service, inputs });
   }
 
   // Variant picks slot into per-service overlay data at the library's

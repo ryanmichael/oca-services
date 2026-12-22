@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadOverlayManifest, listAvailableTranslations, validateManifest } = require('./manifest');
+const { listAvailableTranslations, inspectOverlayManifest } = require('./manifest');
 
 const baseKeySetCache = new WeakMap();
 
@@ -49,8 +49,14 @@ function validateAllTranslations() {
   const idSet = new Set(ids);
   let total = 0;
   for (const id of ids) {
-    const m = loadOverlayManifest(id);
-    const warnings = validateManifest(id, m, idSet);
+    // GL-147: a broken rubric fragment (bad JSON, a key defined twice) makes
+    // the overlay refuse to load; report it here, loudly, and go on
+    // validating the others.
+    const { fragmentErrors, manifestWarnings } = inspectOverlayManifest(id, idSet);
+    const warnings = [
+      ...fragmentErrors.map(e => `ERROR ${e} (every request for this overlay fails until fixed)`),
+      ...manifestWarnings,
+    ];
     if (warnings.length) {
       total += warnings.length;
       for (const w of warnings) console.warn(`Translation manifest '${id}': ${w}`);

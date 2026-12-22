@@ -26,6 +26,11 @@ const RULES = [
     match: (p) => /^fixed-texts\/translations\/[^/]+\/manifest\.json$/.test(p),
     schema: 'fixed-texts/translation-manifest.schema.json'
   },
+  // L2 — translation rubric fragments (GL-147): rubrics/<namespace>.json
+  {
+    match: (p) => /^fixed-texts\/translations\/[^/]+\/rubrics\/[^/]+\.json$/.test(p),
+    schema: 'fixed-texts/translation-rubric-fragment.schema.json'
+  },
   // L2 — translation overlay sparse documents
   {
     match: (p) => /^fixed-texts\/translations\/[^/]+\/[^/]+\.json$/.test(p)

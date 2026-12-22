@@ -32,12 +32,12 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http   = require('node:http');
 const path   = require('node:path');
-const fs     = require('node:fs');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
 const { getOverlayRubrics } = require('../../server-lib/overlays/rubrics');
+const { readOverlayManifest } = require('../../server-lib/overlays/manifest');
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
 
 const PORT = offsetPort(3246); // distinct: enforced by test/contracts/port-ledger.test.js
@@ -110,10 +110,12 @@ describe('Orthros runs into the Liturgy (GL-082)', () => {
     assert.equal(getOverlayRubrics('antiochian').matins?.endsIntoLiturgy, true);
     assert.equal(getOverlayRubrics('st-john-damascus-tyler').matins?.endsIntoLiturgy, undefined,
       'Tyler waits on its own ruling (the litanies question)');
-    // In the ONE rubrics block, beside the GL-081 knobs (a second block would drop them).
-    const raw = fs.readFileSync(path.join(ROOT, 'fixed-texts', 'translations', 'antiochian', 'manifest.json'), 'utf8');
-    assert.equal((raw.match(/"rubrics"\s*:/g) || []).length, 1);
-    assert.equal(JSON.parse(raw).rubrics.matins.endsIntoLiturgy, true);
+    // Declared once, wherever (manifest.json or rubrics/matins.json, GL-147),
+    // beside the GL-081 knobs: a key twice refuses the overlay, never last-wins.
+    const { manifest: m, errors } = readOverlayManifest('antiochian');
+    assert.deepEqual(errors, [], 'no key declared twice, no broken fragment');
+    assert.equal(m.rubrics?.matins?.endsIntoLiturgy, true);
+    assert.equal(m.rubrics?.matins?.laudsFourPlusFour, true, 'the GL-081 knobs survive beside it');
   });
 
   it('INV-1: a Great Doxology Orthros ends at the troparion after it — Sunday, weekday feast, "Daily" Orthros', async () => {

@@ -10,6 +10,7 @@ fixed-texts/translations/<id>/
   liturgy-fixed.json     # optional — sparse overrides for the Divine Liturgy
   presanctified-fixed.json   # (future) sparse overrides for Presanctified
   psalter-fixed.json     # optional — whole psalms, by number (see "The Psalter" below)
+  rubrics/<namespace>.json   # optional — one rubrics namespace per file (see "Rubric fragments" below)
   …
 ```
 
@@ -39,6 +40,20 @@ Anything inside `fixed-texts/translations/<id>/` whose name starts with `_` is t
 | `sources` | no | Where the text came from. Helps future you. |
 
 Schema is checked at server startup and per `/api/translations` request — see the `warnings` array in the response.
+
+### Rubric fragments (`rubrics/<namespace>.json`)
+
+`rubrics` (non-text rubrical preferences, resolved by `getOverlayRubrics`) may be split out of the manifest, one namespace per file beside it (GL-147). The file name is the namespace and the file holds that namespace's object:
+
+```jsonc
+// fixed-texts/translations/antiochian/rubrics/vespers.json  ≡  manifest.rubrics.vespers
+{ "omitSaturdayKathisma": true, "omitReadKathisma": true, "litiaArtoklasia": true }
+```
+
+- `loadOverlayManifest` folds the fragments into `manifest.rubrics` once, so every reader sees one merged object. A rules ticket adds its knob to its own namespace file instead of the one `rubrics` object every sibling ticket edits.
+- A value that is not an object (`calendarLayer`) stays in `manifest.json`.
+- A key defined twice — in the manifest and a fragment, or in two fragments — is an **error, never last-wins**; so is a fragment that is not valid JSON or not an object. The overlay then refuses to load (every request for it fails), boot validation and `/api/translations` report it, and `test/contracts/rubric-fragments.test.js` fails.
+- Fragments are optional. An overlay without a `rubrics/` directory keeps its rubrics in the manifest.
 
 ## How the cascade works
 

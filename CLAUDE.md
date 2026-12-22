@@ -78,6 +78,10 @@ node render.js                    # render static HTML files
   parent-first. Selected per-request via `?translation=` query param or
   `LITURGY_TRANSLATION` env var. Drift detector warns when an overlay key
   doesn't correspond to any base key. See `memory/project_translation_cascade.md`.
+  An overlay's `rubrics` namespaces may live one per file in
+  `<id>/rubrics/<namespace>.json` (GL-147; antiochian does): add a rules
+  knob THERE, not to the manifest. The loader folds them in; a key declared
+  twice refuses the overlay (`test/contracts/rubric-fragments.test.js`).
   Licensed fixed texts (not for redistribution; the repo is public) go in the
   git-ignored `local-sources/fixed-texts/<id>/` instead, deployed under
   `$JURISDICTION_PROPERS_DIR/fixed-texts/<id>/`: same file shape, applied on top

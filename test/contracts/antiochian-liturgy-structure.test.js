@@ -36,7 +36,8 @@
  * temp dir, applied by /api/liturgy. Nothing here reads local-sources/.
  *
  * FALSIFIED (2026-12-21), each restored after:
- *   - the knob taken out of the antiochian manifest: INV-1 and INV-2 fail
+ *   - the knob taken out of the antiochian rubrics (now rubrics/antiphons.json,
+ *     GL-147): INV-1 and INV-2 fail
  *     (the plain Sunday sings the Typika psalms and the Beatitudes).
  *   - liturgy-from-orthocal.js not marking the resurrectional troparion: the
  *     knob falls back to the Beatitudes; INV-1 and INV-2 fail.

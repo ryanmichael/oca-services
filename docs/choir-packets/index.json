@@ -2,13 +2,13 @@
   "generated": "scripts/choir-index-build.js — do not hand-edit",
   "packets": 22,
   "counts": {
-    "service": 55,
+    "service": 59,
     "tone": 13,
     "block": 97,
     "day": 20,
     "standing": 1,
-    "unbound": 10,
-    "assets": 196
+    "unbound": 11,
+    "assets": 201
   },
   "assets": {
     "92817f66af30": {
@@ -554,6 +554,46 @@
       "filename": "Great Vespers 12.19.26.pdf",
       "bytes": 6859416,
       "pages": 12
+    },
+    "37fcfe7e6cea": {
+      "id": "37fcfe7e6cea",
+      "sha256": "37fcfe7e6cea9d2e2c12f083a10ee40e125ad4f8cfc4d943cf8b99843508c77d",
+      "path": "2026-12-17/pdf/_unclassified/Compline 12.24.26.pdf",
+      "filename": "Compline 12.24.26.pdf",
+      "bytes": 7537482,
+      "pages": 13
+    },
+    "f007e7833397": {
+      "id": "f007e7833397",
+      "sha256": "f007e7833397e6e0b83690e185c810acf4442268bf8c8e37c582980d1952b026",
+      "path": "2026-12-17/pdf/liturgy-2026-12-25.pdf",
+      "filename": "Festal Liturgy 12.25.26.pdf",
+      "bytes": 13707481,
+      "pages": 21
+    },
+    "1bad8c4def90": {
+      "id": "1bad8c4def90",
+      "sha256": "1bad8c4def90f4242dea1bfa6ff1cd2c0530aaae662d226611038a73cd7b2116",
+      "path": "2026-12-17/pdf/matins-2026-12-25.pdf",
+      "filename": "Matins 12.25.26.pdf",
+      "bytes": 13889515,
+      "pages": 25
+    },
+    "af29f0c7f838": {
+      "id": "af29f0c7f838",
+      "sha256": "af29f0c7f838361c863c8383dda6d3c15020513da5e88f35877297ddcfa493e9",
+      "path": "2026-12-17/pdf/royal-hours-2026-12-24.pdf",
+      "filename": "Royal Hours 12.24.26.pdf",
+      "bytes": 13156027,
+      "pages": 28
+    },
+    "c4354189ea0b": {
+      "id": "c4354189ea0b",
+      "sha256": "c4354189ea0b6caea23dae501ffaaef18ebe5d540fff93bccf4259a4c2317ea0",
+      "path": "2026-12-17/pdf/vesperal-liturgy-2026-12-24.pdf",
+      "filename": "Vesperal Liturgy 12.24.26.pdf",
+      "bytes": 8574924,
+      "pages": 14
     },
     "bd5c7c855c6c": {
       "id": "bd5c7c855c6c",
@@ -2168,6 +2208,46 @@
       "role": "booklet",
       "tone": null,
       "asset": "f89452b2c406",
+      "packet": "2026-12-17"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-25",
+      "contentDate": "2026-12-25",
+      "service": "liturgy",
+      "role": "booklet",
+      "tone": null,
+      "asset": "f007e7833397",
+      "packet": "2026-12-17"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-25",
+      "contentDate": "2026-12-25",
+      "service": "matins",
+      "role": "booklet",
+      "tone": null,
+      "asset": "1bad8c4def90",
+      "packet": "2026-12-17"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-24",
+      "contentDate": "2026-12-24",
+      "service": "royalHours",
+      "role": "booklet",
+      "tone": null,
+      "asset": "af29f0c7f838",
+      "packet": "2026-12-17"
+    },
+    {
+      "kind": "service",
+      "date": "2026-12-24",
+      "contentDate": "2026-12-24",
+      "service": "vesperalLiturgy",
+      "role": "booklet",
+      "tone": null,
+      "asset": "c4354189ea0b",
       "packet": "2026-12-17"
     },
     {
@@ -4048,6 +4128,15 @@
         "no service keyword and no date"
       ],
       "path": "2026-11-25/pdf/_unclassified/Tips - Zakuk.pdf"
+    },
+    {
+      "asset": "37fcfe7e6cea",
+      "filename": "Compline 12.24.26.pdf",
+      "packet": "2026-12-17",
+      "reasons": [
+        "date 2026-12-24 recognised but no service keyword"
+      ],
+      "path": "2026-12-17/pdf/_unclassified/Compline 12.24.26.pdf"
     },
     {
       "asset": "7eaf94f742c3",

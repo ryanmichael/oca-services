@@ -64,6 +64,23 @@ Wednesday - Daily Vespers at 6:00 PM followed by confession
 Saturday - Akathist of the Nativity of our Lord at 9:00 AM; Trant Baptism at 4:00 PM; Great Vespers at 6:00 PM
 Sunday - Matins at 8:45 AM; Divine Liturgy at 10:00 AM
 
+=== "Great Feasts" page, Nativity section (fetched 2026-12-22; linked from the blast as "Nativity Services") ===
+<https://sites.google.com/view/st-john-of-damascus-choir/common-services/feasts/great-feasts>
+December 25 — Nativity of Our Lord and Savior Jesus Christ
+  Royal Hours       -> drive 1136iCaqpIf0GaiL3JapWfw3kUWLKrTng   (filed as "Royal Hours 12.24.26.pdf")
+  Vesperal Liturgy  -> drive 1g6duOWqdbC8U7ZMMad5doXsGas4tx7Zf   (filed as "Vesperal Liturgy 12.24.26.pdf")
+  Compline          -> drive 1Sh7GghwjJeDpfQlHh02hQRW-rp5XSreG   (filed as "Compline 12.24.26.pdf"; pdf/_unclassified/)
+  Matins            -> drive 15Q1IkGimQjdz-XFoKkIpj0pzKO2bL2OJ   (filed as "Matins 12.25.26.pdf")
+  Festal Liturgy    -> drive 1btknrYfHDAQKl2VQ8Ss51DHkwxeO0JyG   (filed as "Festal Liturgy 12.25.26.pdf")
+The page gives no dates; the filenames above are ours, from the blast's schedule.
+
+=== Rector, "This Week at St. John's - December 20" (2026-12-21) ===
+Wednesday - Daily Vespers at 6:00 PM followed by confession
+Thursday - Royal Hours at 9:00 AM; Vesperal Liturgy of St. Basil at 11:00 AM; Nativity Vigil at 5:00 PM
+Friday - Festal Liturgy for Nativity at 9:00 AM
+Saturday - Great Vespers at 6:00 PM followed by Confession
+Sunday - Divine Liturgy at 10:00 AM followed by Coffee Hour
+
 ## Directives
 
 <!-- One row per instruction in the body that affects what we render.
@@ -80,3 +97,5 @@ Sunday - Matins at 8:45 AM; Divine Liturgy at 10:00 AM
 | "FULL CHOIR REHEARSAL - SUN, DEC 20 following coffee hour/church school … SIGN-UP SHEET this weekend" | none | — | — | noted |
 | Rector: "Saturday - Akathist of the Nativity of our Lord at 9:00 AM" (12-19) | none — Akathist services are out of scope | — | — | noted |
 | Rector: "Trant Baptism at 4:00 PM" (12-19) | none — Baptism service is LIVE and generic | — | — | noted |
+| Nativity sheets pulled 2026-12-22 from the Great Feasts page: Royal Hours, Vesperal Liturgy, Compline, Matins, Festal Liturgy. choir-week-verify (parish st-john-damascus-tyler): all four mapped services ok (Royal Hours 12-24, Vesperal Liturgy 12-24, Matins 12-25, Divine Liturgy 12-25) | none — mapping clean; texts go to /choir-packet-review | Tyler | high | filed |
+| Connie: "Compline w/Matins (12/24- 5:00pm)"; rector: "Nativity Vigil at 5:00 PM" (Thu 12-24). Our /api/vigil?date=2026-12-24 renders **Great Vespers + Litya + Matins** (base and Tyler), but Vespers was already served that morning in the Vesperal Liturgy; the evening is **Great Compline + Matins**. We have no Compline service (no key in the parser, none in service-catalog.js), so the Compline sheet is unclassified and verify reports "missing-special: allNightVigil". | structural defect (audit-driven-fix): a Nativity (and Theophany) eve whose Vespers went with the Vesperal Liturgy keeps Great Compline + Matins at the vigil; new service: Great Compline | base + Tyler; 12-24 and 01-05 every year the Vesperal Liturgy is served | high | proposed |

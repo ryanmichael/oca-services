@@ -8,10 +8,16 @@
       "sourceDir": "../../../../private/tmp/claude-501/s/355145527457/scratchpad/drop-2026-12-17",
       "fetchedAt": "2026-12-17T19:13:51.679Z",
       "attachments": 3
+    },
+    {
+      "subject": "St John Choir Email Blast Dec 17",
+      "sourceDir": "../../../../private/tmp/claude-501/s/584682202715/scratchpad/nativity-drop",
+      "fetchedAt": "2026-12-22T11:11:08.853Z",
+      "attachments": 5
     }
   ],
   "source": "manual",
-  "fetchedAt": "2026-12-17T19:13:51.679Z",
+  "fetchedAt": "2026-12-22T11:11:08.853Z",
   "weekTone": null,
   "attachments": [
     {
@@ -91,10 +97,149 @@
         "musicPages": 7,
         "chars": 5219
       }
+    },
+    {
+      "original": "Compline 12.24.26.pdf",
+      "kind": "unclassified",
+      "service": null,
+      "serviceLabel": null,
+      "apiDate": null,
+      "contentDate": null,
+      "apiPath": null,
+      "tone": null,
+      "confidence": "low",
+      "reasons": [
+        "date 2026-12-24 recognised but no service keyword"
+      ],
+      "stored": "pdf/_unclassified/Compline 12.24.26.pdf",
+      "sha256": "37fcfe7e6cea9d2e2c12f083a10ee40e125ad4f8cfc4d943cf8b99843508c77d",
+      "bytes": 7537482,
+      "pages": 13,
+      "hasTextLayer": false,
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/Compline 12.24.26.txt",
+        "pages": 13,
+        "textPages": 7,
+        "musicPages": 6,
+        "chars": 4743
+      }
+    },
+    {
+      "original": "Festal Liturgy 12.25.26.pdf",
+      "kind": "service",
+      "service": "liturgy",
+      "serviceLabel": "Divine Liturgy",
+      "apiDate": "2026-12-25",
+      "contentDate": "2026-12-25",
+      "apiPath": "/api/liturgy",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/liturgy-2026-12-25.pdf",
+      "sha256": "f007e7833397e6e0b83690e185c810acf4442268bf8c8e37c582980d1952b026",
+      "bytes": 13707481,
+      "pages": 21,
+      "hasTextLayer": false,
+      "apiUrl": "/api/liturgy?date=2026-12-25",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/liturgy-2026-12-25.txt",
+        "pages": 21,
+        "textPages": 4,
+        "musicPages": 17,
+        "chars": 2569
+      }
+    },
+    {
+      "original": "Matins 12.25.26.pdf",
+      "kind": "service",
+      "service": "matins",
+      "serviceLabel": "Matins",
+      "apiDate": "2026-12-25",
+      "contentDate": "2026-12-25",
+      "apiPath": "/api/matins",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/matins-2026-12-25.pdf",
+      "sha256": "1bad8c4def90f4242dea1bfa6ff1cd2c0530aaae662d226611038a73cd7b2116",
+      "bytes": 13889515,
+      "pages": 25,
+      "hasTextLayer": false,
+      "apiUrl": "/api/matins?date=2026-12-25",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/matins-2026-12-25.txt",
+        "pages": 25,
+        "textPages": 9,
+        "musicPages": 16,
+        "chars": 5095
+      }
+    },
+    {
+      "original": "Royal Hours 12.24.26.pdf",
+      "kind": "service",
+      "service": "royalHours",
+      "serviceLabel": "Royal Hours",
+      "apiDate": "2026-12-24",
+      "contentDate": "2026-12-24",
+      "apiPath": "/api/royal-hours",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/royal-hours-2026-12-24.pdf",
+      "sha256": "af29f0c7f838361c863c8383dda6d3c15020513da5e88f35877297ddcfa493e9",
+      "bytes": 13156027,
+      "pages": 28,
+      "hasTextLayer": false,
+      "apiUrl": "/api/royal-hours?date=2026-12-24",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/royal-hours-2026-12-24.txt",
+        "pages": 28,
+        "textPages": 14,
+        "musicPages": 14,
+        "chars": 8484
+      }
+    },
+    {
+      "original": "Vesperal Liturgy 12.24.26.pdf",
+      "kind": "service",
+      "service": "vesperalLiturgy",
+      "serviceLabel": "Vesperal Liturgy",
+      "apiDate": "2026-12-24",
+      "contentDate": "2026-12-24",
+      "apiPath": "/api/vesperal-liturgy",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/vesperal-liturgy-2026-12-24.pdf",
+      "sha256": "c4354189ea0b6caea23dae501ffaaef18ebe5d540fff93bccf4259a4c2317ea0",
+      "bytes": 8574924,
+      "pages": 14,
+      "hasTextLayer": false,
+      "apiUrl": "/api/vesperal-liturgy?date=2026-12-24",
+      "messageSubject": "St John Choir Email Blast Dec 17",
+      "ocr": {
+        "file": "ocr/vesperal-liturgy-2026-12-24.txt",
+        "pages": 14,
+        "textPages": 5,
+        "musicPages": 9,
+        "chars": 2870
+      }
     }
   ],
   "directives": [],
-  "unresolved": [],
+  "unresolved": [
+    {
+      "filename": "Compline 12.24.26.pdf",
+      "stored": "pdf/_unclassified/Compline 12.24.26.pdf",
+      "reasons": [
+        "date 2026-12-24 recognised but no service keyword"
+      ]
+    }
+  ],
   "skipped": [],
   "excluded": []
 }

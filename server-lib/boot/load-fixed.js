@@ -196,6 +196,17 @@ function boot() {
     registerBaseFixed('vesperal-liturgy-nativity', t);
     return t;
   });
+  // Eve of the Theophany: the same two services, their own texts.
+  const royalHoursTheophanyFixed = loadOrExit('Theophany Royal Hours fixed texts', () => {
+    const t = loadJSON('fixed-texts/royal-hours-theophany-fixed.json');
+    registerBaseFixed('royal-hours-theophany', t);
+    return t;
+  });
+  const vesperalLiturgyTheophanyFixed = loadOrExit('Theophany Vesperal Liturgy fixed texts', () => {
+    const t = loadJSON('fixed-texts/vesperal-liturgy-theophany-fixed.json');
+    registerBaseFixed('vesperal-liturgy-theophany', t);
+    return t;
+  });
   // Great Compline, the first half of the Vigil on the eves of the Nativity
   // and Theophany (calendar/holy-week-services.js getGreatComplineFeast).
   const greatComplineFixed = loadOrExit('Great Compline fixed texts', () => {
@@ -282,6 +293,7 @@ function boot() {
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
     royalHoursNativityFixed, vesperalLiturgyNativityFixed, greatComplineFixed,
+    royalHoursTheophanyFixed, vesperalLiturgyTheophanyFixed,
     matinsFixed, typikaFixed, panikhidaFixed, baptismFixed, akathistThanksgivingFixed,
     // Shared helpers
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,

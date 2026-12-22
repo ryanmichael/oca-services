@@ -130,9 +130,10 @@ function buildDashboardData(year, sources, style = 'new') {
       vesperalLiturgy: isVesperalLiturgyDay(cur, style),
       royalHours: isRoyalHoursDay(cur, style),
       matins: !!buildMatinsSpec(dateStr, cur, dowStr, season, getTone(cur), sources, style),
-      // On the Eve of the Nativity the Liturgy IS the Vesperal Liturgy of St
-      // Basil (features/nativity-eve-services.md) — no second Liturgy row.
-      liturgy: getVesperalLiturgyKind(cur, style) !== 'nativity'
+      // On the Eves of the Nativity and Theophany the Liturgy IS the Vesperal
+      // Liturgy of St Basil (features/nativity-eve-services.md) — no second
+      // Liturgy row.
+      liturgy: !['nativity', 'theophany'].includes(getVesperalLiturgyKind(cur, style))
         && (!!(entry?.liturgy) || isLiturgyServed(cur, style)),
       passionGospels: isPassionGospelsDay(cur),
       presanctified: isPresanctifiedDay(cur, style),

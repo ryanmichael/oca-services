@@ -64,7 +64,7 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
 
 ## Invariants (test/contracts/nativity-eve-services.test.js)
 
-- **INV-1** Day rules as in the table. Theophany Eve (01-05) returns null: it is not built.
+- **INV-1** Day rules as in the table. Theophany Eve (01-05) is its own kind, `theophany` (below).
 - **INV-2** On 12-24, the `/api/days` list has `royalHours` and `vesperalLiturgy`, and `liturgy` is false.
 - **INV-3** Each Hour runs Psalms → Troparia → Stichera → Prokeimenon → Readings, with psalms 5/44/45, 66/86/50, 71/131/90 and 109/110/85 (LXX). Each Hour has the troparion "Mary was of David's seed" in Tone 4, and the forefeast kontakion.
 - **INV-4** The Nativity stichera, prokeimena and readings, and the Typika after the Ninth Hour.
@@ -86,8 +86,20 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
 - **The Isaiah lesson** (6th Hour, and the 8th reading): OCA cites 8:1-4, 8-10, but the orthocal text is 8:1-4, 9-10. Not resolved.
 - **Dismissal:** the OCA file prints none, so the ordinary dismissal is used. The festal "Who was born in a cave" form is not in our corpus.
 - **Weekend 24th:** the Vespers-alone form, and St Basil on the feast, are not built.
-- **Theophany Eve:** same shape, no texts yet.
+- **Theophany Eve:** built 2026-12-22, see below.
 - **Tyler:** hears the OCA texts. Mother Raphaela's Menaion (Tyler's Menaion source) also has the Royal Hours; whether Tyler takes it waits on Connie.
+
+## Theophany Eve (built 2026-12-22)
+
+The same two builders, kind `theophany` (`getRoyalHoursKind`, `getVesperalLiturgyKind`), with the same day rules on 01-05: both services Mon–Fri; on a Saturday or Sunday 5th, the Royal Hours alone on the Friday (the 4th or 3rd) and no Vesperal Liturgy (the weekend form is not built).
+
+- **Sources:** OCA `reference/oca-service-texts/2026-0105-texts-royalhours-tt.docx`, `2026-0105-texts-vesplit-tt.docx` and `2025-0106-texts-grtblesswaters-tt.docx`. Readings: orthocal `data/orthocal/2027-01-05.json`; every citation matches the OCA files'.
+- **Files:** `fixed-texts/royal-hours-theophany-fixed.json`, `fixed-texts/vesperal-liturgy-theophany-fixed.json`. Opening, hour structure, Gospel dialogue and dismissal are the Nativity file's.
+- **Royal Hours:** psalms 5/22/26, 28/41/50, 73/76/90, 92/113/85 (LXX). A reading that is not "to the <Hebrews>" names its own announcement (`epistle.announce`): Acts at the 1st and 3rd Hours, Titus at the 9th.
+- **Vesperal Liturgy:** 8 Lord, I Call stichera + Byzas; thirteen lessons, the Tone 5 troparion after the 3rd and the Tone 6 after the 6th; 1 Corinthians 9, Alleluia Tone 6, Luke 3; no troparion and kontakion after the dismissal (the OCA file prints none).
+- **The Great Blessing of Waters** (`greatBlessingOfWaters`, assembler `assembleBlessingOfWaters`): right after the prayer behind the ambo, before "Blessed be the Name". The litany and the priest's prayers are in no held source: one rubric stands in their place.
+- **Tyler:** on 12-13 Ryan said Tyler serves neither service on Theophany Eve; the services appear for every parish (no parish switch hides a service).
+- Contract: `test/contracts/theophany-eve-services.test.js` (INV-1..7).
 
 ## Keep in sync
 
@@ -95,4 +107,4 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
 - `server-lib/search/service-catalog.js` (day rows and search)
 - `server-lib/render/dashboard.js`
 - `server-lib/routes/api-royal-hours.js` and `api-vesperal-liturgy.js`
-- the audit rules HW5, V2–V5 (Holy Saturday only) and HW10 (both psalm sets)
+- the audit rules HW5, V2–V5 (Holy Saturday only) and HW10 (all three psalm sets)

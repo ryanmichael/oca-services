@@ -101,8 +101,9 @@ const SERVICE_CATALOG = [
     propers: 'liturgy',
     description: 'The Eucharistic Liturgy of St. John Chrysostom or St. Basil.',
     keywords: ['liturgy', 'eucharist', 'communion', 'chrysostom', 'basil', 'antiphons', 'beatitudes'],
-    // On the Eve of the Nativity the Liturgy IS the Vesperal Liturgy of St Basil.
-    isServed: (d) => d.ctx.getVesperalLiturgyKind(d.cur, d.style) !== 'nativity'
+    // On the Eves of the Nativity and Theophany the Liturgy IS the Vesperal
+    // Liturgy of St Basil.
+    isServed: (d) => !['nativity', 'theophany'].includes(d.ctx.getVesperalLiturgyKind(d.cur, d.style))
       && (!!(d.entry?.liturgy) || d.ctx.isLiturgyServed(d.cur, d.style)),
   },
   {
@@ -137,8 +138,8 @@ const SERVICE_CATALOG = [
   {
     key: 'royalHours', name: 'Royal Hours', kind: 'date',
     propers: 'royal-hours',
-    description: 'The First, Third, Sixth and Ninth Hours read together — Great Friday morning and the Eve of the Nativity.',
-    keywords: ['royal hours', 'hours', 'great friday', 'holy friday', 'good friday', 'nativity', 'christmas eve', 'eve of the nativity'],
+    description: 'The First, Third, Sixth and Ninth Hours read together — Great Friday morning and the Eves of the Nativity and Theophany.',
+    keywords: ['royal hours', 'hours', 'great friday', 'holy friday', 'good friday', 'nativity', 'christmas eve', 'eve of the nativity', 'theophany', 'epiphany', 'eve of the theophany'],
     isServed: (d) => d.ctx.isRoyalHoursDay(d.cur, d.style),
   },
   {
@@ -151,8 +152,8 @@ const SERVICE_CATALOG = [
   {
     key: 'vesperalLiturgy', name: 'Vesperal Liturgy of St. Basil', kind: 'date',
     propers: 'vesperal-liturgy',
-    description: 'Vespers with the Liturgy of St. Basil — Great Saturday, and the Eve of the Nativity.',
-    keywords: ['vesperal', 'basil', 'holy saturday', 'great saturday', 'fifteen readings', 'arise o god', 'nativity', 'christmas eve', 'eve of the nativity'],
+    description: 'Vespers with the Liturgy of St. Basil — Great Saturday, and the Eves of the Nativity and Theophany.',
+    keywords: ['vesperal', 'basil', 'holy saturday', 'great saturday', 'fifteen readings', 'arise o god', 'nativity', 'christmas eve', 'eve of the nativity', 'theophany', 'epiphany', 'eve of the theophany', 'blessing of waters', 'blessing of water', 'holy water'],
     isServed: (d) => d.ctx.isVesperalLiturgyDay(d.cur, d.style),
   },
   {

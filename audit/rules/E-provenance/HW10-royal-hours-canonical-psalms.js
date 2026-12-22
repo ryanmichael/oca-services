@@ -21,6 +21,14 @@ const CANONICAL_NATIVITY = {
   'Sixth Hour':  [71,  131, 90],
   'Ninth Hour':  [109, 110, 85],
 };
+// The Eve of the Theophany (OCA 2026-0105-texts-royalhours-tt: "Ps. 5,
+// Ps. 22/23, Ps. 26/27" …; LXX numbers).
+const CANONICAL_THEOPHANY = {
+  'First Hour':  [5,  22,  26],
+  'Third Hour':  [28, 41,  50],
+  'Sixth Hour':  [73, 76,  90],
+  'Ninth Hour':  [92, 113, 85],
+};
 
 module.exports = {
   id:             'HW10-royal-hours-canonical-psalms',
@@ -33,7 +41,8 @@ module.exports = {
     const blocks = ctx.assembled?.blocks || [];
     if (!blocks.length) return [];
     const issues = [];
-    const set = ctx.assembled?.royalHoursKind === 'nativity' ? CANONICAL_NATIVITY : CANONICAL;
+    const kind = ctx.assembled?.royalHoursKind;
+    const set = kind === 'nativity' ? CANONICAL_NATIVITY : kind === 'theophany' ? CANONICAL_THEOPHANY : CANONICAL;
     for (const [hour, psalms] of Object.entries(set)) {
       const inHour = blocks.filter(b => (b.section || '') === `${hour} — Psalms`);
       const headings = inHour

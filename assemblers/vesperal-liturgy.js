@@ -46,9 +46,9 @@ const { _litDismissal }                                 = require('./liturgy-par
  *                                        no dismissal of its own
  * @returns {ServiceBlock[]}
  *
- * One builder, two days (calendar/holy-week-services.js getVesperalLiturgyKind):
- * Holy Saturday (vesperal-liturgy-fixed.json) and the Eve of the Nativity
- * (vesperal-liturgy-nativity-fixed.json). Every Nativity-only part is driven by
+ * One builder, three days (calendar/holy-week-services.js getVesperalLiturgyKind):
+ * Holy Saturday (vesperal-liturgy-fixed.json) and the Eves of the Nativity and
+ * Theophany (vesperal-liturgy-{nativity,theophany}-fixed.json). Every Nativity-only part is driven by
  * a field Holy Saturday's file does not carry, so its output is unchanged.
  */
 function assembleVesperalLiturgy(vf, vesp, lf, opts = {}) {
@@ -321,6 +321,11 @@ function assembleVesperalLiturgy(vf, vesp, lf, opts = {}) {
   blocks.push(S('prayer-ambon', 'Prayer behind the Ambon', 'prayer', 'priest',
     lf['prayer-ambon-basil'], { density: 'compact' }));
 
+  // ── The Great Blessing of Waters (Theophany Eve) ──────────────────────────
+  // "After the prayer before the ambo, the Great Blessing of Waters takes
+  // place" (OCA 2026-0105 vesplit); its texts are the OCA 2025-0106 file's.
+  if (vf.greatBlessingOfWaters) blocks.push(...assembleBlessingOfWaters(vf.greatBlessingOfWaters, S));
+
   // ── Blessed be the Name + Closing Doxology + Psalm 33 ─────────────────────
   blocks.push(..._litBlessedBeTheName(lf));
   blocks.push(..._litClosingDoxology(false));
@@ -347,6 +352,50 @@ function assembleVesperalLiturgy(vf, vesp, lf, opts = {}) {
 
   blocks._warnings = warnings.get();
   return blocks;
+}
+
+/**
+ * The Great Blessing of Waters, as the OCA file prints it: the procession
+ * stichera, three Isaiah lessons, prokeimenon, Epistle, Alleluia, Gospel,
+ * the troparion; after the Blessing a sticheron, the troparion and the
+ * kontakion. The litany and the prayers of the Blessing are in no held
+ * source: one rubric stands in their place.
+ */
+function assembleBlessingOfWaters(bw, S) {
+  const out = [];
+  const sec = 'The Great Blessing of Waters';
+  const TIMES = { 2: '(twice)', 3: '(thrice)' };
+  out.push(S('bw-rubric', sec, 'rubric', null, bw.rubric));
+  bw.stichera.forEach((h, i) => {
+    out.push(S(`bw-sticheron-${i}`, sec, 'hymn', 'choir', h.text, { tone: h.tone, label: h.label }));
+    if (TIMES[h.times]) out.push(S(`bw-sticheron-${i}-times`, sec, 'rubric', null, TIMES[h.times]));
+  });
+  out.push(S('bw-glory-now', sec, 'doxology', null,
+    'Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.'));
+  out.push(S('bw-glory-now-hymn', sec, 'hymn', 'choir', bw.gloryNow.text, { tone: bw.gloryNow.tone }));
+
+  for (const r of bw.readings) {
+    out.push(S(`bw-reading-${r.order}-label`, sec, 'rubric', 'deacon', `${r.book} (${r.pericope})`));
+    out.push(S(`bw-reading-${r.order}-text`, sec, 'prayer', 'reader', r.text, { density: 'compact' }));
+  }
+  const p = bw.prokeimenon;
+  out.push(S('bw-prok', sec, 'hymn', 'reader', `Prokeimenon, Tone ${p.tone}:\n${p.refrain}`, { tone: p.tone }));
+  out.push(S('bw-prok-v', sec, 'verse', 'reader', p.verse));
+  out.push(S('bw-ep-announce', sec, 'rubric', 'deacon', `The Reading from ${bw.epistle.book} (${bw.epistle.pericope}).`));
+  out.push(S('bw-ep-text', sec, 'prayer', 'reader', bw.epistle.text, { density: 'compact' }));
+  out.push(S('bw-alleluia', sec, 'hymn', 'choir', 'Alleluia, Alleluia, Alleluia!', { tone: bw.alleluia.tone }));
+  bw.alleluia.verses.forEach((v, i) => out.push(S(`bw-alleluia-v${i}`, sec, 'verse', 'reader', `V. ${v}`)));
+  out.push(S('bw-gospel-label', sec, 'rubric', 'deacon', `${bw.gospel.label} (${bw.gospel.book} ${bw.gospel.pericope})`));
+  out.push(S('bw-gospel-text', sec, 'prayer', 'priest', bw.gospel.text, { density: 'compact' }));
+  out.push(S('bw-gospel-glory', sec, 'doxology', 'choir', 'Glory to Thee, O Lord, glory to Thee!'));
+
+  out.push(S('bw-prayers-rubric', sec, 'rubric', null, bw.prayersRubric));
+  out.push(S('bw-troparion', sec, 'hymn', 'choir', bw.troparion.text, { tone: bw.troparion.tone, label: 'Troparion of the Feast' }));
+  out.push(S('bw-closing-rubric', sec, 'rubric', null, bw.closingRubric));
+  out.push(S('bw-closing-sticheron', sec, 'hymn', 'choir', bw.closingSticheron.text, { tone: bw.closingSticheron.tone }));
+  out.push(S('bw-troparion-2', sec, 'hymn', 'choir', bw.troparionAgain.text, { tone: bw.troparionAgain.tone, label: 'Troparion of the Feast' }));
+  out.push(S('bw-kontakion', sec, 'hymn', 'choir', bw.kontakion.text, { tone: bw.kontakion.tone, label: 'Kontakion of the Feast' }));
+  return out;
 }
 
 module.exports = assembleVesperalLiturgy;

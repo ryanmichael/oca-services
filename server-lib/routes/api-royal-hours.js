@@ -18,7 +18,7 @@ function handle(req, res, ctx) {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
-    royalHoursNativityFixed, getRoyalHoursKind,
+    royalHoursNativityFixed, royalHoursTheophanyFixed, getRoyalHoursKind,
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
@@ -67,19 +67,22 @@ function handle(req, res, ctx) {
       if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
-          error: 'The Royal Hours are served on the morning of Great Friday and on the Eve of the Nativity.',
+          error: 'The Royal Hours are served on the morning of Great Friday and on the Eves of the Nativity and Theophany.',
           date,
         }));
         return;
       }
       // `service` is the overlay-registry name (load-fixed.js): an overlay's
-      // royal-hours-fixed.json / royal-hours-nativity-fixed.json cascades onto
+      // royal-hours-fixed.json / royal-hours-nativity-fixed.json /
+      // royal-hours-theophany-fixed.json cascades onto
       // the matching base (GL-085). No overlay → the base.
       const KIND = {
         greatFriday: { service: 'royal-hours', fixed: royalHoursFixed, name: 'Royal Hours of Great Friday',
                        label: 'Great and Holy Friday', season: 'holyWeek' },
         nativity:    { service: 'royal-hours-nativity', fixed: royalHoursNativityFixed, name: 'Royal Hours of the Nativity',
                        label: 'Eve of the Nativity of Christ', season: null },
+        theophany:   { service: 'royal-hours-theophany', fixed: royalHoursTheophanyFixed, name: 'Royal Hours of the Theophany',
+                       label: 'Eve of the Theophany of Christ', season: null },
       }[kind];
 
       let blocks;

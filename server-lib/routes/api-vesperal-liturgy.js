@@ -18,7 +18,7 @@ function handle(req, res, ctx) {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
-    vesperalLiturgyNativityFixed, getVesperalLiturgyKind, resolveProkeimena,
+    vesperalLiturgyNativityFixed, vesperalLiturgyTheophanyFixed, getVesperalLiturgyKind, resolveProkeimena,
     matinsFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
@@ -67,7 +67,7 @@ function handle(req, res, ctx) {
       if (!kind) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
-          error: 'The Vesperal Liturgy of St. Basil is served on Great Saturday morning and on the Eve of the Nativity (Monday–Friday).',
+          error: 'The Vesperal Liturgy of St. Basil is served on Great Saturday morning and on the Eves of the Nativity and Theophany (Monday–Friday).',
           date,
         }));
         return;
@@ -75,6 +75,7 @@ function handle(req, res, ctx) {
       const KIND = {
         holySaturday: { service: 'vesperal-liturgy', fixed: vesperalLiturgyFixed, label: 'Great and Holy Saturday', season: 'holyWeek' },
         nativity:     { service: 'vesperal-liturgy-nativity', fixed: vesperalLiturgyNativityFixed, label: 'Eve of the Nativity of Christ', season: null },
+        theophany:    { service: 'vesperal-liturgy-theophany', fixed: vesperalLiturgyTheophanyFixed, label: 'Eve of the Theophany of Christ', season: null },
       }[kind];
 
       const liturgyFixedResolved = getLiturgyFixed(translation);
@@ -88,10 +89,11 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        // Nativity: the evening prokeimenon of the weekday (the parish's stack
-        // reaches it) and the ordinary St Basil dismissal with the day's patron.
+        // Nativity and Theophany: the evening prokeimenon of the weekday (the
+        // parish's stack reaches it) and the ordinary St Basil dismissal with
+        // the day's patron.
         const opts = {};
-        if (kind === 'nativity') {
+        if (kind === 'nativity' || kind === 'theophany') {
           const dow = getDayOfWeek(d);
           opts.prokeimenon = resolveProkeimena(sources, translation)?.weekday?.[dow] || null;
           opts.dismissalSpec = { dayPatron: (DAY_PATRONS && DAY_PATRONS[dow]) || null };

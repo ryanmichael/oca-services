@@ -62,6 +62,8 @@ const CASES = [
   ['royal-hours-nativity',      'hours.first.theotokion.text',  '/api/royal-hours?date=2027-12-24',        'fi-theot'],
   ['vesperal-liturgy-nativity', 'epistle.text',                 '/api/vesperal-liturgy?date=2027-12-24',   'ep-text'],
   ['great-compline',            'rubrics.basilPrayer',          '/api/vigil?date=2027-12-24',              'gc-p1-prayer-rubric'],
+  ['royal-hours-theophany',     'hours.first.theotokion.text',  '/api/royal-hours?date=2027-01-05',        'fi-theot'],
+  ['vesperal-liturgy-theophany', 'greatBlessingOfWaters.prayersRubric', '/api/vesperal-liturgy?date=2027-01-05', 'bw-prayers-rubric'],
 ];
 
 const sentinel = (svc, leaf) => `GL085 SENTINEL ${svc} ${leaf}`;

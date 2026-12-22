@@ -141,7 +141,9 @@ function assembleRoyalHours(f, opts = {}) {
 
     // Epistle
     blocks.push(S(`${pfx}-ep-intro`, readSection, 'rubric', null,
-      `The Reading from the Epistle of the Holy Apostle Paul to the ${hour.epistle.book} (${hour.epistle.pericope})`));
+      // A reading that is not "to the <Hebrews>" (Acts; Titus) names its own
+      // announcement (royal-hours-theophany-fixed.json).
+      `The Reading from ${hour.epistle.announce || `the Epistle of the Holy Apostle Paul to the ${hour.epistle.book}`} (${hour.epistle.pericope})`));
     blocks.push(S(`${pfx}-epistle`, readSection, 'prayer', 'reader',
       hour.epistle.text));
 

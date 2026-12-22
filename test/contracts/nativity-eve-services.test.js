@@ -76,7 +76,7 @@ const sectionsOf = (bs, prefix) => {
 };
 
 describe('Nativity Eve — which days', () => {
-  it('INV-1 Royal Hours + Vesperal on a weekday 24th; Royal Hours alone on the Friday before a weekend 24th; nothing on Theophany Eve yet', () => {
+  it('INV-1 Royal Hours + Vesperal on a weekday 24th; Royal Hours alone on the Friday before a weekend 24th; Theophany Eve is its own kind', () => {
     assert.equal(cal.getRoyalHoursKind(D('2026-12-24')), 'nativity');
     assert.equal(cal.getVesperalLiturgyKind(D('2026-12-24')), 'nativity');
     assert.equal(cal.getRoyalHoursKind(D('2028-12-22')), 'nativity', '24th is a Sunday → Friday the 22nd');
@@ -84,7 +84,7 @@ describe('Nativity Eve — which days', () => {
     assert.equal(cal.getRoyalHoursKind(D('2028-12-24')), null);
     assert.equal(cal.getVesperalLiturgyKind(D('2028-12-24')), null);
     assert.equal(cal.getRoyalHoursKind(D('2026-12-23')), null);
-    assert.equal(cal.getRoyalHoursKind(D('2027-01-05')), null, 'Theophany Eve is not built');
+    assert.equal(cal.getRoyalHoursKind(D('2027-01-05')), 'theophany', 'Theophany Eve: test/contracts/theophany-eve-services.test.js');
     assert.equal(cal.getRoyalHoursKind(D('2026-04-10')), 'greatFriday');
     assert.equal(cal.getVesperalLiturgyKind(D('2026-04-11')), 'holySaturday');
   });

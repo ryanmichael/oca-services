@@ -8,12 +8,15 @@
  * signal SIGTERM" and Railway emailed "Deploy Crashed!" after healthy deploys.
  *
  *   INV-1 `npm start`, sent SIGTERM, exits 0 with no "npm error".
+ *         Needs `exec` in package.json's start script: on Linux npm runs it
+ *         through a shell that dies on SIGTERM without passing it to node
+ *         (macOS does not show this).
  *   INV-2 A request already in progress at SIGTERM still gets its response.
  *
  * Run: npm run test:contracts
  */
 
-const { describe, it } = require('node:test');
+const { describe, it, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const net    = require('node:net');
 const path   = require('node:path');
@@ -23,9 +26,18 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
 const PORT = offsetPort(3252); // distinct: enforced by test/contracts/port-ledger.test.js
 
+// Own process group, killed after each test: a server that outlives its npm
+// would hold our pipes open and hang the whole suite (CI, 2026-12-22).
+let group = null;
+afterEach(() => {
+  if (group) { try { process.kill(-group, 'SIGKILL'); } catch (_) { /* already gone */ } }
+  group = null;
+});
+
 /** Start a server; resolves once it listens. `exited` resolves with { code, signal, output }. */
 function start(cmd, args) {
-  const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } });
+  const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, PORT: String(PORT) }, detached: true });
+  group = child.pid;
   let output = '';
   const exited = new Promise((resolve) =>
     child.on('close', (code, signal) => resolve({ code, signal, output })));
@@ -36,11 +48,11 @@ function start(cmd, args) {
     exited.then(() => reject(new Error(`server exited before listening:\n${output}`)));
     setTimeout(() => reject(new Error(`server did not start:\n${output}`)), 20000).unref();
   });
-  return ready.then(() => ({ child, exited }), (e) => { child.kill('SIGKILL'); throw e; });
+  return ready.then(() => ({ child, exited }));
 }
 
 describe('graceful shutdown on SIGTERM', () => {
-  it('INV-1 npm start exits 0 with no npm error', { timeout: 40000 }, async () => {
+  it('INV-1 npm start exits 0 with no npm error', { timeout: 30000 }, async () => {
     const { child, exited } = await start('npm', ['start']);
     child.kill('SIGTERM');
     const { code, signal, output } = await exited;

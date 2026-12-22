@@ -34,6 +34,7 @@ const server = http.createServer((req, res) => dispatch(req, res, ctx))
 // Railway sends SIGTERM to the old container on every deploy. Without a handler
 // Node dies by the signal, npm reports a failure, and Railway emails "Deploy
 // Crashed!". Finish in-flight requests, then exit 0.
+// The start script needs `exec`, or on Linux the signal stops at npm's shell.
 process.once('SIGTERM', () => {
   log.info('shutdown', { signal: 'SIGTERM' });
   server.close(() => process.exit(0));      // also closes idle keep-alive sockets

@@ -4,7 +4,7 @@
   "description": "Orthodox Christian daily service text assembler",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "exec node server.js",
     "backlog": "dg serve",
     "test": "node scripts/validate-schemas.js --quiet && node --require ./test/_shared/server-stderr-tap.js --test test/smoke.test.js test/old-style.test.js test/calendar-seasons.test.js test/pronouns.test.js test/psalter-and-register.test.js test/choir-mail-parse.test.js test/choir-assets.test.js test/share-meta.test.js test/verification.test.js",
     "validate": "node scripts/validate-schemas.js",

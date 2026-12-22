@@ -18,8 +18,8 @@ A running log, newest first. Record decisions **with the reason**, and record de
 
 ## 2026-12-22 — Sunday texts are in the Guide archive; Scripture proposal; shorter letter
 - **Correction:** the Guide does print the ordinary Sunday refrains, entrance hymn and communion hymn, in older files. Our earlier check read 2026 only. GL-063 is split: GL-151 takes these from the archive now; GL-063 keeps the rest and waits for the pew book (GL-059).
-- **Scripture, awaiting Ryan's ruling (GL-152):** print the King James Version, not the Guide's RSV Gospel. The RSV's free-use rule stops at 500 verses per site and allows no changes; the 2026 Liturgy Gospels are about 1,200. The KJV is public domain in the US and already on disk: all 99 distinct 2026 Gospels, 80 of 83 Epistles. The converter copies the RSV Gospel today, so GL-070 now depends on GL-152.
-- **Letters:** the 12-21 Archdiocese draft is replaced by a 12-22 one with three questions (kneeling prayers, Holy Week book as a file, Scripture). No letter to the National Council of Churches is needed if the KJV is approved.
+- **Scripture, approved by Ryan 2026-12-22 (GL-152):** print the King James Version, not the Guide's RSV Gospel. The RSV's free-use rule stops at 500 verses per site and allows no changes; the 2026 Liturgy Gospels are about 1,200. The KJV is public domain in the US and already on disk: all 99 distinct 2026 Gospels, 80 of 83 Epistles. The converter copies the RSV Gospel today, so GL-070 now depends on GL-152.
+- **Letters:** the 12-21 Archdiocese draft is replaced by a 12-22 one with three questions (kneeling prayers, Holy Week book as a file, Scripture). No letter to the National Council of Churches is needed, since the KJV is approved.
 - **Holy Week book:** the Archdiocese's documents say 2027. Until then parishes use the 2nd or 3rd edition plus the Guide.
 
 ## 2026-12-21 — Decision sitting (Ryan): Phase 1 on the Archdiocese default; letters first; harvest started

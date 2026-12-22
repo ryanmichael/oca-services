@@ -88,7 +88,7 @@ A running log, newest first. Record decisions **with the reason**, and record de
   - The base has no Hypakoe or Synaxarion section.
   - A whole-section swap MOVES these parts: it puts the new content at the section's first run.
 - Fixed parts go to `fixed` (GL-083): the opening, royal psalms, Six Psalms, litanies, Evlogetaria, "Let every breath", "Having beheld", Psalm 50, the Intercession, the Doxology text, Kathisma 17, and the Praises' psalm lines. A Soul Saturday's memorial Trisagion goes to `memorial`.
-- A Sunday file prints no dismissal (it runs into the Liturgy, GL-082), so the base Dismissal stays.
+- A Sunday file prints no dismissal (it runs into the Liturgy). Since GL-082 the antiochian render has none either: `matins.endsIntoLiturgy` drops the closing litanies and the Dismissal after the troparion that follows the Great Doxology (`features/antiochian-orthros-into-liturgy.md`).
 - Real-server render (synthetic files under 2027 dates; no missing keeps; every replaced section contiguous). These sections were skipped because the base lacks them on that day: Antiphons of Degrees on 01-10 and 01-17; Lauds on Saturday 01-16; Magnificat, Exapostilarion and Lauds on Soul Saturday 03-06; Exapostilarion on 03-21 and 05-09. These are Antiochian structure questions for GL-081, not converter ones.
 - Refused, not guessed:
   - an unknown heading;

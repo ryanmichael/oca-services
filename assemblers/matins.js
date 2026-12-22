@@ -94,6 +94,15 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   // The tone of the WEEK. spec.tone can be a menaion file's own tone (the
   // saint's), so rules the typikon ties to "the tone of the week" read this.
   const weekTone = calendarDay.liturgicalContext?.tone ?? spec.tone ?? null;
+  // rubrics.matins.endsIntoLiturgy (GL-082): Orthros ends after the troparion
+  // that follows the Great Doxology (and any veneration stichera) and the
+  // Divine Liturgy begins: no Litany of Fervent Supplication, no Morning
+  // Litany, no Dismissal. The Guide's Sunday, Festal and Daily Orthros all end
+  // there [S4]. Only the Great Doxology ending: a Small Doxology Matins (Lenten
+  // weekday, Saturday) is not followed by the Liturgy. Never at a Vigil: the
+  // Matins dismissal there is the whole vigil's only one, and the Liturgy is
+  // the next morning.
+  const runsIntoLiturgy = mr.endsIntoLiturgy === true && hasDoxology && !isVigil;
 
   // ── 1. Opening ──────────────────────────────────────────────────────────────
   if (!isVigil) {
@@ -708,8 +717,11 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     }
 
     // ── Litanies (no-aposticha path) ──────────────────────────────────────
-    blocks.push(...assembleAugmentedLitany(vespersFixed));
-    blocks.push(..._assembleMorningLitany(matinsFixed, vespersFixed));
+    // Dropped when Orthros runs into the Liturgy (matins.endsIntoLiturgy).
+    if (!runsIntoLiturgy) {
+      blocks.push(...assembleAugmentedLitany(vespersFixed));
+      blocks.push(..._assembleMorningLitany(matinsFixed, vespersFixed));
+    }
 
   } else {
     // Small (read) Doxology — weekdays without doxology-rank feast
@@ -787,7 +799,12 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   // Matins served ALONE still renders the placeholder: the spec is composed in
   // assembleForDate on the Vespers path and nothing computes it for a bare
   // Matins. Pre-existing gap, unchanged here — see M31-matins-dismissal-proper.
-  blocks.push(...assembleDismissal(vespersFixed, spec.dismissal));
+  //
+  // No dismissal when Orthros runs into the Liturgy (matins.endsIntoLiturgy):
+  // the Liturgy's own dismissal ends the morning.
+  if (!runsIntoLiturgy) {
+    blocks.push(...assembleDismissal(vespersFixed, spec.dismissal));
+  }
 
   blocks._warnings = warnings.get();
   return blocks;

@@ -132,6 +132,26 @@ function attributedJurisdictionOf(translationId) {
   return hit ? hit.jurisdiction : null;
 }
 
+/** Strings a jurisdiction overlay carries that are NOT the licensed book: its
+ *  hierarch commemorations, rendered from the derivation template's defaults
+ *  (GL-066; fixed-texts/translations/antiochian/liturgy-fixed.json). Their
+ *  frames are the repo's own wording with the names put in, so crediting them
+ *  to the pew book would be false. Once the private root carries the pew
+ *  book's wording for these keys (GL-063), that wording differs from the
+ *  derivation and is credited as usual. */
+const derivedStringsCache = new Map();   // templates are committed files: static per process
+function derivedStrings(serviceName, jurisdiction) {
+  const key = `${serviceName}:${jurisdiction}`;
+  if (derivedStringsCache.has(key)) return derivedStringsCache.get(key);
+  const { deriveOverlayForService, hierarchInputs } = require('../derivations');
+  const out = new Set();
+  derivedStringsCache.set(key, out);
+  // The derivation's output holds only strings and nested objects.
+  const walk = (o) => (typeof o === 'string' ? out.add(o) : Object.values(o).forEach(walk));
+  walk(deriveOverlayForService({ jurisdiction, service: serviceName, inputs: hierarchInputs(jurisdiction, {}) }));
+  return out;
+}
+
 /** Stamps the blocks whose text a listed jurisdiction's fixed-text overlays
  *  introduced. `introducedStrings(serviceName, overlayId)` is diff.js's
  *  getOverlayIntroducedStrings (passed in: diff.js calls this module). Must
@@ -142,8 +162,9 @@ function stampLicensedFixed(blocks, serviceName, translationId, introducedString
   const strings = hit ? introducedStrings(serviceName, hit.id) : null;
   if (strings && strings.size) {
     const n = NOTICES[hit.jurisdiction];
+    const derived = derivedStrings(serviceName, hit.jurisdiction);
     for (const b of blocks) {
-      if (b && typeof b.text === 'string' && strings.has(b.text) && !b.attribution) {
+      if (b && typeof b.text === 'string' && strings.has(b.text) && !derived.has(b.text) && !b.attribution) {
         b.attribution = hit.jurisdiction;
         b.provenance  = n.fixedLabel;
       }

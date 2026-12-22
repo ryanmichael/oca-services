@@ -124,7 +124,15 @@ describe('private fixed-text root (GL-058)', () => {
   }
   /** The text at the probe block, after checking the block did not move. */
   async function probe(translation, baseline) {
-    const b = await blocks(translation ? `${URL}&translation=${translation}` : URL);
+    let b = await blocks(translation ? `${URL}&translation=${translation}` : URL);
+    // antiochian adds one block the base does not have: the Metropolitan at
+    // the Great Entrance (GL-066). It sits before 'ge-comm'; set it aside so
+    // the probe still checks that nothing else moved.
+    if (translation === 'antiochian') {
+      const ge = b.findIndex(x => x.id === 'ge-hierarch');
+      assert.ok(ge >= 0 && b[ge + 1] && b[ge + 1].id === 'ge-comm', 'antiochian: the Great Entrance hierarch line sits before ge-comm');
+      b = b.filter((_, j) => j !== ge);
+    }
     const i = baseline.findIndex(x => x.id === BLOCK);
     assert.equal(b.length, baseline.length, `${translation}: block count changed`);
     assert.equal(b[i].id, BLOCK, `${translation}: block '${BLOCK}' moved`);

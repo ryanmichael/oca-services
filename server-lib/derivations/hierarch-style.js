@@ -34,14 +34,26 @@ const RANKS = [
 // be a worse failure than leaving the previous wording in place.
 const FALLBACK = { full: 'His Eminence, the Most Reverend', short: 'most reverend' };
 
+// "His Beatitude" belongs to the primate of an autocephalous Church. In a
+// jurisdiction whose metropolitan is NOT that primate, the metropolitan title
+// confers no Beatitude: he is styled by his archiepiscopal rank. Antiochian
+// (GL-066): every parish sheet in
+// projects/antiochian-liturgy/research/liturgy-practice.md (A.1 rows 1, 9, 12,
+// 14, 18) reads "His Eminence, Metropolitan SABA", never "His Beatitude"; the
+// Beatitude is the Patriarch's, whom a parish priest does not name.
+const METROPOLITAN_NOT_PRIMATE = new Set(['antiochian']);
+
 /**
  * Honorifics for a hierarch's stored title.
  * @param {string} title e.g. "Gerasim, Bishop of Dallas and the South"
+ * @param {{jurisdiction?: string}} [opts]
  * @returns {{full: string, short: string, rank: string|null}}
  */
-function hierarchStyle(title) {
+function hierarchStyle(title, opts = {}) {
   const t = String(title || '');
+  const skipMetropolitan = METROPOLITAN_NOT_PRIMATE.has(opts.jurisdiction);
   for (const r of RANKS) {
+    if (skipMetropolitan && r === RANKS[0]) continue;
     if (r.test.test(t)) {
       return { full: r.full, short: r.short, rank: r.test.source.replace(/\\b/g, '') };
     }
@@ -49,4 +61,4 @@ function hierarchStyle(title) {
   return { ...FALLBACK, rank: null };
 }
 
-module.exports = { hierarchStyle, RANKS, FALLBACK };
+module.exports = { hierarchStyle, RANKS, FALLBACK, METROPOLITAN_NOT_PRIMATE };

@@ -7,11 +7,18 @@ function _litGreatEntrance(f) {
   const section = 'Great Entrance';
   const e = mustGet(f, 'great-entrance', { scope: section });
   if (!e) return [];
-  return [
-    makeBlock('ge-rubric',   section, 'rubric',   null,     e.rubric),
+  const blocks = [makeBlock('ge-rubric', section, 'rubric', null, e.rubric)];
+  // The hierarchs are commemorated before "All of you Orthodox Christians".
+  // Empty in the base; the Antiochian derivation names the Metropolitan only
+  // here, never the diocesan bishop (GL-066).
+  if (e.hierarchCommemoration) {
+    blocks.push(makeBlock('ge-hierarch', section, 'prayer', 'priest', e.hierarchCommemoration));
+  }
+  blocks.push(
     makeBlock('ge-comm',     section, 'prayer',   'priest', e.commonCommemoration),
     makeBlock('ge-response', section, 'response', 'choir',  e.response),
-  ];
+  );
+  return blocks;
 }
 
 function _litSupplication(f) {

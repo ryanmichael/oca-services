@@ -24,9 +24,18 @@ const ctx = boot();
 process.on('uncaughtException',  (err) => { captureException(err, { kind: 'uncaughtException' });  console.error(err); });
 process.on('unhandledRejection', (err) => { captureException(err, { kind: 'unhandledRejection' }); console.error(err); });
 
-http.createServer((req, res) => dispatch(req, res, ctx))
+const server = http.createServer((req, res) => dispatch(req, res, ctx))
     .listen(PORT, () => {
       console.log(`Gladsome Light running at http://localhost:${PORT}`);
       console.log('Press Ctrl+C to stop.');
       log.info('boot.ready', { port: PORT });
     });
+
+// Railway sends SIGTERM to the old container on every deploy. Without a handler
+// Node dies by the signal, npm reports a failure, and Railway emails "Deploy
+// Crashed!". Finish in-flight requests, then exit 0.
+process.once('SIGTERM', () => {
+  log.info('shutdown', { signal: 'SIGTERM' });
+  server.close(() => process.exit(0));      // also closes idle keep-alive sockets
+  setTimeout(() => process.exit(0), 5000).unref();  // don't wait on a stuck client
+});

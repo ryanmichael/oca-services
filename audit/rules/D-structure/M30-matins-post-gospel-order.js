@@ -41,6 +41,21 @@ const SECTION = 'Post-Gospel Stichera';
 // the intercessor half silently never ran.
 const GREAT_FEAST_VARIANTS = require('../../../variable-sources/great-feast-variants.json');
 
+/** The menaion file's feast-of-the-Lord post-Gospel pair, or null. */
+function postGospelDoxasticonFor(ctx) {
+  const d = String(ctx.calendarEntry?.date || ctx.date || '');
+  const m = d.match(/^\d{4}-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
+    'august', 'september', 'october', 'november', 'december'];
+  let mat;
+  try {
+    mat = require(`../../../variable-sources/menaion/${MONTHS[Number(m[1]) - 1]}-${m[2]}.json`).matins;
+  } catch (_) { return null; }
+  if (!mat?.postGospelDoxasticon?.text || !mat?.postGospelSticheron?.text) return null;
+  return { sticheron: mat.postGospelSticheron, doxasticon: mat.postGospelDoxasticon };
+}
+
 function resolveFeastType(ctx) {
   const key = ctx.calendarEntry?.liturgicalContext?.greatFeast;
   if (!key) return null;
@@ -80,6 +95,32 @@ module.exports = {
 
     const ps50Idx     = sec.findIndex(b => /^Have mercy on me, O God/i.test(txt(b)));
     const sticheronIdx = sec.findIndex(b => b.type === 'hymn' && txt(b).length >= 30);
+
+    // 3. Feast-of-the-Lord form (added 2026-12-22, Tyler packet 2026-12-17,
+    // matins p7): when the day's menaion file carries a postGospelDoxasticon
+    // (Nativity, Theophany), the feast sticheron is sung after the Glory AND
+    // after the Now, and the doxasticon follows "Have mercy on me". This form
+    // legitimately puts a hymn before Psalm 50, so invariant 1 does not apply.
+    const dox = postGospelDoxasticonFor(ctx);
+    if (dox) {
+      const gloryIdx = sec.findIndex(b => /^Glory to the Father/i.test(txt(b)));
+      const nowIdx   = sec.findIndex(b => /^Now and ever/i.test(txt(b)));
+      const after    = (i) => (i === -1 ? null : sec[i + 1]);
+      const st = txt(dox.sticheron);
+      const ok = after(gloryIdx)?.type === 'hymn' && txt(after(gloryIdx)) === st
+        && after(nowIdx)?.type === 'hymn' && txt(after(nowIdx)) === st
+        && ps50Idx !== -1 && txt(sec[ps50Idx + 1]) === txt(dox.doxasticon);
+      if (!ok) {
+        issues.push({
+          message:
+            `${SECTION}: on this feast of the Lord the feast sticheron belongs after ` +
+            `the Glory AND after the Now, and the doxasticon ("` +
+            `${txt(dox.doxasticon).slice(0, 40)}…") after "Have mercy on me, O God".`,
+          hint: 'assemblers/matins.js §14 feast form keys on spec.postGospelDoxasticon (server-lib/sources/matins-spec.js).',
+        });
+      }
+      return issues;
+    }
 
     // 1. Position: sticheron after Psalm 50 verse.
     if (ps50Idx !== -1 && sticheronIdx !== -1 && sticheronIdx < ps50Idx) {

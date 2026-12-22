@@ -492,7 +492,30 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   }
 
   // ── 14. Post-Gospel Stichera ────────────────────────────────────────────────
-  if (hasGospel) {
+  if (hasGospel && spec.postGospelDoxasticon && spec.postGospelSticheron) {
+    // Feast-of-the-Lord form (Nativity, Theophany): the feast sticheron at
+    // the Glory AND at the Now, then "Have mercy on me" and the doxasticon.
+    // OCA labels the sticheron "twice with Glory/Now/Both"; the Tyler packet
+    // 2026-12-17 (matins p7) and Raphaela (Dec 25, 439-463) print exactly this.
+    const section = 'Post-Gospel Stichera';
+    const st = spec.postGospelSticheron;
+    const stExtras = () => ({ tone: st.tone, source: st.source, label: st.author,
+      _source: st._source, src: hymnSrc(st) });
+    blocks.push(S('pg-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
+    blocks.push(S('pg-sticheron-glory', section, 'hymn', 'choir', st.text, stExtras()));
+    blocks.push(S('pg-now', section, 'doxology', null, vespersFixed.doxology.nowOnly));
+    blocks.push(S('pg-sticheron', section, 'hymn', 'choir', st.text, stExtras()));
+    blocks.push(S('pg-ps50-verse', section, 'verse', 'reader',
+      matinsFixed.postGospel.verse10));
+    const dx = spec.postGospelDoxasticon;
+    blocks.push(S('pg-doxasticon', section, 'hymn', 'choir', dx.text,
+      { tone: dx.tone, label: dx.label, _source: dx._source, src: hymnSrc(dx) }));
+    blocks.push(S('pg-petition', section, 'prayer', 'deacon',
+      matinsFixed.postGospel.petition));
+    blocks.push(S('pg-petition-excl', section, 'prayer', 'priest',
+      matinsFixed.postGospel.petitionExclamation));
+    blocks.push(S('pg-petition-amen', section, 'response', 'choir', 'Amen.'));
+  } else if (hasGospel) {
     const section = 'Post-Gospel Stichera';
     blocks.push(S('pg-glory', section, 'doxology', null, vespersFixed.doxology.gloryOnly));
     // The Glory intercession names the day's celebrant. "Through the prayers of
@@ -850,6 +873,15 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources, o
           odeData.megalynarion, { label: 'Megalynarion', src: fieldSrc(odeData, 'megalynarion') }));
       }
     } else if (odeData) {
+      // Great-feast Ode 9: the megalynarion is the refrain sung BEFORE the
+      // irmos (and before each troparion's own refrain), "Repeat Megalynarion
+      // and Irmos" (Raphaela Dec 25, 926; Tyler packet 2026-12-17, matins
+      // p18-19 prints the refrain, then the irmos). It used to trail the
+      // katavasia, so the ode opened on the irmos alone.
+      if (odeNum === 9 && odeData.megalynarion) {
+        blocks.push(S('canon-ode9-mega', section, 'hymn', 'choir',
+          odeData.megalynarion, { label: 'Megalynarion', src: fieldSrc(odeData, 'megalynarion') }));
+      }
       // Multi-canon feast detection: irmos2 (and optionally irmos3) present
       // AND troparia explicitly partitioned via t.canon === 'secondCanon' (or
       // 'thirdCanon'). In that case, render in groups (Irmos N → N-canon
@@ -953,18 +985,21 @@ function _assembleCanon(blocks, canonSpec, matinsFixed, vespersFixed, sources, o
         }
       }
 
+      // "We praise, bless, and worship the Lord…" — sung after the Eighth Ode,
+      // before the katavasia, at every Matins with a canon (OCA Office of
+      // Daily Matins p. 11; matins-fixed.json ode8Transition). It was held in
+      // the fixed texts but never emitted. Tyler packet 2026-12-17, matins p17.
+      if (odeNum === 8 && matinsFixed.ode8Transition?.text) {
+        blocks.push(S('canon-ode8-we-praise', section, 'hymn', 'choir',
+          matinsFixed.ode8Transition.text));
+      }
+
       // Katavasia (may have its own tone — e.g. Ascension uses Tone 5 canon
       // but Tone 4 katavasiai borrowed from the 2nd Pentecost canon)
       if (odeData.katavasia) {
         const katTone = odeData.katavasiaTone || canonSpec._katavasiaTone || tone;
         blocks.push(S(`canon-ode${odeNum}-katav`, section, 'hymn', 'choir',
           odeData.katavasia, { tone: katTone, label: 'Katavasia', src: fieldSrc(odeData, 'katavasia') }));
-      }
-
-      // Megalynarion for Ode 9 (great feasts)
-      if (odeNum === 9 && odeData.megalynarion) {
-        blocks.push(S('canon-ode9-mega', section, 'hymn', 'choir',
-          odeData.megalynarion, { label: 'Megalynarion', src: fieldSrc(odeData, 'megalynarion') }));
       }
     } else {
       blocks.push(S(`canon-ode${odeNum}-rubric`, section, 'rubric', null,

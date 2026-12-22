@@ -894,6 +894,14 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
   if (mat.postGospelSticheron) {
     spec.postGospelSticheron = mat.postGospelSticheron;
   }
+  // Feast-of-the-Lord form (Nativity, Theophany): the feast sticheron is sung
+  // at BOTH the Glory and the Now, and this doxasticon follows "Have mercy on
+  // me, O God". Without it the ordinary Sunday intercessions ("Through the
+  // prayers of the Apostles…") rendered on 12-25 and the Tone 6 "Glory to God
+  // in the highest" was never sung. Found by the Tyler packet 2026-12-17.
+  if (mat.postGospelDoxasticon) {
+    spec.postGospelDoxasticon = mat.postGospelDoxasticon;
+  }
 
   // Sessional hymns after Kathismata (rendered at the kathisma reading points)
   if (mat.sedalion) {
@@ -920,8 +928,23 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
         withFieldSrc(canonSpec, k, srcCanon[FIELD_SRC]?.[k] || srcAt(srcCanon, [k]));
       }
     }
-    // Sessional hymns after Ode 3 (matins-level overrides canon-level)
-    if (mat.sessionalHymns) {
+    // Sessional hymns after Ode 3 (matins-level overrides canon-level) —
+    // EXCEPT a hymn the source itself labels "after the Polyeleos" when the
+    // canon carries its own after-Ode-3 hymns. That hymn belongs at the
+    // after-Polyeleos slot; letting it win here put "How can a womb contain
+    // Him…" where the Nativity Ypakoe goes (Tyler packet 2026-12-17, matins
+    // p10) and dropped the canon's own Ypakoe on 15 feasts.
+    const shAfterPoly = mat.sessionalHymns && !Array.isArray(mat.sessionalHymns)
+      && /polyele/i.test(String(mat.sessionalHymns.label || ''));
+    if (shAfterPoly && srcCanon.sedalenAfterOde3) {
+      if (!mat.sessionalHymnAfterPolyeleios) {
+        spec.sessionalHymnAfterPolyeleios = {
+          label: mat.sessionalHymns.label,
+          stichera: [mat.sessionalHymns],
+          _source: mat.sessionalHymns._source,
+        };
+      }
+    } else if (mat.sessionalHymns) {
       canonSpec.sedalenAfterOde3 = mat.sessionalHymns;
     } else if (mat.sedalen) {
       canonSpec.sedalenAfterOde3 = mat.sedalen;

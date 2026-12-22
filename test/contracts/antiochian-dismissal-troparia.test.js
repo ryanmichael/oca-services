@@ -10,7 +10,7 @@
  * Archdiocese's Guide prints no such repeat, and a propers file never names
  * the section, so before GL-150 an Antiochian render kept the OCA text there
  * even with a file, and the propers check did not report it. The rubric
- * `liturgy.omitDismissalTroparia` (on in the antiochian manifest) leaves it
+ * `liturgy.omitDismissalTroparia` (on in the antiochian rubrics/liturgy.json) leaves it
  * out, with or without a file.
  *
  * Synthetic Guide files (test/fixtures/antiochian/read-files.js) → converter →
@@ -29,8 +29,9 @@
  *          render's repeat as still-OCA text, and reports nothing for it on
  *          the antiochian render.
  *
- * FALSIFIED (2026-12-21): with `omitDismissalTroparia` removed from
- * fixed-texts/translations/antiochian/manifest.json, INV-2 fails on all three
+ * FALSIFIED (2026-12-21, again 2026-12-22 after the GL-147 move): with
+ * fixed-texts/translations/antiochian/rubrics/liturgy.json deleted (the
+ * knob was in manifest.json before GL-147), INV-2 fails on all three
  * dates and INV-3's antiochian half fails; with 'Dismissal Troparia' dropped
  * from SOMETIMES_SECTIONS in the check, INV-3's OCA half fails.
  *

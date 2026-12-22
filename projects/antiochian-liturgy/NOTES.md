@@ -4,7 +4,7 @@ A running log, newest first. Record decisions **with the reason**, and record de
 
 ## 2026-12-21 — GL-150: no "Dismissal Troparia" repeat in an Antiochian Liturgy
 - The OCA ending repeats the feast troparion + kontakion (great feasts) or the whole troparia + kontakia set (Pentecostarion Sundays) after the Closing Doxology. No propers file names that section, so an Antiochian render kept the OCA text there even with a file, and `checkRendered` did not list the section: a silent leak.
-- Rubric `liturgy.omitDismissalTroparia` (registry; on in the antiochian manifest) leaves it out, with or without a file. 2027 year diff: base 0, Tyler 0, antiochian 20 dates, every change a removal of that section only.
+- Rubric `liturgy.omitDismissalTroparia` (registry; on in fixed-texts/translations/antiochian/rubrics/liturgy.json) leaves it out, with or without a file. 2027 year diff: base 0, Tyler 0, antiochian 20 dates, every change a removal of that section only.
 - `scripts/antiochian-check.js` `SOMETIMES_SECTIONS`: sections on some dates only, checked on the render (a leftover is still-OCA text) but never counted as missing from a file.
 - Corpus check (counts only): 1,098 READ files, 702 with a Dismissal heading; none prints a troparion or kontakion repeat there (3 have a hymn heading after the dismissal: a synaxarion reading with its saint's apolytikion, and two Basil-Liturgy megalynaria printed late; neither is a repeat). Converted Dismissal sections (553 files) are all priest/choir lines.
 

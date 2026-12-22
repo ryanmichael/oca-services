@@ -661,6 +661,19 @@ describe('Fill the Antiochian layers from converted Guide files (GL-128)', () =>
       assert.deepEqual(others.map(h => h.dates), [['2023-01-01', '2024-01-01']]);
     });
 
+    it('the grouping does not chain when the bridge is seeded between its two ends', () => {
+      // Same A, B, C. Seed order A, B, C: B joins A; C overlaps B but not A, so
+      // complete linkage starts a new hymn. Single linkage (every -> some) would
+      // chain all three into one hymn and write C.
+      const A = 'ALPHA BRAVO CHARLIE DELTA', B = 'CHARLIE DELTA ECHO FOXTROT', C = 'ECHO FOXTROT GOLF HOTEL';
+      const o = (text, ...dates) => dates.map(date => ({ date, text, tone: null }));
+      const obs = [...o(A, '2020-01-01', '2021-01-01', '2022-01-01'), ...o(B, '2023-01-01', '2024-01-01'), ...o(C, '2025-01-01')];
+      assert.deepEqual(fill.hymnsOf(obs).map(h => h.editions.map(e => e.text)), [[B, A], [C]]);
+      const { hymn, others } = fill.chooseHymn(obs);
+      assert.equal(hymn.editions[0].text, B, 'the newest edition of the best-attested hymn');
+      assert.deepEqual(others.map(h => h.dates), [['2025-01-01']]);
+    });
+
     it('(c) a re-edit on fewer dates is still the newest edition of the written hymn', () => {
       const four = [...W3, '2026-01-04'];
       assert.deepEqual(res.overlays.get('octoechos.json')._fill.entries['tone3/sunday/matins/laudsStichera/0/text'],

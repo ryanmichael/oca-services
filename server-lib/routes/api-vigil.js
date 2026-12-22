@@ -32,13 +32,12 @@ const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const { matchOTReadings } = require('../_shared/match-ot-readings');
 const { getGreatComplineFeast } = require('../../calendar/holy-week-services');
 const assembleGreatCompline = require('../../assemblers/great-compline');
-const greatComplineFixed = require('../../fixed-texts/great-compline-fixed.json');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';
 
   const {
-    sources, fixedTexts, matinsFixed,
+    sources, fixedTexts, matinsFixed, greatComplineFixed,
     parseQuery, formatDate,
     getCalendarEntry, getNextDateStr,
     buildMatinsSpec, fetchOrthocalDay,
@@ -160,7 +159,9 @@ function handle(req, res, ctx) {
       let complineBlocks;
       try {
         const liturgyFixedResolved = getOverlayFixed('liturgy', translation);
-        complineBlocks = assembleGreatCompline(greatComplineFixed, complineFeast,
+        // An overlay's great-compline-fixed.json cascades onto the base (GL-085).
+        complineBlocks = assembleGreatCompline(
+          getOverlayFixed('great-compline', translation) || greatComplineFixed, complineFeast,
           vespersFixedResolved, liturgyFixedResolved, { translation });
       } catch (err) {
         console.error('vigil: assembleGreatCompline error:', err);

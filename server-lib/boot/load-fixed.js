@@ -196,6 +196,13 @@ function boot() {
     registerBaseFixed('vesperal-liturgy-nativity', t);
     return t;
   });
+  // Great Compline, the first half of the Vigil on the eves of the Nativity
+  // and Theophany (calendar/holy-week-services.js getGreatComplineFeast).
+  const greatComplineFixed = loadOrExit('Great Compline fixed texts', () => {
+    const t = loadJSON('fixed-texts/great-compline-fixed.json');
+    registerBaseFixed('great-compline', t);
+    return t;
+  });
 
   const matinsFixed = loadOrExit('Matins fixed texts', () => {
     const t = loadJSON('fixed-texts/matins-fixed.json');
@@ -274,7 +281,7 @@ function boot() {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
-    royalHoursNativityFixed, vesperalLiturgyNativityFixed,
+    royalHoursNativityFixed, vesperalLiturgyNativityFixed, greatComplineFixed,
     matinsFixed, typikaFixed, panikhidaFixed, baptismFixed, akathistThanksgivingFixed,
     // Shared helpers
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,

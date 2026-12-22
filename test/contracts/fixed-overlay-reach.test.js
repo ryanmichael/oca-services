@@ -61,6 +61,7 @@ const CASES = [
   ['paschal-hours',             'hypakoe.text',                 '/api/paschal-hours?date=2027-05-03',      'hypakoe'],
   ['royal-hours-nativity',      'hours.first.theotokion.text',  '/api/royal-hours?date=2027-12-24',        'fi-theot'],
   ['vesperal-liturgy-nativity', 'epistle.text',                 '/api/vesperal-liturgy?date=2027-12-24',   'ep-text'],
+  ['great-compline',            'rubrics.basilPrayer',          '/api/vigil?date=2027-12-24',              'gc-p1-prayer-rubric'],
 ];
 
 const sentinel = (svc, leaf) => `GL085 SENTINEL ${svc} ${leaf}`;
@@ -124,7 +125,7 @@ describe('fixed-text overlay reach (GL-085)', () => {
     const stems = fs.readdirSync(path.join(ROOT, 'fixed-texts'))
       .filter(f => f.endsWith('-fixed.json'))
       .map(f => f.replace(/-fixed\.json$/, ''));
-    assert.ok(stems.length >= 19, `expected the 19 fixed-text files, found ${stems.length}`);
+    assert.ok(stems.length >= 19, `expected the 19+ fixed-text files, found ${stems.length}`);
     const missing = stems.filter(s => !fixedTextRegistry[s]);
     assert.deepEqual(missing, [], `fixed-text files no overlay can reach: ${missing.join(', ')}`);
     for (const s of stems) {

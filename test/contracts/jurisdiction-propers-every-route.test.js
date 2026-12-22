@@ -28,6 +28,7 @@ const path   = require('node:path');
 const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const { getGreatComplineFeast } = require(path.join(ROOT, 'calendar', 'holy-week-services'));
 const { offsetPort } = require('../_shared/port-offset.js');
 const { SERVICE_CATALOG, PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
 const { applyServicePropers } = require('../../server-lib/overlays/jurisdiction-propers');
@@ -46,7 +47,10 @@ const ROUTES = {
   greatVespers:         { api: '/api/service', page: '/service' },
   dailyVespers:         { api: '/api/service', page: '/service' },
   burialVespers:        { api: '/api/service', page: '/service' },
-  allNightVigil:        { api: '/api/vigil', parts: [['gv', 'vespers', 0], ['mt', 'matins', 1]] },
+  // On a weekday Nativity/Theophany eve the first half is Great Compline, not
+  // Vespers (getGreatComplineFeast): no Vespers part for a Vespers file to swap.
+  allNightVigil:        { api: '/api/vigil', parts: [['gv', 'vespers', 0], ['mt', 'matins', 1]],
+                          notOn: (date) => !!getGreatComplineFeast(new Date(date + 'T12:00:00Z')) },
   matins:               { api: '/api/matins' },
   liturgy:              { api: '/api/liturgy' },
   typika:               { api: '/api/typika', servedAs: 'liturgy' },
@@ -189,7 +193,7 @@ describe('jurisdiction propers: one hook, every catalog service', () => {
       served = Array.isArray(r.json) ? r.json : r.json.days;
     }
     const k = ROUTES[key].servedAs || key;
-    const day = served.find(d => d.services && d.services[k]);
+    const day = served.find(d => d.services && d.services[k] && !(ROUTES[key].notOn && ROUTES[key].notOn(d.date)));
     return day && day.date;
   };
 

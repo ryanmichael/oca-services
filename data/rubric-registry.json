@@ -391,6 +391,16 @@
       "appliesTo": [
         "matins"
       ]
+    },
+    "matinsEndsIntoLiturgy": {
+      "label": "Matins: Orthros runs into the Divine Liturgy",
+      "description": "When on, Matins that ends with the Great Doxology stops after the troparion that follows it (and any veneration stichera): no Litany of Fervent Supplication, no Morning Litany and no Dismissal, because the Divine Liturgy follows at once. The Antiochian Guide’s Sunday, Festal and Daily Orthros sheets end there (projects/antiochian-liturgy/RESEARCH-all-services.md [S4]). A Small Doxology Matins and the Matins half of an All-Night Vigil keep their litanies and dismissal.",
+      "namespace": "matins.endsIntoLiturgy",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
     }
   }
 }

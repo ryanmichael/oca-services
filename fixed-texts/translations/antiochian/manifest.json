@@ -22,7 +22,8 @@
       "canonKatavasiaeOnly": true,
       "laudsFourPlusFour": true,
       "greatDoxologyInDoxastikonTone": true,
-      "troparionAfterDoxologyByToneBlock": true
+      "troparionAfterDoxologyByToneBlock": true,
+      "endsIntoLiturgy": true
     },
     "calendarLayer": "antiochian"
   }

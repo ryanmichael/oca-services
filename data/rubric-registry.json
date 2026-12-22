@@ -202,6 +202,16 @@
       ],
       "domId": "f-glory-after-little-litany"
     },
+    "sundayRefrainsOnly": {
+      "label": "Sunday antiphons as refrains only, no Beatitudes",
+      "description": "On a Sunday with the typical antiphons, the First and Second Antiphons are sung as their refrains only (no psalm verses), and the Third Antiphon is the resurrectional troparion of the tone in place of the Beatitudes. Feast and Paschal antiphons are unchanged. Antiochian practice: 0 of 49 Guide Sundays of 2026 and 0 of 18 parish sheets have Beatitudes; refrains only per the GL-033 ruling of 2026-12-21 (projects/antiochian-liturgy/RESEARCH-parity.md).",
+      "namespace": "antiphons.sundayRefrainsOnly",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "liturgy"
+      ]
+    },
     "omitReadKathisma": {
       "label": "Omit the read Kathisma at Vespers",
       "description": "The appointed Kathisma is read in full at weekday Vespers (Daily Vespers, and weekday Great Vespers or Vigil). Many parishes omit it. When on, the read Kathisma and the Little Litany after it are left out; the sung “Blessed is the Man” on Saturday evening is kept.",

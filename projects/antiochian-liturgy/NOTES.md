@@ -4,6 +4,15 @@
 
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
+## 2026-12-23 — Rulings (Ryan): Holy Week from the 3rd edition; Holy Ascension, Norman OK is the test parish
+- **GL-100: build Holy Week and Pascha (Phase 6) from the 3rd edition** of *The Services of Great and Holy Week and Pascha*, not waiting for the 4th (announced for 2027). Why: Pascha 2027 is May 2 and the 4th has no release date. Cite edition and page for every key, so the 4th can be compared key by key when it appears. The book is NOT in hand yet, so GL-101 to GL-108 still wait on GL-100. The edition the parish itself uses is not known.
+- **GL-033: the test parish is Holy Ascension Orthodox Church, Norman, Oklahoma.** Facts from its site and the Archdiocese's directory (read 2026-12-23):
+  - Diocese of Wichita and Mid-America (https://www.normanorthodox.church/).
+  - Weekly services: Saturday Great Vespers 5:00 pm; Sunday Orthros 8:45 am and Divine Liturgy 10:00 am; Wednesday Daily Vespers 5:00 pm. So Phases 1, 2 and 3 can all be checked there in one weekend.
+- **Hierarchs:** our research (`research/liturgy-practice.md`, 2026-12-18) has this diocese under an archiepiscopal vicar, with no bishop, so the Antiochian default (Metropolitan SABA only) already fits. Confirm with the parish.
+- **Patron: the temple is named for a FEAST of the Lord, not a saint.** GL-065's patron slots assume a saint ("of Saint N." in the dismissal, "Apolytikion of the Patron of the Temple"). Do not fill them for this parish until it says what it sings there on an ordinary Sunday and how its dismissal names the temple.
+- **Still open on GL-033:** whether the parish has agreed, who there checks the output each week, its pew-book edition, the patron question above, and who runs the weekly conversion.
+
 ## 2026-12-22 — GL-151: Sunday refrains, entrance and communion hymns from the Guide archive
 - `node scripts/antiochian/sunday-fixed-texts.js [--dir <guide-raw>] [--out <local-sources>] [--dry-run]` reads the Liturgy files of the archive (READ, 2018 "Variables", Vesperal LIT) and writes three PRIVATE files, by default in the MAIN checkout: `local-sources/fixed-texts/antiochian/liturgy-fixed.json` (`typical-antiphon-1.refrain`, `.gloryRefrain`, `typical-antiphon-2.refrain`), `local-sources/variable-sources/antiochian/liturgy-defaults.json` (`entranceHymn.resurrection`) and `local-sources/variable-sources/antiochian/daily-propers.json` (`communionHymns.sunday`). Each file's `_guide` map cites the source file per key. **Turn-on (GL-070): copy the three to `$JURISDICTION_PROPERS_DIR/` with the same relative paths (minus `local-sources/`), then restart.**
 - **Why two roots:** the entrance and communion hymns are not fixed-text keys; the Liturgy spec builder read them from module copies of `liturgy-defaults.json` and `daily-propers.json`. The hook (`liturgy-from-orthocal.js`) now reads both through the stack's variable-source cascade, as the Sunday prokeimenon already did, so the private variable root (GL-119) reaches them. Only the words change: which form a day takes is decided as before.

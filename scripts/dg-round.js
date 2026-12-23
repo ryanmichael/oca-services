@@ -18,6 +18,7 @@
  *   node scripts/dg-round.js begin           # claim the board for one round; prints RUN: <code>
  *   node scripts/dg-round.js end --run <code> [--keep-parked]
  *                                            # release the parked tickets and the claim
+ *   node scripts/dg-round.js alert           # STALLED / FILL-NO-PICKUP: the message to send, once per stall
  *   node scripts/dg-round.js end --force     # by hand: drop a claim whose round is dead
  *   node scripts/dg-round.js resolve <ID>    # open a branch's conflict with staging
  *   node scripts/dg-round.js resolve <ID> --continue | --give-up "why"
@@ -189,13 +190,16 @@ function conflictsWithStaging(sha) {
 }
 
 // ---------- status ----------
+// The worker itself, not a shell whose command line only mentions it.
+const pickupWorker = () => pgrep('dg pickup').split('\n').filter(l => l && !/^\d+ (\S*\/)?-?(zsh|bash|sh) /.test(l)).join('\n');
+
 function survey() {
   const tickets = allTickets();
   const by = s => tickets.filter(t => t.status === s);
   const state = loadState();
   const agents = pgrep('claude -p');
   const busy = pgrep(BUSY_RE);
-  const pickup = pgrep('dg pickup');
+  const pickup = pickupWorker();
 
   const review = by('review').map(t => {
     const sha = branchSha(t);
@@ -244,6 +248,8 @@ function survey() {
     FILL: () => [eligible.length && `${ids(eligible)} eligible`, parked.length && `${parked.join(' ')} parked`].filter(Boolean).join('; '),
     'FILL-NO-PICKUP': () => `${ids(eligible)} eligible; no \`dg pickup\` worker is running, so nobody would take them`,
     RESUME: () => `${parked.join(' ')} parked, nothing left to review`,
+    STALLED: () => `no \`dg pickup\` worker and no agent is running; ${[ready.length && `ready: ${ids(ready)}`,
+      by('claimed').length && `cut off while claimed: ${ids(by('claimed'))}`].filter(Boolean).join('; ')}`,
     BUILDING: () => building,
     WAITING: () => `${judged.map(r => `${r.id} ${r.verdict}`).join(', ')} wait for the human (ruling / input)`,
     IDLE: () => 'no eligible tickets and nothing in review',
@@ -301,7 +307,25 @@ function begin() {
     return;
   }
   console.log(`RUN: ${t.code}${t.tookOver ? ` (took over the dead round ${t.tookOver})` : ''}`);
-  printStatus(survey());
+  const s = survey();
+  const state = loadState();
+  if (s.pickupRunning && state.stallAlertAt) { delete state.stallAlertAt; saveState(state); } // the next stall is a new one
+  printStatus(s);
+}
+
+// Rounds run every 3 h: tell Ryan once per stall, and again after REMIND_H.
+const REMIND_H = 12;
+function alert() {
+  const s = survey();
+  if (!['STALLED', 'FILL-NO-PICKUP'].includes(s.phase)) { console.log(`NO ALERT: phase ${s.phase}`); return; }
+  const state = loadState();
+  const h = state.stallAlertAt ? (Date.now() - Date.parse(state.stallAlertAt)) / 3600000 : Infinity;
+  if (h < REMIND_H) { console.log(`NO ALERT: already sent ${Math.round(h)} h ago for this stall`); return; }
+  state.stallAlertAt = new Date().toISOString();
+  saveState(state);
+  const n = s.counts.claimed;
+  const wait = s.phase === 'STALLED' ? s.ready.length : s.eligible.length;
+  console.log(`NOTIFY: dg round: building stopped, no dg pickup worker is running. ${wait} ticket(s) waiting${n ? `, ${n} cut off mid-work` : ''}. Restart dg pickup.`);
 }
 
 function end() {
@@ -365,7 +389,8 @@ function drain() {
   for (;;) {
     parkReady();
     const claimed = allTickets().filter(t => t.status === 'claimed').map(t => t.id);
-    if (!claimed.length && !pgrep('claude -p')) break;
+    // With no worker, a claim is what a dead agent left: waiting won't end it.
+    if (!pgrep('claude -p') && (!claimed.length || !pickupWorker())) break;
     if (Date.now() >= until) {
       die(`agents still running after ${wait} min (${claimed.join(' ') || 'claude -p'}). Ready stays parked so the next run can review.`, 1);
     }
@@ -756,7 +781,7 @@ if (flag('--help') || flag('-h')) {
 } else if (cmd === 'begin') begin();
 else if (cmd === 'end') end();
 else {
-  const run = { fill, measure, mark, act, drain, resume: release, resolve }[cmd];
+  const run = { fill, measure, mark, act, drain, alert, resume: release, resolve }[cmd];
   if (!run) die(`unknown command ${cmd}; --help`);
   if (!flag('--dry-run')) guard();
   run();

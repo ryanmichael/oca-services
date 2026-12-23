@@ -39,6 +39,7 @@ BLOCK ─► WAITING (Ryan)
 | FILL-NO-PICKUP | as FILL, but no `dg pickup` worker runs | tell Ryan |
 | RESUME | nothing to review, only parked tickets to release | `dg-round.js resume` |
 | BUILDING | agents work, nothing waits for review | nothing |
+| STALLED | tickets are ready or claimed, but no `dg pickup` worker and no agent runs | tell Ryan, once per stall |
 | WAITING | only BLOCK tickets wait | nothing; they need Ryan |
 | IDLE | nothing eligible, nothing in review | nothing |
 
@@ -63,6 +64,13 @@ command without the code refuses and changes nothing. A claim is live while one 
 its commands runs, or for 60 minutes after the last one; after that the next round
 takes it over. By hand, with no round active, no code is needed. If a round died
 and you don't want to wait: `node scripts/dg-round.js end --force`, then `resume`.
+
+**A stopped worker** (2026-12-23). The worker died at 02:20 with two tickets
+claimed, and two rounds called that BUILDING and told nobody. Now it is STALLED,
+even beside a busy machine. `alert` prints the message to send: once per stall,
+again after 12 hours, and anew once a round has seen the worker running. A claim
+with no agent and no worker behind it holds no review back (`drain` would have
+waited 90 minutes for it). The round never starts the worker.
 
 **`resolve`, step by step.** It merges staging into the ticket's branch in a
 throwaway worktree and names the conflicting files. The session edits only those,
@@ -149,7 +157,7 @@ the task):
 > Since 2026-12-21 the round ACTS on its own verdicts (Ryan's decision; standing merge-on-pass OK of 2026-12-19): MERGE verdicts merge into staging and push, CHANGES verdicts go back to the agents. Only `node scripts/dg-round.js act` does that, never you by hand. BLOCK verdicts and production stay with Ryan.
 >
 > ## Step 1: which phase is due
-> Start with `node scripts/dg-round.js begin`. If it prints `PHASE: OTHER-RUN`, another round is active: end at once with one line, run no other command, send no notification. Otherwise it prints `RUN: <code>`, this round's claim on the board. Add `--run <code>` to EVERY later `dg-round.js` command in this run (status, `drain`, `resume`, `resolve`, `measure`, `mark`, `act`, `fill`, `end`), also where the text below leaves it out. If a command says the claim is gone or another round is active, stop there and report it; never use `end --force`.
+> Start with `node scripts/dg-round.js begin`. If it prints `PHASE: OTHER-RUN`, another round is active: end at once with one line, run no other command, send no notification. Otherwise it prints `RUN: <code>`, this round's claim on the board. Add `--run <code>` to EVERY later `dg-round.js` command in this run (status, `drain`, `resume`, `resolve`, `measure`, `mark`, `act`, `fill`, `alert`, `end`), also where the text below leaves it out. If a command says the claim is gone or another round is active, stop there and report it; never use `end --force`.
 >
 > Read the `PHASE:` line. Do what that phase says, then run `node scripts/dg-round.js` again, and keep going until a phase below says **end**. Do at most 3 MEASUREs in one run; after the third is judged and acted on, end. **Whenever you end, for any reason (an error too), first run `node scripts/dg-round.js end`**, which releases the parked tickets and the claim; after a `drain` that timed out run `end --keep-parked` instead. Pausing while a background `drain`, `measure` or test runs is not ending: do not run `end` then, and go on when it finishes:
 >
@@ -159,7 +167,7 @@ the task):
 > - **BUILDING, BUSY, IDLE**: end with one line: the phase and its reason. No notification. Never kill or stop any process (agents, servers, tests, the `dg pickup` worker belong to someone else).
 > - **ACT**: go to Step 3.
 > - **WAITING** (only BLOCK verdicts wait now): end with one line naming them and what each needs from Ryan. No notification (the run that judged them already sent one).
-> - **FILL-NO-PICKUP**: send one PushNotification "dg round: N tickets eligible but no dg pickup worker is running". Do not start pickup yourself. End.
+> - **STALLED, FILL-NO-PICKUP** (the `dg pickup` worker is not running): run `node scripts/dg-round.js alert`. If it prints `NOTIFY: <text>`, send exactly that text as one PushNotification; if it prints `NO ALERT`, send none. Do not start pickup yourself, and do not touch the claimed tickets or their worktrees. End with one line: the phase, its reason, and whether the notification was delivered.
 > - **FILL**: run `node scripts/dg-round.js fill` (it prepares every eligible agent-ok ticket and commits the .dg ticket files on staging; if it refuses, report why and stop). Do NOT push. Then end with one line: which tickets went to ready and the commit sha. No notification for a fill alone.
 > - **MEASURE**: run `node scripts/dg-round.js measure` in the foreground (review-train: trial merge, year renders, each ticket's tests and falsification; can take 30+ minutes; use a long timeout, or wait on it if it is backgrounded). It prints `REPORT: <path>`. If it exits non-zero, report the error, send one PushNotification "dg round: measure failed: <short reason>", and stop. Otherwise continue straight to Step 2 with that report.
 > - **JUDGE**: go to Step 2.

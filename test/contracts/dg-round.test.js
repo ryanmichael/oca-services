@@ -16,6 +16,8 @@
 // INV-7  a conflict outside the round's reach becomes CHANGES, branch untouched.
 // INV-9  one round at a time: while a round's claim is live, nothing without
 //        its code changes the board; a dead round's claim can be taken over.
+// INV-10 a dead pickup worker is STALLED, never BUILDING: it is reported even
+//        beside a busy machine, once per stall, and never holds a review back.
 // INV-8  a ticket's NOTES.md entry never conflicts with a sibling's.
 
 const test = require('node:test');
@@ -54,7 +56,10 @@ test('INV-3 and the no-review phases', () => {
     [{ parked: 1, eligible: 1, blocked: 4 }, 'RESUME'], [{ parked: 1, ready: 2, claimed: 1 }, 'RESUME'],
     [{ eligible: 1 }, 'FILL'], [{ eligible: 1, ready: 1, claimed: 2 }, 'FILL'], [{ eligible: 1, ready: 2 }, 'BUILDING'],
     [{ eligible: 1, pickup: false }, 'FILL-NO-PICKUP'], [{ eligible: 1, blocked: 4 }, 'WAITING'],
-    [{ eligible: 1, busy: true }, 'BUSY'], [{ claimed: 1 }, 'BUILDING'], [{ agents: true, busy: true }, 'BUILDING'],
+    [{ eligible: 1, busy: true }, 'BUSY'], [{ claimed: 1 }, 'BUILDING'],
+    [{ claimed: 1, pickup: false }, 'STALLED'], [{ ready: 3, pickup: false }, 'STALLED'], [{ ready: 3, claimed: 2, pickup: false, busy: true, blocked: 1 }, 'STALLED'],
+    [{ claimed: 1, agents: true, busy: true, pickup: false }, 'BUILDING'], [{ ready: 1, parked: 1, pickup: false }, 'RESUME'],
+    [{ claimed: 1, unmeasured: 1, pickup: false }, 'MEASURE'], [{ claimed: 1, unmeasured: 1, agents: true, pickup: false }, 'DRAIN'], [{ agents: true, busy: true }, 'BUILDING'],
     [{ blocked: 1 }, 'WAITING'], [{}, 'IDLE'],
   ];
   for (const [q, want] of cases) assert.equal(decidePhase(Q(q)), want, JSON.stringify(q));
@@ -86,7 +91,9 @@ function sandbox(t) {
   const put = (f, s, mode) => { const p = path.join(dir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); if (mode) fs.chmodSync(p, mode); };
   const git = (...a) => execFileSync('git', a, { cwd: dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   fs.mkdirSync(bin, { recursive: true });
-  fs.writeFileSync(path.join(bin, 'pgrep'), '#!/bin/sh\ncase "$2" in "dg pickup") echo "1 dg pickup";; esac\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'pgrep'), '#!/bin/sh\ncase "$2" in "dg pickup") cat "$(dirname "$0")/worker";; esac\n', { mode: 0o755 });
+  const worker = s => fs.writeFileSync(path.join(bin, 'worker'), s);
+  worker('1 node /x/bin/dg pickup --labels agent-ok\n');
   fs.writeFileSync(path.join(bin, 'dg'), `#!/usr/bin/env node
 const fs=require('fs');const [,,g,c,id,to]=process.argv;const f='.dg/issues/'+id+'.md';
 if(c==='show')console.log(JSON.stringify({}));
@@ -114,7 +121,7 @@ fs.writeFileSync(p.join(out,'train-report.json'),JSON.stringify({tickets:a.filte
     git('add', '-A'); git('commit', '-qm', id); git('checkout', '-q', 'staging');
   };
   const land = files => { for (const [f, s] of Object.entries(files)) put(f, s); git('add', '-A'); git('commit', '-qm', 'land'); };
-  return { dir, put, git, ticket, branch, land,
+  return { dir, worker, put, git, ticket, branch, land,
     round: (...a) => { const r = spawnSync('node', ['scripts/dg-round.js', ...a], { cwd: dir, env, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; },
     phase() { const r = this.round('--json'); assert.equal(r.code, 0, r.out); return JSON.parse(r.out); },
     status: id => fs.readFileSync(path.join(dir, `.dg/issues/${id}.md`), 'utf8').match(/^status: (.*)$/m)[1],
@@ -365,4 +372,45 @@ test('INV-9: rounds that start together over a dead claim: one wins', async t =>
   const bad = path.join(dir, 'bad.json');
   fs.writeFileSync(bad, '{');
   assert.ok(take(bad).other, 'an unreadable claim counts as live');
+});
+
+// ---------- INV-10 ----------
+test('INV-10: a dead worker is alerted once, again after 12 h, and anew after it ran', t => {
+  const s = sandbox(t);
+  s.ticket('GL-001', 'claimed'); s.ticket('GL-002', 'ready'); s.ticket('GL-003', 'ready');
+  assert.equal(s.phase().phase, 'BUILDING');
+  assert.match(s.round('alert').out, /^NO ALERT: phase BUILDING/m);
+  s.worker('7 /bin/zsh -c pgrep -fl "dg pickup"\n8 -zsh dg pickup\n');
+  const p = s.phase();
+  assert.equal(p.phase, 'STALLED', 'a shell that only mentions the worker is not one');
+  assert.match(p.why, /ready: GL-002 GL-003; cut off while claimed: GL-001/);
+  const n = s.round('alert').out.match(/^NOTIFY: (.*)$/m);
+  assert.ok(n);
+  assert.match(n[1], /2 ticket\(s\) waiting, 1 cut off/);
+  assert.ok(n[1].length < 200);
+  assert.match(s.round('alert').out, /^NO ALERT: already sent/m);
+  const set = h => s.put('reviews/round-state.json', JSON.stringify({ ...s.state(), stallAlertAt: new Date(Date.now() - h * 3600000).toISOString() }));
+  set(11); assert.match(s.round('alert').out, /^NO ALERT/m);
+  set(13); assert.match(s.round('alert').out, /^NOTIFY/m);
+  s.worker('1 dg pickup\n');
+  assert.equal(s.round('end', '--run', code(s.round('begin'))).code, 0);
+  s.worker('');
+  assert.match(s.round('alert').out, /^NOTIFY/m, 'a new stall');
+  assert.deepEqual(['GL-001', 'GL-002'].map(s.status), ['claimed', 'ready'], 'it only tells');
+});
+
+test('INV-10: a claim left by a dead agent does not hold the review', t => {
+  const s = sandbox(t);
+  s.ticket('GL-001', 'review'); s.branch('GL-001', { 'lib/new.js': '1;\n' });
+  s.ticket('GL-002', 'ready'); s.ticket('GL-003', 'claimed');
+  s.worker('');
+  assert.equal(s.phase().phase, 'DRAIN');
+  const d = s.round('drain', '--wait', '0');
+  assert.equal(d.code, 0, d.out);
+  assert.equal(s.phase().phase, 'MEASURE');
+  assert.equal(s.round('measure').code, 0);
+  assert.equal(s.round('mark', 'GL-001', 'BLOCK', 'x').code, 0);
+  assert.equal(s.phase().phase, 'RESUME');
+  assert.equal(s.round('resume').code, 0);
+  assert.equal(s.phase().phase, 'STALLED');
 });

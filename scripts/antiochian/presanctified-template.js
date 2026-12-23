@@ -14,13 +14,17 @@
  * whole service in order, each part under its heading. The converter
  * (scripts/lib/antiochian-presanctified.js) takes "Let my prayer arise" from
  * it, the priest's verses and the choir's refrain, as the Archdiocese sings it.
- * The other parts are kept for the tickets that place them.
+ * GL-157 places the parts of the Antiochian order the base lacks
+ * (templateSections there).
  *
  * WHAT. Every heading of the template (centred, underlined or in capitals)
  * opens a part: { key, heading, lines: [{ speaker, text }] }. A line
  * "Priest: …" / "Choir: …" carries its speaker; an unspoken line (a psalm
  * verse, the people's metanoia) has speaker null. Instructions (italic,
  * list items) are counted, not kept: the template's rubrics for the clergy.
+ * One kind is kept as a marker: "The choir responds “…” [(thrice)]", the
+ * answer to a litany's petitions, as { after: <line index>, text, thrice } in
+ * the part's `responses` (GL-157; the converter's litanies read them).
  * `key` is the part's name in camelCase ("letMyPrayerArise"); a heading the
  * template prints twice (Psalm 33, the Koinonikon) gets "-2" for the second.
  *
@@ -53,6 +57,9 @@ const { fileTime } = require('./sunday-fixed-texts');
 
 const NAME = /^Presanctified Liturgy\.rtf$/i;
 
+/** "The choir responds “X” (thrice) …" → X, thrice. */
+const RESPONDS = /\bchoir responds\s+[“"]([^”"]+)[”"]\s*(\(thrice\))?/i;
+
 /** "LET MY PRAYER ARISE" → "letMyPrayerArise"; "THE PRAYER OF ST. EPHRAIM …" → "prayerOfStEphraim…". */
 function keyOf(heading) {
   const words = normHeading(heading).replace(/^THE /, '').replace(/[^A-Z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -72,7 +79,7 @@ function templateParts(buf) {
       const n = (seen.get(key) || 0) + 1;
       seen.set(key, n);
       if (n > 1) key = `${key}-${n}`;
-      part = { key, heading: normHeading(p.text), lines: [], instructions: 0 };
+      part = { key, heading: normHeading(p.text), lines: [], responses: [], instructions: 0 };
       parts.push(part);
       inNotice = false;
       continue;
@@ -80,7 +87,15 @@ function templateParts(buf) {
     if (NOTICE.test(p.text) && NOTICE_TOO.test(p.text)) inNotice = true;
     if (inNotice || !part) continue;
     const line = lineOf(p);
-    if (line.kind === 'instruction') { part.instructions++; instructions++; continue; }
+    if (line.kind === 'instruction') {
+      part.instructions++; instructions++;
+      // The choir's answer to a litany's petitions is an instruction, not a
+      // line ("The choir responds “…” (thrice) to this and the remaining
+      // petitions"): kept as a marker after the line it follows (GL-157).
+      const r = RESPONDS.exec(p.text);
+      if (r) part.responses.push({ after: part.lines.length - 1, text: r[1].trim(), thrice: !!r[2] });
+      continue;
+    }
     part.lines.push(line.kind === 'speaker' ? { speaker: line.speaker, text: line.text } : { speaker: null, text: p.text });
   }
   return { parts, instructions };
@@ -117,11 +132,14 @@ function main(argv) {
     _source: `Antiochian Online Liturgical Guide, ${chosen.rel}`,
     _input: provenance(chosen.abs, { noProvenance: true }),
     jurisdiction: 'antiochian', service: 'presanctified',
-    parts: parts.map(({ key, heading, lines }) => ({ key, heading, lines })),
+    parts: parts.map(({ key, heading, lines, responses }) => ({ key, heading, lines, responses })),
   };
   console.log(`template: ${chosen.rel} (newest of ${all.length})`);
   console.log(`parts: ${parts.length}; lines kept: ${parts.reduce((a, x) => a + x.lines.length, 0)}; instructions left out: ${instructions}`);
-  for (const x of parts) console.log(`  ${x.key}: ${x.lines.length} lines, ${x.instructions} instructions`);
+  for (const x of parts) {
+    console.log(`  ${x.key}: ${x.lines.length} lines, ${x.instructions} instructions`
+      + (x.responses.length ? `, ${x.responses.length} response markers` : ''));
+  }
   const lmp = letMyPrayerFromTemplate(template);   // throws on a shape it cannot read
   if (!lmp) { console.log('\nno "Let my prayer arise" part: nothing written'); return 1; }
   console.log(`\nLet my prayer arise: ${lmp.length} blocks (${lmp.filter(b => b.speaker === 'priest').length} priest's, `

@@ -481,6 +481,66 @@
       "appliesTo": [
         "presanctified"
       ]
+    },
+    "presanctifiedOmitApostichaToTroparia": {
+      "label": "Presanctified: no Aposticha, Song of Simeon or troparia",
+      "description": "The OCA order sings the Aposticha, says the Song of Simeon and sings the troparia between “Let my prayer arise” and the Litany for the Catechumens. When on, all three are left out there. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6) goes from “Let my prayer arise” (and the Epistle and Gospel on a saint's day) to the Litany of Fervent Supplication, and prints none of them.",
+      "namespace": "presanctified.omitApostichaToTroparia",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedFerventSupplication": {
+      "label": "Presanctified: the Litany of Fervent Supplication before the Catechumens",
+      "description": "When on, the Litany of Fervent Supplication is said after “Let my prayer arise”, before the Litany for the Catechumens. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6) prints it there.",
+      "namespace": "presanctified.ferventSupplication",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedIlluminationLitany": {
+      "label": "Presanctified: the Litany for those preparing for Illumination",
+      "description": "When on, from the Wednesday of the fourth week of Lent through Holy Week (calendar/liturgy-day.js isIlluminationLitanyDay) the Litany for those preparing for Illumination follows the Litany for the Catechumens. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6), whose catechumens part says the Deacon skips it through the fourth Tuesday.",
+      "namespace": "presanctified.illuminationLitany",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedPsalm50AfterNowThePowers": {
+      "label": "Presanctified: Psalm 50 and the Prayer of St Ephrem after “Now the Powers”",
+      "description": "When on, Psalm 50 and the Prayer of St Ephrem follow “Now the Powers of Heaven”, before the Litany before the Lord's Prayer. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6) prints them there.",
+      "namespace": "presanctified.psalm50AfterNowThePowers",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedLentenPostCommunionHymn": {
+      "label": "Presanctified: the Lenten post-communion hymn",
+      "description": "When on, after “O God, save Thy people” the choir sings the Lenten post-communion hymn in place of “We have seen the true Light”. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6) prints the Lenten post-communion hymn there and no “We have seen the true Light”.",
+      "namespace": "presanctified.lentenPostCommunionHymn",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedPsalmsAfterDismissal": {
+      "label": "Presanctified: Psalms 33 and 144 after the Dismissal",
+      "description": "The OCA order sings Psalm 33 before the Dismissal. When on, Psalm 33 and then Psalm 144 follow the Dismissal. Antiochian practice: the Archdiocese's Presanctified template (the Guide's “Presanctified Liturgy.rtf”; projects/antiochian-liturgy/research/other-services.md §6) prints them at the end, after the Dismissal.",
+      "namespace": "presanctified.psalmsAfterDismissal",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
     }
   }
 }

@@ -249,6 +249,19 @@ function presanctifiedKathisma(date, { fifthWeek = false } = {}) {
   return 18;
 }
 
+/** The Litany for those preparing for Illumination is said at the
+ *  Presanctified from the Wednesday of the fourth week of Lent through Holy
+ *  Week (the Antiochian template, its catechumens part: "Through the fourth
+ *  Tuesday of Great Lent" the Deacon skips it; research/other-services.md §6:
+ *  "starting with the fourth Wednesday"). GL-157. */
+function isIlluminationLitanyDay(date) {
+  const season = getLiturgicalSeason(date);
+  if (season === 'holyWeek') return true;
+  const week = getWeekOfLent(date);   // null outside Great Lent
+  if (week > 4) return true;
+  return week === 4 && ['wednesday', 'thursday', 'friday'].includes(getDayOfWeek(date));
+}
+
 /**
  * Returns true if the Liturgy of the Presanctified Gifts is served on this date.
  *
@@ -289,4 +302,5 @@ module.exports = {
   PRESANCTIFIED_ADDED_DAYS,
   PRESANCTIFIED_FIFTH_WEEK_KATHISMATA,
   presanctifiedKathisma,
+  isIlluminationLitanyDay,
 };

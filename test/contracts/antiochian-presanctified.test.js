@@ -23,6 +23,20 @@
  *   PRES-4  The template: its parts, and "Let my prayer arise" from it.
  *   PRES-5  A converted file in the store: its sections land by position.
  *
+ * GL-157, the rest of the template's order (by its part headings):
+ *   - no Aposticha, Song of Simeon or troparia;
+ *   - the Litany of Fervent Supplication before the Catechumens;
+ *   - the Litany for those preparing for Illumination after them, from the
+ *     fourth Wednesday;
+ *   - Psalm 50 and the Prayer of St Ephrem after "Now the Powers";
+ *   - the Lenten post-communion hymn for "We have seen the true Light";
+ *   - Psalms 33 and 144 after the Dismissal.
+ *   PRES-7  The Illumination day rule, 2027-2060.
+ *   PRES-8  The antiochian order BY POSITION with no file (base texts and
+ *           placeholders); the base and Tyler keep theirs.
+ *   PRES-9  The template's words: the litanies' answers from its markers, the
+ *           parts found by heading and position, a converted file landing.
+ *
  * Synthetic text only (projects/antiochian-liturgy/CLAUDE.md). The propers
  * store is a temp dir; nothing here reads or writes local-sources/.
  *
@@ -40,13 +54,14 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { offsetPort } = require('../_shared/port-offset.js');
-const { isPresanctifiedDay, presanctifiedKathisma, PRESANCTIFIED_ADDED_DAYS, PRESANCTIFIED_FIFTH_WEEK_KATHISMATA } =
-  require(path.join(ROOT, 'calendar', 'liturgy-day'));
+const { isPresanctifiedDay, presanctifiedKathisma, PRESANCTIFIED_ADDED_DAYS, PRESANCTIFIED_FIFTH_WEEK_KATHISMATA,
+  isIlluminationLitanyDay } = require(path.join(ROOT, 'calendar', 'liturgy-day'));
 const { getLiturgicalSeason, getDayOfWeek, getWeekOfLent } = require(path.join(ROOT, 'calendar', 'seasons'));
 const { getGreatFeastKey } = require(path.join(ROOT, 'calendar', 'fixed-feasts'));
 const { toPropers } = require(path.join(ROOT, 'scripts', 'antiochian-convert'));
 const { checkPropers } = require(path.join(ROOT, 'scripts', 'antiochian-check'));
-const { letMyPrayerFromTemplate } = require(path.join(ROOT, 'scripts', 'lib', 'antiochian-presanctified'));
+const { letMyPrayerFromTemplate, templateSections, litanyResponses } =
+  require(path.join(ROOT, 'scripts', 'lib', 'antiochian-presanctified'));
 const { templateParts } = require(path.join(ROOT, 'scripts', 'antiochian', 'presanctified-template'));
 const { getOverlayRubrics } = require(path.join(ROOT, 'server-lib', 'overlays', 'rubrics'));
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
@@ -64,8 +79,14 @@ const WED_1      = '2027-03-17';   // first Wednesday
 const FIFTH_WED  = '2027-04-14';   // the fifth Wednesday: Kathisma 7
 const GREAT_CANON = '2027-04-15';  // the Thursday of the Great Canon: antiochian only, Kathisma 12
 const FIFTH_FRI  = '2027-04-16';
+const FOURTH_TUE = '2027-04-06';   // not a Presanctified day; the Illumination litany not yet
+const FOURTH_WED = '2027-04-07';   // the Illumination litany's first day
 
 const template = () => ({ parts: templateParts(Buffer.from(F.template())).parts });
+const TEMPLATE_KEYS = ['oLordIHaveCried', 'letMyPrayerArise', 'prayerOfStEphraimTheSyrian',
+  'litanyOfFerventSupplication', 'litanyForTheCatechumens', 'litanyForThosePreparingForIllumination',
+  'nowThePowersOfHeaven', 'psalm50', 'prayerOfStEphraimTheSyrian-2', 'psalm33', 'psalm33-2',
+  'lentenPostCommunionHymn', 'dismissal', 'psalm33-3', 'psalm144'];
 const convert = (opts, name, extra = {}) => toPropers(F.weekly(opts), name, { presanctifiedTemplate: null, ...extra });
 const allStrings = (v, out = []) => {
   if (typeof v === 'string') out.push(v);
@@ -181,6 +202,7 @@ function store(propers) {
 before(async () => {
   store(convert({}, 'Mar 24 2027 PRESAN.rtf', { presanctifiedTemplate: template() }));
   store(convert({ penitential: true, kathisma: ['SEVENTH', 46] }, 'Apr 14 2027 PRESAN.rtf'));
+  store(convert({}, 'Apr 07 2027 PRESAN.rtf', { presanctifiedTemplate: template() }));
   serverProcess = spawn('node', ['server.js'], {
     cwd: ROOT, stdio: 'pipe',
     env: { ...process.env, PORT: String(PORT), JURISDICTION_PROPERS_DIR: STORE, JURISDICTION_PUBLIC: JUR },
@@ -200,8 +222,11 @@ afterAll(() => {
 // ── PRES-2 ───────────────────────────────────────────────────────────────────
 
 describe('PRES-2: the route, the day list and the rubrics (GL-094)', () => {
-  it('the knobs are registry booleans, default off; antiochian turns all three on, Tyler none', () => {
-    const want = ['omitEphremAfterLetMyPrayer', 'gladsomeLightRead', 'fifthWeekKathismata'];
+  it('the knobs are registry booleans, default off; antiochian turns them all on, Tyler none', () => {
+    const want = ['omitEphremAfterLetMyPrayer', 'gladsomeLightRead', 'fifthWeekKathismata',
+      // GL-157
+      'omitApostichaToTroparia', 'ferventSupplication', 'illuminationLitany', 'psalm50AfterNowThePowers',
+      'lentenPostCommunionHymn', 'psalmsAfterDismissal'];
     for (const k of want) {
       const def = Object.values(REGISTRY.rubrics).find(r => r.namespace === `presanctified.${k}`);
       assert.ok(def, `registry: presanctified.${k}`);
@@ -234,13 +259,15 @@ describe('PRES-2: the route, the day list and the rubrics (GL-094)', () => {
   it('no Prayer of St Ephrem after "Let my prayer arise" for antiochian; the base and Tyler keep it there', async () => {
     for (const date of [WED_1, FIFTH_FRI]) {
       const ant = await render(date, JUR);
-      assert.equal(ant.some(b => b.section === 'Prayer of St. Ephrem'), false, `${date} antiochian`);
+      // GL-157 says it after "Now the Powers" instead (PRES-8).
+      const lmpToNp = (bs) => sections(bs).slice(sections(bs).indexOf('Let My Prayer Arise'),
+        sections(bs).indexOf('Now the Powers of Heaven'));
+      assert.equal(lmpToNp(ant).includes('Prayer of St. Ephrem'), false, `${date} antiochian`);
       assert.notEqual(after(ant, 'Let My Prayer Arise'), 'Prayer of St. Ephrem');
       for (const t of [null, TYLER]) {
         const bs = await render(date, t);
         assert.equal(after(bs, 'Let My Prayer Arise'), 'Prayer of St. Ephrem', `${date} ${t || 'base'}`);
-        assert.deepEqual(sections(bs).filter(s => s !== 'Prayer of St. Ephrem'), sections(ant),
-          `${date}: the antiochian order is the base's less the prayer`);
+        assert.equal(bs.some(b => /^ephrem-np-/.test(b.id)), false, `${date} ${t || 'base'}: not again after "Now the Powers"`);
       }
     }
   });
@@ -460,7 +487,7 @@ describe('PRES-4: the template (GL-094)', () => {
   it('splits the template into its parts, a repeated heading numbered', () => {
     const { parts } = templateParts(Buffer.from(F.template()));
     assert.deepEqual(parts.map(p => p.key),
-      ['oLordIHaveCried', 'letMyPrayerArise', 'prayerOfStEphraimTheSyrian', 'nowThePowersOfHeaven', 'psalm33', 'psalm33-2', 'dismissal']);
+      TEMPLATE_KEYS);
     assert.ok(parts.every(p => p.lines.every(l => !/^A rubric|^The priest moves/.test(l.text))), 'instructions are left out');
   });
 
@@ -539,6 +566,7 @@ describe('PRES-6: the command lines (GL-094)', () => {
     assert.match(r.stdout, /Lord, I have cried: 10 stichera\n/);
     assert.match(r.stdout, /Kathisma: not printed; the rule gives 18/);
     assert.match(r.stdout, /Let my prayer arise: the base's \(no template/);
+    assert.match(r.stdout, /from the template: nothing; the base's: Litany of Fervent Supplication \(no template/);
     assert.doesNotMatch(r.stdout, /note: the header says/);
     fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true });
   });
@@ -562,7 +590,7 @@ describe('PRES-6: the command lines (GL-094)', () => {
     assert.equal(r.status, 0, r.stderr);
     const t = JSON.parse(fs.readFileSync(target, 'utf8'));
     assert.deepEqual(t.parts.map(p => p.key),
-      ['oLordIHaveCried', 'letMyPrayerArise', 'prayerOfStEphraimTheSyrian', 'nowThePowersOfHeaven', 'psalm33', 'psalm33-2', 'dismissal']);
+      TEMPLATE_KEYS);
     const lines = t.parts.flatMap(p => p.lines.map(l => l.text));
     assert.ok(lines.includes('A synthetic line on the Holy Transfiguration feast.'));
     assert.ok(lines.includes('A synthetic line on copyright law.'));
@@ -609,5 +637,231 @@ describe('PRES-6: the command lines (GL-094)', () => {
     const { kindOf } = require(path.join(ROOT, 'scripts', 'antiochian', 'corpus-run'));
     assert.equal(kindOf('Mar 17 2027 PRESAN.rtf'), 'PRESAN');
     assert.equal(kindOf('Presanctified Liturgy.rtf'), null);
+  });
+});
+
+// ── PRES-7 ───────────────────────────────────────────────────────────────────
+
+describe('PRES-7: the Illumination litany\'s days (GL-157)', () => {
+  it('pinned 2027: from the fourth Wednesday through Holy Week', () => {
+    assert.equal(isIlluminationLitanyDay(D('2027-04-02')), false, 'third Friday');
+    assert.equal(isIlluminationLitanyDay(D(FOURTH_TUE)), false, 'fourth Tuesday');
+    assert.equal(isIlluminationLitanyDay(D(FOURTH_WED)), true, 'fourth Wednesday');
+    assert.equal(isIlluminationLitanyDay(D('2027-04-09')), true, 'fourth Friday');
+    assert.equal(isIlluminationLitanyDay(D(FIFTH_WED)), true, 'fifth Wednesday');
+    assert.equal(isIlluminationLitanyDay(D('2027-04-28')), true, 'Holy Wednesday');
+    assert.equal(isIlluminationLitanyDay(D('2027-05-05')), false, 'Bright Wednesday');
+    assert.equal(isIlluminationLitanyDay(D('2027-01-13')), false, 'outside Lent');
+  });
+
+  it('2027-2060: on the Presanctified days, false through the fourth Tuesday, true from the fourth Wednesday', () => {
+    for (let y = 2027; y <= 2060; y++) {
+      let first = null;
+      for (let d = new Date(Date.UTC(y, 1, 1, 12)); d.getUTCMonth() < 5; d = new Date(d.getTime() + 864e5)) {
+        if (!isPresanctifiedDay(d, 'new', { jurisdiction: JUR })) continue;
+        const on = isIlluminationLitanyDay(d);
+        if (on && !first) first = d;
+        if (first) assert.equal(on, true, `${iso(d)}: after the first day it stays on`);
+      }
+      assert.ok(first, `${y}`);
+      assert.equal(getWeekOfLent(first), 4, `${y}: first ${iso(first)}`);
+      assert.equal(getDayOfWeek(first), 'wednesday', `${y}: first ${iso(first)}`);
+    }
+  });
+});
+
+// ── PRES-8 ───────────────────────────────────────────────────────────────────
+
+describe('PRES-8: the antiochian order, by position, with no file (GL-157)', () => {
+  /** The sections from `from` up to (not including) `to`. */
+  const between = (bs, from, to) => {
+    const ss = sections(bs);
+    const i = ss.indexOf(from), j = ss.indexOf(to);
+    assert.ok(i >= 0 && j > i, `${from} … ${to}`);
+    return ss.slice(i + 1, j);
+  };
+
+  it('after "Let my prayer arise": the Fervent Supplication, the Catechumens; no Aposticha, Simeon or troparia', async () => {
+    const bs = await render(WED_1, JUR);
+    assert.deepEqual(between(bs, 'Let My Prayer Arise', 'Litanies of the Faithful'),
+      ['Litany of Fervent Supplication', 'Litany for the Catechumens']);
+    for (const gone of ['Aposticha', 'Nunc Dimittis', 'Troparia']) assert.equal(sections(bs).includes(gone), false, gone);
+    const fervent = bs.filter(b => b.section === 'Litany of Fervent Supplication');
+    assert.ok(fervent.length > 4 && fervent.every(b => /^al-/.test(b.id)), 'the base\'s Fervent Supplication');
+  });
+
+  it('from the fourth Wednesday the Illumination litany follows the Catechumens (a placeholder with no file)', async () => {
+    for (const date of [FIFTH_FRI, '2027-04-09']) {
+      const bs = await render(date, JUR);
+      assert.deepEqual(between(bs, 'Let My Prayer Arise', 'Litanies of the Faithful'),
+        ['Litany of Fervent Supplication', 'Litany for the Catechumens', 'Litany for Those Preparing for Illumination'], date);
+      const ill = bs.filter(b => b.section === 'Litany for Those Preparing for Illumination');
+      assert.deepEqual(ill.map(b => b.id), ['illumination-litany-missing']);
+      // The catechumens are still dismissed at the end of their own litany.
+      assert.equal(bs[bs.indexOf(ill[0]) - 1].id, 'cat-dismissal');
+    }
+    // The third Friday: none.
+    const third = await render('2027-04-02', JUR);
+    assert.equal(sections(third).includes('Litany for Those Preparing for Illumination'), false);
+  });
+
+  it('after "Now the Powers": Psalm 50 (the priest\'s) and the Prayer of St Ephrem, then the Litany', async () => {
+    const bs = await render(WED_1, JUR);
+    assert.deepEqual(between(bs, 'Now the Powers of Heaven', 'The Lord\'s Prayer'),
+      ['Psalm 50 at the Transfer of the Gifts', 'Prayer of St. Ephrem', 'Litany of Supplication']);
+    const ps = bs.find(b => b.id === 'ps50-text');
+    assert.equal(ps.section, 'Psalm 50 at the Transfer of the Gifts');
+    assert.equal(ps.speaker, 'priest');
+    assert.ok(ps.text.length > 500, 'the whole psalm');
+    assert.deepEqual(bs.filter(b => b.section === 'Prayer of St. Ephrem').map(b => b.id), ['ephrem-np-rubric', 'ephrem-np-text']);
+    // The fifth Wednesday's Kathisma 7 has its own "Psalm 50": two sections, two names.
+    const fifth = await render(FIFTH_WED, JUR);
+    assert.equal(sections(fifth).filter(x => x === 'Psalm 50').length, 1);
+    assert.equal(sections(fifth).filter(x => x === 'Psalm 50 at the Transfer of the Gifts').length, 1);
+  });
+
+  it('the Lenten post-communion hymn in place of "We have seen the true Light"; Psalms 33 and 144 after the Dismissal', async () => {
+    const bs = await render(WED_1, JUR);
+    const at = bs.findIndex(b => b.id === 'pcb-priest');
+    assert.equal(bs[at + 1].id, 'lenten-post-communion-hymn-missing');
+    assert.equal(bs[at + 2].section, 'Litany of Thanksgiving');
+    assert.equal(bs.some(b => b.id === 'pcb-response'), false);
+    assert.deepEqual(sections(bs).slice(-3), ['Dismissal', 'Psalm 33', 'Psalm 144']);
+    assert.equal(bs.find(b => b.id === 'ps144-text').section, 'Psalm 144');
+  });
+
+  it('the base and Tyler keep their order, every date', async () => {
+    for (const date of [WED_1, FOURTH_WED, FIFTH_WED, FIFTH_FRI]) {
+      for (const t of [null, TYLER]) {
+        const bs = await render(date, t);
+        const ss = sections(bs);
+        const who = `${date} ${t || 'base'}`;
+        assert.deepEqual(between(bs, 'Let My Prayer Arise', 'Litany for the Catechumens').slice(0, 3),
+          ['Prayer of St. Ephrem', 'Aposticha', 'Nunc Dimittis'], who);
+        assert.equal(after(bs, 'Litany for the Catechumens'), 'Litanies of the Faithful', who);
+        assert.equal(after(bs, 'Now the Powers of Heaven'), 'Litany of Supplication', who);
+        for (const none of ['Litany of Fervent Supplication', 'Litany for Those Preparing for Illumination',
+          'Psalm 50 at the Transfer of the Gifts', 'Lenten Post-Communion Hymn', 'Psalm 144']) {
+          assert.equal(ss.includes(none), false, `${who}: ${none}`);
+        }
+        assert.equal(bs[bs.findIndex(b => b.id === 'pcb-priest') + 1].id, 'pcb-response', who);
+        assert.deepEqual(ss.slice(-2), ['Psalm 33', 'Dismissal'], who);
+      }
+    }
+  });
+});
+
+// ── PRES-9 ───────────────────────────────────────────────────────────────────
+
+describe('PRES-9: the template\'s words for the order (GL-157)', () => {
+  const typed = (bs) => bs.map(b => `${b.speaker}/${b.type}`);
+
+  it('the template keeps the choir\'s answers as markers after the line they follow', () => {
+    const parts = template().parts;
+    const fervent = parts.find(p => p.key === 'litanyOfFerventSupplication');
+    assert.deepEqual(fervent.responses, [
+      { after: 0, text: 'Synthetic mercy', thrice: false },
+      { after: 2, text: 'Synthetic mercy', thrice: true },
+    ]);
+    assert.ok(parts.every(p => Array.isArray(p.responses)));
+    assert.deepEqual(parts.find(p => p.key === 'letMyPrayerArise').responses, []);
+  });
+
+  it('a litany: each petition answered as the markers say, until the choir\'s own printed line', () => {
+    const { sections: ss } = templateSections(template(), D(FOURTH_WED));
+    const fervent = ss['Litany of Fervent Supplication'];
+    assert.deepEqual(typed(fervent), [
+      'deacon/prayer', 'choir/response', 'deacon/prayer', 'choir/response', 'deacon/prayer', 'choir/response',
+      'deacon/prayer', 'choir/response', 'priest/prayer', 'choir/response']);
+    const answers = fervent.filter((b, i) => i % 2 === 1 && i < 8).map(b => b.text);
+    assert.deepEqual(answers, ['Synthetic mercy.', 'Synthetic mercy.',
+      'Synthetic mercy. Synthetic mercy. Synthetic mercy.', 'Synthetic mercy. Synthetic mercy. Synthetic mercy.']);
+    const ill = ss['Litany for Those Preparing for Illumination'];
+    assert.deepEqual(typed(ill), [
+      'deacon/prayer', 'choir/response', 'deacon/prayer', 'choir/response',
+      'deacon/prayer', 'choir/response', 'priest/prayer', 'choir/response', 'deacon/prayer']);
+    assert.equal(ill[5].text, 'To synthetic.', 'the bow is answered in print, not by the marker');
+    assert.equal(ill[8].text, 'template illumination depart', 'no answer after the dismissal');
+  });
+
+  it('litanyResponses: a later marker re-answers the line it follows; a printed answer ends the run', () => {
+    const L = (speaker) => ({ speaker, text: 'x' });
+    const m1 = { after: 0, text: 'a', thrice: false }, m2 = { after: 1, text: 'b', thrice: true };
+    assert.deepEqual(litanyResponses([L('deacon'), L('deacon'), L('deacon'), L('deacon'), L('choir'), L('deacon')], [m1, m2]),
+      [m1, m2, m2, null, null, null]);
+    // A deacon line followed by the choir's printed answer takes none.
+    assert.deepEqual(litanyResponses([L('deacon'), L('deacon'), L('choir')], [m1]), [m1, null, null]);
+    // A priest's line takes none.
+    assert.deepEqual(litanyResponses([L('deacon'), L('priest')], [m1]), [m1, null]);
+    // A marker after a line the choir answers in print, or after the priest's,
+    // answers the petitions after it, not that line.
+    assert.deepEqual(litanyResponses([L('deacon'), L('choir'), L('deacon')], [m1]), [null, null, null]);
+    assert.deepEqual(litanyResponses([L('priest'), L('deacon')], [m1]), [null, m1]);
+    assert.deepEqual(litanyResponses([L('deacon')], []), [null]);
+  });
+
+  it('each part found by heading and position: Psalm 50 without the choir\'s line, Ephrem after it, Psalm 33 after the Dismissal', () => {
+    const { sections: ss, placed, skipped } = templateSections(template(), D(FOURTH_WED));
+    assert.deepEqual(placed, ['Litany of Fervent Supplication', 'Litany for Those Preparing for Illumination',
+      'Psalm 50 at the Transfer of the Gifts', 'Prayer of St. Ephrem', 'Lenten Post-Communion Hymn', 'Psalm 33', 'Psalm 144']);
+    assert.deepEqual(skipped, []);
+    assert.deepEqual(ss['Psalm 50 at the Transfer of the Gifts'].map(b => b.text), ['template psalm fifty words', 'template do good']);
+    assert.deepEqual(ss['Prayer of St. Ephrem'].map(b => `${b.speaker}:${b.text}`),
+      ['priest:template ephraim again', 'priest:template ephraim again two']);
+    assert.deepEqual(ss['Psalm 33'].map(b => `${b.speaker}/${b.type}:${b.text}`), ['null/prayer:template psalm 33 at the end']);
+    assert.deepEqual(typed(ss['Psalm 144']), ['null/prayer', 'priest/prayer']);
+    assert.deepEqual(typed(ss['Lenten Post-Communion Hymn']), ['choir/hymn', 'priest/prayer']);
+    const ids = Object.values(ss).flat().map(b => b.id);
+    assert.equal(new Set(ids).size, ids.length, 'ids unique');
+  });
+
+  it('skips, with the reason: before the fourth Wednesday, a part not printed, no template; an old template throws', () => {
+    const early = templateSections(template(), D(WED_1));
+    assert.deepEqual(early.skipped, [{ section: 'Litany for Those Preparing for Illumination', why: 'not said on this day' }]);
+    assert.equal('Litany for Those Preparing for Illumination' in early.sections, false);
+    const fewer = templateSections({ parts: template().parts.filter(p => p.key !== 'psalm144' && p.key !== 'dismissal') }, D(FOURTH_WED));
+    assert.deepEqual(fewer.skipped.map(x => `${x.section}: ${x.why}`),
+      ['Psalm 33: the template prints no such part', 'Psalm 144: the template prints no such part']);
+    const none = templateSections(null, D(FOURTH_WED));
+    assert.equal(none.placed.length, 0);
+    assert.equal(none.skipped.length, 7);
+    assert.match(none.skipped[0].why, /^no template/);
+    const old = { parts: template().parts.map(({ responses, ...p }) => p) };
+    assert.throws(() => templateSections(old, D(FOURTH_WED)), /has no response markers: re-run/);
+    // Only a litany needs the markers: the other parts read without them.
+    const litanies = ['litanyOfFerventSupplication', 'litanyForThosePreparingForIllumination'];
+    const mixed = { parts: template().parts.map(({ responses, ...p }) => (litanies.includes(p.key) ? { ...p, responses } : p)) };
+    assert.equal(templateSections(mixed, D(FOURTH_WED)).placed.length, 7);
+    // A part with no lines is skipped, never written as an empty section (which deletes the base's).
+    const empty = { parts: template().parts.map(p => (p.key === 'psalm144' ? { ...p, lines: [] } : p)) };
+    const e = templateSections(empty, D(FOURTH_WED));
+    assert.equal('Psalm 144' in e.sections, false);
+    assert.deepEqual(e.skipped, [{ section: 'Psalm 144', why: 'the template\'s part has no lines' }]);
+    assert.equal(templateSections({}, D(FOURTH_WED)).skipped.length, 7, 'a template with no parts is none');
+  });
+
+  it('a converted file lands: the template\'s words in place of the base\'s and the placeholders', async () => {
+    const bs = await render(FOURTH_WED, JUR);
+    const ss = sections(bs);
+    for (const name of ['Litany of Fervent Supplication', 'Litany for Those Preparing for Illumination',
+      'Psalm 50 at the Transfer of the Gifts', 'Prayer of St. Ephrem', 'Lenten Post-Communion Hymn', 'Psalm 33', 'Psalm 144']) {
+      const part = bs.filter(b => b.section === name);
+      assert.ok(part.length, name);
+      assert.ok(part.every(b => b.source === `${JUR}-propers`), `${name}: every block is the file's`);
+      assert.equal(ss.filter(x => x === name).length, 1, `${name}: once`);
+    }
+    assert.equal(bs.some(b => /-missing$/.test(b.id) && /Illumination|Post-Communion/.test(b.section)), false, 'no placeholder left');
+    // Still in the template's order.
+    const sectionsOf = (from, to) => ss.slice(ss.indexOf(from) + 1, ss.indexOf(to));
+    assert.deepEqual(sectionsOf('Let My Prayer Arise', 'Litanies of the Faithful'),
+      ['Litany of Fervent Supplication', 'Litany for the Catechumens', 'Litany for Those Preparing for Illumination']);
+    assert.deepEqual(sectionsOf('Now the Powers of Heaven', 'The Lord\'s Prayer'),
+      ['Psalm 50 at the Transfer of the Gifts', 'Prayer of St. Ephrem', 'Litany of Supplication']);
+    assert.equal(bs[bs.findIndex(b => b.id === 'pcb-priest') + 1].section, 'Lenten Post-Communion Hymn');
+    assert.deepEqual(ss.slice(-3), ['Dismissal', 'Psalm 33', 'Psalm 144']);
+    // The week-2 file has no Illumination litany, and the render none.
+    const wk2 = await render('2027-03-24', JUR);
+    assert.equal(sections(wk2).includes('Litany for Those Preparing for Illumination'), false);
+    assert.ok(wk2.filter(b => b.section === 'Litany of Fervent Supplication').every(b => b.source === `${JUR}-propers`));
   });
 });

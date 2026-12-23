@@ -1,5 +1,11 @@
 {
   "omitEphremAfterLetMyPrayer": true,
   "gladsomeLightRead": true,
-  "fifthWeekKathismata": true
+  "fifthWeekKathismata": true,
+  "omitApostichaToTroparia": true,
+  "ferventSupplication": true,
+  "illuminationLitany": true,
+  "psalm50AfterNowThePowers": true,
+  "lentenPostCommunionHymn": true,
+  "psalmsAfterDismissal": true
 }

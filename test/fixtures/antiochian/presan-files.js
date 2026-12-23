@@ -121,7 +121,14 @@ const weekly = ({ date = 'March 17, 2027', tone = 'EIGHT', verses = TEN, peniten
   ] : []),
   ...(dismissal === 'empty' ? [H('THE DISMISSAL')] : dismissal ? DISMISSAL : []), ...COPYRIGHT);
 
-/** The template: its parts in order, "Let my prayer arise" sung by priest and choir. */
+/**
+ * The template: its parts in order, "Let my prayer arise" sung by priest and
+ * choir, and the rest of the Antiochian order (GL-157): the litanies with the
+ * choir's answers as italic instructions ("The choir responds “…” (thrice)"),
+ * Psalm 50 with the choir's conclusion of "Now the Powers" inside it, the
+ * Prayer of St Ephrem again, the Lenten post-communion hymn, Psalms 33 and 144
+ * after the Dismissal.
+ */
 const template = ({ choirRefrains = 6 } = {}) => doc(
   TITLE('The Synthetic Presanctified Liturgy'),
   H('“O LORD, I HAVE CRIED”'), SPK('Choir', run('template lord i have cried words')),
@@ -143,10 +150,29 @@ const template = ({ choirRefrains = 6 } = {}) => doc(
   P('A synthetic line on the Holy Transfiguration feast.'), P('A synthetic line on copyright law.'),
   // The Lamb's seal, set as a centred heading: no part.
   H('IC XC NI KA'),
+  H('THE LITANY OF FERVENT SUPPLICATION'), SPK('Deacon', run('template fervent opener')),
+  I('The choir responds “Synthetic mercy” to the first two petitions.'),
+  P('template fervent petition one'), P('template fervent petition two'),
+  I('The choir responds “Synthetic mercy” (thrice) to this and the remaining petitions until noted.'),
+  P('template fervent petition three'),
+  I('The deacon moves synthetically.'),
+  SPK('Priest', run('template fervent exclamation')), SPK('Choir', run('Amen.')),
+  H('THE LITANY FOR THE CATECHUMENS'), SPK('Deacon', run('template catechumens words')),
+  H('THE LITANY FOR THOSE PREPARING FOR ILLUMINATION'), SPK('Deacon', run('template illumination opener')),
+  I('The choir responds “Synthetic mercy” to each petition until noted.'),
+  SPK('Deacon', run('template illumination petition')), SPK('Deacon', run('template illumination bow')),
+  SPK('Choir', run('To synthetic.')), SPK('Priest', run('template illumination exclamation')), SPK('Choir', run('Amen.')),
+  SPK('Deacon', run('template illumination depart')),
   H('NOW THE POWERS OF HEAVEN'), SPK('Choir', run('template powers words')),
+  H('PSALM 50'), SPK('Priest', run('template psalm fifty words')), SPK('Choir', run('template powers conclusion')),
+  SPK('Deacon', run('template do good')),
+  H('THE PRAYER OF ST. EPHRAIM THE SYRIAN'), SPK('Priest', run('template ephraim again')), P('template ephraim again two'),
   H('PSALM 33'), P('template psalm 33 line'),
   H('PSALM 33'), P('template psalm 33 again'),
+  H('THE LENTEN POST-COMMUNION HYMN'), SPK('Choir', run('template lenten hymn words')), SPK('Priest', run('template always words')),
   H('THE DISMISSAL'), SPK('Priest', run('template dismissal words')),
+  H('PSALM 33'), P('template psalm 33 at the end'),
+  H('PSALM 144'), P('template psalm 144 words'), SPK('Priest', run('template through the prayers')),
   ...COPYRIGHT);
 
 module.exports = { weekly, template, LESSON, TEN };

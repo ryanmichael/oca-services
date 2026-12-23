@@ -136,7 +136,7 @@ function handle(req, res, ctx) {
         let blocks;
         try {
           blocks = assemblePresanctified(calendarEntry, vespersFixedResolved, liturgyFixedResolved, presanctifiedFixedResolved, assemblerSources,
-            getOverlayRubrics(translation));
+            getOverlayRubrics(translation), { translation });
         } catch (err) {
           console.error('assemblePresanctified error:', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });

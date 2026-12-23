@@ -60,7 +60,28 @@
 //
 // The section is replaced in place: its new content sits where its first base
 // block sat. An EMPTY list deletes the section (Antiochian Sundays have no
-// Beatitudes). A section the base does not have is skipped and reported.
+// Beatitudes). A section the base does not have is skipped and reported,
+// unless the file places it.
+//
+// `placement` (GL-149): where a section the render LACKS goes, for a
+// jurisdiction that ADDS a part to a service we build (the Litia insert, the
+// Paschal outdoor Gospel). One object or a list of them, file-level beside
+// `sections` (each section's value stays a plain list of entries):
+//   placement: { section: '<added section>', before: '<render section>' }
+//   placement: [{ section: 'A', before: 'X' }, { section: 'B', after: 'Y' }]
+// `before` puts it directly before the anchor's FIRST block, `after` directly
+// after its LAST. The insert is a one-block placeholder at that spot, then the
+// same in-place swap as any section, so source tags, `keep` (there is nothing
+// to keep: a keep is a missing keep) and the report behave alike. The report
+// lists it under `inserted` ({ section, before|after, blocks }), not
+// `replaced`. When the render HAS the section, its placement is ignored and
+// the section is replaced in place as usual. An anchor the render lacks
+// skips the section: it is in `skipped`, and `notPlaced` says why
+// ({ section, before|after, why }); never thrown, even strict. `inserted` and
+// `notPlaced` appear only when the file places something. Other keys a
+// placement carries (the converter's `placed: false`, `why`) are not read.
+// A section is inserted in file order, so a later section may anchor on an
+// earlier inserted one.
 //
 // A `keep` / `keepPrefix` that matches no base block means the OCA render
 // changed under the file. With { strict: true } (tests, the propers check)
@@ -184,14 +205,51 @@ function jurisdictionStoreStatus({ env = process.env, now = new Date() } = {}) {
   return { store: !dir ? 'unset' : mounted ? 'mounted' : 'missing', jurisdictions };
 }
 
+/** The file's placements (GL-149): Map section → { where: 'before'|'after',
+ *  anchor }. `propers.placement` is one { section, before|after } or a list;
+ *  an entry naming no section, or neither side, is ignored. */
+function placementsOf(propers) {
+  const map = new Map();
+  // No placement is [undefined], skipped below like any entry with no section.
+  const list = [].concat(propers?.placement);
+  for (const p of list) {
+    if (!p || typeof p.section !== 'string') continue;
+    if (typeof p.before === 'string') map.set(p.section, { where: 'before', anchor: p.before });
+    else if (typeof p.after === 'string') map.set(p.section, { where: 'after', anchor: p.after });
+  }
+  return map;
+}
+
+/** Where a placed section goes in `blocks`: before the anchor's first block or
+ *  after its last; -1 when the render has no such section. */
+function placementIndex(blocks, { where, anchor }) {
+  if (where === 'before') return blocks.findIndex(b => b.section === anchor);
+  const last = blocks.findLastIndex(b => b.section === anchor);
+  return last < 0 ? -1 : last + 1;
+}
+
 /** Returns { blocks, report }. Never mutates the input array.
  *  `strict`: a keep naming a missing base block throws instead of warning. */
 function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   const report = { source: propers._source || null, replaced: [], skipped: [], missingKeeps: [] };
+  const placements = placementsOf(propers);
   let out = blocks.slice();
   for (const [section, entries] of Object.entries(propers.sections || {})) {
     const base = out.filter(b => b.section === section);
-    if (!base.length) { report.skipped.push(section); continue; }
+    const placed = !base.length && placements.get(section);
+    if (!base.length && !placed) { report.skipped.push(section); continue; }
+    if (placed) {
+      // The render lacks the section and the file says where it goes: a
+      // one-block placeholder there, which the swap below replaces.
+      const at = placementIndex(out, placed);
+      if (at < 0) {
+        report.skipped.push(section);
+        (report.notPlaced ||= []).push({ section, [placed.where]: placed.anchor,
+          why: `the render has no '${placed.anchor}'` });
+        continue;
+      }
+      out.splice(at, 0, { id: `__placed:${section}`, section });
+    }
     const byId = new Map(base.map(b => [b.id, b]));
     const next = [];
     for (const e of entries) {
@@ -211,7 +269,8 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
     const at = out.findIndex(b => b.section === section);
     out = out.filter(b => b.section !== section);
     out.splice(at, 0, ...next);
-    report.replaced.push({ section, before: base.length, after: next.length });
+    if (placed) (report.inserted ||= []).push({ section, [placed.where]: placed.anchor, blocks: next.length });
+    else report.replaced.push({ section, before: base.length, after: next.length });
   }
   if (report.missingKeeps.length) {
     const where = `${propers.jurisdiction || '?'} propers ${propers.date || ''}`.trim();
@@ -225,10 +284,14 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
 // The Antiochian Litia and Artoklasia (GL-076). The Guide prints it as its own
 // LITART insert; the converter writes it to `<jurisdiction>/litia/<civil
 // evening>.json` with the whole insert under this ONE section, in printed
-// order, and `placement.before: 'Aposticha'`. It is read alongside the Vespers
-// file by applyServicePropers, so every route that applies `vespers` propers
-// (the API, the service page, the Vigil's Vespers half) places it the same way.
+// order, and `placement: { section: <this>, before: 'Aposticha' }`. It is
+// read alongside the Vespers file by applyServicePropers, so every route that
+// applies `vespers` propers (the API, the service page, the Vigil's Vespers
+// half) places it the same way. The insert is the shared `placement`
+// mechanism (GL-149) behind the Litia's own rubric gates; a file with no
+// placement for the section stands before the Aposticha, as before.
 const LITIA_SECTION = 'Litia and Artoklasia';
+const LITIA_DEFAULT_PLACEMENT = { where: 'before', anchor: 'Aposticha' };
 
 /**
  * Places a litia file on a Vespers render. Returns { blocks, report }; the
@@ -236,14 +299,15 @@ const LITIA_SECTION = 'Litia and Artoklasia';
  *   replaced  the render already has the block (a Litya day, under the
  *             rubric vespers.litiaArtoklasia): the file replaces it in place
  *   inserted  no Litya of its own this evening (a Sunday the Archdiocese
- *             allows one on): the block goes in directly before the Aposticha,
- *             i.e. after the head-bowing prayer that ends the Litany of
- *             Completion
+ *             allows one on): the block goes where the file's placement says
+ *             (`before`; `afterSection` for an `after` placement), by default
+ *             directly before the Aposticha, i.e. after the head-bowing
+ *             prayer that ends the Litany of Completion
  *   skipped   with `why`: the order has no such block (the rubric is off, so
  *             the render's Litya and Blessing of Bread are the OCA's two
  *             parts), the parish serves a Litya only when the day has one
  *             (servesLitya is not 'always'), the file has no such section, or
- *             the render has no Aposticha to stand before.
+ *             the render has no anchor (Aposticha) to stand by.
  */
 function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
   const report = { source: propers._source || null, section: LITIA_SECTION };
@@ -251,7 +315,9 @@ function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
   const entries = propers.sections && propers.sections[LITIA_SECTION];
   if (!Array.isArray(entries) || !entries.length) return skip(`the file has no '${LITIA_SECTION}'`);
   if (!rubrics?.vespers?.litiaArtoklasia) return skip('vespers.litiaArtoklasia is off');
-  const one = { ...propers, sections: { [LITIA_SECTION]: entries } };
+  const { where, anchor } = placementsOf(propers).get(LITIA_SECTION) || LITIA_DEFAULT_PLACEMENT;
+  const one = { ...propers, sections: { [LITIA_SECTION]: entries },
+                placement: { section: LITIA_SECTION, [where]: anchor } };
 
   if (blocks.some(b => b.section === LITIA_SECTION)) {
     const applied = applyJurisdictionPropers(blocks, one, { strict });
@@ -260,18 +326,14 @@ function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
   }
   const policy = rubrics.vespers.servesLitya || 'always';
   if (policy !== 'always') return skip(`vespers.servesLitya is '${policy}'`);
-  const before = propers.placement?.before || 'Aposticha';
-  const at = blocks.findIndex(b => b.section === before);
-  if (at < 0) return skip(`the render has no '${before}'`);
-  // A one-block placeholder where the insert goes, then the same in-place
-  // swap every other section takes: the file's entries become blocks with the
-  // same source tags, and a `keep` (there is no base block to keep) is a
-  // missing keep.
-  const slot = blocks.slice();
-  slot.splice(at, 0, { id: '__litia-slot', section: LITIA_SECTION });
-  const applied = applyJurisdictionPropers(slot, one, { strict });
-  return { blocks: applied.blocks, report: { ...report, mode: 'inserted', before,
-    after: applied.report.replaced[0]?.after ?? 0, missingKeeps: applied.report.missingKeeps } };
+  const applied = applyJurisdictionPropers(blocks, one, { strict });
+  const ins = applied.report.inserted?.[0];
+  // The entries are not empty and the render lacks the section, so the only
+  // way it is not inserted is a missing anchor (notPlaced says the same).
+  if (!ins) return skip(`the render has no '${anchor}'`);
+  return { blocks: applied.blocks, report: { ...report, mode: 'inserted',
+    [where === 'before' ? 'before' : 'afterSection']: anchor,
+    after: ins.blocks, missingKeeps: applied.report.missingKeeps } };
 }
 
 /**
@@ -376,4 +438,4 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
 
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,
                    applyServicePropers, jurisdictionStoreStatus, nextSundays, isPublic,
-                   peekJurisdictionPropers, applyLitiaPropers, LITIA_SECTION, LOCAL_DIR: DIR };
+                   peekJurisdictionPropers, applyLitiaPropers, placementsOf, LITIA_SECTION, LOCAL_DIR: DIR };

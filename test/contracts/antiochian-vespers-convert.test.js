@@ -20,7 +20,7 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const { toPropers, nameInfo, dateFor } = require('../../scripts/antiochian-convert');
-const { classifyVespers, BASE_DISMISSAL_LEAD } = require('../../scripts/lib/antiochian-vespers');
+const { classifyVespers, BASE_DISMISSAL_LEAD, FORGIVENESS_SECTION, EPHREM_SECTION } = require('../../scripts/lib/antiochian-vespers');
 const { checkPropers } = require('../../scripts/antiochian-check');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
 const { PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
@@ -173,8 +173,45 @@ test('Lenten Sunday Vespers: a great prokeimenon, each Lenten troparion its own 
   assert.deepStrictEqual([...new Set(lic.map(b => b.label).filter(Boolean))],
     ['From the Triodion in Tone Two', 'For St. Lent in Tone Four']);
   assert.deepStrictEqual(texts(f.sections.Troparia), ['Lenten Troparia:', 'lenten troparion one', 'lenten troparion two']);
-  assert.ok('ephrem' in f.fixed);
   assert.deepStrictEqual(f.instructions.map(i => i.text), ['With prostrations.']);
+});
+
+test('Lenten Sunday Vespers ends as printed (GL-098): Troparia after the Song of Simeon, St Ephrem after them, no Fervent Supplication unless printed', () => {
+  const f = convert(lentenSunday(), 'Mar 14 1999 VESP.rtf');
+  // The base's Lenten Sunday evening has no troparia and no St Ephrem: the
+  // file says where they go, each anchored on the one before.
+  assert.deepStrictEqual(f.placement, [
+    { section: 'Troparia', after: 'Nunc Dimittis' },
+    { section: EPHREM_SECTION, after: 'Troparia' }]);
+  assert.deepStrictEqual(texts(f.sections[EPHREM_SECTION]), ['ephrem prayer words']);
+  assert.deepStrictEqual(f.sections[EPHREM_SECTION].map(b => [b.type, b.speaker]), [['prayer', 'priest']]);
+  assert.ok(!('ephrem' in f.fixed), 'placed, so no longer recorded unplaced');
+  // Not printed: the base's litany is deleted (an empty list).
+  assert.deepStrictEqual(f.sections['Litany of Fervent Supplication'], []);
+  // Keys in swap order: an anchor is swapped before the section placed on it.
+  const keys = Object.keys(f.sections);
+  assert.ok(keys.indexOf('Troparia') < keys.indexOf(EPHREM_SECTION));
+  assert.ok(keys.indexOf(EPHREM_SECTION) < keys.indexOf('Dismissal'));
+  // Printed: the litany stays the base's (no deletion), and it is recorded.
+  const withFervent = convert(lentenSunday({ fervent: true }), 'Mar 14 1999 VESP.rtf');
+  assert.ok(!('Litany of Fervent Supplication' in withFervent.sections));
+  assert.ok('ferventLitany' in withFervent.fixed);
+  assert.deepStrictEqual(withFervent.placement.map(p => p.section), ['Troparia', EPHREM_SECTION]);
+  // No St Ephrem printed: none placed, the Troparia still are.
+  const ephrem = `${H('THE PRAYER OF ST. EPHREM')}${SPK('Priest', run('ephrem prayer words'))}`;
+  assert.ok(lentenSunday().includes(ephrem));
+  const noEphrem = convert(lentenSunday().replace(ephrem, ''), 'Mar 14 1999 VESP.rtf');
+  assert.deepStrictEqual(noEphrem.placement, [{ section: 'Troparia', after: 'Nunc Dimittis' }]);
+  assert.ok(!(EPHREM_SECTION in noEphrem.sections));
+  // St Ephrem printed in another Vespers: recorded, not placed.
+  const daily = convert(dailyWednesday().replace(H('THE DISMISSAL'), `${ephrem}${H('THE DISMISSAL')}`), 'Jan 13 1999 VESP.rtf');
+  assert.ok('ephrem' in daily.fixed);
+  assert.ok(!(EPHREM_SECTION in daily.sections) && !daily.placement);
+  // Any other Vespers: no Lenten placement, nothing deleted.
+  for (const [shape, g] of SHAPES().filter(([, x]) => x.vespers !== 'lenten')) {
+    assert.ok([].concat(g.placement || []).every(x => !['Troparia', EPHREM_SECTION].includes(x.section)), `${shape}: no Lenten placement`);
+    assert.ok(!(EPHREM_SECTION in g.sections) && !('Litany of Fervent Supplication' in g.sections), shape);
+  }
 });
 
 test('Soul Saturday eve: departed heirmoi and the memorial Trisagion kept whole, unplaced; its dismissal is the memorial\'s', () => {
@@ -621,15 +658,28 @@ test('a spoken parenthesis stays in the text; only the Guide\'s rubric forms are
   assert.deepStrictEqual([t2.text, t2.note], ['lenten troparion two', 'The clergy and people prostrate.']);
 });
 
-test('Forgiveness Sunday evening: the rite after the dismissal, with its theotokion, kept whole and unplaced', () => {
+test('Forgiveness Sunday evening (GL-098): the rite placed after the Dismissal, whole, its rubrics where printed', () => {
   const f = convert(lentenSunday({ forgiveness: true }), 'Mar 14 1999 VESP.rtf');
-  assert.deepStrictEqual(f.unplaced.map(u => [u.heading, texts(u.blocks), u.blocks.map(b => b.role || b.type)]), [
-    ['The Ceremony of Mutual Forgiveness',
-      ['Theotokion, Tone 2:', 'forgiveness theotokion words', 'forgiveness blessing words', 'Amen.'],
-      ['rubric', 'theotokion', 'prayer', 'response']]]);
-  assert.strictEqual(f.unplaced[0].blocks[1].melody, 'forgiveness melody');
+  const rite = f.sections[FORGIVENESS_SECTION];
+  assert.deepStrictEqual(rite.map(b => [b.text, b.role || b.type, b.speaker]), [
+    ['A synthetic rubric about the exchange of forgiveness.', 'rubric', null],
+    ['Theotokion, Tone 2:', 'rubric', null],
+    ['forgiveness theotokion words', 'theotokion', 'choir'],
+    ['A synthetic rubric about the end of the exchange.', 'rubric', null],
+    ['forgiveness blessing words', 'prayer', 'priest'],
+    ['Amen.', 'response', 'choir']]);
+  assert.strictEqual(rite[2].melody, 'forgiveness melody');
+  assert.strictEqual(rite[2].tone, 2);
+  assert.deepStrictEqual(f.placement[f.placement.length - 1], { section: FORGIVENESS_SECTION, after: 'Dismissal' });
+  const keys = Object.keys(f.sections);
+  assert.strictEqual(keys[keys.length - 1], FORGIVENESS_SECTION, 'keyed after its anchor, the Dismissal');
+  assert.deepStrictEqual(f.unplaced, [], 'nothing left unplaced');
+  assert.ok(!/forgiveness|exchange/.test(JSON.stringify(f.instructions)), 'the rite\'s rubrics are in the rite, not kept out');
   assert.deepStrictEqual(texts(f.sections.Dismissal).slice(8), ['May chi, through psi.', 'Amen.'], 'the Vespers dismissal is unchanged');
-  assert.ok(!/forgiveness/.test(JSON.stringify(f.sections)), 'the rite takes no section');
+  // Printed before the dismissal, the rite has nowhere to go: the run stops.
+  const early = lentenSunday().replace(H('THE DISMISSAL'),
+    `${H('THE CEREMONY OF MUTUAL FORGIVENESS')}${P('x')}${H('THE DISMISSAL')}`);
+  assert.throws(() => convert(early, 'Mar 14 1999 VESP.rtf'), /"THE CEREMONY OF MUTUAL FORGIVENESS" before the dismissal/);
 });
 
 test('a Soul Saturday eve sung with "Alleluia" in the prokeimenon\'s place: the Alleluia and its verses', () => {

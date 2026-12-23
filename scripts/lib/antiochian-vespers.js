@@ -24,6 +24,16 @@
 //   Troparia               apolytikia and theotokion, in printed order
 //   Dismissal              the base's opening exchange kept; the printed
 //                          "May …" dismissal (and its patron slot)
+// Lenten Sunday Vespers (`vespers: 'lenten'`, GL-098) also places, through
+// the file's `placement` (GL-149; the base's Lenten Sunday evening lacks
+// them): the Troparia after 'Nunc Dimittis', then
+//   Prayer of St. Ephrem   as printed, after the Troparia
+// and deletes 'Litany of Fervent Supplication' (an empty list) when the Guide
+// printed none. Forgiveness Sunday evening adds, after the Dismissal,
+//   Ceremony of Mutual Forgiveness  the rite whole, in printed order: its
+//                          rubrics (the rite is done, not sung, so they are
+//                          kept as rubric blocks), the theotokion sung
+//                          during the exchange, the priest's blessing
 // Fixed parts the file also prints (Psalm 103, the litanies, Gladsome Light,
 // the Song of Simeon, the Trisagion prayers, the psalms of Lord I have cried)
 // go to `fixed`, placed in no section: fixed text is GL-077's, through the
@@ -102,8 +112,9 @@ function classifyVespers(text) {
   if ((m = /^(?:THE )?(TROPARIA|LITANY|PRAYERS?) FOR THE DEPARTED$/.exec(bare))) return k('memorial', { part: m[1].toLowerCase() });
   if (/\b(?:HEIRMOI|IRMOI|CANON)\b/.test(bare) && /\b(?:DEPARTED|SOULS?|PANNYCHIS)\b/.test(bare)) return k('unplaced');
   // Forgiveness Sunday evening: the rite after the dismissal, with the
-  // theotokion sung during it (bilingual: one heading for both).
-  if (/\bMUTUAL FORGIVENESS\b/.test(bare)) return k('unplaced');
+  // theotokion sung during it (bilingual: one heading for both). GL-098
+  // places it after the Dismissal (FORGIVENESS_SECTION).
+  if (/\bMUTUAL FORGIVENESS\b/.test(bare)) return k('forgiveness');
   // The Litia and Artoklasia insert.
   if (/\bLITIA PROCESSION\b|\bAT THE LITIA\b/.test(bare)) return k('litiaStichera');
   if (/^(?:THE )?(?:SERVICE OF THE )?LITIA$/.test(bare)) return k('litia');
@@ -261,6 +272,9 @@ function instruction(g, line, d, ctx) {
   if (!ctx.litiaFile && !ctx.orthros && /\bLiti[ay]\b/i.test(line.text)) {
     d.litiaPointer = { after: g ? g.at : null, at: d.groups.length - 1 };
   }
+  // The rite of forgiveness is done, not sung: its rubrics ARE the rite (the
+  // exchange, when it ends), so they stay in it, in printed order (GL-098).
+  if (g?.part === 'forgiveness') { items.push({ type: 'rubric', text: line.text }); return; }
   if (g && g.part === 'troparia' && line.patron) {
     if (line.doNot) d.patronTroparion = false;
     else { d.patronTroparion = true; items.push({ type: 'patron', text: line.text }); }
@@ -515,9 +529,14 @@ function noteLine(g, p) { g.items.push({ type: 'hymn', text: p.text }); }
 // ── Parse ─────────────────────────────────────────────────────────────────────
 
 const STICHERA = new Set(['lordICall', 'doxastikon', 'theotokion', 'aposticha', 'apolytikion', 'litiaStichera']);
-const SERVICE = new Set(['fixed', 'litia', 'intercession', 'artoklasia', 'memorial', 'unplaced']);
-const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'litia', 'artoklasia']);
+const SERVICE = new Set(['fixed', 'litia', 'intercession', 'artoklasia', 'memorial', 'unplaced', 'forgiveness']);
+const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'litia', 'artoklasia', 'forgiveness']);
 const LITIA_KINDS = new Set(['litiaStichera', 'litia', 'intercession', 'artoklasia']);
+/** Forgiveness Sunday evening's rite of mutual forgiveness, placed after the
+ *  Dismissal (GL-098). */
+const FORGIVENESS_SECTION = 'Ceremony of Mutual Forgiveness';
+/** Lenten Sunday Vespers: St Ephrem's prayer, placed after the troparia (GL-098). */
+const EPHREM_SECTION = 'Prayer of St. Ephrem';
 
 function parseVespers(paras, ctx) {
   const d = { header: [], groups: [], instructions: [], notice: [], litiaPointer: null, patronTroparion: null };
@@ -565,6 +584,11 @@ function parseVespers(paras, ctx) {
       if ((c.kind === 'memorial' || c.kind === 'unplaced') && !ctx.litiaFile && !seen.has('aposticha')) {
         throw new Error(`"${normHeading(t)}" before the Aposticha: this shape is not built`);
       }
+      // The rite of forgiveness is placed after the Dismissal (GL-098): it
+      // must be printed there.
+      if (c.kind === 'forgiveness' && !seen.has('dismissal')) {
+        throw new Error(`"${normHeading(t)}" before the dismissal: this shape is not built`);
+      }
       // After the memorial Trisagion has begun, its dismissal is the memorial's.
       if (c.kind === 'dismissal' && memorial) c = { ...c, kind: 'memorial', part: 'dismissal' };
       if (c.kind === 'memorial') memorial = true;
@@ -582,6 +606,7 @@ function parseVespers(paras, ctx) {
       else if (c.kind === 'aposticha') part = 'aposticha';
       else if (c.kind === 'apolytikion') part = 'troparia';
       else if (c.kind === 'unplaced') part = 'unplaced';
+      else if (c.kind === 'forgiveness') part = 'forgiveness';
       else if (c.kind === 'doxastikon' || c.kind === 'theotokion') {
         if (!part) throw new Error(`"${normHeading(t)}" outside Lord I have cried, the Aposticha and the troparia: this shape is not built`);
       } else part = null;
@@ -752,6 +777,7 @@ function itemBlocks(x, prefix, { verseSpeaker = 'reader', role = null } = {}) {
       case 'doxology': out.push(block(id, 'doxology', 'choir', it.text, extra)); return;
       case 'speaker': out.push(block(id, spoken(it.speaker), it.speaker, it.text, extra)); return;
       case 'patron': out.push(block(`${prefix}-patron`, 'rubric', null, it.text, { slot: 'patron' })); return;
+      case 'rubric': out.push(block(id, 'rubric', null, it.text)); return;
       default: throw new Error(`no block for a ${it.type}`);
     }
   });
@@ -923,6 +949,26 @@ function vespersOf(filename, info, date, d, opts) {
   sections.Troparia = trop.flatMap((x, i) => headed(x, 'j-trop', i,
     { role: ROLE[x.kind] || x.role || null }));
 
+  // Lenten Sunday Vespers (Forgiveness Sunday and the Sundays of Lent, GL-098)
+  // ends as the Guide prints it: the Song of Simeon and the Trisagion prayers,
+  // the Lenten troparia (with "Lord, have mercy" forty times and the priest's
+  // blessing), St Ephrem's prayer, the dismissal. The base's Lenten Sunday
+  // evening has no troparia, no St Ephrem and a Litany of Fervent Supplication
+  // instead, so the file places the two after the Song of Simeon and deletes
+  // the litany when the Guide printed none. A render that has its own
+  // Troparia replaces them in place (placement is ignored, GL-149).
+  const placement = [];
+  let placedEphrem = null;   // then recorded in `fixed` no more
+  if (head.kind === 'lenten') {
+    placement.push({ section: 'Troparia', after: 'Nunc Dimittis' });
+    placedEphrem = groups('fixed').find(x => x.key === 'ephrem');
+    if (placedEphrem) {
+      sections[EPHREM_SECTION] = itemBlocks(placedEphrem, 'j-ephrem');
+      placement.push({ section: EPHREM_SECTION, after: 'Troparia' });
+    }
+    if (!groups('fixed').some(x => x.key === 'ferventLitany')) sections['Litany of Fervent Supplication'] = [];
+  }
+
   let dismissalLead = [];
   if (dismissal && dismissal.items.length) {
     // The base sings the opening exchange ("Wisdom" … "Glory to Thee, O
@@ -937,8 +983,22 @@ function vespersOf(filename, info, date, d, opts) {
       ...(endsWithAnswer ? [] : [{ keep: 'dis-amen' }])];
   }
 
+  // The rite of forgiveness after the dismissal (GL-098), whole and in
+  // printed order: its rubrics, the theotokion sung during the exchange, the
+  // priest's blessing. Keyed after the Dismissal, its anchor.
+  const rite = one('forgiveness');
+  if (rite) {
+    need(sections.Dismissal, 'the dismissal before the rite of forgiveness');
+    sections[FORGIVENESS_SECTION] = [
+      ...itemBlocks(rite, 'j-forgive'),
+      ...inPart('forgiveness').filter(x => x !== rite).flatMap((x, i) => headed(x, 'j-forgive-in', i, { role: ROLE[x.kind] })),
+    ];
+    placement.push({ section: FORGIVENESS_SECTION, after: 'Dismissal' });
+  }
+
   const fixed = {};
   for (const x of groups('fixed')) {
+    if (x === placedEphrem) continue;
     fixed[x.key] = { heading: titleCase(x.heading), placed: false,
       blocks: itemBlocks(x, `j-fixed-${x.key}`) };
   }
@@ -967,8 +1027,7 @@ function vespersOf(filename, info, date, d, opts) {
     instructions: d.instructions,
     notes: notesOf(d),
     fixed,
-    // A part with no base section, with the hymn headings printed inside it
-    // (the forgiveness rite's theotokion).
+    // A part with no base section, with the hymn headings printed inside it.
     unplaced: groups('unplaced').map((x, i) => ({ heading: titleCase(x.heading), placed: false,
       why: 'the base Vespers has no section for it',
       blocks: [
@@ -986,6 +1045,7 @@ function vespersOf(filename, info, date, d, opts) {
       placed: false, why: 'the base Dismissal sings these itself',
       blocks: dismissalLead.map((l, i) => block(`j-dis-lead-${i}`, spoken(l.speaker), l.speaker, l.text)),
     } : null,
+    ...(placement.length ? { placement } : {}),
     sections,
   };
 }
@@ -997,7 +1057,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
   return litiaFile ? litiaPropers(filename, info, date, d, opts) : vespersOf(filename, info, date, d, opts);
 }
 
-module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD,
+module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, FORGIVENESS_SECTION, EPHREM_SECTION,
   // Shared with scripts/lib/antiochian-orthros.js (GL-080).
   _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
     label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },

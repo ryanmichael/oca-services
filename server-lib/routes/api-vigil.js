@@ -79,7 +79,11 @@ function handle(req, res, ctx) {
     if (vespersEntry?.vespers?.serviceType !== 'all-night-vigil' || vespersEntry.vespers.servedAlone) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
-        error: vespersEntry?.vespers?.servedAlone
+        // eveNotServed with servedAlone: a weekday Nativity or Theophany eve a
+        // usage keeps no vigil on (vespers.allNightVigilOnlyOn, GL-091).
+        error: vespersEntry?.vespers?.eveNotServed
+          ? 'Vespers is served this day with the Vesperal Liturgy; no vigil follows this evening.'
+          : vespersEntry?.vespers?.servedAlone
           ? 'This parish serves Great Vespers alone this evening, without Matins.'
           : 'No All-Night Vigil is appointed for this evening.',
         date,

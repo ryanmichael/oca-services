@@ -49,7 +49,7 @@ const FEAST_WKDY = '2027-01-07'; // Thursday, Synaxis of the Forerunner: Great D
 const DAILY_AUG1 = '2026-08-01'; // Saturday "Daily" Orthros of the Procession of the Cross (Great Doxology)
 const CROSS      = '2027-09-14'; // Tuesday, the Elevation: veneration stichera after the Doxology
 const SMALL_DOX  = '2027-01-12'; // Tuesday: Small Doxology, Aposticha, Dismissal
-const VIGIL      = '2027-01-05'; // /api/vigil: the eve of Theophany
+const VIGIL      = '2027-12-24'; // /api/vigil: Nativity Eve, one of the two vigils the Antiochian usage keeps (GL-091)
 
 const CLOSING = /^(al|ml|dis)-/;
 

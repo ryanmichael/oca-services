@@ -335,6 +335,16 @@
         "vespers"
       ]
     },
+    "allNightVigilOnlyOn": {
+      "label": "All-Night Vigil only on these feasts",
+      "description": "Feast days, as M-D (the content date, e.g. 12-25), whose eve the parish serves as an All-Night Vigil, for a usage that keeps the vigil for a few feasts only. Empty (the default) keeps every vigil the calendar appoints. When set, every other vigil-rank eve is served as Great Vespers ALONE, as greatVespersAloneOn does per feast: the vigil shape stays, the ending is the Vespers dismissal, and /api/vigil has nothing to join. A vigil the jurisdiction's calendar layer appoints (rank 'vigil') is kept. On a weekday eve of the Nativity or Theophany, whose vigil opens with Great Compline because Vespers was sung at the Vesperal Liturgy that day, an unlisted eve has no evening service of its own. Antiochian: Great Vespers on Saturday evening and Orthros the next morning; the Guide's vigil texts are St Raphael and Nativity Eve (projects/antiochian-liturgy/RESEARCH-parity.md, research/other-services.md §3). GL-091.",
+      "namespace": "vespers.allNightVigilOnlyOn",
+      "type": "csv-strings",
+      "default": [],
+      "appliesTo": [
+        "vespers"
+      ]
+    },
     "apostichaFeastAfterOctoechosOn": {
       "label": "Feast Aposticha after the Octoechos on these days",
       "description": "Days, as M-D (the content date), on which the parish sings the feast's own Aposticha stichera AFTER the Octoechos resurrectional ones at Saturday Great Vespers. The OCA order assigns those stichera to the Litya; a parish that serves no Litya may sing them here instead, the 2nd and 3rd under the feast's proper verses. St John of Damascus, Tyler on the Entry afterfeast Sunday (11-22; 11.21.26 packet, scan p.9).",

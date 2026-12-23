@@ -50,7 +50,11 @@ const STORE = fs.mkdtempSync(path.join(os.tmpdir(), 'gl076-propers-'));
 const SRC   = 'synthetic (GL-076 contract)';
 
 // Civil evenings (the API date).
-const VIGIL   = '2027-12-05';  // eve of St Nicholas: All-Night Vigil with a Litya, no file
+const VIGIL   = '2027-12-05';  // eve of St Nicholas: All-Night Vigil with a Litya, no file (the OCA and Tyler controls)
+// The Antiochian usage keeps a vigil on St Raphael's eve and Nativity Eve only
+// (vespers.allNightVigilOnlyOn, GL-091), so its Litya-in-a-vigil case is St
+// Raphael's: Saturday 2027-11-06, the eve Friday the 5th.
+const ANT_VIGIL = '2027-11-05';
 const FEAST   = '2027-08-05';  // eve of the Transfiguration: Litya, and a synthetic Litia file
 const SAT     = '2027-01-09';  // plain Saturday Great Vespers: no Litya; a synthetic Litia file
 const SAT_BARE = '2027-01-16'; // plain Saturday Great Vespers, no file: stays without a Litia
@@ -175,9 +179,9 @@ describe('Antiochian Litia and Artoklasia (GL-076)', () => {
   });
 
   it('INV-1: a Litya day with no file: one block before the Aposticha, the Artoklasia counts, nothing after the Troparia', async () => {
-    const bs = await blocksOf('service', VIGIL, ANT);
-    const block = assertPlaced(bs, `${VIGIL} antiochian`);
-    assertArtoklasia(block, `${VIGIL} antiochian`);
+    const bs = await blocksOf('service', ANT_VIGIL, ANT);
+    const block = assertPlaced(bs, `${ANT_VIGIL} antiochian`);
+    assertArtoklasia(block, `${ANT_VIGIL} antiochian`);
     // The vigil still hands over to Matins, under a heading that is not the bread's.
     const order = runs(bs);
     assert.equal(order.at(-1), 'Vigil Blessing');
@@ -186,10 +190,10 @@ describe('Antiochian Litia and Artoklasia (GL-076)', () => {
   });
 
   it('INV-2: the Vigil route and the served-alone Great Vespers take the same shape', async () => {
-    const vigil = await blocksOf('vigil', VIGIL, ANT);
+    const vigil = await blocksOf('vigil', ANT_VIGIL, ANT);
     const vespersHalf = vigil.filter(b => b.section === LITIA_SECTION);
     assert.ok(vespersHalf.length > 0, 'the Vigil carries the block');
-    const service = inSection(await blocksOf('service', VIGIL, ANT), LITIA_SECTION);
+    const service = inSection(await blocksOf('service', ANT_VIGIL, ANT), LITIA_SECTION);
     assert.deepEqual(vespersHalf.map(b => b.text), service.map(b => b.text), 'same block, same text');
     assert.ok(!vigil.some(b => b.section === 'Blessing of Bread' || b.section === 'The Litya'));
 

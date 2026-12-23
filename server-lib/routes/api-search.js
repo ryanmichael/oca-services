@@ -108,7 +108,7 @@ function handle(req, res, ctx) {
             seen.add(key);
 
             const date    = new Date(`${feastDate}T12:00:00Z`);
-            const service = feastService(feastDate, today, ctx, { style, sources, rubrics });
+            const service = feastService(feastDate, today, ctx, { style, sources, rubrics, translation });
 
             // The feast's own date, with the year when it is not this one —
             // as resultDate() in app.js labels the services above it.

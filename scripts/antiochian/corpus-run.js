@@ -5,7 +5,7 @@
  * corpus-run: run THIS checkout's Antiochian converter over the REAL Guide files.
  *
  *   node scripts/antiochian/corpus-run.js                    # every kind, every year
- *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS
+ *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS | PRESAN
  *   node scripts/antiochian/corpus-run.js --kind READ --year 2026 --show 5
  *   node scripts/antiochian/corpus-run.js --dir <guide-raw>  # default: see "Where" below
  *   node scripts/antiochian/corpus-run.js --converter <file>  # another converter module
@@ -30,7 +30,7 @@
  * commits, handoffs or comments (projects/antiochian-liturgy/CLAUDE.md).
  *
  * SCRIPTURE (GL-152). The readings' words must be the King James Version's,
- * never the Guide's (its Gospel is the RSV). For every READ, ORTHROS and HOURS file
+ * never the Guide's (its Gospel is the RSV). For every READ, ORTHROS, HOURS and PRESAN file
  * that converts, this finds the Guide's own reading paragraphs (those after
  * "The reading from …", up to the next heading) and counts their 8-word runs
  * that appear ANYWHERE in the converted file, leaving out runs the Guide also
@@ -50,7 +50,10 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
-const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS'];
+const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS', 'PRESAN'];
+// The kinds whose readings are checked for the Guide's words (GL-152). PRESAN
+// (GL-094): its Old Testament lessons and a saint's Epistle and Gospel.
+const LEAK_KINDS = new Set(['READ', 'ORTHROS', 'HOURS', 'PRESAN']);
 
 function die(msg, code = 2) { console.error(`corpus-run: ${msg}`); process.exit(code); }
 
@@ -68,6 +71,7 @@ function kindOf(name) {
   // The Royal Hours of the Nativity and Theophany (GL-087). A named file
   // ("1 Nativity Royal Hours BOTH") is run for its folder's year.
   if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'HOURS';
+  if (/\bPRESAN\b/i.test(base)) return 'PRESAN';
   if (/\bORTHROS\b/i.test(base)) return 'ORTHROS';
   if (/\bLITART\b/i.test(base)) return 'LITART';
   if (/\bLITIA\b/i.test(base)) return 'LITIA';
@@ -113,6 +117,9 @@ function guideReadingParagraphs(buf, readRtf) {
     // Hour's own (Horologion), not the reading.
     else if (heading || (got && (rubric || /^(?:Choir|People)\s*:/.test(p.text)
       || /^Reader\s*:\s*Glory to Thee\b/i.test(p.text)))) inReading = false;
+    // A Presanctified file (GL-094) heads its second lesson with a centred
+    // "The Second Reading" (no heading) after the first lesson's text.
+    else if (got && p.center) inReading = false;
     else if (inReading && !rubric && words(t).length >= MIN_WORDS) { out.push(t); got++; continue; }
     others.push(t);
   }
@@ -196,7 +203,7 @@ function main() {
         const propers = toPropers(fs.readFileSync(file), name, { year: Number(year), input: record, weekdayTemplate });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
-        if (kind === 'READ' || kind === 'ORTHROS' || kind === 'HOURS') {
+        if (LEAK_KINDS.has(kind)) {
           const l = scriptureLeak(fs.readFileSync(file), propers, readRtf);
           leak.files++;
           leak.kinds.add(kind);
@@ -230,7 +237,7 @@ function main() {
   for (const [kind, k] of byKind) console.log(`- ${kind}: ${k.ok}/${k.n} converted and checked (${k.parts.join(', ')})`);
   if (undated.length) console.log(`- not run: ${undated.length} named feast file(s) with no date in the name (the converter needs --date for those)`);
   if (leak.files) {
-    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${leak.kinds.has('HOURS') ? 'READ/ORTHROS/HOURS' : 'READ/ORTHROS'} files hold the Guide's reading text `
+    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
       + `(${leak.runs} ${SHINGLE}-word runs; ${leak.paragraphs} Guide reading paragraphs found in ${leak.withReadings} files)`);
     for (const f of leak.leakingFiles.slice(0, show)) console.log(`    ${f}`);
   }
@@ -247,7 +254,7 @@ function main() {
 }
 
 // The leak check is exported for its contract (test/contracts/antiochian-scripture-kjv.test.js).
-module.exports = { scriptureLeak, guideReadingParagraphs };
+module.exports = { scriptureLeak, guideReadingParagraphs, kindOf };
 
 if (require.main === module) {
   try { process.exitCode = main(); } catch (err) { console.error(`corpus-run: ${err.stack || err}`); process.exitCode = 2; }

@@ -98,7 +98,7 @@ describe('Rubric fragments (GL-147)', () => {
     const dir = path.join(TRANSLATIONS_DIR, 'antiochian');
     const raw = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
     const fragments = fs.readdirSync(path.join(dir, 'rubrics')).sort();
-    assert.deepEqual(fragments, ['antiphons.json', 'liturgy.json', 'lordICall.json', 'matins.json', 'menaion.json', 'vespers.json']);
+    assert.deepEqual(fragments, ['antiphons.json', 'liturgy.json', 'lordICall.json', 'matins.json', 'menaion.json', 'presanctified.json', 'vespers.json']);
     for (const f of fragments) {
       const ns = f.replace(/\.json$/, '');
       assert.equal(raw.rubrics?.[ns], undefined, `${ns} is declared in its fragment, not in manifest.json`);
@@ -117,6 +117,8 @@ describe('Rubric fragments (GL-147)', () => {
         greatDoxologyInDoxastikonTone: true, troparionAfterDoxologyByToneBlock: true,
         endsIntoLiturgy: true,
       },
+      // GL-094 (test/contracts/antiochian-presanctified.test.js).
+      presanctified: { omitEphremAfterLetMyPrayer: true, gladsomeLightRead: true, fifthWeekKathismata: true },
     });
     // A DB-backed parish (in-memory overlay) on antiochian: its own vespers
     // knob merges beside the jurisdiction's fragment knobs.

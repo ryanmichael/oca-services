@@ -1043,8 +1043,8 @@ function vespersOf(filename, info, date, d, opts) {
     if (!prok) throw new Error(`no ${evening} prokeimenon among the weekdays printed (${days.join(', ')})`);
   }
   // A weekend Eve of the Nativity or Theophany (GL-153): its own date rule
-  // and shape, read below. It prints no prokeimenon ("No daily prokeimenon is
-  // sung"), so it has none to check.
+  // and shape, read below. It prints no prokeimenon (its rubric says
+  // none is sung), so it has none to check.
   const eve = eveForm(d, date, head, groups);
   if (!eve || prok) need(prok && prok.refrain, 'the prokeimenon');
   const readings = eve ? null : one('readings');

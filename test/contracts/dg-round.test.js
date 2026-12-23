@@ -14,6 +14,8 @@
 // INV-6  resolve moves the branch only when nothing but the conflicting files
 //        changed, no marker is left, and the tests pass.
 // INV-7  a conflict outside the round's reach becomes CHANGES, branch untouched.
+// INV-9  one round at a time: while a round's claim is live, nothing without
+//        its code changes the board; a dead round's claim can be taken over.
 // INV-8  a ticket's NOTES.md entry never conflicts with a sibling's.
 
 const test = require('node:test');
@@ -91,7 +93,7 @@ if(c==='show')console.log(JSON.stringify({}));
 if(c==='move'||c==='prepare'){const s=fs.readFileSync(f,'utf8');fs.writeFileSync(f,s.replace(/^status: .*$/m,'status: '+(c==='move'?to:'ready')));}
 if(c==='comment')fs.appendFileSync('comments.log',id+': '+to+'\\n');
 `, { mode: 0o755 });
-  for (const f of ['scripts/dg-round.js', 'scripts/lib/round-phase.js', 'scripts/lib/round-resolve.js', 'scripts/lib/review-tier.js', '.gitattributes']) put(f, fs.readFileSync(path.join(REPO, f), 'utf8'));
+  for (const f of ['scripts/dg-round.js', 'scripts/lib/round-phase.js', 'scripts/lib/round-resolve.js', 'scripts/lib/round-claim.js', 'scripts/lib/review-tier.js', '.gitattributes']) put(f, fs.readFileSync(path.join(REPO, f), 'utf8'));
   // Stand-in train: drops the tickets named in drop.txt, as the real one does.
   put('scripts/review-train.js', `const fs=require('fs'),p=require('path');const a=process.argv.slice(2);const out=a[a.indexOf('--out')+1];
 fs.mkdirSync(out,{recursive:true});const drop=fs.existsSync('drop.txt')?fs.readFileSync('drop.txt','utf8'):'';
@@ -264,4 +266,103 @@ test('act: with nothing else to review a send-back goes straight to Ready', t =>
   const a = s.round('act');
   assert.equal(a.code, 0, a.out);
   assert.equal(s.status('GL-003'), 'ready');
+});
+
+// ---------- INV-9 ----------
+const code = r => { const m = r.out.match(/^RUN: (\w+)/m); assert.ok(m, r.out); return m[1]; };
+const claimFile = s => path.join(s.dir, 'reviews/round-claim.json');
+const age = (s, min, pid) => {
+  const c = JSON.parse(fs.readFileSync(claimFile(s), 'utf8'));
+  fs.writeFileSync(claimFile(s), JSON.stringify({ ...c, pid, touchedAt: new Date(Date.now() - min * 60000).toISOString() }));
+};
+function claimed(t) {
+  const s = sandbox(t);
+  s.ticket('GL-001', 'review'); s.branch('GL-001', { 'lib/new.js': '1;\n' });
+  s.ticket('GL-002', 'ready');
+  const run = code(s.round('begin'));
+  assert.equal(s.round('drain', '--wait', '0', '--run', run).code, 0);
+  assert.equal(s.status('GL-002'), 'backlog');
+  return { s, run };
+}
+
+test('INV-9: a second round ends at begin, and no command without the code changes anything', t => {
+  const { s, run } = claimed(t);
+  const b = s.round('begin');
+  assert.equal(b.code, 0);
+  assert.match(b.out, /^PHASE: OTHER-RUN/m);
+  assert.doesNotMatch(b.out, /^RUN:/m);
+  const before = JSON.stringify(s.state());
+  for (const a of [['resume'], ['measure'], ['fill'], ['act'], ['drain'], ['mark', 'GL-001', 'BLOCK'], ['resolve', 'GL-001'],
+    ['resume', '--run', 'wrong'], ['end', '--run', 'wrong'], ['resume', '--run']]) {
+    const r = s.round(...a);
+    assert.equal(r.code, 1, `${a.join(' ')}: ${r.out}`);
+    assert.match(r.out, /another round is active|claim .* is gone/, a.join(' '));
+  }
+  assert.equal(JSON.stringify(s.state()), before);
+  assert.equal(s.status('GL-002'), 'backlog', 'still parked');
+  assert.equal(s.round('--json').code, 0, 'looking is always allowed');
+  // the round itself goes on, and its verdict note does not swallow the code
+  assert.equal(s.round('measure', '--run', run).code, 0);
+  assert.equal(s.round('mark', 'GL-001', 'BLOCK', 'a ruling', '--run', run).code, 0);
+  assert.equal(s.state().tickets['GL-001'].note, 'a ruling');
+});
+
+test('INV-9: end releases the parked tickets and the claim; --keep-parked only the claim', t => {
+  const { s, run } = claimed(t);
+  assert.equal(s.round('end', '--run', run, '--keep-parked').code, 0);
+  assert.equal(s.status('GL-002'), 'backlog');
+  const next = code(s.round('begin'));
+  assert.equal(s.round('end', '--run', next).code, 0);
+  assert.equal(s.status('GL-002'), 'ready');
+  assert.ok(!fs.existsSync(claimFile(s)));
+});
+
+test('INV-9: quiet 59 min is live, 61 is dead, and a running command keeps it live', t => {
+  const { s, run } = claimed(t);
+  age(s, 59); assert.match(s.round('begin').out, /OTHER-RUN/);
+  age(s, 61, process.pid); assert.match(s.round('begin').out, /OTHER-RUN/, 'its command still runs');
+  age(s, 361, process.pid); // too old to trust the pid
+  const b = s.round('begin');
+  assert.match(b.out, new RegExp(`took over the dead round ${run}`));
+  assert.equal(s.round('resume', '--run', run).code, 1, 'the dead round may not come back');
+  assert.equal(s.round('end', '--run', code(b)).code, 0);
+  assert.equal(s.status('GL-002'), 'ready', 'what the dead round parked is released');
+});
+
+test('INV-9: a command renews the claim; by hand none is needed, and end --force clears a dead one', t => {
+  const { s, run } = claimed(t);
+  age(s, 50);
+  assert.equal(s.round('status', '--run', run).code, 0);
+  assert.ok(Date.now() - Date.parse(JSON.parse(fs.readFileSync(claimFile(s), 'utf8')).touchedAt) < 60000);
+  age(s, 50, process.pid); // a drain running in the background
+  assert.equal(s.round('status', '--run', run).code, 0);
+  assert.equal(JSON.parse(fs.readFileSync(claimFile(s), 'utf8')).pid, process.pid, 'the long command is still on record');
+  assert.equal(s.round('end', '--force').code, 0);
+  assert.equal(s.round('resume').code, 0);
+  assert.equal(s.status('GL-002'), 'ready');
+  assert.ok(!fs.existsSync(claimFile(s)), 'a hand command leaves no claim behind');
+});
+
+test('INV-9: rounds that start together over a dead claim: one wins', async t => {
+  const { take, read } = require('../../scripts/lib/round-claim');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-claim-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { spawn } = require('node:child_process');
+  const lib = path.join(REPO, 'scripts/lib/round-claim.js');
+  for (const dead of [false, true]) {
+    const f = path.join(dir, `c-${dead}.json`);
+    if (dead) fs.writeFileSync(f, JSON.stringify({ code: 'old', touchedAt: '2026-01-01T00:00:00Z' }));
+    const at = Date.now() + 700;
+    const out = await Promise.all(Array.from({ length: 6 }, () => new Promise(ok => {
+      const c = spawn('node', ['-e', `const l=require(${JSON.stringify(lib)});while(Date.now()<${at});process.stdout.write(l.take(${JSON.stringify(f)}).code||'')`]);
+      let o = ''; c.stdout.on('data', d => { o += d; }); c.on('close', () => ok(o));
+    })));
+    const won = out.filter(Boolean);
+    assert.equal(won.length, 1, `dead=${dead}: ${out}`);
+    assert.equal(read(f).code, won[0]);
+    assert.ok(take(f).other);
+  }
+  const bad = path.join(dir, 'bad.json');
+  fs.writeFileSync(bad, '{');
+  assert.ok(take(bad).other, 'an unreadable claim counts as live');
 });

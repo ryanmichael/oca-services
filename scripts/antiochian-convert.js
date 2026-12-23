@@ -1105,6 +1105,10 @@ function main(args) {
   if (propers.placement && propers.placement.placed === false) {
     console.log(`  NOT READ BY ANY ROUTE YET: ${propers.placement.why}`);
   }
+  // A section the file adds, and where the route puts it (GL-149, GL-097).
+  for (const pl of [].concat(propers.placement || []).filter(x => x.placed !== false)) {
+    console.log(`  placed: '${pl.section}' ${pl.before ? `before '${pl.before}'` : `after '${pl.after}'`}`);
+  }
   if (propers.unplaced && propers.unplaced.length) {
     // Orthros (GL-080) names each part; Vespers counts them.
     const parts = propers.unplaced.map(u => u.part).filter(Boolean);

@@ -37,7 +37,7 @@ function handle(req, res, ctx) {
   const url = req.url || '/';
 
   const {
-    sources, fixedTexts, matinsFixed, greatComplineFixed,
+    sources, fixedTexts, matinsFixed, greatComplineFixed, panikhidaFixed,
     parseQuery, formatDate,
     getCalendarEntry, getNextDateStr,
     buildMatinsSpec, fetchOrthocalDay,
@@ -233,8 +233,10 @@ function handle(req, res, ctx) {
         const matinsFixedResolved = translation
           ? (getOverlayFixed('matins', translation) || matinsFixed)
           : matinsFixed;
+        // A Soul Saturday's parts for the departed (GL-097), as /api/matins.
+        const panikhidaFixedResolved = (translation && getOverlayFixed('panikhida', translation)) || panikhidaFixed;
         const matinsBlocks = assembleMatins(matinsDay, matinsFixedResolved, vespersFixedResolved, reqSources,
-          { rubrics: overlayRubrics });
+          { rubrics: overlayRubrics, panikhidaFixed: panikhidaFixedResolved });
         // This half is /api/matins of the day the vigil enters: that date's
         // `matins` file.
         const matinsApplied = applyServicePropers(matinsBlocks,

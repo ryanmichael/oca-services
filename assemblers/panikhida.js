@@ -1,35 +1,15 @@
 'use strict';
 
-const makeBlock = require('./_shared/make-block');
 const warnings  = require('./_shared/warnings');
 const { getPsalter, psalmBody } = require('../oca-psalter');
+// The inflection and the parts Soul Saturday Matins sings too (GL-097).
+const { pickForm, inflect, inflecting, departedPrayer, departedLittleLitany, departedEvlogitaria } =
+  require('./common-parts/departed');
 
 const ODES = ['ode1', 'ode3', 'ode4', 'ode5', 'ode6', 'ode7', 'ode8', 'ode9'];
 const ODE_NAMES = { ode1:'Ode I', ode3:'Ode III', ode4:'Ode IV', ode5:'Ode V',
                     ode6:'Ode VI', ode7:'Ode VII', ode8:'Ode VIII', ode9:'Ode IX' };
 const BRIEF_ODES = new Set(['ode3', 'ode6', 'ode9']);
-
-/**
- * Pick the inflection form for the departed. Plural whenever there is more
- * than one name (or no name at all — the generic "servants of God" form);
- * singular masculine/feminine when exactly one name is given.
- */
-function pickForm(names, gender) {
-  if (names.length !== 1) return 'plural';
-  return gender === 'f' ? 'feminine' : 'masculine';
-}
-
-/**
- * Resolve the {servant}/{their}/{N}/… tokens in a text against one of the
- * `forms` tables in panikhida-fixed.json. `{N}` becomes the actual names when
- * supplied, else the table's placeholder — "(N.)" / "(NN.)".
- */
-function inflect(text, form, names) {
-  return text.replace(/\{(\w+)\}/g, (m, key) => {
-    if (key === 'N' && names.length) return names.join(', ');
-    return Object.prototype.hasOwnProperty.call(form, key) ? form[key] : m;
-  });
-}
 
 /**
  * Assembles the Panikhida (Memorial Service for the Departed), parish form.
@@ -54,31 +34,12 @@ function assemblePanikhida(f, opts = {}) {
   const psalter = getPsalter();
 
   const blocks = [];
-  const S = (id, section, type, speaker, text, extras) =>
-    blocks.push(makeBlock(id, section, type, speaker, inflect(text, form, names), extras));
+  const B = inflecting(form, names);
+  const S = (...a) => blocks.push(B(...a));
 
   // Little Litany for the Departed — after the Evlogitaria, Ode III, Ode VI.
-  const littleLitany = (prefix) => {
-    const l = f.litanyLittle, sec = 'Litany for the Departed';
-    S(`${prefix}-open`, sec, 'prayer', 'deacon', l.opening);
-    S(`${prefix}-open-r`, sec, 'response', 'choir', l.response);
-    l.petitions.forEach((p, i) => {
-      S(`${prefix}-p${i}`, sec, 'prayer', 'deacon', p);
-      S(`${prefix}-p${i}-r`, sec, 'response', 'choir', l.response);
-    });
-    S(`${prefix}-ask`, sec, 'prayer', 'deacon', l.askPetition);
-    S(`${prefix}-ask-r`, sec, 'response', 'choir', l.askResponse);
-    S(`${prefix}-call`, sec, 'prayer', 'deacon', l.deaconCall);
-    S(`${prefix}-call-r`, sec, 'response', 'choir', l.response);
-    prayerForTheDeparted(prefix, sec);
-  };
-
-  const prayerForTheDeparted = (prefix, sec) => {
-    const p = f.prayerForTheDeparted;
-    S(`${prefix}-prayer`, sec, 'prayer', 'priest', p.text, { label: 'Prayer for the Departed' });
-    S(`${prefix}-excl`, sec, 'prayer', 'priest', p.exclamation);
-    S(`${prefix}-amen`, sec, 'response', 'choir', p.amen);
-  };
+  const littleLitany = (prefix) => blocks.push(...departedLittleLitany(f, B, prefix, 'Litany for the Departed'));
+  const prayerForTheDeparted = (prefix, sec) => blocks.push(...departedPrayer(f, B, prefix, sec));
 
   // 1. Opening
   S('pk-bless', 'Opening', 'prayer', 'deacon', f.opening.deaconBless);
@@ -120,16 +81,7 @@ function assemblePanikhida(f, opts = {}) {
   S('pk-trop-theot', 'Troparion', 'hymn', 'choir', f.troparion.theotokion, { tone: f.troparion.tone, label: 'Theotokion' });
 
   // 6. Evlogitaria of the Departed
-  const ev = f.evlogitaria, evSec = 'Evlogitaria';
-  ev.troparia.forEach((t, i) => {
-    S(`pk-ev-ref-${i}`, evSec, 'verse', 'choir', ev.refrain, { tone: ev.tone });
-    S(`pk-ev-${i}`, evSec, 'hymn', 'choir', t, { tone: ev.tone });
-  });
-  S('pk-ev-glory', evSec, 'doxology', 'choir', f.glory);
-  S('pk-ev-triad', evSec, 'hymn', 'choir', ev.triadikon, { tone: ev.tone, label: 'Triadikon' });
-  S('pk-ev-now', evSec, 'doxology', 'choir', f.now);
-  S('pk-ev-theot', evSec, 'hymn', 'choir', ev.theotokion, { tone: ev.tone, label: 'Theotokion' });
-  S('pk-ev-all', evSec, 'response', 'choir', f.alleluiaGlory + ' (Thrice)');
+  blocks.push(...departedEvlogitaria(f, B, 'pk-ev', 'Evlogitaria'));
 
   // 7. Little Litany
   littleLitany('pk-lit1');

@@ -28,8 +28,19 @@
 // the Song of Simeon, the Trisagion prayers, the psalms of Lord I have cried)
 // go to `fixed`, placed in no section: fixed text is GL-077's, through the
 // overlay cascade. The "If your parish will offer the Litia…" rubric becomes
-// `litiaPointer`. A Soul Saturday eve's memorial Trisagion goes to `memorial`
-// and the departed heirmoi to `unplaced`, as GL-060 does for the Liturgy.
+// `litiaPointer`. The departed heirmoi of a Soul Saturday eve go to `unplaced`
+// (they sit between the Song of Simeon and the Trisagion prayers, which share
+// the base's 'Nunc Dimittis' section, so no section placement reaches them).
+//   Trisagion for the Departed  a Soul Saturday eve's memorial at the kollyva
+//                          (GL-097): troparia, litany and prayer for the
+//                          departed and the dismissal, in printed order. The
+//                          base has no such section, so the file's
+//                          `placement` (GL-149) puts it where the Guide prints
+//                          it: last. Its dismissal is the evening's only one,
+//                          so it goes `before` the base Dismissal, and
+//                          `Dismissal`, an empty list keyed AFTER it, then
+//                          deletes the base's. A file that also prints the
+//                          Vespers dismissal before it places it `after` that.
 //
 // LITART / LITIA → `<jurisdiction>/litia/<civil evening>.json`. The file holds
 // the whole insert in printed order under `sections['Litia and Artoklasia']`;
@@ -518,6 +529,8 @@ const STICHERA = new Set(['lordICall', 'doxastikon', 'theotokion', 'aposticha', 
 const SERVICE = new Set(['fixed', 'litia', 'intercession', 'artoklasia', 'memorial', 'unplaced']);
 const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'litia', 'artoklasia']);
 const LITIA_KINDS = new Set(['litiaStichera', 'litia', 'intercession', 'artoklasia']);
+/** A Soul Saturday eve's memorial Trisagion, placed after the Vespers (GL-097). */
+const MEMORIAL_SECTION = 'Trisagion for the Departed';
 
 /**
  * Splits a Vespers or Litia file into header, groups, instructions, notice.
@@ -578,7 +591,10 @@ function parseVespers(paras, ctx) {
         throw new Error(`"${normHeading(t)}" before the Aposticha: this shape is not built`);
       }
       // After the memorial Trisagion has begun, its dismissal is the memorial's.
-      if (c.kind === 'dismissal' && memorial) c = { ...c, kind: 'memorial', part: 'dismissal' };
+      if (c.kind === 'dismissal' && memorial) {
+        c = { ...c, kind: 'memorial', part: 'dismissal' };
+        d.memorialDismissal = true;
+      }
       if (c.kind === 'memorial') memorial = true;
       // A weekday's prokeimenon is once per day; the set of them stands for one.
       const onceKey = c.kind === 'prokeimenon' && c.day ? `prokeimenon ${c.day}` : c.kind;
@@ -881,11 +897,12 @@ function vespersOf(filename, info, date, d, opts) {
   }
   const mems = groups('memorial');
   const dismissal = one('dismissal');
-  // A Soul Saturday eve can end with the memorial's own dismissal only: the
-  // base's Vespers dismissal stays.
+  // A Soul Saturday eve can end with the memorial's own dismissal only (it is
+  // then the evening's one dismissal: see the memorial below).
   need((dismissal && dismissal.items.length) || mems.length, 'the dismissal');
 
   const sections = {};
+  let placement = null;
 
   sections['Lord, I Have Cried'] = [
     block('j-lic-rubric', 'rubric', null, label(lic)),
@@ -950,6 +967,22 @@ function vespersOf(filename, info, date, d, opts) {
       ...(endsWithAnswer ? [] : [{ keep: 'dis-amen' }])];
   }
 
+  if (mems.length) {
+    // The memorial Trisagion at the kollyva (GL-097), placed where the Guide
+    // prints it: last. Its own dismissal ends the evening, so with no Vespers
+    // dismissal printed before it, it stands in the base Dismissal's place:
+    // inserted before it, then the base's is deleted (an empty list). The
+    // swap takes sections in key order, so the memorial's key comes first;
+    // the other way round its anchor would be gone, and the route would
+    // skip it with a `notPlaced` reason. A Vespers dismissal printed before
+    // it: the memorial follows that.
+    if (!d.memorialDismissal) throw new Error('the memorial Trisagion without its dismissal: this shape is not built');
+    const own = !!sections.Dismissal;
+    sections[MEMORIAL_SECTION] = mems.flatMap((x, i) => headed(x, 'j-mem', i));
+    if (!own) sections.Dismissal = [];
+    placement = { section: MEMORIAL_SECTION, [own ? 'after' : 'before']: 'Dismissal' };
+  }
+
   const fixed = {};
   for (const x of groups('fixed')) {
     fixed[x.key] = { heading: titleCase(x.heading), placed: false,
@@ -974,7 +1007,7 @@ function vespersOf(filename, info, date, d, opts) {
     ...(days.length > 1 ? { prokeimenonDay: { sung: prok.day, printed: days } } : {}),
     patron: {
       troparion: d.patronTroparion,
-      dismissal: !!sections.Dismissal && dismissal.items.some(l => l.slots.length > 0),
+      dismissal: !!dismissal && dismissal.items.some(l => l.slots.length > 0),
     },
     litiaPointer: d.litiaPointer,
     instructions: d.instructions,
@@ -991,14 +1024,11 @@ function vespersOf(filename, info, date, d, opts) {
             && rest.slice(0, k).every(z => z.part === 'unplaced' && z.kind !== 'unplaced'))
           .flatMap((y, k) => headed(y, `j-unplaced-${i}-in`, k, { role: ROLE[y.kind] })),
       ] })),
-    memorial: mems.length ? {
-      after: 'Vespers', placed: false,
-      blocks: mems.flatMap((x, i) => headed(x, 'j-mem', i)),
-    } : null,
     dismissalLead: dismissalLead.length ? {
       placed: false, why: 'the base Dismissal sings these itself',
       blocks: dismissalLead.map((l, i) => block(`j-dis-lead-${i}`, spoken(l.speaker), l.speaker, l.text)),
     } : null,
+    ...(placement ? { placement } : {}),
     sections,
   };
 }
@@ -1010,7 +1040,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
   return litiaFile ? litiaPropers(filename, info, date, d, opts) : vespersOf(filename, info, date, d, opts);
 }
 
-module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, parseVespers,
+module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, MEMORIAL_SECTION, parseVespers,
   // Shared with scripts/lib/antiochian-orthros.js (GL-080).
   _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
     label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },

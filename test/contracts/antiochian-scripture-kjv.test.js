@@ -128,7 +128,7 @@ test('versesOf: a cross-chapter range runs to the KJV chapter end; a verse not f
 test('the verse store: orthocal\'s KJV plus the supplement, agreeing; chapter lengths hold every verse', () => {
   const sup = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'kjv-supplement.json'), 'utf8'));
   const { verses, lengths } = _index();
-  assert.ok(verses.size > 6900, `NT verses on disk: ${verses.size}`);
+  assert.ok(verses.size > 9000, `NT and OT verses on disk: ${verses.size}`);
   // Each supplement verse is in the index, verbatim (the index refuses a disagreement on load).
   for (const [k, text] of Object.entries(sup.verses)) assert.equal(verses.get(k), text, k);
   // The 2026 gaps the ruling measured: 2 Tim 1:3-8 (1:3-7 not on disk), Titus 3:8-15, Acts 11:27-28.
@@ -309,24 +309,29 @@ test('parseRef and versesOf: each refusal says what it refuses', () => {
   assert.equal(kjvReading('', 'Galatians 5:22').book, 'GAL');
 });
 
-test('buildIndex: New Testament verses only; a verse given two ways refuses to load', () => {
+test('buildIndex: the books the store reads (GL-153: the Old Testament too, not Wisdom); a verse given two ways refuses to load', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl152-index-'));
   const day = (name, readings) => fs.writeFileSync(path.join(dir, 'orthocal', name), JSON.stringify({ readings }));
   const sup = (verses) => { fs.writeFileSync(path.join(dir, 'sup.json'), JSON.stringify({ verses, chapterLengths: { LUK: [80] } })); return path.join(dir, 'sup.json'); };
   fs.mkdirSync(path.join(dir, 'orthocal'));
   const v = (book, verse, content) => ({ book, chapter: 1, verse, content });
+  // Wisdom (unchecked) and composite lessons (no book) are never read, even when two files disagree.
   day('2099-01-01.json', [{ book: 'Luke', passage: [v('LUK', 1, ' alpha '), v('LUK', 2, 'beta')] },
-    { book: 'OT', passage: [v('GEN', 1, 'old one')] }, { book: 'OT', passage: [v('', 1, 'composite one')] }]);
-  day('2099-01-02.json', [{ book: 'OT', passage: [v('GEN', 1, 'old two')] }, { book: 'OT', passage: [v('', 1, 'composite two')] }]);
+    { book: 'OT', passage: [v('GEN', 1, 'old one'), v('WIS', 1, 'wisdom one')] }, { book: 'OT', passage: [v('', 1, 'composite one')] }]);
+  day('2099-01-02.json', [{ book: 'OT', passage: [v('GEN', 1, 'old one'), v('WIS', 1, 'wisdom two')] }, { book: 'OT', passage: [v('', 1, 'composite two')] }]);
   fs.writeFileSync(path.join(dir, 'orthocal', 'README.md'), '# not a day');
   const ix = buildIndex(path.join(dir, 'orthocal'), sup({ 'LUK 1:3': 'gamma' }));
-  assert.deepEqual([...ix.verses], [['LUK 1:1', 'alpha'], ['LUK 1:2', 'beta'], ['LUK 1:3', 'gamma']]);
+  assert.deepEqual([...ix.verses], [['LUK 1:1', 'alpha'], ['LUK 1:2', 'beta'], ['GEN 1:1', 'old one'], ['LUK 1:3', 'gamma']]);
   assert.deepEqual(ix.lengths, { LUK: [80] });
+  assert.deepEqual(ix.versification, {});
   assert.doesNotThrow(() => buildIndex(path.join(dir, 'orthocal'), sup({ 'LUK 1:2': 'beta' })), 'agreeing');
   assert.throws(() => buildIndex(path.join(dir, 'orthocal'), sup({ 'LUK 1:2': 'other' })), /KJV supplement: LUK 1:2 disagrees/);
-  for (const bad of ['GEN 1:1', 'LUK1:1', 'LUK 1']) {
+  assert.throws(() => buildIndex(path.join(dir, 'orthocal'), sup({ 'GEN 1:1': 'other' })), /KJV supplement: GEN 1:1 disagrees/);
+  for (const bad of ['WIS 1:1', 'LUK1:1', 'LUK 1']) {
     assert.throws(() => buildIndex(path.join(dir, 'orthocal'), sup({ [bad]: 'x' })), /KJV supplement: bad key/, bad);
   }
+  day('2099-01-03.json', [{ book: 'OT', passage: [v('GEN', 1, 'old otherwise')] }]);
+  assert.throws(() => buildIndex(path.join(dir, 'orthocal'), sup({})), /KJV index: GEN 1:1 differs between orthocal files/);
   day('2099-01-03.json', [{ book: 'Luke', passage: [v('LUK', 2, 'beta otherwise')] }]);
   assert.throws(() => buildIndex(path.join(dir, 'orthocal'), sup({})), /KJV index: LUK 1:2 differs between orthocal files/);
   fs.rmSync(dir, { recursive: true, force: true });

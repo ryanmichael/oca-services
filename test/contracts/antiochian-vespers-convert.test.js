@@ -409,9 +409,19 @@ test('an unknown heading still stops the run in every Vespers and Litia shape, w
   }
   const capsLine = saturdayGreat().replace(P('aposticha sticheron 2'), `${C('A CENTRED CAPS LINE')}${P('aposticha sticheron 2')}`);
   assert.throws(() => convert(capsLine, 'Jan 09 1999 VESP.rtf'), /unknown heading "A CENTRED CAPS LINE"/);
-  for (const h of ['THE KONTAKION IN TONE TWO', 'THE EPISTLE', 'THE ANTI-TRISAGION HYMN', 'MEGALYNARION']) {
+  for (const h of ['THE KONTAKION IN TONE TWO', 'THE COMMUNION HYMN', 'THE ANTI-TRISAGION HYMN', 'MEGALYNARION']) {
     assert.strictEqual(classifyVespers(h), null, `${h}: a Liturgy heading is not a Vespers one`);
   }
+  // "THE EPISTLE" is read only in a weekend Eve's Great Vespers with the
+  // readings (GL-153, antiochian-weekend-eve-vespers.test.js): anywhere else
+  // it still stops the run.
+  const withEpistle = saturdayGreat().replace(H('THE EVENING PRAYER'), `${H('THE EPISTLE')}${H('THE EVENING PRAYER')}`);
+  assert.notEqual(withEpistle, saturdayGreat());
+  assert.throws(() => convert(withEpistle, 'Jan 09 1999 VESP.rtf'), /missing: the Gospel after the Epistle/);
+  const withBoth = saturdayGreat().replace(H('THE EVENING PRAYER'),
+    `${H('THE EPISTLE')}${SPK('Reader', run('The reading from the Epistle of St. Paul to the Hebrews. (1:1-3)'))}${SPK('Reader', run('lesson words'))}`
+    + `${H('THE GOSPEL')}${SPK('Priest', run('The reading from the Holy Gospel according to St. Luke. (2:1-3)'))}${SPK('Priest', run('lesson words'))}${H('THE EVENING PRAYER')}`);
+  assert.throws(() => convert(withBoth, 'Jan 09 1999 VESP.rtf'), /1999-01-09 is not the Eve of the Nativity or Theophany/);
 });
 
 test('verses that do not count as the inventory says stop the run, naming the part, never the text', () => {

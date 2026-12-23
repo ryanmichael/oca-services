@@ -25,8 +25,10 @@
 //                        printed, the Guide's title and reference, and a
 //                        "[Book ref]" placeholder for the lesson (as the base
 //                        prints). The lesson's own words are NEVER kept: the
-//                        Guide prints a modern version, and our KJV store
-//                        holds only the New Testament (scripts/lib/kjv.js).
+//                        Guide prints a modern version. (Our KJV store,
+//                        scripts/lib/kjv.js, reads the Old Testament too
+//                        since GL-153; reading these lessons from it is not
+//                        done here yet.)
 //   Let My Prayer Arise  from the template, when one is found: the priest's
 //                        verses and the choir's refrain, as the Archdiocese
 //                        sings it (the base gives the choir both)

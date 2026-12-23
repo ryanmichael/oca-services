@@ -86,6 +86,8 @@ const pad = (n) => String(n).padStart(2, '0');
 function fileType(base) {
   // The Royal (Great) Hours (GL-087): scripts/lib/antiochian-royal-hours.js.
   if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'royalHours';
+  // The weekly Presanctified variables (GL-094): scripts/lib/antiochian-presanctified.js.
+  if (/(^|[\s_-])PRESAN([\s_-]|$)/i.test(base)) return 'presanctified';
   if (/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) return 'read';
   if (/(^|[\s_-])(LITART|LITIA)([\s_-]|$)/i.test(base)) return 'litia';
   if (/(^|[\s_-])VESP([\s_-]|$)/i.test(base) && !/VESP[\s_-]+LIT/i.test(base)) {
@@ -102,7 +104,7 @@ function fileType(base) {
     }
     return 'orthros';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART) or Orthros (ORTHROS) file name, nor a Royal Hours one`);
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS) or Presanctified (PRESAN) file name, nor a Royal Hours one`);
 }
 
 /**
@@ -605,6 +607,10 @@ function toPropers(rtf, filename, opts = {}) {
     return require('./lib/antiochian-royal-hours').royalHoursPropers(readRtf(rtf), filename, info, opts);
   }
   const date = dateFor(info, opts);
+  if (info.type === 'presanctified') {
+    // The Presanctified (GL-094): scripts/lib/antiochian-presanctified.js.
+    return require('./lib/antiochian-presanctified').presanctifiedPropers(readRtf(rtf), filename, info, date, opts);
+  }
   if (info.type === 'orthros') {
     // Orthros (GL-080): scripts/lib/antiochian-orthros.js.
     return require('./lib/antiochian-orthros').orthrosPropers(readRtf(rtf), filename, info, date, opts);
@@ -1038,6 +1044,8 @@ function main(args) {
   const propers = toPropers(fs.readFileSync(input), path.basename(input), {
     date: flag('--date'), year: flag('--year') ? +flag('--year') : null, input: record,
     weekdayTemplate: args.includes('--no-template') ? null : loadWeekdayTemplate(flag('--template')),
+    // The Presanctified template (GL-094): looked for as the weekday one is.
+    ...(args.includes('--no-template') ? { presanctifiedTemplate: null } : {}),
   });
   const name = `${propers.date}${propers.variant ? `.${propers.variant}` : ''}.json`;
   const file = path.join(dir, propers.jurisdiction, propers.service, name);
@@ -1055,7 +1063,7 @@ function main(args) {
   fs.writeFileSync(file, JSON.stringify(propers, null, 2) + '\n');
   console.log(file);
   // A Vespers or Litia header names the NEXT day (served on the evening prior).
-  const headed = propers.service === 'liturgy' ? propers.date : propers.servedFor;
+  const headed = ['liturgy', 'presanctified'].includes(propers.service) ? propers.date : propers.servedFor;
   if (propers.headerDate && propers.headerDate !== headed) {
     console.log(`  note: the header says ${propers.headerDate}; keyed on the file name (${propers.date})`);
   }
@@ -1066,6 +1074,13 @@ function main(args) {
   if (['basil', 'john'].includes(propers.variant)) {
     console.log(`  variant "${propers.variant}": read for ${propers.date} when that day serves the Liturgy of St ${propers.variant === 'basil' ? 'Basil' : 'John Chrysostom'}`);
   } else if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
+  if (propers.service === 'presanctified') {
+    // GL-094: what the jurisdiction's rubrics decide, as the file printed it.
+    console.log(`  Lord, I have cried: ${propers.stichera.count} stichera${propers.stichera.penitential ? ' (the penitential stichera)' : ''}`);
+    console.log(`  Kathisma: ${propers.kathisma.printed ? `printed ${propers.kathisma.printed}` : 'not printed'}; the rule gives ${propers.kathisma.rule}`);
+    console.log(`  Let my prayer arise: ${propers.letMyPrayer.from || `the base's (${propers.letMyPrayer.why})`}`);
+    if (propers.unplaced.length) console.log(`  kept unplaced: ${propers.unplaced.map(u => u.heading).join(', ')}`);
+  }
   if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);
   if (propers.omitted) {
     const o = propers.omitted;

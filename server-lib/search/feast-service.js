@@ -47,8 +47,11 @@ const dayBefore = (dateStr) => new Date(noon(dateStr).getTime() - DAY_MS).toISOS
  * own is served. On the feast itself (`today`) last night's services are over,
  * so it opens on today's. A feast wholly past opens as it was kept, eve first.
  */
-function feastService(feastDate, today, ctx, { style = 'new', sources = null, rubrics = null } = {}) {
-  const at = (dateStr) => ({ dateStr, day: dayContext(ctx, noon(dateStr), style, sources, rubrics) });
+function feastService(feastDate, today, ctx, { style = 'new', sources = null, rubrics = null,
+                                               translation = null } = {}) {
+  // The translation gives each day its jurisdiction, as /api/days builds it,
+  // so a row named here is one the list shows (GL-091).
+  const at = (dateStr) => ({ dateStr, day: dayContext(ctx, noon(dateStr), style, sources, rubrics, translation) });
   const on = { day: at(feastDate), eve: feastDate === today ? null : at(dayBefore(feastDate)) };
   for (const [when, key] of RANKED) {
     if (on[when] && BY_KEY.get(key).isServed(on[when].day)) {

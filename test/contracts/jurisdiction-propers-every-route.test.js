@@ -71,7 +71,10 @@ const ROUTES = {
                                   ['ph', 'paschal-hours', 0], ['pl', 'liturgy', 0]] },
   paschalHours:         { api: '/api/paschal-hours' },
   kneelingVespers:      { api: '/api/kneeling-vespers' },
-  akathistThanksgiving: { api: '/api/akathist-thanksgiving' },
+  // No Antiochian day lists the Akathist (GL-091: the Archdiocese appoints
+  // none; its Guide posts the Thanksgiving Liturgy). The route still renders
+  // any date it is asked for, so the hook is checked on the OCA's own day.
+  akathistThanksgiving: { api: '/api/akathist-thanksgiving', onDate: '2027-11-24' },
 };
 
 const DATE_SERVICES  = SERVICE_CATALOG.filter(s => s.kind === 'date' && !s.order);
@@ -243,6 +246,7 @@ describe('jurisdiction propers: one hook, every catalog service', () => {
       assert.equal(r.status, 200);
       served = Array.isArray(r.json) ? r.json : r.json.days;
     }
+    if (ROUTES[key].onDate) return ROUTES[key].onDate;
     const k = ROUTES[key].servedAs || key;
     const day = served.find(d => d.services && d.services[k] && !(ROUTES[key].notOn && ROUTES[key].notOn(d.date)));
     return day && day.date;

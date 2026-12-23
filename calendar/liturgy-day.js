@@ -210,13 +210,55 @@ function isLiturgyServed(date, style = 'new') {
 }
 
 /**
+ * The days a jurisdiction adds to the Presanctified's own (GL-094), on a
+ * weekday (Monday-Friday) of Great Lent. The Antiochian Archdiocese's
+ * Presanctified template (the Guide's "Presanctified Liturgy", p.1;
+ * projects/antiochian-liturgy/research/other-services.md §6) appoints it on
+ * Lenten weekdays "especially on Wednesdays and Fridays", the Thursday of the
+ * Great Canon, St Charalampos (10 Feb), the Finding of the Forerunner's Head
+ * (24 Feb), the Forty Martyrs (9 Mar), St Mark (25 Apr) and the temple's
+ * feast. The Guide posts a Presanctified file for each of them (2018-2026).
+ * (On the New Calendar 10 Feb never falls in Lent: Clean Monday, Pascha - 48,
+ * is never before 15 Feb. It is listed as the template lists it.)
+ * The temple's feast is the parish's (rubrics.temple) and is not decided here.
+ * The base (OCA) adds none: its Lenten weekday days are Wednesday and Friday.
+ *   saints         month-day keys, read in the visitor's calendar (fixedFeastDate)
+ * and, for every jurisdiction listed, the Thursday of the fifth week.
+ */
+const PRESANCTIFIED_ADDED_DAYS = {
+  antiochian: { saints: new Set(['2-10', '2-24', '3-9', '4-25']) },
+};
+
+/**
+ * The Kathisma read at the Presanctified in the fifth week of Lent, by weekday,
+ * for a jurisdiction whose order prints it (GL-094): the Antiochian template
+ * (p.5) reads Kathisma 18 on every other day, and in the fifth week Monday 10,
+ * Tuesday 19, Wednesday 7, Thursday 12 (the Great Canon has taken the week's
+ * order) and Friday 18. The Guide's fifth-week files print the same: the
+ * Seventh Kathisma on the Wednesday, the Twelfth on the Thursday. The base's
+ * Presanctified reads Kathisma 18 every day (assemblers/presanctified.js).
+ */
+const PRESANCTIFIED_FIFTH_WEEK_KATHISMATA = { monday: 10, tuesday: 19, wednesday: 7, thursday: 12, friday: 18 };
+
+/** The Kathisma the Presanctified reads on `date`: 18, or the fifth week's
+ *  own when `fifthWeek` (the jurisdiction's rubric) is on. */
+function presanctifiedKathisma(date, { fifthWeek = false } = {}) {
+  if (fifthWeek && getWeekOfLent(date) === 5) {
+    return PRESANCTIFIED_FIFTH_WEEK_KATHISMATA[getDayOfWeek(date)] || 18;
+  }
+  return 18;
+}
+
+/**
  * Returns true if the Liturgy of the Presanctified Gifts is served on this date.
  *
  * Served on:
  *   - Wednesdays and Fridays of Great Lent (weeks 1–6)
  *   - Monday, Tuesday, Wednesday of Holy Week
+ *   - for a jurisdiction in PRESANCTIFIED_ADDED_DAYS, its added Lenten
+ *     weekdays (`opts.jurisdiction`, as getLiturgyVariant takes it)
  */
-function isPresanctifiedDay(date, style = 'new') {
+function isPresanctifiedDay(date, style = 'new', { jurisdiction = null } = {}) {
   const season = getLiturgicalSeason(date);
   const dow    = getDayOfWeek(date);
 
@@ -226,6 +268,13 @@ function isPresanctifiedDay(date, style = 'new') {
 
   if (season === 'greatLent' && (dow === 'wednesday' || dow === 'friday')) return true;
   if (season === 'holyWeek' && ['monday', 'tuesday', 'wednesday'].includes(dow)) return true;
+
+  const added = PRESANCTIFIED_ADDED_DAYS[jurisdiction];
+  if (added && season === 'greatLent' && dow !== 'saturday' && dow !== 'sunday') {
+    const adj = fixedFeastDate(date, style);
+    if (added.saints.has(`${adj.getUTCMonth() + 1}-${adj.getUTCDate()}`)) return true;
+    if (dow === 'thursday' && getWeekOfLent(date) === 5) return true;
+  }
 
   return false;
 }
@@ -237,4 +286,7 @@ module.exports = {
   getTrisagionSubstitution,
   isLiturgyServed,
   isPresanctifiedDay,
+  PRESANCTIFIED_ADDED_DAYS,
+  PRESANCTIFIED_FIFTH_WEEK_KATHISMATA,
+  presanctifiedKathisma,
 };

@@ -215,6 +215,80 @@ const withNotes = () => doc(
   H('**SPECIAL NOTE ON THE SYNTHETIC FAST**'), P('fast note words'),
   ...COPYRIGHT);
 
+// ── Weekday shapes (GL-086) ───────────────────────────────────────────────────
+// What the real feast and weekday files print, unlike the labelled fixtures
+// above: each antiphon psalm verse a PLAIN paragraph (no "Verse N."), the
+// refrain once ("Refrain: …", plain) after the first verse and "(Refrain)"
+// after the later ones, and the doxology as a cue paragraph with either
+// "(Refrain)" or the opening words of "O only-begotten Son" after it. Only
+// the opening words of Psalms 91, 92 and 94 are real (the weekday template
+// is recognised by them); every other word is made up.
+
+const CUE_REFRAIN = 'Glory… Both now… (Refrain)';
+const CUE_ONLY_BEGOTTEN = 'Glory… Both now… O, only begotten placeholder…';
+
+/** The daily antiphons printed in full, as the archive's Thanksgiving files
+ *  do: a weekday whose file prints all three antiphons. `incipits` swaps the
+ *  psalms' opening words (a feast's antiphons on a weekday); `only` lists the
+ *  antiphons printed; `firstCue` / `onlyBegotten` the First / Second
+ *  Antiphon's last line (`italicCue` sets the First's in italic, as 11 files
+ *  do); `rubric: false` drops the entrance rubric; `thirdRubrics` adds rubric
+ *  lines after it. The Second Antiphon refrain has an underlined (variable)
+ *  part. */
+const dailyAntiphonsDay = ({
+  title = 'Divine Liturgy Variables on Thursday, November 25, 1999',
+  incipits = ['It is good to give praise', 'The Lord is King', 'Come, let us rejoice'],
+  only = [1, 2, 3], rubric = true, thirdRubrics = [],
+  firstCue = CUE_REFRAIN, italicCue = false, onlyBegotten = CUE_ONLY_BEGOTTEN,
+} = {}) => doc(
+  TITLE(title), TITLE('Synthetic Civic Day'),
+  ...(only.includes(1) ? [H('THE FIRST ANTIPHON'), P(`${incipits[0]} placeholder, daily verse one.`),
+    P('Refrain: daily first refrain words.'), P('Daily verse two words. (Refrain)'), (italicCue ? I : P)(firstCue)] : []),
+  ...(only.includes(2) ? [H('THE SECOND ANTIPHON'), P(`${incipits[1]} placeholder, daily verse three.`),
+    para('ql', `${run('Refrain: daily second refrain ')}${run('variable words', '\\ul')}${run(': Alleluia.')}`),
+    P('Daily verse four words. (Refrain)'),
+    P('Glory and riches placeholder, daily verse five. (Refrain)'), P(onlyBegotten)] : []),
+  ...(only.includes(3) ? [H('THE THIRD ANTIPHON'), P(`${incipits[2]} placeholder, daily verse six; daily verse seven.`),
+    ...(rubric ? [LI('During the little entrance, after the verses of the third antiphon, chant the apolytikion '
+      + 'of the day. The eisodikon (entrance hymn) is “placeholder… wondrous in the saints…” as on ordinary weekdays.')] : []),
+    ...thirdRubrics.map(t => LI(t))] : []),
+  H('APOLYTIKION FOR THE SYNTHETIC CIVIC DAY IN TONE THREE'), P('civic day apolytikion words'),
+  H('KONTAKION OF THE SYNTHETIC CIVIC DAY IN TONE THREE'), P('civic day kontakion words'),
+  ...READINGS(),
+  H('KOINONIKON (COMMUNION HYMN) FOR THURSDAYS IN TONE EIGHT'), P('thursday koinonikon words'),
+  ...DISMISSAL, ...COPYRIGHT);
+
+const WEEKDAY_RUBRIC = {
+  named: 'During the little entrance, chant the apolytikion of St. Nobody. The eisodikon (entrance hymn) is '
+    + '“placeholder… wondrous in the saints…” as on ordinary weekdays. Now sing these hymns in the following order.',
+  plain: 'During the Little Entrance, sing the apolytikion of St. Nobody. Then, the following:',
+};
+
+/** A weekday saint: the Second Antiphon refrain alone, CENTRED, no verses;
+ *  the Little Entrance rubric after it (`rubric` replaces its words); the
+ *  weekday eisodikon printed under its own heading (`eisodikon: 'printed'`),
+ *  the heading with nothing under it (`'heading-only'`), only named in the
+ *  rubric (`'named'`, the newer files), or neither (`'none'`).
+ *  `troparionRubric` prints a rubric line under the apolytikion. */
+const ordinaryWeekday = ({
+  title = 'Divine Liturgy Variables on Friday, January 22, 1999', eisodikon = 'printed',
+  rubric = null, troparionRubric = null,
+} = {}) => doc(
+  TITLE(title), TITLE('Synthetic Apostle'), SMALL('Synthetic commemoration'),
+  H('THE SECOND ANTIPHON'), C('Save us placeholder, the day\'s own weekday refrain: Alleluia.'),
+  LI(rubric || (eisodikon === 'named' ? WEEKDAY_RUBRIC.named : WEEKDAY_RUBRIC.plain)),
+  ...(eisodikon === 'printed'
+    ? [H('THE EISODIKON (ENTRANCE HYMN) OF ORDINARY WEEKDAYS'), P('weekday eisodikon words, wondrous placeholder.'),
+      LI('Now sing these hymns in the following order.')]
+    : eisodikon === 'heading-only' ? [H('THE EISODIKON (ENTRANCE HYMN) OF ORDINARY WEEKDAYS')] : []),
+  H('APOLYTIKION OF ST. NOBODY IN TONE FOUR'), P('weekday saint apolytikion words'),
+  ...(troparionRubric ? [LI(troparionRubric)] : []),
+  LI('Now sing the synthetic hymn of the patron of this place.'),
+  H('KONTAKION OF ST. NOBODY IN TONE TWO'), P('weekday saint kontakion words'),
+  ...READINGS(),
+  H('KOINONIKON (COMMUNION HYMN) FOR THE APOSTLE IN TONE EIGHT'), P('apostle koinonikon words'),
+  ...DISMISSAL, ...COPYRIGHT);
+
 module.exports = {
   // builders
   esc, run, para, doc, TITLE, SMALL, H, HCAPS, SUB, C, CB, CI, P, I, LI, MELODY, SPK, NOTICE,
@@ -222,4 +296,6 @@ module.exports = {
   // one file per shape
   ordinarySunday, greatFeast, paschal, lentenBasil, crossSunday, annunciation, bilingual,
   saintWeekday, soulSaturday, withNotes,
+  // GL-086: the weekday shapes
+  CUE_REFRAIN, CUE_ONLY_BEGOTTEN, dailyAntiphonsDay, ordinaryWeekday,
 };

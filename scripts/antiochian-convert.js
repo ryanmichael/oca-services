@@ -31,6 +31,14 @@
 //   dismissal (with the patron placeholder as a SLOT), notes.
 // Bilingual files: the English column only.
 //
+// Weekdays (GL-086): antiphons printed as plain paragraphs (each psalm verse,
+// the refrain once, "(Refrain)", a "Glory… Both now…" cue) are read verse by
+// verse; a weekday file that prints no First and no Third Antiphon takes the
+// daily antiphons, and one that names the weekday eisodikon without printing
+// it takes that, from the weekday template (licensed; written by
+// scripts/antiochian/weekday-liturgy.js into local-sources/; --template
+// <file> or --no-template override where it is looked for).
+//
 // THE DATE COMES FROM THE FILE NAME, never the header (headers can be wrong).
 // An undated feast file (`Aug 15 READ.rtf`) needs --year; a named one
 // (`9-Paschal-READ.rtf`) needs --date. Same-name feast files are re-uploaded
@@ -365,9 +373,45 @@ function parse(paras) {
   return d;
 }
 
+// The antiphons as the feast and weekday files print them (GL-086): each psalm
+// verse its own plain paragraph with no "Verse N." label, the refrain once
+// ("Refrain: …") after the first verse and "(Refrain)" after the later ones,
+// and the doxology as a cue paragraph, "Glory… Both now…", followed on the
+// same line by "(Refrain)" or by the opening words of "O only-begotten Son"
+// (226 + 226 files of the archive, the only two forms). A weekday file prints
+// the Second Antiphon refrain alone, centred, and no verses. "Glory and riches
+// …" (a psalm verse, 12 files) is not the cue: the cue has its ellipses.
+const DOXOLOGY_CUE = /^(Glory\s*(?:…|\.{3})\s*Both now\s*(?:…|\.{3}))\s*(.*)$/i;
+const REFRAIN_AFTER = /\s*\(\s*Refrain\s*\)\.?$/i;
+const ONLY_BEGOTTEN = /^O,?\s+only[- ]begotten\b/i;
+
+/** A line under an antiphon heading in the unlabelled shape; false when the
+ *  general reader (hymnLine) should read it. */
+function antiphonLine(g, p, line) {
+  if (line.kind !== 'text' && line.kind !== 'doxology') return false;
+  const cue = DOXOLOGY_CUE.exec(line.text);
+  if (cue) {
+    g.items.push({ type: 'doxology', text: cue[1] });
+    const rest = cue[2].trim();
+    if (/^\(\s*Refrain\s*\)\.?$/i.test(rest)) pushRefrain(g, '', p);
+    else if (rest) g.items.push({ type: 'hymn', text: rest, closed: true });
+    return true;
+  }
+  if (line.kind === 'doxology') return false;            // a doxology written out: as before
+  if (ONLY_BEGOTTEN.test(line.text)) {
+    g.items.push({ type: 'hymn', text: line.text, closed: true });
+    return true;
+  }
+  if (p.center) { pushRefrain(g, line.text, p); return true; }   // the weekday refrain, alone
+  g.items.push({ type: 'verse', n: null, text: line.text.replace(REFRAIN_AFTER, '') });
+  if (REFRAIN_AFTER.test(line.text)) pushRefrain(g, '', p);
+  return true;
+}
+
 function hymnLine(g, p, line, d) {
   const items = g.items;
   const last = items[items.length - 1];
+  if (g.kind === 'antiphon' && antiphonLine(g, p, line)) return null;
   switch (line.kind) {
     case 'text':
       if (last && last.type === 'hymn' && !last.closed) last.text += '\n' + line.text;
@@ -399,6 +443,15 @@ function hymnLine(g, p, line, d) {
           at: g.at, rubric: line.text };
         d.groups.push(pc);
         return pc;
+      }
+      // Under an antiphon: "During the Little Entrance, after the verses of the
+      // Third Antiphon, chant the apolytikion of …" (feast files), or "During
+      // the Little Entrance, sing the apolytikion of St. … Then, the
+      // following:" (a weekday saint's file, after its Second Antiphon). What
+      // is sung at the entrance, so it closes the Third Antiphon (GL-086).
+      if (g.kind === 'antiphon' && /^During the little entrance\b/i.test(line.text) && !d.entranceRubric) {
+        d.entranceRubric = line.text;
+        return null;
       }
       d.instructions.push({ after: g.at, text: line.text });
       return null;
@@ -560,7 +613,9 @@ function toPropers(rtf, filename, opts = {}) {
   need(groups('kontakion').length, 'kontakion');
   for (const kind of ['apolytikion', 'kontakion', 'entrance', 'trisagion', 'megalynarion', 'koinonikon', 'antiphon']) {
     for (const x of groups(kind)) {
-      need(x.items.some(i => i.type === 'hymn' || i.type === 'refrain' || i.type === 'speaker'),
+      // An antiphon may print its psalm verses only (a feast's Third Antiphon, GL-086).
+      need(x.items.some(i => i.type === 'hymn' || i.type === 'refrain' || i.type === 'speaker'
+        || (kind === 'antiphon' && i.type === 'verse')),
         `the text under "${normHeading(x.at)}"`);
     }
   }
@@ -610,15 +665,61 @@ function toPropers(rtf, filename, opts = {}) {
 
   const sections = {};
 
-  // Antiphons: only when printed (feasts, afterfeasts, the Pentecostarion).
+  const ANTIPHON = ['First Antiphon', 'Second Antiphon', 'Third Antiphon'];
+  const printedAntiphon = (n) => groups('antiphon').find(x => x.n === n) || null;
+  const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+
+  /** An antiphon's blocks. `source` (optional, per item) tags the items taken
+   *  from the weekday template with that file. The base's "Only-begotten Son"
+   *  closes the Second Antiphon unless the hymn is printed; the Guide prints
+   *  only its opening words ("O, only begotten Son and Word…", every file of
+   *  the archive), and that cue stands for the base's hymn, in its place. */
+  const antiphonBlocks = (items, n, source = () => null) => {
+    const out = itemBlocks({ items }, `j-a${n}`).map((b, i) => (source(items[i]) ? { ...b, _source: source(items[i]) } : b));
+    if (n !== 2) return out;
+    const cue = out.findIndex(b => b.type === 'hymn' && /only[- ]begotten/i.test(b.text) && /(?:…|\.{3})\s*$/.test(b.text));
+    if (cue >= 0) out.splice(cue, 1, { keep: 'only-begotten-son' });
+    else if (!items.some(it => /only[- ]begotten/i.test(it.text))) out.push({ keep: 'only-begotten-son' });
+    return out;
+  };
+
+  // Antiphons as printed (feasts, afterfeasts, the Pentecostarion; a weekday
+  // saint's file prints the Second Antiphon refrain alone).
   for (const n of [1, 2, 3]) {
-    const a = groups('antiphon').find(x => x.n === n);
-    if (!a) continue;
-    const name = ['First Antiphon', 'Second Antiphon', 'Third Antiphon'][n - 1];
-    sections[name] = itemBlocks(a, `j-a${n}`);
-    // The base's "Only-begotten Son" closes the Second Antiphon unless printed.
-    if (n === 2 && !a.items.some(it => /only[- ]begotten/i.test(it.text))) {
-      sections[name].push({ keep: 'only-begotten-son' });
+    const a = printedAntiphon(n);
+    if (a) sections[ANTIPHON[n - 1]] = antiphonBlocks(a.items, n);
+  }
+
+  // The daily antiphons of a weekday (GL-086). On a weekday or Saturday with
+  // no feast antiphons the parish sings psalm verses with refrains and no
+  // Beatitudes (RESEARCH-all-services.md §3). The Guide prints the daily
+  // antiphons in full only in a few files (Psalms 91, 92 and 94); a weekday
+  // saint's file prints the Second Antiphon refrain alone and nothing else.
+  // So a file printing no First and no Third Antiphon, and no Second Antiphon
+  // verses, takes the three from the weekday template
+  // (scripts/antiochian/weekday-liturgy.js: the newest archive file printing
+  // all three), with the day's own Second Antiphon refrain when it prints one.
+  // Carried in the day's file, so a feast that prints its own antiphons, or
+  // a Sunday, is never touched; with no template the file stays as printed
+  // and says so (`dailyAntiphons.from: null`).
+  const a2 = printedAntiphon(2);
+  let dailyAntiphons = null;
+  if (dow !== 0 && !printedAntiphon(1) && !printedAntiphon(3)
+    && !(a2 && a2.items.some(it => it.type === 'verse'))) {
+    const t = opts.weekdayTemplate && opts.weekdayTemplate.antiphons;
+    if (!t) {
+      dailyAntiphons = { from: null, why: 'no weekday template (node scripts/antiochian/weekday-liturgy.js)' };
+    } else {
+      const src = `Antiochian Online Liturgical Guide, ${path.basename(t.from)} (the daily antiphons)`;
+      const dayRefrain = a2 ? a2.items.find(it => it.type === 'refrain') || null : null;
+      const fromTemplate = (it) => (it.day ? null : src);
+      for (const n of [1, 2, 3]) {
+        const items = n === 2 && dayRefrain
+          ? t[2].map(it => (it.type === 'refrain' ? { ...dayRefrain, day: true } : it))
+          : t[n];
+        sections[ANTIPHON[n - 1]] = antiphonBlocks(items, n, fromTemplate);
+      }
+      dailyAntiphons = { from: t.from, secondRefrain: dayRefrain ? 'printed' : 'the template\'s' };
     }
   }
 
@@ -631,17 +732,41 @@ function toPropers(rtf, filename, opts = {}) {
   // when the file prints NO antiphon: a file that prints some of them is a
   // feast or Paschal shape, whose Third Antiphon is not the troparion (in the
   // real corpus a Sunday file prints all three or none).
-  let thirdAntiphon = sections['Third Antiphon'] ? 'printed' : null;
-  if (!groups('antiphon').length && new Date(`${date}T12:00:00Z`).getUTCDay() === 0) {
+  let thirdAntiphon = dailyAntiphons && dailyAntiphons.from ? 'the daily antiphons'
+    : sections['Third Antiphon'] ? 'printed' : null;
+  if (!groups('antiphon').length && dow === 0) {
     const res = d.troparia.find(x => x.role === 'resurrection');
     if (res) {
       sections['Third Antiphon'] = headed(res, 'j-a3', 0);
       thirdAntiphon = 'the resurrectional apolytikion';
     }
   }
+  // What is sung at the Little Entrance, printed under an antiphon: it closes
+  // the Third Antiphon, before the base's entrance. With no Third Antiphon in
+  // the file it stays an instruction, as before.
+  if (d.entranceRubric) {
+    if (sections['Third Antiphon']) sections['Third Antiphon'].push(block('j-a3-entrance', 'rubric', null, d.entranceRubric));
+    else d.instructions.push({ after: 'the antiphons', text: d.entranceRubric });
+  }
 
+  // The eisodikon: as printed; else, on a weekday whose rubric names the
+  // weekday eisodikon ("… wondrous in the saints …", "as on ordinary
+  // weekdays") without printing it, the weekday template's (GL-086), which
+  // the Guide prints under "THE EISODIKON (ENTRANCE HYMN) OF ORDINARY
+  // WEEKDAYS". Otherwise the base's stays.
   const entrance = one('entrance');
+  let entranceFrom = entrance ? 'printed' : null;
   if (entrance) sections['Entrance Hymn'] = headed(entrance, 'j-ent', 0, { verseSpeaker: 'priest' });
+  else if (dow !== 0) {
+    const named = [d.entranceRubric, ...d.instructions.map(i => i.text)].filter(Boolean).some(t =>
+      /\beisodikon\b|\bentrance hymn\b/i.test(t) && /\bwondrous in (?:the|thy|his) saints\b|\bordinary weekdays?\b/i.test(t));
+    const te = opts.weekdayTemplate && opts.weekdayTemplate.eisodikon;
+    if (named && te) {
+      const src = `Antiochian Online Liturgical Guide, ${path.basename(te.from)} (the weekday eisodikon)`;
+      sections['Entrance Hymn'] = headed(te, 'j-ent', 0, { verseSpeaker: 'priest' }).map(b => ({ ...b, _source: src }));
+      entranceFrom = 'the weekday template';
+    }
+  }
 
   // Troparia in the order printed, with the patron rubric as a slot.
   sections.Troparia = [];
@@ -765,6 +890,14 @@ function toPropers(rtf, filename, opts = {}) {
     // Where the Third Antiphon came from: 'printed', 'the resurrectional
     // apolytikion' (an ordinary Sunday), or null (the base's stays).
     thirdAntiphon: { from: thirdAntiphon },
+    // A weekday's daily antiphons (GL-086): the template file they came from
+    // and whose Second Antiphon refrain; null when none were due (a Sunday,
+    // or the file prints its own antiphons); `from: null` when due but there
+    // was no template.
+    dailyAntiphons,
+    // Where the Entrance Hymn came from: 'printed', 'the weekday template',
+    // or null (the base's stays).
+    entrance: { from: entranceFrom },
     instructions: d.instructions,
     notes,
     memorial,
@@ -839,15 +972,50 @@ function kjvText(title, ref, what, opts = {}) {
 /** What a KJV reading block carries (scripts/lib/kjv.js). */
 const kjvTags = kjvBlockTags;
 
+// ── The weekday template (GL-086) ─────────────────────────────────────────────
+
+// The daily antiphons and the weekday eisodikon, as the Guide prints them,
+// written by scripts/antiochian/weekday-liturgy.js. LICENSED text: it lives in
+// local-sources/ (git-ignored), this checkout's or the main checkout's.
+const WEEKDAY_TEMPLATE = path.join('local-sources', 'antiochian', 'templates', 'weekday-liturgy.json');
+
+/** Where the template is looked for: this checkout, then the main checkout. */
+function templateRoots() {
+  const roots = [ROOT];
+  try {
+    const common = require('child_process').execFileSync('git', ['rev-parse', '--git-common-dir'],
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    roots.push(path.dirname(path.resolve(ROOT, common)));
+  } catch { /* not a git checkout */ }
+  return roots;
+}
+
+/** The template's path: `given`, else the first of `roots` that has one; null when none does. */
+function weekdayTemplatePath(given, roots = templateRoots()) {
+  if (given) return path.resolve(given);
+  return roots.map(r => path.join(r, WEEKDAY_TEMPLATE)).find(f => fs.existsSync(f)) || null;
+}
+
+/** The template (toPropers' `weekdayTemplate`), or null when there is none.
+ *  A given file that is missing or unreadable throws. */
+function loadWeekdayTemplate(given, roots) {
+  const file = weekdayTemplatePath(given, roots);
+  if (!file) return null;
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) {
+    throw new Error(`the weekday template ${given ? path.basename(file) : WEEKDAY_TEMPLATE} cannot be read`);
+  }
+}
+
 const wasSplit = (propers) => /one paragraph/.test((propers.prokeimenon && propers.prokeimenon.from) || '');
 
 function main(args) {
-  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url'];
+  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url', '--template'];
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
   const input = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
   if (!input) {
     console.error('usage: node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force] '
-      + '[--date YYYY-MM-DD | --year YYYY] [--etag … --last-modified …] [--url …] [--no-provenance]');
+      + '[--date YYYY-MM-DD | --year YYYY] [--etag … --last-modified …] [--url …] [--no-provenance] '
+      + '[--template <weekday-liturgy.json> | --no-template]');
     return 2;
   }
   if (!/\.rtf$/i.test(input)) throw new Error('give the RTF: the PDF carries only the music links');
@@ -858,6 +1026,7 @@ function main(args) {
   });
   const propers = toPropers(fs.readFileSync(input), path.basename(input), {
     date: flag('--date'), year: flag('--year') ? +flag('--year') : null, input: record,
+    weekdayTemplate: args.includes('--no-template') ? null : loadWeekdayTemplate(flag('--template')),
   });
   const name = `${propers.date}${propers.variant ? `.${propers.variant}` : ''}.json`;
   const file = path.join(dir, propers.jurisdiction, propers.service, name);
@@ -886,6 +1055,12 @@ function main(args) {
   console.log(`  still OCA text: ${check.uncovered.join(', ')}`);
   if (propers.patron) console.log(`  patron slot: troparia ${propers.patron.troparion}, dismissal ${propers.patron.dismissal}`);
   if (propers.thirdAntiphon) console.log(`  Third Antiphon: ${propers.thirdAntiphon.from || 'not in the file (the base\'s stays)'}`);
+  if (propers.dailyAntiphons) {
+    console.log(propers.dailyAntiphons.from
+      ? `  daily antiphons: from ${propers.dailyAntiphons.from}; Second Antiphon refrain ${propers.dailyAntiphons.secondRefrain}`
+      : `  daily antiphons DUE but not written: ${propers.dailyAntiphons.why}`);
+  }
+  if (propers.entrance && propers.entrance.from === 'the weekday template') console.log('  Entrance Hymn: the weekday template (the file names it, does not print it)');
   if (propers.fixed && Object.keys(propers.fixed).length) {
     console.log(`  fixed parts printed, kept but placed in no section: ${Object.keys(propers.fixed).join(', ')}`);
   }
@@ -909,6 +1084,7 @@ function main(args) {
 // Exported before main runs: scripts/lib/antiochian-vespers.js reads `_guide`
 // from this module while a Vespers file converts.
 module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon,
+  parseRead: (rtf) => parse(readRtf(rtf)), loadWeekdayTemplate, weekdayTemplatePath, WEEKDAY_TEMPLATE,
   // Shared with scripts/lib/antiochian-vespers.js (the Vespers and Litia files).
   _guide: { MONTHS, KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, allCaps,
     dismissalLine, titleCase, NOTICE, NOTICE_TOO, pad, kjvText, kjvTags } };

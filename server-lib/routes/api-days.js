@@ -144,7 +144,7 @@ function handle(req, res, ctx) {
           services,
           // The service of the day NAMED above, for a list that offers the feast
           // rather than the date: usually Vespers the evening before.
-          feastService: feastService(dateStr, today, ctx, { style, sources, rubrics }),
+          feastService: feastService(dateStr, today, ctx, { style, sources, rubrics, translation }),
           // This evening's Vespers carries a Litya (after the parish's Litya
           // policy), so the list can name the row "Great Vespers with Litya"
           // as /api/service titles it. The Litya assembler emits its section

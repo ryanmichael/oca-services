@@ -1,5 +1,6 @@
 {
   "omitSaturdayKathisma": true,
   "omitReadKathisma": true,
-  "litiaArtoklasia": true
+  "litiaArtoklasia": true,
+  "allNightVigilOnlyOn": ["12-25"]
 }

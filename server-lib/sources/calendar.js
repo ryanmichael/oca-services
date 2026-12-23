@@ -60,10 +60,14 @@ function getCalendarEntry(dateStr, style = 'new', opts = {}) {
     // Merge: auto-generated base + hand-authored liturgy (and commemorations if present)
     if (handAuthored.liturgy)         generated.liturgy         = handAuthored.liturgy;
     if (handAuthored.commemorations)  generated.commemorations  = handAuthored.commemorations;
-    return applyVigilServedAlone(applyLityaPolicy(generated, dateStr, style, opts.rubrics), dateStr, style, opts.rubrics);
+    return applyVigilOnlyOn(
+      applyVigilServedAlone(applyLityaPolicy(generated, dateStr, style, opts.rubrics), dateStr, style, opts.rubrics),
+      dateStr, style, opts.rubrics, layerRank);
   }
 
-  return applyVigilServedAlone(applyLityaPolicy(generated ?? handAuthored, dateStr, style, opts.rubrics), dateStr, style, opts.rubrics);
+  return applyVigilOnlyOn(
+    applyVigilServedAlone(applyLityaPolicy(generated ?? handAuthored, dateStr, style, opts.rubrics), dateStr, style, opts.rubrics),
+    dateStr, style, opts.rubrics, layerRank);
 }
 
 /**
@@ -184,6 +188,36 @@ function applyVigilServedAlone(entry, dateStr, style, rubrics) {
   const md  = `${adj.getUTCMonth() + 1}-${adj.getUTCDate()}`;
   if (!days.includes(md)) return entry;
   return { ...entry, vespers: { ...entry.vespers, servedAlone: true } };
+}
+
+/**
+ * A usage that keeps the All-Night Vigil for a few feasts only
+ * (`rubrics.vespers.allNightVigilOnlyOn`, "M-D" content days, GL-091).
+ * Antiochian: Great Vespers on Saturday evening and Orthros the next morning;
+ * the Guide prints a vigil for St Raphael (its calendar layer appoints it,
+ * rank 'vigil') and Nativity Eve only (projects/antiochian-liturgy/
+ * RESEARCH-parity.md; research/other-services.md §3).
+ *
+ * Empty or unset: the entry is unchanged. Otherwise a vigil-rank eve whose day
+ * is not listed, and whose vigil is not the calendar layer's own, is served as
+ * Great Vespers ALONE: the same `servedAlone` greatVespersAloneOn sets, so the
+ * day list, the Vespers title and /api/vigil all read one flag. On a weekday
+ * eve of the Nativity or Theophany the OCA vigil opens with Great Compline:
+ * Vespers was sung that day at the Vesperal Liturgy, so an unlisted eve has
+ * no evening service of its own (`eveNotServed`, as Holy Saturday evening).
+ */
+function applyVigilOnlyOn(entry, dateStr, style, rubrics, layerRank) {
+  const days = rubrics?.vespers?.allNightVigilOnlyOn;
+  if (!Array.isArray(days) || days.length === 0) return entry;
+  if (entry?.vespers?.serviceType !== 'all-night-vigil' || layerRank === 'vigil') return entry;
+  const { fixedFeastDate } = require('../../calendar-rules');
+  const adj = fixedFeastDate(new Date(`${dateStr}T00:00:00Z`), style);
+  if (days.includes(`${adj.getUTCMonth() + 1}-${adj.getUTCDate()}`)) return entry;
+  const { getGreatComplineFeast } = require('../../calendar/holy-week-services');
+  const evening = new Date(new Date(`${dateStr}T12:00:00Z`).getTime() - 24 * 60 * 60 * 1000);
+  const vespers = { ...entry.vespers, servedAlone: true };
+  if (getGreatComplineFeast(evening, style)) vespers.eveNotServed = true;
+  return { ...entry, vespers };
 }
 
 /**

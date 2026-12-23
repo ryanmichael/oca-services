@@ -445,7 +445,7 @@ test('file names and titles: ORTHROS is read; Holy Week, reader\'s and non-Orthr
   assert.strictEqual(nameInfo('Jun 28 2026 ORTHROS Tr.rtf').transfer, true);
   assert.throws(() => nameInfo('Holy Thursday ORTHROS.rtf'), /Holy Week Matins .*not built/);
   assert.throws(() => nameInfo('Mar 22 2020 Readers ORTHROS.rtf'), /reader's service: not built/);
-  assert.throws(() => nameInfo('Dec 20 2026 Abbr.pdf'), /not a Divine Liturgy Variables \(READ\), Vespers \(VESP\), Litia \(LITART\), Orthros \(ORTHROS\) or Presanctified \(PRESAN\)/);
+  assert.throws(() => nameInfo('Dec 20 2026 Abbr.pdf'), /not a Divine Liturgy Variables \(READ\), Vespers \(VESP\), Litia \(LITART\), Orthros \(ORTHROS\), Presanctified \(PRESAN\) or Vesperal Liturgy \(Vesp LIT\)/);
   assert.throws(() => dateFor(nameInfo('Aug 06 ORTHROS.rtf')), /--year/);
   assert.throws(() => dateFor(nameInfo('4 Nativity ORTHROS.rtf')), /--date/);
   assert.strictEqual(convert(sundayOrthros(), 'Jan 17 1999 ORTHROS.rtf').date, '1999-01-17', 'the name wins over the header');

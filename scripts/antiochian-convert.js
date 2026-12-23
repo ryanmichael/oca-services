@@ -12,6 +12,9 @@
 // scripts/lib/antiochian-royal-hours.js (GL-087) and is written under
 // `royal-hours/`, keyed by the morning the Hours are served (a named file
 // takes --date, or --year for that civil year's Hours).
+// A Vesperal Liturgy file of the Nativity or Theophany Eve ("Vesp LIT") goes
+// through scripts/lib/antiochian-vesperal-liturgy.js (GL-154) and is written
+// under `vesperal-liturgy/`, keyed by the Eve (a weekday).
 //
 //   node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force]
 //        [--date YYYY-MM-DD | --year YYYY]
@@ -79,15 +82,18 @@ const pad = (n) => String(n).padStart(2, '0');
 
 /**
  * The TYPE suffix (inventory A.3): READ (Liturgy Variables), VESP (Great,
- * Daily, Lenten Sunday or Sunday-evening Vespers) or LITART / LITIA (the
- * Litia and Artoklasia insert). Anything else is refused, including the
- * Vesperal Liturgy (`Vesp LIT`) and the 2020 reader's services (`Readers VESP`).
+ * Daily, Lenten Sunday or Sunday-evening Vespers), LITART / LITIA (the
+ * Litia and Artoklasia insert), and the kinds named below. Anything else is
+ * refused, including the 2020 reader's services (`Readers VESP`).
  */
 function fileType(base) {
   // The Royal (Great) Hours (GL-087): scripts/lib/antiochian-royal-hours.js.
   if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'royalHours';
   // The weekly Presanctified variables (GL-094): scripts/lib/antiochian-presanctified.js.
   if (/(^|[\s_-])PRESAN([\s_-]|$)/i.test(base)) return 'presanctified';
+  // The Vesperal Liturgy ("Vesp LIT", "Vesperal-LIT", GL-154):
+  // scripts/lib/antiochian-vesperal-liturgy.js (the Nativity and Theophany Eves).
+  if (/(^|[\s_-])Vesp(?:eral)?[\s_-]+LIT(?:urgy)?([\s_-]|$)/i.test(base)) return 'vesperalLiturgy';
   if (/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) return 'read';
   if (/(^|[\s_-])(LITART|LITIA)([\s_-]|$)/i.test(base)) return 'litia';
   if (/(^|[\s_-])VESP([\s_-]|$)/i.test(base) && !/VESP[\s_-]+LIT/i.test(base)) {
@@ -110,7 +116,7 @@ function fileType(base) {
     }
     return 'orthros';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS) or Presanctified (PRESAN) file name, nor a Royal Hours one`);
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS), Presanctified (PRESAN) or Vesperal Liturgy (Vesp LIT) file name, nor a Royal Hours one`);
 }
 
 /**
@@ -612,6 +618,11 @@ function toPropers(rtf, filename, opts = {}) {
     // which a weekend Eve moves to the Friday before: their own date rule.
     return require('./lib/antiochian-royal-hours').royalHoursPropers(readRtf(rtf), filename, info, opts);
   }
+  if (info.type === 'vesperalLiturgy') {
+    // The Vesperal Liturgy of the Nativity and Theophany Eves (GL-154): keyed
+    // by the Eve, a weekday (a named file takes --date or --year).
+    return require('./lib/antiochian-vesperal-liturgy').vesperalLiturgyPropers(readRtf(rtf), filename, info, opts, dateFor);
+  }
   // A named Vespers file of a Lord's-feast Eve (GL-153, "2 Nativity VESP")
   // takes --year for that civil year's Eve; the file is then refused unless
   // the Eve falls on a Saturday or Sunday (its only evening).
@@ -1100,6 +1111,13 @@ function main(args) {
     if (propers.unplaced.length) console.log(`  kept unplaced: ${propers.unplaced.map(u => u.heading).join(', ')}`);
   }
   if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);
+  if (propers.service === 'vesperal-liturgy') {
+    // GL-154: what stays the base's, by name.
+    console.log(`  Old Testament readings: the base's text kept for ${propers.scripture.keptBase.length}`
+      + `${propers.scripture.keptBase.some(r => r.note) ? ` (verse numbering differs: ${propers.scripture.keptBase.filter(r => r.note).map(r => r.section).join(', ')})` : ''}`);
+    console.log(`  Alleluia: the Guide prints ${propers.alleluia.printed}; ${propers.alleluia.kept} stays`);
+    if (propers.notPrinted.length) console.log(`  not printed, the base's stays: ${propers.notPrinted.join(', ')}`);
+  }
   if (propers.omitted) {
     const o = propers.omitted;
     console.log(`  consecutive form: left out ${o.hourDismissals} Hours' dismissals, ${o.hourOpenings} Hours' openings`);

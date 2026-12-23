@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros or Royal Hours) before it is used.
+// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros, Royal Hours or Vesperal Liturgy) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -61,6 +61,14 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
     ...['First Hour', 'Third Hour', 'Sixth Hour', 'Ninth Hour'].flatMap(h =>
       ['Troparia', 'Stichera', 'Prokeimenon', 'Readings', 'Kontakion'].map(s => `${h} — ${s}`)),
     'Typika', 'Dismissal'],
+  // The Vesperal Liturgy of the Nativity and Theophany Eves (GL-154,
+  // assemblers/vesperal-liturgy.js). The base prints its troparion with
+  // verses twice, keyed one run at a time (jurisdiction-propers.js RUN_KEY).
+  // The Alleluia is listed so that the base's, which the Guide does not
+  // print, is reported as still OCA; the readings' sections keep the base's
+  // lessons by design (GL-152) and are not counted.
+  'vesperal-liturgy': ['Lord, I Have Cried', 'Prokeimenon', 'Troparion with Verses #1', 'Troparion with Verses #2',
+    'Epistle', 'Alleluia', 'Gospel', 'Hymn to the Theotokos', 'Communion Hymn', 'Dismissal'],
 };
 
 /** Returns { errors, warnings, covered, mixed, uncovered }. No entry text in any. */

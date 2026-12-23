@@ -43,11 +43,11 @@ const doc = (...body) => ['{\\rtf1\\ansi\\ansicpg1252\\uc1\\deff0',
   ...body, '}'].join('');
 
 /** The reading block every READ file ends with; parts can be swapped. */
-const READINGS = ({ epistleTitle = [CB('The reading from the Epistle of nobody. (1:2-3)')] } = {}) => [
+const READINGS = ({ epistleTitle = [CB('The reading from the Epistle of St. Paul to the Romans. (1:2-3)')] } = {}) => [
   H('THE EPISTLE'), C('(For the synthetic day)'), CI('refrain words'), CI('verse words'),
   ...epistleTitle, P('epistle body one'), P('epistle body two'),
   H('THE GOSPEL'), C('(For the synthetic week)'),
-  CB('The reading from the Gospel of nobody. (4:5)'), P('gospel body'),
+  CB('The reading from the Holy Gospel according to St. John. (4:5)'), P('gospel body'),
 ];
 const DISMISSAL = [
   H('THE DISMISSAL'),
@@ -115,7 +115,7 @@ const lentenBasil = () => doc(
   LI('Now sing the hymn of the patron of this place.'),
   HCAPS('Kontakion for Sundays in Great Lent'), HCAPS('in Tone Eight'),                    // wrapped + \caps (edge case 1)
   P('lent kontakion words'),
-  ...READINGS({ epistleTitle: [CB('The reading from the Epistle of nobody'), CB('(6:13-20)')] }),
+  ...READINGS({ epistleTitle: [CB('The reading from the Epistle of St. Paul to the Romans'), CB('(6:13-20)')] }),
   H('ST. BASIL LITURGY MEGALYNARION'), P('basil megalynarion words'),
   ...DISMISSAL, ...COPYRIGHT);
 
@@ -168,8 +168,8 @@ const saintWeekday = () => doc(
   H('KONTAKION OF THE SYNTHETIC WEEK IN TONE EIGHT'), P('weekday kontakion words'),
   H('THE EPISTLE (For St. Nobody)'), C('(NOTE: A synthetic note about the verse.)'),
   CI('Refrain words, O placeholder! More refrain words. Verse words follow here.'),
-  CB('The reading from the Acts of nobody. (1:2-3)'), P('weekday epistle body'),
-  H('THE GOSPEL (For St. Nobody)'), CB('The reading from the Gospel of nobody. (4:5)'), P('weekday gospel body'),
+  CB('The reading from the Acts of the Apostles. (1:2-3)'), P('weekday epistle body'),
+  H('THE GOSPEL (For St. Nobody)'), CB('The reading from the Holy Gospel according to St. John. (4:5)'), P('weekday gospel body'),
   H('KOINONIKON (COMMUNION HYMN) FOR ST. NOBODY IN TONE EIGHT'), C('weekday koinonikon words'),
   ...DISMISSAL, ...COPYRIGHT);
 

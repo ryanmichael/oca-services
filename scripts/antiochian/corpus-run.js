@@ -8,6 +8,9 @@
  *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA
  *   node scripts/antiochian/corpus-run.js --kind READ --year 2026 --show 5
  *   node scripts/antiochian/corpus-run.js --dir <guide-raw>  # default: see "Where" below
+ *   node scripts/antiochian/corpus-run.js --converter <file>  # another converter module
+ *        (default: this checkout's scripts/antiochian-convert.js), e.g. a copy
+ *        of the pre-GL-152 one, to measure what it leaked
  *
  * WHY. The Vespers and Orthros converters (GL-074, GL-080) passed every
  * synthetic fixture and converted 0 of 97 and 0 of 100 real Saturday and Sunday
@@ -26,8 +29,18 @@
  * never text). Do not paste converted text anywhere: not in tests, fixtures,
  * commits, handoffs or comments (projects/antiochian-liturgy/CLAUDE.md).
  *
- * Exit: 0 every file converted and passed antiochian-check, 1 some did not,
- * 2 usage error or no corpus.
+ * SCRIPTURE (GL-152). The readings' words must be the King James Version's,
+ * never the Guide's (its Gospel is the RSV). For every READ and ORTHROS file
+ * that converts, this finds the Guide's own reading paragraphs (those after
+ * "The reading from …", up to the next heading) and counts their 8-word runs
+ * that appear ANYWHERE in the converted file, leaving out runs the Guide also
+ * prints outside its readings and runs the KJV itself has for the file's
+ * references (rebuilt from the verse store; the RSV is a revision of the KJV).
+ * Counts only, never text.
+ * A leak fails the run like a file that does not convert.
+ *
+ * Exit: 0 every file converted, passed antiochian-check and leaked no Guide
+ * reading text, 1 some did not, 2 usage error or no corpus.
  */
 
 const fs = require('node:fs');
@@ -60,6 +73,76 @@ function kindOf(name) {
   return null;
 }
 
+// ── Scripture leak check (GL-152) ────────────────────────────────────────────
+
+const SHINGLE = 8;          // words in a run
+const MIN_WORDS = 20;       // a reading paragraph; the answers ("Glory to Thee, O Lord …") are shorter
+const words = t => String(t).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z0-9']+/g) || [];
+const shingles = (t) => {
+  const w = words(t), out = new Set();
+  for (let i = 0; i + SHINGLE <= w.length; i++) out.add(w.slice(i, i + SHINGLE).join(' '));
+  return out;
+};
+
+/**
+ * The Guide's own reading paragraphs: English, after a "The reading from …"
+ * line (bare or "Priest: …"), up to the next centred heading, the answer
+ * after the text ("Choir: Glory to Thee …"; Orthros runs on, unheaded, into
+ * "Having beheld" and Psalm 50) or a rubric after the text (italic: "If
+ * pastors wish …", then a sermon; a list item). `others` is every other
+ * paragraph. Read straight from the RTF, not through the converter, so a converter that kept
+ * a reading paragraph anywhere is still caught.
+ */
+function guideReadingParagraphs(buf, readRtf) {
+  const out = [], others = [];
+  let inReading = false, got = 0;
+  // Every paragraph, the Arabic column too: Arabic letters make no runs, and
+  // the converter never writes that column, so it neither counts nor excuses.
+  for (const p of readRtf(buf)) {
+    const t = p.text.replace(/^(?:Priest|Deacon|Reader)\s*:\s*/, '');
+    const letters = (p.text.match(/\p{L}/gu) || []).length;
+    const heading = p.center && (p.underline || (letters >= 3 && !/\p{Ll}/u.test(p.text)));
+    // A rubric by the converter's own rule (lineOf): a list item, italic, or wholly in parentheses.
+    const rubric = p.list || p.italic || /^\(.*\)$/.test(p.text);
+    if (/^The reading (?:is )?from /i.test(t)) { inReading = true; got = 0; }
+    else if (heading || (got && (rubric || /^(?:Choir|People)\s*:/.test(p.text)))) inReading = false;
+    else if (inReading && !rubric && words(t).length >= MIN_WORDS) { out.push(t); got++; continue; }
+    others.push(t);
+  }
+  return { readings: out, others };
+}
+
+/** Every string in a value, joined. */
+const allStrings = (v, out = []) => {
+  if (typeof v === 'string') out.push(v);
+  else if (v instanceof Object) Object.values(v).forEach(x => allStrings(x, out));   // arrays too
+  return out;
+};
+
+/** The KJV words for the readings a file says it holds, rebuilt from the verse store (never read from the file). */
+function kjvWordsOf(propers) {
+  let kjv;
+  try { kjv = require(path.join(ROOT, 'scripts', 'lib', 'kjv.js')); } catch { return []; }   // a converter before GL-152
+  const readings = (propers.scripture && propers.scripture.readings) || [];
+  return readings.map(r => kjv.versesOf(kjv.parseRef(r.ref, r.book)).map(v => v.text).join(' '));
+}
+
+/** { paragraphs, leaked }: the Guide's reading paragraphs, and how many of their runs the file holds. */
+function scriptureLeak(buf, propers, readRtf) {
+  const { readings: paras, others } = guideReadingParagraphs(buf, readRtf);
+  // Excused: a run the Guide also prints outside its readings (a doxology:
+  // "of the Father and of the Son and of the Holy Spirit") is its own
+  // liturgical text, and a run the KJV itself has for the file's references
+  // (the RSV is a revision of the KJV) is the KJV's. A block's own label is
+  // not trusted: Guide words labelled "King James Version" are still counted.
+  const excused = new Set();
+  [...others, ...kjvWordsOf(propers)].forEach(t => shingles(t).forEach(x => excused.add(x)));
+  const held = shingles(allStrings({ ...propers, _input: null }).join(' \n '));
+  let leaked = 0;
+  for (const p of paras) for (const x of shingles(p)) if (!excused.has(x) && held.has(x)) leaked++;
+  return { paragraphs: paras.length, leaked };
+}
+
 /** A converter error with dates, numbers and file names folded, so like failures group. */
 const reasonKey = msg => msg
   .replace(/"[^"]*"/g, '"…"')
@@ -77,8 +160,10 @@ function main() {
   const show = Number(opt('--show', 3));
 
   // THIS checkout's converter (the branch under test), not the main checkout's.
-  const { toPropers, provenance } = require(path.join(ROOT, 'scripts', 'antiochian-convert.js'));
+  const { toPropers, provenance } = require(path.resolve(opt('--converter', path.join(ROOT, 'scripts', 'antiochian-convert.js'))));
   const { checkPropers } = require(path.join(ROOT, 'scripts', 'antiochian-check.js'));
+  const { readRtf } = require(path.join(ROOT, 'scripts', 'lib', 'rtf-paragraphs.js'));
+  const leak = { files: 0, withReadings: 0, paragraphs: 0, leakingFiles: [], runs: 0 };
 
   const tally = new Map(); // `${kind} ${lang}` -> { ok, fail }
   const reasons = new Map(); // `${kind}: ${reasonKey}` -> { first, files }
@@ -100,6 +185,13 @@ function main() {
         const propers = toPropers(fs.readFileSync(file), name, { year: Number(year), input: record });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
+        if (kind === 'READ' || kind === 'ORTHROS') {
+          const l = scriptureLeak(fs.readFileSync(file), propers, readRtf);
+          leak.files++;
+          if (l.paragraphs) leak.withReadings++;
+          leak.paragraphs += l.paragraphs;
+          if (l.leaked) { leak.leakingFiles.push(`${year}/${name}`); leak.runs += l.leaked; }
+        }
         tally.get(key).ok++;
       } catch (err) {
         const msg = String(err.message || err);
@@ -124,6 +216,11 @@ function main() {
   console.log('\n## corpus-run (paste into the handoff)\n');
   for (const [kind, k] of byKind) console.log(`- ${kind}: ${k.ok}/${k.n} converted and checked (${k.parts.join(', ')})`);
   if (undated.length) console.log(`- not run: ${undated.length} named feast file(s) with no date in the name (the converter needs --date for those)`);
+  if (leak.files) {
+    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted READ/ORTHROS files hold the Guide's reading text `
+      + `(${leak.runs} ${SHINGLE}-word runs; ${leak.paragraphs} Guide reading paragraphs found in ${leak.withReadings} files)`);
+    for (const f of leak.leakingFiles.slice(0, show)) console.log(`    ${f}`);
+  }
   const failed = [...reasons].sort((a, b) => b[1].files.length - a[1].files.length);
   if (failed.length) {
     console.log('\nFailures, grouped by the converter\'s message (headings and parts only):');
@@ -133,7 +230,12 @@ function main() {
       for (const f of files.slice(0, show)) console.log(`    ${f}`);
     }
   }
-  return failed.length ? 1 : 0;
+  return failed.length || leak.leakingFiles.length ? 1 : 0;
 }
 
-try { process.exitCode = main(); } catch (err) { console.error(`corpus-run: ${err.stack || err}`); process.exitCode = 2; }
+// The leak check is exported for its contract (test/contracts/antiochian-scripture-kjv.test.js).
+module.exports = { scriptureLeak, guideReadingParagraphs };
+
+if (require.main === module) {
+  try { process.exitCode = main(); } catch (err) { console.error(`corpus-run: ${err.stack || err}`); process.exitCode = 2; }
+}

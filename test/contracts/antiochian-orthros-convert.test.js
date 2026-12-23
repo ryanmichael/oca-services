@@ -25,6 +25,10 @@ const { classifyOrthros, UNPLACED, BASE_CLOSING_PRAYERS } = require('../../scrip
 const { BASE_DISMISSAL_LEAD } = require('../../scripts/lib/antiochian-vespers');
 const { checkPropers } = require('../../scripts/antiochian-check');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
+// The Gospel's words are the KJV's for the printed reference, a verse a paragraph (GL-152).
+const { versesOf, parseRef } = require('../../scripts/lib/kjv');
+const kjv = (book, ref) => versesOf(parseRef(ref, book)).map(v => v.text).join('\n\n');
+const JOHN = 'The reading from the Holy Gospel according to St. John.';
 const { PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
 const { run, para, H, C, P, I, SPK, VERSE } = require('../fixtures/antiochian/read-files');
 const {
@@ -86,12 +90,12 @@ test('Sunday Orthros: anavathmoi, prokeimenon, Eothinon Gospel, troparia after P
   const gos = f.sections['Matins Gospel'];
   assert.deepStrictEqual(texts(gos), ['keep gospel-intro', 'keep gospel-response', 'keep gospel-excl', 'keep gospel-amen',
     'accounted worthy words', 'lord have mercy words', 'peace be unto all words', 'and to thy spirit words',
-    '6:7-8', 'The reading from the Gospel of nobody.', 'glory to thee words',
-    'gospel body one\ngospel body two', 'glory to thee after words']);
+    '6:7-8', JOHN, 'glory to thee words',
+    kjv('JHN', '6:7-8'), 'glory to thee after words']);
   const title = gos.find(b => b.id === 'j-mgos-title');
   assert.deepStrictEqual([title.speaker, title.eothinon], ['priest', 3]);
   assert.strictEqual(gos.find(b => b.text === 'lord have mercy words').repeat, 'thrice');
-  assert.strictEqual(gos.find(b => b.id === 'j-mgos-text').label, '6:7-8');
+  assert.strictEqual(gos.find(b => b.id === 'j-mgos-text').label, 'King James Version');
   assert.deepStrictEqual(texts(f.sections['Post-Gospel Stichera']), ['Troparia After Psalm 50, Tone 6:',
     'Glory placeholder.', 'first after-fifty troparion', 'Both now placeholder.', 'second after-fifty troparion',
     'have mercy stichos words', 'after-fifty idiomelon words', 'keep pg-petition']);
@@ -175,7 +179,7 @@ test('Festal Orthros (undated feast file): polyeleos and the festal ninth ode un
   assert.deepStrictEqual(unplaced(f, 'kontakia').headings, ['Kontakion of the Feast', 'Oikos'], 'a caps OIKOS heading stays in the kontakion part');
   assert.ok(!('Magnificat' in f.sections), 'the festal ninth ode replaces the Magnifications');
   const gos = f.sections['Matins Gospel'];
-  assert.deepStrictEqual(texts(gos).slice(4), ['17:1-9', 'The reading from the Gospel of somebody.', 'feast gospel body']);
+  assert.deepStrictEqual(texts(gos).slice(4), ['17:1-9', JOHN, kjv('JHN', '17:1-9')]);
   assert.strictEqual(gos.find(b => b.id === 'j-mgos-title').for, 'For the Feast');
   const lauds = f.sections.Lauds;
   assert.deepStrictEqual(lauds.filter(b => b.type === 'verse').map(b => b.n), [1, 2, 3, 4]);
@@ -234,7 +238,7 @@ test('Triodion Sunday: "Open to me the doors" in the after-Psalm-50 section, a t
   assert.deepStrictEqual(texts(f.sections['Post-Gospel Stichera']), ['Open to Me the Doors of Repentance:',
     'Glory placeholder.', 'open the doors words', 'Both now placeholder.', 'path of salvation words',
     'have mercy stichos words', 'multitude of my sins words', 'keep pg-petition']);
-  assert.deepStrictEqual(texts(f.sections['Matins Gospel']).slice(4), ['1:2', 'The reading from the Gospel of nobody.', 'triodion gospel body']);
+  assert.deepStrictEqual(texts(f.sections['Matins Gospel']).slice(4), ['1:2', JOHN, kjv('JHN', '1:2')]);
   assert.deepStrictEqual(unplaced(f, 'sessional').headings, ['Resurrectional Kathismata Hymns']);
   assert.strictEqual(unplaced(f, 'sessional').blocks[0].text, 'Resurrectional Kathismata Hymns, Tone 1:');
   assert.deepStrictEqual(unplaced(f, 'katavasiae').blocks.filter(b => b.ode).map(b => b.ode), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -259,7 +263,7 @@ test('bilingual Sunday Orthros: the English column only, no Arabic anywhere', ()
   assert.deepStrictEqual([f.variant, f.file.bilingual, f.tone, f.eothinon], ['bilingual', true, 2, 2]);
   assert.deepStrictEqual(texts(f.sections['God is the Lord']), ['"God Is the Lord", Tone 2:', 'english refrain words',
     'english verse words', 'english refrain words']);
-  assert.deepStrictEqual(texts(f.sections['Matins Gospel']).slice(4), ['2:3', 'The reading from the Gospel of nobody.', 'english gospel body']);
+  assert.deepStrictEqual(texts(f.sections['Matins Gospel']).slice(4), ['2:3', JOHN, kjv('JHN', '2:3')]);
   assert.ok(!/[\u0600-\u06FF]/.test(JSON.stringify(f)), 'no Arabic');
 });
 
@@ -552,8 +556,8 @@ test('2026 Gospel: read in a "Priest:" line after "Let us attend"; "In that we h
   const f = convert(sunday2026(), SUN26);
   const g = f.sections['Matins Gospel'];
   const text = g.find(b => b.id === 'j-mgos-text');
-  assert.strictEqual(text.text, 'gospel body one\ngospel body two');
-  assert.strictEqual(text.label, '16:9-20');
+  assert.strictEqual(text.text, kjv('JHN', '16:9-20'));
+  assert.strictEqual(text.label, 'King James Version');
   assert.deepStrictEqual(g.filter(b => /^j-mgos-answer/.test(b.id)).map(b => b.text), ['glory to thee words', 'Let us attend.']);
   assert.ok(g.indexOf(text) > g.findIndex(b => b.text === 'Let us attend.'), 'the Gospel after "Let us attend"');
   assert.deepStrictEqual(g.filter(b => /^j-mgos-after/.test(b.id)).map(b => b.text), ['glory to thee after words']);
@@ -654,7 +658,7 @@ test('2026 bilingual Sunday (English first, bold headings): the prokeimenon, "Le
   assert.deepStrictEqual(ses.filter(b => b.type === 'hymn').map(b => [b.text, b.label || null, b.tone]), [
     ['english kathisma hymn one', 'First Kathisma', 2], ['english saint kathisma hymn', 'For the Synthetic Saint in Tone Four', 4],
     ['english kathisma theotokion', null, 2], ['english kathisma hymn two', 'Second Kathisma', 2], ['english second theotokion', null, 4]]);
-  assert.strictEqual(f.sections['Matins Gospel'].find(b => b.id === 'j-mgos-text').text, 'english gospel body');
+  assert.strictEqual(f.sections['Matins Gospel'].find(b => b.id === 'j-mgos-text').text, kjv('JHN', '21:14-25'));
   assert.deepStrictEqual(f.fixed.havingBeheld.blocks.map(b => b.text), ['In that we have beheld english words']);
   assert.deepStrictEqual(unplaced(f, 'katavasiae').blocks.filter(b => b.ode).map(b => b.ode), [1, 3, 4, 5, 6, 7, 8, 9]);
   // "THE ELEVENTH EOTHINON THEOTOKION" where the exaposteilarion stands: read as it, and said so.

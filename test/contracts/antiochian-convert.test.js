@@ -17,6 +17,9 @@ const { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProk
   require('../../scripts/antiochian-convert');
 const { readRtf } = require('../../scripts/lib/rtf-paragraphs');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
+// The readings' words are the KJV's for the printed reference (GL-152).
+const { versesOf, parseRef } = require('../../scripts/lib/kjv');
+const kjv = (book, ref) => versesOf(parseRef(ref, book)).map(v => v.text).join(' ');
 
 const {
   run, para, doc, SMALL, H, HCAPS, C, CI, P, I, LI, REFRAIN, ROW, ARABIC, READINGS,
@@ -88,12 +91,12 @@ test('ordinary Sunday: troparia, patron slot, one kontakion, readings, dismissal
   assert.strictEqual(f.sections.Kontakia[2].repeat, 'thrice');
   assert.deepStrictEqual(texts(f.sections.Prokeimenon), ['refrain words', 'verse words', 'refrain words']);
   assert.deepStrictEqual(texts(f.sections['Epistle Reading']), ['keep ep-wisdom', '1:2-3',
-    'The reading from the Epistle of nobody.', 'keep ep-attend', 'epistle body one\nepistle body two',
+    'The reading from the Epistle of St. Paul to the Romans.', 'keep ep-attend', kjv('ROM', '1:2-3'),
     'keep ep-peace', 'keep ep-peace-r']);
   assert.strictEqual(f.sections['Epistle Reading'][2].for, 'For the synthetic day');
   assert.deepStrictEqual(texts(f.sections['Gospel Reading']), ['keep gos-deacon', 'keep gos-peace',
-    'keep gos-peace-r', '4:5', 'The reading from the Gospel of nobody.', 'keep gos-attend',
-    'gospel body', 'keep gos-end']);
+    'keep gos-peace-r', '4:5', 'The reading from the Holy Gospel according to St. John.', 'keep gos-attend',
+    kjv('JHN', '4:5'), 'keep gos-end']);
   assert.deepStrictEqual(texts(f.sections['Communion Hymn']), ['keep ch-text', 'keep ch-2-']);
   // Most dates' base has no second communion hymn: that is not a missing keep.
   const onlyOne = [{ id: 'ch-text', section: 'Communion Hymn' }];
@@ -166,7 +169,7 @@ test('Lenten Sunday: St Basil, misspelt and wrapped \\caps headings, reading tit
     'Now sing the hymn of the patron of this place.']);
   assert.deepStrictEqual(texts(f.sections.Kontakia), ['Kontakion for Sundays in Great Lent, Tone 8:',
     'lent kontakion words', 'keep pre-tris-']);
-  assert.deepStrictEqual(texts(f.sections['Epistle Reading']).slice(1, 3), ['6:13-20', 'The reading from the Epistle of nobody']);
+  assert.deepStrictEqual(texts(f.sections['Epistle Reading']).slice(1, 3), ['6:13-20', 'The reading from the Epistle of St. Paul to the Romans']);
   assert.deepStrictEqual(texts(f.sections['Hymn to the Theotokos']), ['St. Basil Liturgy Megalynarion:', 'basil megalynarion words']);
 });
 
@@ -208,8 +211,8 @@ test('saint weekday: one prokeimenon paragraph split at its first full stop, (Fo
   assert.match(f.prokeimenon.from, /one paragraph/);
   assert.match(convert(ordinarySunday()).prokeimenon.from, /two paragraphs/);
   const ep = f.sections['Epistle Reading'], gos = f.sections['Gospel Reading'];
-  assert.deepStrictEqual(texts(ep), ['keep ep-wisdom', '1:2-3', 'The reading from the Acts of nobody.', 'keep ep-attend',
-    'weekday epistle body', 'keep ep-peace', 'keep ep-peace-r'], 'one Epistle: the heading\'s (For …) is not a second reading');
+  assert.deepStrictEqual(texts(ep), ['keep ep-wisdom', '1:2-3', 'The reading from the Acts of the Apostles.', 'keep ep-attend',
+    kjv('ACT', '1:2-3'), 'keep ep-peace', 'keep ep-peace-r'], 'one Epistle: the heading\'s (For …) is not a second reading');
   assert.strictEqual(ep[2].for, 'For St. Nobody');
   assert.strictEqual(gos.find(b => b.id === 'j-gos-title').for, 'For St. Nobody');
   assert.deepStrictEqual(f.instructions.map(i => i.text), ['(NOTE: A synthetic note about the verse.)']);
@@ -267,7 +270,8 @@ test('notes and sermons: kept as notes, never sung, wherever they are printed', 
     { heading: '"Synthetic Title!" a Sermon for a Synthetic Day',
       lines: ['By Fr. Nobody Placeholder', '+ first sermon words\n+ second sermon words'] },
     { heading: 'Special Note on the Synthetic Fast', lines: ['fast note words'] }]);
-  assert.deepStrictEqual(texts(f.sections['Gospel Reading']).slice(-2), ['gospel body', 'keep gos-end'],
+  // The Gospel's words are the KJV's (GL-152); the sermon lines are the notes' above.
+  assert.deepStrictEqual(texts(f.sections['Gospel Reading']).slice(-2), [kjv('JHN', '4:5'), 'keep gos-end'],
     'the sermon after the Gospel is not part of it');
   assert.deepStrictEqual(texts(f.sections.Dismissal).slice(-1), ['Amen.'], 'the note after the dismissal is not part of it');
   assert.ok(!/sermon|Nobody Placeholder|fast note/i.test(JSON.stringify(f.sections)));

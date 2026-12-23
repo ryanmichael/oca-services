@@ -21,6 +21,54 @@ const { fixedFeastDate, getGreatFeastKey } = require('./fixed-feasts');
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * The jurisdictions that keep the weekend-Eve rule for the Nativity and
+ * Theophany: an Eve on Saturday or Sunday has NO Vesperal Liturgy; its evening
+ * is Great Vespers with all the readings (the entrance with the Gospel book,
+ * the Epistle and Gospel read), and St Basil's Liturgy moves to the feast.
+ *   antiochian  AOCANA Nativity / Theophany instructions 2022, 2023, 2025
+ *               (projects/antiochian-liturgy/research/other-services.md §12).
+ * The base (OCA) is not listed: its weekend form is not built
+ * (features/nativity-eve-services.md), and turning it on needs a year diff.
+ */
+const EVE_BASIL_TRANSFERS = new Set(['antiochian']);
+
+/**
+ * The Eve of the Nativity (12-24) or Theophany (01-05), or the feast it
+ * precedes (12-25, 01-06), and what the Eve's evening is:
+ *
+ *   { feast: 'nativity' | 'theophany', day: 'eve' | 'feast',
+ *     eveDow: '<weekday of the Eve>', form }
+ *   form  'vesperalLiturgy'          Eve Monday-Friday: Vespers with the
+ *                                    Liturgy of St Basil on the Eve
+ *         'greatVespersWithReadings' Eve Saturday or Sunday, for a
+ *                                    jurisdiction in EVE_BASIL_TRANSFERS:
+ *                                    no Vesperal Liturgy; St Basil on the feast
+ *         null                       Eve Saturday or Sunday, for the base: not
+ *                                    decided here (the base keeps Basil on the
+ *                                    Eve, as before)
+ *
+ * null on every other date. `date` is the civil date (UTC noon), as everywhere
+ * in calendar/; the Old-Style fixed feasts go through fixedFeastDate.
+ */
+function getLordsFeastEveForm(date, style = 'new', { jurisdiction = null } = {}) {
+  const adj   = fixedFeastDate(date, style);
+  const month = adj.getUTCMonth() + 1;
+  const day   = adj.getUTCDate();
+  let feast = null, which = null;
+  if (month === 12 && day === 24) [feast, which] = ['nativity',  'eve'];
+  else if (month === 12 && day === 25) [feast, which] = ['nativity',  'feast'];
+  else if (month === 1  && day === 5)  [feast, which] = ['theophany', 'eve'];
+  else if (month === 1  && day === 6)  [feast, which] = ['theophany', 'feast'];
+  if (!feast) return null;
+  const eveDate = which === 'eve' ? date : new Date(date.getTime() - DAY_MS);
+  const eveDow  = getDayOfWeek(eveDate);
+  const weekend = eveDow === 'saturday' || eveDow === 'sunday';
+  const form = !weekend ? 'vesperalLiturgy'
+    : EVE_BASIL_TRANSFERS.has(jurisdiction) ? 'greatVespersWithReadings' : null;
+  return { feast, day: which, eveDow, form };
+}
+
+/**
  * Returns the liturgy variant ('basil' or 'chrysostom') for a given date.
  *
  * Basil occasions (OCA Typikon):
@@ -29,11 +77,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  *   - Great Thursday and Great Saturday (Holy Week)
  *   - Eve of Nativity (Dec 24) and Eve of Theophany (Jan 5)
  *
- * Note: when the eves of Nativity or Theophany fall on Sunday or Monday,
- * the Liturgy of Basil transfers to the feast day itself. That edge case
- * is not yet handled here.
+ * Note: when the eves of Nativity or Theophany fall on Saturday or Sunday,
+ * the Liturgy of Basil transfers to the feast day itself. The base (OCA)
+ * does not apply that yet; the jurisdictions in EVE_BASIL_TRANSFERS do
+ * (see getLordsFeastEveForm).
+ *
+ * `opts.jurisdiction` is the request's jurisdiction (jurisdictionOf the
+ * translation; none = the base).
  */
-function getLiturgyVariant(date, style = 'new') {
+function getLiturgyVariant(date, style = 'new', { jurisdiction = null } = {}) {
   const adj    = fixedFeastDate(date, style);
   const month  = adj.getUTCMonth() + 1;
   const day    = adj.getUTCDate();
@@ -41,8 +93,16 @@ function getLiturgyVariant(date, style = 'new') {
   const dow    = getDayOfWeek(date);
 
   if (month === 1  && day === 1)  return 'basil';   // St. Basil's Day
-  if (month === 12 && day === 24) return 'basil';   // Eve of Nativity
-  if (month === 1  && day === 5)  return 'basil';   // Eve of Theophany
+
+  // The Eves of the Nativity and Theophany, and the feasts themselves.
+  const eve = getLordsFeastEveForm(date, style, { jurisdiction });
+  if (eve) {
+    // On the Eve: Basil (with Vespers), unless the Eve has no Vesperal
+    // Liturgy; then that morning's Liturgy is the day's own (Chrysostom).
+    if (eve.day === 'eve')   return eve.form === 'greatVespersWithReadings' ? 'chrysostom' : 'basil';
+    // On the feast: Basil, when it moved there from a weekend Eve.
+    if (eve.form === 'greatVespersWithReadings') return 'basil';
+  }
 
   if (season === 'greatLent' && dow === 'sunday') {
     const week = getWeekOfLent(date);
@@ -172,6 +232,8 @@ function isPresanctifiedDay(date, style = 'new') {
 
 module.exports = {
   getLiturgyVariant,
+  getLordsFeastEveForm,
+  EVE_BASIL_TRANSFERS,
   getTrisagionSubstitution,
   isLiturgyServed,
   isPresanctifiedDay,

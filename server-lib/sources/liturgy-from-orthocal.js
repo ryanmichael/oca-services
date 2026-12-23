@@ -1312,7 +1312,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   } else if (isSunday) {
     // `kind` lets a parish's dated seasonal layer replace the Sunday form alone
     // (server-lib/overlays/seasonal-layers.js) without matching on wording.
-    entranceHymn = textAt({ text: LITURGY_DEFAULTS.entranceHymn.resurrection, kind: 'resurrection', source: 'liturgy-defaults' }, LITURGY_DEFAULTS.entranceHymn, 'resurrection');
+    // Read through the variable-source cascade (GL-151), like the Sunday
+    // prokeimenon below: a stack's own wording of the ordinary Sunday form,
+    // committed or from the private root (the Antiochian Guide's eisodikon),
+    // replaces the words only. Which form a day takes is decided above.
+    const eh = loadVariableSourceJSON('liturgy-defaults.json', opts.stack)?.entranceHymn || LITURGY_DEFAULTS.entranceHymn;
+    entranceHymn = textAt({ text: eh.resurrection, kind: 'resurrection',
+      ...(stackSupplied('liturgy-defaults.json', opts.stack, d => d?.entranceHymn?.resurrection)
+        ? { source: 'parish', sourceRef: `${opts.stack}/liturgy-defaults.json` }
+        : { source: 'liturgy-defaults' }) }, eh, 'resurrection');
   } else {
     entranceHymn = textAt({ text: LITURGY_DEFAULTS.entranceHymn.saints, kind: 'saints', source: 'liturgy-defaults' }, LITURGY_DEFAULTS.entranceHymn, 'saints');
   }
@@ -1394,8 +1402,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     communionHymn = { ...gmp.communionHymn, label: gmpLabel, source: 'general-menaion' };
   } else {
     // Includes the safety fallback for weekday great-saint feasts where gmp
-    // is null: just use the day-of-week koinonikon.
-    communionHymn = textAt({ text: COMMUNION_HYMNS[dow] || COMMUNION_HYMNS.sunday, source: 'daily-propers' }, COMMUNION_HYMNS, COMMUNION_HYMNS[dow] ? dow : 'sunday');
+    // is null: just use the day-of-week koinonikon. Read through the
+    // variable-source cascade (GL-151): a stack's own wording of the table,
+    // committed or from the private root, replaces the words only.
+    const ch = loadVariableSourceJSON('daily-propers.json', opts.stack)?.communionHymns || COMMUNION_HYMNS;
+    const chKey = ch[dow] ? dow : 'sunday';
+    communionHymn = textAt({ text: ch[chKey],
+      ...(stackSupplied('daily-propers.json', opts.stack, d => d?.communionHymns?.[chKey])
+        ? { source: 'parish', sourceRef: `${opts.stack}/daily-propers.json` }
+        : { source: 'daily-propers' }) }, ch, chKey);
   }
   // `prescribed: true` marks an overlay koinonikon the OCA order actually
   // prints for the day, as opposed to the opt-in extra the default assumes.

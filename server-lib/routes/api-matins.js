@@ -17,7 +17,7 @@ function handle(req, res, ctx) {
     paschalHoursFixed, midnightOfficeFixed, paschalMatinsFixed,
     passionGospelsFixed, bridegroomMatinsFixed, lamentationsFixed,
     vesperalLiturgyFixed, kneelingVespersFixed, royalHoursFixed,
-    matinsFixed,
+    matinsFixed, panikhidaFixed,
     parseQuery, escHtml, formatDate, serveStatic, loadJSON,
     getCalendarEntry, getNextDateStr,
     getMenaionRanked, getSticheraDay, getMenaionDay, getMenaionDayList,
@@ -178,7 +178,11 @@ function handle(req, res, ctx) {
         const matinsFixedResolved = translation
           ? (getOverlayFixed('matins', translation) || matinsFixed)
           : matinsFixed;
-        blocks = assembleMatins(calendarDay, matinsFixedResolved, vespersFixedResolved, reqSources, { rubrics: overlayRubrics });
+        // The parts for the departed after a Soul Saturday's Kathisma 17
+        // (rubric matins.soulSaturdayKathisma17, GL-097), cascaded like the rest.
+        const panikhidaFixedResolved = (translation && getOverlayFixed('panikhida', translation)) || panikhidaFixed;
+        blocks = assembleMatins(calendarDay, matinsFixedResolved, vespersFixedResolved, reqSources,
+          { rubrics: overlayRubrics, panikhidaFixed: panikhidaFixedResolved });
       } catch (err) {
         console.error('assembleMatins error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });

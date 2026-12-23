@@ -20,7 +20,7 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const { toPropers, nameInfo, dateFor } = require('../../scripts/antiochian-convert');
-const { classifyVespers, BASE_DISMISSAL_LEAD, FORGIVENESS_SECTION, EPHREM_SECTION } = require('../../scripts/lib/antiochian-vespers');
+const { classifyVespers, BASE_DISMISSAL_LEAD, MEMORIAL_SECTION, FORGIVENESS_SECTION, EPHREM_SECTION } = require('../../scripts/lib/antiochian-vespers');
 const { checkPropers } = require('../../scripts/antiochian-check');
 const { applyJurisdictionPropers } = require('../../server-lib/overlays/jurisdiction-propers');
 const { PROPERS_NAMES } = require('../../server-lib/search/service-catalog');
@@ -214,20 +214,73 @@ test('Lenten Sunday Vespers ends as printed (GL-098): Troparia after the Song of
   }
 });
 
-test('Soul Saturday eve: departed heirmoi and the memorial Trisagion kept whole, unplaced; its dismissal is the memorial\'s', () => {
+test('Soul Saturday eve: the memorial Trisagion is a placed section in the base Dismissal\'s place (GL-097); the departed heirmoi stay unplaced', () => {
   const f = convert(soulSaturdayEve(), 'Feb 12 1999 VESP.rtf');
-  assert.deepStrictEqual(Object.keys(f.sections), ['Lord, I Have Cried', 'Evening Prokeimenon', 'Aposticha', 'Troparia'],
-    'no Vespers dismissal printed: the base keeps its own');
+  assert.strictEqual(MEMORIAL_SECTION, 'Trisagion for the Departed');
+  // Key order is the swap order: the memorial is inserted before the base
+  // Dismissal, THEN the empty list deletes the base's.
+  assert.deepStrictEqual(Object.keys(f.sections),
+    ['Lord, I Have Cried', 'Evening Prokeimenon', 'Aposticha', 'Troparia', MEMORIAL_SECTION, 'Dismissal']);
+  assert.deepStrictEqual(f.sections.Dismissal, [], 'no Vespers dismissal printed: the memorial\'s is the only one');
+  assert.deepStrictEqual(f.placement, { section: MEMORIAL_SECTION, before: 'Dismissal' });
   assert.deepStrictEqual(f.unplaced.map(u => [u.heading, texts(u.blocks), u.placed]),
     [['Heirmoi of the Canon for the Departed from the Pannychis', ['first heirmos', 'second heirmos'], false]]);
-  assert.strictEqual(f.memorial.placed, false);
-  assert.deepStrictEqual(texts(f.memorial.blocks), [
+  assert.ok(!('memorial' in f), 'no separate unplaced memorial any more');
+  assert.deepStrictEqual(texts(f.sections[MEMORIAL_SECTION]), [
     'Souls Saturday Trisagion:', 'Troparia for the Departed, Tone 4:', 'first memorial troparion',
     'The Litany for the Departed:', 'memorial petition words', 'answer words',
     'The Prayer for the Departed:', 'memorial prayer words', 'The Dismissal:', 'May omega, through alpha.', 'Amen.']);
-  assert.ok(!JSON.stringify(f.sections).includes('memorial'), 'the memorial is in no Vespers section');
+  assert.ok(!JSON.stringify(f.sections.Troparia).includes('memorial'), 'the memorial is not in the Vespers troparia');
   const early = soulSaturdayEve().replace(H('O GLADSOME LIGHT'), `${H('TROPARIA FOR THE DEPARTED IN TONE FOUR')}${P('x')}${H('O GLADSOME LIGHT')}`);
   assert.throws(() => convert(early, 'Feb 12 1999 VESP.rtf'), /"TROPARIA FOR THE DEPARTED IN TONE FOUR" before the Aposticha/);
+});
+
+test('Soul Saturday eve: a memorial with no dismissal of its own is refused; a Vespers dismissal printed before it keeps the base Dismissal and the memorial follows it (GL-097)', () => {
+  const memDismissal = `${H('THE DISMISSAL')}${SPK('Priest', run('May omega, through alpha.'))}${SPK('Choir', run('Amen.'))}`;
+  const src = soulSaturdayEve();
+  assert.ok(src.includes(memDismissal), 'the fixture ends with the memorial\'s dismissal');
+  assert.throws(() => convert(src.replace(memDismissal, ''), 'Feb 12 1999 VESP.rtf'),
+    /the memorial Trisagion without its dismissal: this shape is not built/);
+  // The Vespers dismissal printed after the litany, before the memorial.
+  const vespDismissal = `${H('THE DISMISSAL')}${SPK('Priest', run('May vespers dismissal words.'))}${SPK('Choir', run('Amen.'))}`;
+  const both = src.replace(H('SOULS SATURDAY TRISAGION'), `${vespDismissal}${H('SOULS SATURDAY TRISAGION')}`);
+  const f = convert(both, 'Feb 12 1999 VESP.rtf');
+  assert.deepStrictEqual(f.placement, { section: MEMORIAL_SECTION, after: 'Dismissal' });
+  assert.deepStrictEqual(texts(f.sections.Dismissal).filter(t => !t.startsWith('keep')), ['May vespers dismissal words.', 'Amen.']);
+  assert.strictEqual(texts(f.sections[MEMORIAL_SECTION]).slice(-2).join(' | '), 'May omega, through alpha. | Amen.');
+  // On a base render: the memorial follows the kept Vespers dismissal, last.
+  const base = [{ id: 'troparion-1', section: 'Troparia' }, ...BASE_DISMISSAL_LEAD.map(id => ({ id, section: 'Dismissal' })),
+    { id: 'dis-proper', section: 'Dismissal' }, { id: 'dis-amen', section: 'Dismissal' }];
+  const { blocks, report } = applyJurisdictionPropers(base, f, { strict: true });
+  const order = []; for (const b of blocks) if (order[order.length - 1] !== b.section) order.push(b.section);
+  assert.deepStrictEqual(order, ['Troparia', 'Dismissal', MEMORIAL_SECTION]);
+  assert.deepStrictEqual(report.inserted, [{ section: MEMORIAL_SECTION, after: 'Dismissal', blocks: f.sections[MEMORIAL_SECTION].length }]);
+});
+
+test('Soul Saturday eve on a base render: the memorial ends the evening where the base Dismissal stood, and the base Dismissal is gone (GL-097)', () => {
+  const f = convert(soulSaturdayEve(), 'Feb 12 1999 VESP.rtf');
+  const sec = (section, ids) => ids.map(id => ({ id, section, text: id }));
+  // The Friday-before-Pentecost order: the Fervent Litany AFTER the Troparia,
+  // so "after Troparia" would land the memorial before it (measured, GL-097).
+  const base = [
+    ...sec('Aposticha', ['apost-idiomelon']),
+    ...sec('Nunc Dimittis', ['nunc-dimittis']),
+    ...sec('Troparia', ['troparion-1']),
+    ...sec('Litany of Fervent Supplication', ['al-opening', 'al-amen']),
+    ...sec('Dismissal', [...BASE_DISMISSAL_LEAD, 'dis-proper', 'dis-amen']),
+  ];
+  const { blocks, report } = applyJurisdictionPropers(base, f, { strict: true });
+  const ids = blocks.map(b => b.id);
+  const first = ids.indexOf(f.sections[MEMORIAL_SECTION][0].id);
+  assert.strictEqual(ids[first - 1], 'al-amen', 'directly after the last block before the base Dismissal');
+  assert.deepStrictEqual(ids.slice(first), f.sections[MEMORIAL_SECTION].map(e => e.id), 'contiguous, and last');
+  assert.ok(!blocks.some(b => b.section === 'Dismissal'), 'no second dismissal');
+  assert.deepStrictEqual(report.inserted, [{ section: MEMORIAL_SECTION, before: 'Dismissal', blocks: f.sections[MEMORIAL_SECTION].length }]);
+  assert.ok(report.replaced.some(r => r.section === 'Dismissal' && r.after === 0));
+  // Keys the other way round: the anchor is gone first, and the route says so.
+  const r2 = applyJurisdictionPropers(base,
+    { ...f, sections: { Dismissal: [], [MEMORIAL_SECTION]: f.sections[MEMORIAL_SECTION] } }, { strict: true });
+  assert.deepStrictEqual(r2.report.notPlaced, [{ section: MEMORIAL_SECTION, before: 'Dismissal', why: "the render has no 'Dismissal'" }]);
 });
 
 test('LITART: the whole insert in printed order, one unplaced block (GL-076 places it), header date not used', () => {
@@ -326,7 +379,14 @@ test('the propers check knows each service\'s variable sections', () => {
   assert.deepStrictEqual(v.uncovered, []);
   assert.deepStrictEqual(v.mixed, ['Lord, I Have Cried', 'Evening Prokeimenon', 'Dismissal']);
   const soul = checkPropers(convert(soulSaturdayEve(), 'Feb 12 1999 VESP.rtf'));
-  assert.deepStrictEqual(soul.uncovered, ['Dismissal']);
+  // The memorial's dismissal replaces the base's (GL-097): nothing left OCA.
+  assert.deepStrictEqual(soul.uncovered, []);
+  assert.ok(soul.covered.includes(MEMORIAL_SECTION));
+  assert.ok(soul.warnings.includes('Dismissal: empty list, which DELETES the section'));
+  // A dismissal printed with no patron slot says so (GL-097 kept this apart
+  // from the memorial's emptied Dismissal).
+  assert.strictEqual(convert(dailyWednesday(), 'Jan 13 1999 VESP.rtf').patron.dismissal, false);
+  assert.strictEqual(convert(soulSaturdayEve(), 'Feb 12 1999 VESP.rtf').patron.dismissal, false);
   const l = checkPropers(convert(litart(), 'Jan 09 1999 LITART.rtf'));
   assert.deepStrictEqual([l.errors, l.uncovered, l.covered], [[], [], ['Litia and Artoklasia']]);
 });
@@ -418,14 +478,20 @@ test('the command line writes vespers/ and litia/ files, never into the checkout
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl074-'));
   try {
     const out = path.join(dir, 'out');
-    for (const [name, make] of [['Jan 09 1999 VESP.rtf', saturdayGreat], ['Jan 09 1999 LITART.rtf', litart]]) {
+    const printed = {};
+    for (const [name, make] of [['Jan 09 1999 VESP.rtf', saturdayGreat], ['Jan 09 1999 LITART.rtf', litart],
+      ['Feb 12 1999 VESP.rtf', soulSaturdayEve]]) {
       const file = path.join(dir, name);
       fs.writeFileSync(file, make());
       fs.writeFileSync(`${file}.headers`, 'HTTP/1.1 200 OK\r\nETag: "0xSYNTH"\r\nLast-Modified: Thu, 07 Jan 1999 10:00:00 GMT\r\n');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'antiochian-convert.js'), file, '--out', out], { encoding: 'utf8' });
       assert.strictEqual(r.status, 0, r.stderr);
       assert.ok(!/words|sticheron/.test(r.stdout), 'the run prints no text');
+      printed[name] = r.stdout;
     }
+    // The section a file adds, and where (GL-097); none for a plain Saturday.
+    assert.match(printed['Feb 12 1999 VESP.rtf'], /placed: 'Trisagion for the Departed' before 'Dismissal'/);
+    assert.ok(!/placed: '/.test(printed['Jan 09 1999 VESP.rtf']));
     assert.deepStrictEqual(fs.readdirSync(path.join(out, 'antiochian')).sort(), ['litia', 'vespers']);
     const v = JSON.parse(fs.readFileSync(path.join(out, 'antiochian', 'vespers', '1999-01-09.json'), 'utf8'));
     assert.strictEqual(v._input.etag, '"0xSYNTH"');

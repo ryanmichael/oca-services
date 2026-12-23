@@ -10,6 +10,9 @@ const { assembleGreatLitany,
 const { assembleKathismaReading }            = require('./vespers-parts/kathisma');
 const assembleTroparia                       = require('./common-parts/troparia');
 const assembleDismissal                      = require('./common-parts/dismissal');
+const { inflecting, departedEvlogitaria,
+        departedLittleLitany }               = require('./common-parts/departed');
+const { isMemorialSaturday }                 = require('../calendar/seasons');
 const { srcOf, srcAt, srcOfItem }            = require('../server-lib/sources/src-address');
 
 // ── Source addresses (GL-134) ────────────────────────────────────────────────
@@ -103,6 +106,26 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   // Matins dismissal there is the whole vigil's only one, and the Liturgy is
   // the next morning.
   const runsIntoLiturgy = mr.endsIntoLiturgy === true && hasDoxology && !isVigil;
+  // rubrics.matins.soulSaturdayKathisma17 (GL-097): on a Saturday of the
+  // departed (calendar/seasons.js isMemorialSaturday) Kathisma 17, the Amomos,
+  // is read even where the Psalter kathismata are omitted, and the Evlogitaria
+  // of the departed and the Little Litany for the departed with its prayer
+  // follow it in place of its Little Litany; then its sessional hymns. The
+  // Guide's Saturday Orthros of every Soul Saturday prints them so, after the
+  // first kathisma hymns (projects/antiochian-liturgy/research/
+  // other-services.md §4). Texts: panikhida-fixed.json, through the cascade
+  // (opts.panikhidaFixed), plural and nameless: all the departed.
+  const amomos = mr.soulSaturdayKathisma17 === true
+    && isMemorialSaturday(new Date(`${calendarDay.date}T00:00:00Z`));
+  const departedAfterAmomos = () => {
+    const pf = opts.panikhidaFixed;
+    if (!pf) throw new Error('matins.soulSaturdayKathisma17: no panikhida fixed texts (opts.panikhidaFixed)');
+    const B = inflecting(pf.forms.plural);
+    return [
+      ...departedEvlogitaria(pf, B, 'departed-evlog', 'Evlogitaria for the Departed'),
+      ...departedLittleLitany(pf, B, 'departed-lit', 'Litany for the Departed'),
+    ];
+  };
 
   // ── 1. Opening ──────────────────────────────────────────────────────────────
   if (!isVigil) {
@@ -287,6 +310,11 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     // hymn is the same block either way.
     const kathismaCount = spec.kathismaCount || (isSunday ? 3 : 2);
     for (let k = 0; k < kathismaCount; k++) {
+      // A Soul Saturday's Amomos is read all the same, before its sessional
+      // hymns (rubrics.matins.soulSaturdayKathisma17, above).
+      if (amomos && (spec.kathismaNumbers || [])[k] === 17) {
+        blocks.push(...assembleKathismaReading(17, `Kathisma ${k + 1}`), ...departedAfterAmomos());
+      }
       if (spec.sedalion && spec.sedalion[k]) {
         const sed = spec.sedalion[k];
         blocks.push(S(`sedalen-${k}`, `Kathisma ${k + 1}`, 'hymn', 'choir',
@@ -305,17 +333,23 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
         blocks.push(S(`kathisma-${k + 1}-rubric`, `Kathisma ${k + 1}`, 'rubric', null,
           `[Kathisma ${k + 1} — number to be determined by schedule]`));
       }
-      // Little Litany after each kathisma
-      const llSection = `Little Litany (after Kathisma ${k + 1})`;
-      const lit = vespersFixed.litanies.little;
-      blocks.push(S(`ll-${k}-opening`, llSection, 'prayer', 'deacon', lit.opening));
-      blocks.push(S(`ll-${k}-response`, llSection, 'response', 'choir', lit.response));
-      blocks.push(S(`ll-${k}-petition`, llSection, 'prayer', 'deacon', lit.petition));
-      blocks.push(S(`ll-${k}-comm`, llSection, 'prayer', 'deacon', lit.commemoration));
-      blocks.push(S(`ll-${k}-comm-r`, llSection, 'response', 'choir', lit.commemorationResponse));
-      blocks.push(S(`ll-${k}-excl`, llSection, 'prayer', 'priest',
-        k % 2 === 0 ? lit.exclamation1 : lit.exclamation2));
-      blocks.push(S(`ll-${k}-amen`, llSection, 'response', 'choir', 'Amen.'));
+      if (amomos && kathNum === 17) {
+        // A Soul Saturday: the parts for the departed in the Little Litany's
+        // place (rubrics.matins.soulSaturdayKathisma17, above).
+        blocks.push(...departedAfterAmomos());
+      } else {
+        // Little Litany after each kathisma
+        const llSection = `Little Litany (after Kathisma ${k + 1})`;
+        const lit = vespersFixed.litanies.little;
+        blocks.push(S(`ll-${k}-opening`, llSection, 'prayer', 'deacon', lit.opening));
+        blocks.push(S(`ll-${k}-response`, llSection, 'response', 'choir', lit.response));
+        blocks.push(S(`ll-${k}-petition`, llSection, 'prayer', 'deacon', lit.petition));
+        blocks.push(S(`ll-${k}-comm`, llSection, 'prayer', 'deacon', lit.commemoration));
+        blocks.push(S(`ll-${k}-comm-r`, llSection, 'response', 'choir', lit.commemorationResponse));
+        blocks.push(S(`ll-${k}-excl`, llSection, 'prayer', 'priest',
+          k % 2 === 0 ? lit.exclamation1 : lit.exclamation2));
+        blocks.push(S(`ll-${k}-amen`, llSection, 'response', 'choir', 'Amen.'));
+      }
 
       // Sessional hymn (sedalen) after each kathisma — variable
       if (spec.sedalion && spec.sedalion[k]) {

@@ -105,6 +105,29 @@ function isSoulSaturday(date) {
 }
 
 /**
+ * Returns true on a Saturday whose service is the memorial of all the
+ * departed: Meatfare Saturday (Pascha − 57), the Soul Saturdays of Great Lent
+ * (2, 3 and 4: isSoulSaturday) and the Saturday before Pentecost (Pascha + 48).
+ *
+ * Not when the Annunciation (03-25) or its leave-taking (03-26) falls on it:
+ * those days have their own service. Evidence: the Antiochian Guide's Orthros
+ * files print Kathisma 17 and the Evlogetaria for the departed on exactly
+ * these Saturdays in 2019-2026, and its Orthros of 2022-03-26 (Lent
+ * Saturday 3, the Annunciation's leave-taking) prints neither (GL-097,
+ * projects/antiochian-liturgy/notes/GL-097.md).
+ *
+ * Wider than isSoulSaturday, which stays Lent-only for its callers.
+ */
+function isMemorialSaturday(date) {
+  // Pascha − 57 and + 48 are Saturdays; isSoulSaturday checks the weekday.
+  const md = `${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+  if (md === '03-25' || md === '03-26') return false;
+  if (isSoulSaturday(date)) return true;
+  const diff = Math.round((date - calculatePascha(date.getUTCFullYear())) / DAY_MS);
+  return diff === -57 || diff === 48;
+}
+
+/**
  * Returns a stable liturgical key for a date, independent of calendar year.
  * Used to key DB lookups so collected texts can be reused across years.
  *
@@ -176,5 +199,6 @@ module.exports = {
   getWeekOfLent,
   getLentenSaturdayNumber,
   isSoulSaturday,
+  isMemorialSaturday,
   getLiturgicalKey,
 };

@@ -412,7 +412,9 @@ function handle(req, res, ctx) {
         // never silently.
         let jurisdictionPropers;
         {
-          const applied = applyServicePropers(blocks, { translation, service: 'liturgy', date });
+          // The day's Liturgy picks the Guide's Basil or John file (GL-088).
+          const applied = applyServicePropers(blocks, { translation, service: 'liturgy', date,
+            liturgy: calendarEntry.liturgy?.variant === 'basil' ? 'basil' : 'chrysostom' });
           blocks = applied.blocks;
           jurisdictionPropers = applied.jurisdictionPropers || applied.unapplied;
         }

@@ -1059,7 +1059,13 @@ function main(args) {
   if (propers.headerDate && propers.headerDate !== headed) {
     console.log(`  note: the header says ${propers.headerDate}; keyed on the file name (${propers.date})`);
   }
-  if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
+  // A Liturgy file for one Liturgy (`… Read BASIL` / `… Read JOHN`) is read
+  // on its date when the day serves that Liturgy (GL-088, jurisdiction-
+  // propers.js readPropers); every other variant waits to be renamed.
+  // (Only a READ file carries `basil` / `john`: nameInfo's liturgyVariant.)
+  if (['basil', 'john'].includes(propers.variant)) {
+    console.log(`  variant "${propers.variant}": read for ${propers.date} when that day serves the Liturgy of St ${propers.variant === 'basil' ? 'Basil' : 'John Chrysostom'}`);
+  } else if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
   if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);
   if (propers.omitted) {
     const o = propers.omitted;

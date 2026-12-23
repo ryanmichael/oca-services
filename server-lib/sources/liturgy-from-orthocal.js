@@ -296,6 +296,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   //   pentecostarion-sunday-overrides, daily-propers and the rest are read
   //   through the stack's overlays (propers.js propersFor), so a committed or
   //   private overlay of those files reaches this Liturgy.
+  //   And its jurisdiction picks the Liturgy (GL-088): an Antiochian Nativity
+  //   or Theophany Eve on a weekend is Chrysostom, and the feast is Basil
+  //   (calendar/liturgy-day.js getLordsFeastEveForm).
   const {
     GREAT_FEAST_VARIANTS,
     PENTECOSTARION_SUNDAY_OVERRIDES,
@@ -330,7 +333,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   const date    = new Date(Date.UTC(yr, mo - 1, dy));
   const dow     = getDayOfWeek(date);
   const tone    = getTone(date);
-  const variant = getLiturgyVariant(date, style);
+  const jurisdiction = opts.stack
+    ? require('../overlays/jurisdiction-propers').jurisdictionOf(opts.stack) : null;
+  const variant = getLiturgyVariant(date, style, { jurisdiction });
   const isBasil  = variant === 'basil';
   const isSunday = dow === 'sunday';
   const tk       = `tone${tone}`;

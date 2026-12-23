@@ -116,23 +116,43 @@ function isPublic(jurisdiction, env = process.env) {
     .map(s => s.trim()).includes(jurisdiction);
 }
 
-/** { file } | { error: 'no-file' | 'unreadable' } */
-function readPropers(dir, jurisdiction, service, date) {
-  const file = path.join(dir, jurisdiction, service, `${date}.json`);
-  if (!fs.existsSync(file)) return { error: 'no-file' };
+// The Liturgy a day serves picks the Guide's file for it (GL-088). The Guide
+// posts a feast's Liturgy variables twice when either Liturgy may fall on it
+// ("4 Nativity Read BASIL" / "… Read JOHN"), and the converter files them as
+// `<date>.basil.json` / `<date>.john.json`. A Liturgy route names the day's
+// Liturgy (`liturgy: 'basil' | 'chrysostom'`, calendar/liturgy-day.js
+// getLiturgyVariant with the request's jurisdiction): its file is read first,
+// then `<date>.json`, and the other Liturgy's file never. A file that says
+// which Liturgy it is for (the converter's `liturgy`) and says the other one
+// is not applied: status 'other-liturgy', the base render stands.
+const GUIDE_LITURGY_TOKEN = { basil: 'basil', chrysostom: 'john' };
+
+/** { file, name } | { error: 'no-file' | 'unreadable' | 'other-liturgy' } */
+function readPropers(dir, jurisdiction, service, date, liturgy = null) {
+  const token = liturgy ? GUIDE_LITURGY_TOKEN[liturgy] : null;
+  const names = [...(token ? [`${date}.${token}.json`] : []), `${date}.json`];
+  const name = names.find(n => fs.existsSync(path.join(dir, jurisdiction, service, n)));
+  if (!name) return { error: 'no-file' };
+  let file;
   try {
-    return { file: JSON.parse(fs.readFileSync(file, 'utf8')) };
+    file = JSON.parse(fs.readFileSync(path.join(dir, jurisdiction, service, name), 'utf8'));
   } catch (err) {
     // A half-copied file must not take the service down: render without it.
     // The message is not logged, because V8 quotes the file's text in it.
-    console.error(`Unreadable propers file: ${jurisdiction}/${service}/${date}.json`);
+    console.error(`Unreadable propers file: ${jurisdiction}/${service}/${name}`);
     return { error: 'unreadable' };
   }
+  if (liturgy && typeof file.liturgy === 'string' && file.liturgy !== liturgy) {
+    console.warn(`Propers file ${jurisdiction}/${service}/${name} is for the Liturgy of ${file.liturgy}; ${date} serves ${liturgy}`);
+    return { error: 'other-liturgy' };
+  }
+  return { file, name };
 }
 
-const KEY_OK = (jurisdiction, service, date) => !!jurisdiction
+const KEY_OK = (jurisdiction, service, date, liturgy = null) => !!jurisdiction
   && /^[a-z-]+$/.test(jurisdiction) && /^[a-z-]+$/.test(service || '')
-  && /^\d{4}-\d{2}-\d{2}$/.test(date || '');
+  && /^\d{4}-\d{2}-\d{2}$/.test(date || '')
+  && (liturgy === null || Object.hasOwn(GUIDE_LITURGY_TOKEN, liturgy));
 
 /** Where this date's propers come from, or why there are none. Returns
  *  { propers, status }; propers is null unless status is 'local' or 'store'.
@@ -142,14 +162,17 @@ const KEY_OK = (jurisdiction, service, date) => !!jurisdiction
  *    no-store    listed, but JURISDICTION_PROPERS_DIR is unset
  *    no-file     listed, but the store has no file for the date
  *    unreadable  the date's file is not JSON
- *    invalid     a malformed jurisdiction, service or date */
-function findJurisdictionPropers(jurisdiction, service, date, { env = process.env } = {}) {
-  if (!KEY_OK(jurisdiction, service, date)) return { propers: null, status: 'invalid' };
-  const local = readPropers(DIR, jurisdiction, service, date);
+ *    other-liturgy the file is for the other Liturgy than `liturgy` (GL-088)
+ *    invalid     a malformed jurisdiction, service, date or liturgy
+ *  `liturgy` ('basil' | 'chrysostom', Liturgy routes only) reads the Guide's
+ *  file for that Liturgy first (GUIDE_LITURGY_TOKEN above). */
+function findJurisdictionPropers(jurisdiction, service, date, { env = process.env, liturgy = null } = {}) {
+  if (!KEY_OK(jurisdiction, service, date, liturgy)) return { propers: null, status: 'invalid' };
+  const local = readPropers(DIR, jurisdiction, service, date, liturgy);
   if (local.file) return { propers: local.file, status: 'local' };
   if (!isPublic(jurisdiction, env)) return { propers: null, status: 'not-public' };
   if (!env.JURISDICTION_PROPERS_DIR) return { propers: null, status: 'no-store' };
-  const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date);
+  const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date, liturgy);
   return stored.file ? { propers: stored.file, status: 'store' } : { propers: null, status: stored.error };
 }
 
@@ -157,13 +180,13 @@ function findJurisdictionPropers(jurisdiction, service, date, { env = process.en
  *  as findJurisdictionPropers without the JURISDICTION_PUBLIC gate. For the
  *  propers check (GL-069), which reports a file's section names before the
  *  church is turned on. Never serve what this returns.
- *  { propers, status }: status local | store | no-store | no-file | unreadable | invalid */
-function peekJurisdictionPropers(jurisdiction, service, date, { env = process.env } = {}) {
-  if (!KEY_OK(jurisdiction, service, date)) return { propers: null, status: 'invalid' };
-  const local = readPropers(DIR, jurisdiction, service, date);
+ *  { propers, status }: status local | store | no-store | no-file | unreadable | other-liturgy | invalid */
+function peekJurisdictionPropers(jurisdiction, service, date, { env = process.env, liturgy = null } = {}) {
+  if (!KEY_OK(jurisdiction, service, date, liturgy)) return { propers: null, status: 'invalid' };
+  const local = readPropers(DIR, jurisdiction, service, date, liturgy);
   if (local.file) return { propers: local.file, status: 'local' };
   if (!env.JURISDICTION_PROPERS_DIR) return { propers: null, status: 'no-store' };
-  const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date);
+  const stored = readPropers(env.JURISDICTION_PROPERS_DIR, jurisdiction, service, date, liturgy);
   return stored.file ? { propers: stored.file, status: 'store' } : { propers: null, status: stored.error };
 }
 
@@ -344,6 +367,9 @@ function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
  *             (server-lib/search/service-catalog.js `propers`); a name the
  *             catalog does not list throws, so a route cannot read files no
  *             one knows to write.
+ *   liturgy — Liturgy routes: 'basil' | 'chrysostom', the Liturgy the day
+ *             serves. Reads the Guide's file for that Liturgy first (GL-088,
+ *             readPropers).
  *   date    — the date the request names (for Vespers, the civil evening it
  *             is sung). A part of a longer service passes the date its own
  *             route would: the Vigil's Matins is /api/matins of the next day.
@@ -371,7 +397,7 @@ function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
  * rides over onto a new array.
  */
 function applyServicePropers(blocks, { translation, service, date, youYour = false,
-                                       env = process.env, strict = false } = {}) {
+                                       env = process.env, strict = false, liturgy = null } = {}) {
   const { PROPERS_NAMES } = require('../search/service-catalog');
   if (!PROPERS_NAMES.has(service)) {
     throw new Error(`applyServicePropers: '${service}' is not a propers name in the service catalog`);
@@ -385,7 +411,7 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   const none = { blocks, jurisdictionPropers: null, unapplied: null };
   const jur = jurisdictionOf(translation);
   if (!jur || jur === 'oca') return none;
-  const { propers, status } = findJurisdictionPropers(jur, service, date, { env });
+  const { propers, status } = findJurisdictionPropers(jur, service, date, { env, liturgy });
   // Vespers also takes the evening's Litia and Artoklasia insert (GL-076).
   const litia = service === 'vespers' ? findJurisdictionPropers(jur, 'litia', date, { env }).propers : null;
   if (!propers && !litia) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };

@@ -85,7 +85,11 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
 
 - **The Isaiah lesson** (6th Hour, and the 8th reading): OCA cites 8:1-4, 8-10, but the orthocal text is 8:1-4, 9-10. Not resolved.
 - **Dismissal:** the OCA file prints none, so the ordinary dismissal is used. The festal "Who was born in a cave" form is not in our corpus.
-- **Weekend 24th:** the Vespers-alone form, and St Basil on the feast, are not built.
+- **Weekend 24th:** the Vespers-alone form, and St Basil on the feast, are not built for the base.
+  For Antiochian (GL-088) the rule is built: `getLordsFeastEveForm` in `calendar/liturgy-day.js`
+  says `greatVespersWithReadings` for a Saturday or Sunday Eve, the Eve's Liturgy is Chrysostom and
+  the feast's is Basil, and the feast reads the Guide's `<date>.basil.json` / `<date>.john.json`.
+  The Vespers-with-readings render waits on its converter (see `projects/antiochian-liturgy/notes/GL-088.md`).
 - **Theophany Eve:** built 2026-12-22, see below.
 - **Tyler:** hears the OCA texts. Mother Raphaela's Menaion (Tyler's Menaion source) also has the Royal Hours; whether Tyler takes it waits on Connie.
 

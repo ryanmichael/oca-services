@@ -1000,6 +1000,15 @@ const RUBRIC_BLEED_PATTERNS = [
   // The asterisks are the delimiter here, as the parentheses are above, so a
   // bare "thrice" in verse still does not match.
   [/\((?:twice|thrice|\d+\s*x)\)|\*(?:twice|thrice)\*/i, 'repeat-count rubric inside sung text'],
+  // Added 2026-12-22 (GL-049). Lambertsen sets a mid-set change of tone in
+  // italics before the hymn, "*In Tone II:* The Lord said…", sometimes with
+  // the melody: "*In Tone VIII: Spec. Mel.: "O all-glorious wonder…":*". The
+  // Roman-numeral pattern above wants a lowercase "in" and no asterisk, so it
+  // said "clean" on the 5 Lord I Call rows that opened this way (9833, 10408,
+  // 10410, 10412, 10592). Delimited by the asterisks and the closing colon;
+  // measured over stichera, troparia and general_menaion it hit exactly those
+  // 5 and no verse ("in Tone" never occurs in a sung line otherwise).
+  [/\*In (?:Tone [IVX]+|the same tone)\b[^*]{0,80}:\*/i, 'italic tone header inside sung text'],
 ];
 
 // Empty by policy — and it stays empty. This is the SILENT suppression set: a

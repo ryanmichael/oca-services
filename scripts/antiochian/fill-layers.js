@@ -873,5 +873,5 @@ if (require.main === module) {
 module.exports = {
   fillLayers, collect, build, readConverted, makeBase, makeRenderer, writeLayers, summary,
   align, versesWithTheirHymns, guideItems, renderSlots, addressOf, markOf, marksPair, overlap, textLeaves, editionsOf,
-  hymnsOf, chooseHymn, SAME_HYMN, GENERATED_BY, RENDER_STACK,
+  hymnsOf, chooseHymn, SAME_HYMN, GENERATED_BY, RENDER_STACK, META_KEYS, SUNG_BESIDE_TEXT,
 };

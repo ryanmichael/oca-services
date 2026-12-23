@@ -78,6 +78,15 @@ const orderServed = (key) => (d) =>
   require('../overlays/jurisdiction-order').resolveOrder(d.jurisdiction, key, d.dateStr, d.translation,
                                                          { dated: true }).servable;
 
+/** The Antiochian Archdiocese serves no Divine Liturgy on the Friday the
+ *  Royal Hours of the Nativity or the Theophany are moved to when the Eve
+ *  falls on a Saturday or Sunday (yearly instructions NAT22, NAT23, THEO25;
+ *  projects/antiochian-liturgy/research/other-services.md §9) (GL-087). On a
+ *  weekday Eve, a Royal Hours day too, the Liturgy entry already gives way to
+ *  the Vesperal Liturgy. */
+const noLiturgyAfterRoyalHours = (d) => d.jurisdiction === 'antiochian'
+  && ['nativity', 'theophany'].includes(d.ctx.getRoyalHoursKind(d.cur, d.style));
+
 const SERVICE_CATALOG = [
   {
     key: 'greatVespers', name: 'Great Vespers', kind: 'date',
@@ -131,6 +140,7 @@ const SERVICE_CATALOG = [
     // On the Eves of the Nativity and Theophany the Liturgy IS the Vesperal
     // Liturgy of St Basil.
     isServed: (d) => !['nativity', 'theophany'].includes(d.ctx.getVesperalLiturgyKind(d.cur, d.style))
+      && !noLiturgyAfterRoyalHours(d)
       && (!!(d.entry?.liturgy) || d.ctx.isLiturgyServed(d.cur, d.style)),
   },
   {

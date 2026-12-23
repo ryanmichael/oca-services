@@ -63,6 +63,14 @@ describe('rubrics.vespers.allNightVigilOnlyOn on the calendar entry (GL-091)', (
     assert.equal(getCalendarEntry('2027-06-20', 'new', { rubrics: ONLY(['12-25']) }).vespers.servedAlone, true);
   });
 
+  it('a listed day is read on the parish\'s own reckoning (Old Style)', () => {
+    // Old Style: the Nativity (12-25) is civil 7 January, so "12-25" keeps
+    // the vigil on civil 2028-01-07, not on civil 12-25.
+    const nativity = getCalendarEntry('2028-01-07', 'old', { rubrics: ONLY(['12-25']) }).vespers;
+    assert.equal(nativity.serviceType, 'all-night-vigil');
+    assert.equal(nativity.servedAlone, undefined);
+  });
+
   it('a day with no vigil is left alone', () => {
     // Tuesday 2027-06-22: Daily Vespers. Only a vigil is turned into Great
     // Vespers alone; nothing else gains the flag.

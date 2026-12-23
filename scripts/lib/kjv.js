@@ -117,16 +117,17 @@ function bookOfTitle(title) {
 
 /** An inline book name in a reference ("Luke", "1 Cor", "II Timothy"), or null. */
 function bookOfName(name) {
-  const m = /^(?:(1|2|3|4|i{1,3}|iv|first|second|third)\s*)?([a-z]+)\.?$/i.exec(String(name).trim());
+  // A digit may touch the name ("1Cor"); a Roman or word ordinal needs a space
+  // ("Isaiah" is no "I saiah").
+  const m = /^(?:([1-4])\s*|(iv|i{1,3}|first|second|third)\s+)?([a-z]+)\.?$/i.exec(String(name).trim());
   if (!m) return null;
-  const num = m[1] ? m[1].toLowerCase() : null;
-  const word = m[2].toLowerCase();
+  const num = (m[1] || m[2] || '').toLowerCase() || null;
+  const word = m[3].toLowerCase();
   if (word === 'kings' && LXX_KINGS_NUM[num]) return LXX_KINGS_NUM[num];
-  const n = num ? (ORDINAL[num] || -1) : null;
-  // The whole name; else its first three letters or more ("Gal", "Cor"),
-  // when only one book starts so; a numbered book needs its number.
-  const exact = BOOKS.filter(([, nm, k]) => nm === word && (k || null) === n);
-  if (exact.length === 1) return exact[0][0];
+  // ("4 Luke": no such number, so no book.)
+  const n = num ? ORDINAL[num] : null;
+  // A name or its first three letters or more ("Gal", "Cor"), when only one
+  // book starts so; a numbered book needs its number.
   const hits = BOOKS.filter(([, nm, k]) => word.length >= 3 && nm.startsWith(word) && (k || null) === n);
   return hits.length === 1 ? hits[0][0] : null;
 }

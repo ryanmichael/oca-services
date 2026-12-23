@@ -401,8 +401,10 @@ const weekendEve = ({ feast = 'nativity', series = false, entrance = 'THE HOLY E
   const nat = feast === 'nativity';
   const head = (n) => H(series ? `THE ${['FIRST', 'SECOND', 'THIRD'][n]} SERIES OF OLD TESTAMENT PASSAGES` : 'THE OLD TESTAMENT READINGS');
   const label = (k) => C(`The ${['First', 'Second', 'Third', 'Fourth', 'Fifth'][k]} Reading`);
+  // A lesson's made-up words: long enough (20+) for corpus-run's leak check to count it as a reading.
+  const body = (words) => `GUIDE ${words} lesson alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho`;
   const lesson = (k, title, words) => [label(k), SPK('Deacon', run('wisdom words')), SPK('Reader', run(title)),
-    SPK('Deacon', run('attend words')), SPK('Reader', run(`GUIDE ${words} lesson words`))];
+    SPK('Deacon', run('attend words')), SPK('Reader', run(body(words)))];
   // [title, Nativity reference; Theophany reference]
   const R = nat
     ? ['The reading from Genesis. (1:1-3)', 'The reading from the Prophecy of Jeremiah (Baruch 3:36-4:4).',
@@ -434,12 +436,12 @@ const weekendEve = ({ feast = 'nativity', series = false, entrance = 'THE HOLY E
     SPK('Deacon', run('wisdom words')),
     SPK('Reader', run(nat ? 'The reading from the Epistle of St. Paul to the Hebrews. (1:1-3)'
       : 'The reading from the First Epistle of St. Paul to the Corinthians. (9:19-21)')),
-    SPK('Deacon', run('attend words')), SPK('Reader', run('GUIDE epistle lesson words')),
+    SPK('Deacon', run('attend words')), SPK('Reader', run(body('epistle'))),
     SPK('Priest', run('peace to the reader words')), SPK('Choir', run('alleluia words')),
     H('THE GOSPEL'), SPK('Deacon', run('gospel wisdom words')), SPK('Priest', run('peace words')), SPK('Choir', run('spirit words')),
     SPK('Priest', run(`The reading from the Holy Gospel according to St. Luke. (${nat ? '2:1-3' : '3:1-3'})`)),
     SPK('Choir', run('glory to thee words')), SPK('Deacon', run('attend words')),
-    SPK('Priest', run('GUIDE gospel lesson words')), P('GUIDE gospel lesson words more'),
+    SPK('Priest', run(body('gospel'))), P(body('gospel more')),
     SPK('Choir', run('glory to thee words')),
     ...BEFORE_APOSTICHA,
     LI('If your parish will offer the Service of the Litia and Artoklasia, it is done here.'),

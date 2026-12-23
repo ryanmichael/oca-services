@@ -361,3 +361,191 @@ describe('WEV-4: the render of a weekend Eve (GL-153)', () => {
     });
   }
 });
+
+// ── WEV-5: the line readers, the date options, the KJV names, corpus-run ─────
+// (each guard the converter adds, broken one at a time by
+// scripts/falsify-guards.js, fails one of these)
+
+describe('WEV-5: what each part of the weekend-Eve file may hold', () => {
+  const { run, P, I, SPK, VERSE, GLORY, H } = require('../fixtures/antiochian/read-files');
+  const convert = (text, o = {}) => toPropers(text, '2 Nativity VESP.rtf', { date: NATIVITY_EVE, ...NO_PROV, ...o });
+  const swap = (from, to) => {
+    const src = weekendEve().toString();
+    assert.ok(src.includes(from), 'the fixture holds the part');
+    return src.replace(from, to);
+  };
+  const GOSPEL_TITLE = SPK('Priest', run('The reading from the Holy Gospel according to St. Luke. (2:1-3)'));
+  // The fixture's made-up lesson words (test/fixtures/antiochian/vesp-files.js weekendEve).
+  const BODY = (w) => `GUIDE ${w} lesson alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho`;
+  const gospelOf = (text) => convert(text).sections[GOSPEL_SECTION];
+
+  it('the troparion: a refrain with no words, or a deacon\'s line, stops the run', () => {
+    assert.throws(() => convert(swap(P('Refrain: eve refrain one words'), P('Refrain:'))), /a refrain with no words under "TROPARION IN TONE SIX"/);
+    assert.throws(() => convert(swap(P('Refrain: eve refrain one words'), `${SPK('Deacon', run('deacon words'))}${P('Refrain: eve refrain one words')}`)),
+      /the deacon's line under "TROPARION IN TONE SIX": this shape is not built/);
+  });
+
+  it('a troparion printed without its refrain: the stichoi after it have none to sing (never the one before)', () => {
+    assert.throws(() => convert(swap(P('(Refrain) …eve refrain two words'), '')),
+      /missing: the refrain the verses under "STICHOI FROM PSALM 92 IN TONE FIVE" call for/);
+  });
+
+  it('the stichoi: "+" lines (also in italics), a numbered Verse, a rubric kept out, anything else refused', () => {
+    const f = convert(swap(P('+ second stichos words (Refrain)'),
+      `${I('(a rubric for the stichoi)')}${I('+ italic stichos words (Refrain)')}${VERSE(3, 'numbered stichos words (Refrain)')}${P('+ unrefrained stichos words')}`));
+    const ot = f.sections[OT_SECTION];
+    const at = (t) => ot.findIndex(b => b.text === t);
+    for (const t of ['italic stichos words', 'numbered stichos words', 'unrefrained stichos words']) {
+      assert.equal(ot[at(t)].type, 'verse', t);
+    }
+    assert.equal(ot[at('italic stichos words') + 1].role, 'refrain');
+    assert.equal(ot[at('numbered stichos words') + 1].role, 'refrain');
+    // No "(Refrain)": no refrain after it; the Glory troparion follows.
+    assert.equal(ot[at('unrefrained stichos words') + 1].type, 'rubric');
+    assert.ok(!ot.some(b => /a rubric for the stichoi/.test(b.text)));
+    assert.ok(f.instructions.some(i => i.text === '(a rubric for the stichoi)'));
+    assert.throws(() => convert(swap(P('+ second stichos words (Refrain)'), P('a plain line words'))),
+      /the stichoi: a line that is not a "\+" verse under "STICHOI FROM PSALM 86 IN TONE SIX"/);
+  });
+
+  it('the Gospel: a title with no speaker and its reference on the next line; a rubric beside it kept out', () => {
+    const g = gospelOf(swap(GOSPEL_TITLE,
+      `${I('(a rubric before the title)')}${P('The reading from the Holy Gospel according to St. Luke.')}${P('(2:1-3)')}${I('(a rubric after the title)')}`));
+    const by = Object.fromEntries(g.map(b => [b.id, b]));
+    // (the title's closing stop goes when the reference is joined to it, as for the Old Testament lessons)
+    assert.deepEqual([by['j-gos-title'].text, by['j-gos-title'].speaker, by['j-gos-ref'].text],
+      ['The reading from the Holy Gospel according to St. Luke', 'priest', '2:1-3']);
+    assert.equal(by['j-gos-text'].text, kjv('LUK', '2:1-3'));
+    assert.deepEqual(g.filter(b => /-before-/.test(b.id)).map(b => b.speaker), ['deacon', 'priest', 'choir']);
+    assert.ok(!g.some(b => /a rubric/.test(b.text)));
+  });
+
+  it('the Gospel: a lesson printed with no speaker is the lesson; its reference only straight after the title', () => {
+    const g = gospelOf(swap(SPK('Priest', run(BODY('gospel'))), P(BODY('gospel'))));
+    assert.equal(g.find(b => b.id === 'j-gos-text').text, kjv('LUK', '2:1-3'));
+    // A title with no reference, then a line, then "(ref)": not its reference; the run stops.
+    const noRef = 'The reading from the Holy Gospel according to St. Luke.';
+    assert.throws(() => convert(swap(GOSPEL_TITLE, `${SPK('Priest', run(noRef))}${SPK('Choir', run('glory words'))}${P('(2:1-3)')}`)),
+      /the Gospel: no \(reference\) in its title/);
+    // … or after the lesson.
+    const lessonLine = SPK('Priest', run(BODY('gospel')));
+    assert.throws(() => convert(swap(GOSPEL_TITLE, SPK('Priest', run(noRef))).replace(lessonLine, `${lessonLine}${P('(2:1-3)')}`)),
+      /the Gospel: no \(reference\) in its title/);
+  });
+
+  it('the Gospel: a line no Gospel has stops the run', () => {
+    assert.throws(() => convert(swap(GOSPEL_TITLE, `${P('a line before the title')}${GOSPEL_TITLE}`)),
+      /the Gospel: a line before "The reading from" that is not a speaker's/);
+    assert.throws(() => convert(swap(GOSPEL_TITLE, `${GOSPEL_TITLE}${GLORY('Glory placeholder.')}`)),
+      /the Gospel: a doxology line where no such line belongs/);
+    assert.throws(() => convert(swap(SPK('Priest', run(BODY('gospel'))), `${SPK('Priest', run(BODY('gospel')))}${GLORY('Glory placeholder.')}`)),
+      /the Gospel: a doxology line where no such line belongs/);
+    // A plain line after the answer that closes the Gospel.
+    const src = weekendEve().toString();
+    const close = src.lastIndexOf(SPK('Choir', run('glory to thee words')));
+    const after = src.slice(0, close) + SPK('Choir', run('glory to thee words')) + P('a stray line') + src.slice(close + SPK('Choir', run('glory to thee words')).length);
+    assert.throws(() => convert(after), /the Gospel: a text line where no such line belongs/);
+  });
+
+  it('the lessons: one with no body, two series with no troparion between, an APOLYTIKION among them', () => {
+    assert.throws(() => convert(swap(SPK('Reader', run(BODY('second'))), SPK('Deacon', run('more deacon words')))),
+      /missing: Old Testament reading 2/);
+    assert.throws(() => convert(swap(H('TROPARION IN TONE SIX'), `${H('THE OLD TESTAMENT READINGS')}${H('TROPARION IN TONE SIX')}`)),
+      /a second readings: this shape is not built/);
+    assert.throws(() => convert(swap(H('THE EPISTLE'), `${H('APOLYTIKION OF THE SYNTHETIC FEAST IN TONE ONE')}${P('stray apolytikion words')}${H('THE EPISTLE')}`)),
+      /not in one run/);
+  });
+
+  it('a printed prokeimenon is the evening\'s; an empty one stops the run', () => {
+    const f = convert(swap(H('THE OLD TESTAMENT READINGS'), `${H('PROKEIMENON IN TONE SIX')}${I('eve refrain words (thrice)')}${VERSE(1, 'eve prokeimenon verse (Refrain)')}${H('THE OLD TESTAMENT READINGS')}`));
+    assert.ok(f.sections['Evening Prokeimenon'].some(b => b.text === 'eve refrain words'));
+    assert.throws(() => convert(swap(H('THE OLD TESTAMENT READINGS'), `${H('PROKEIMENON IN TONE SIX')}${H('THE OLD TESTAMENT READINGS')}`)),
+      /missing: the prokeimenon/);
+  });
+
+  it('no lessons, and a title naming both feasts, stop the run', () => {
+    const src = weekendEve().toString();
+    const a = src.indexOf('THE OLD TESTAMENT READINGS'), b = src.indexOf('THE EPISTLE');
+    assert.throws(() => convert(src.slice(0, a) + src.slice(b)), /missing: the Old Testament readings/);
+    assert.throws(() => convert(swap('The Synthetic Nativity of Nobody', 'The Synthetic Nativity and Theophany of Nobody')),
+      /the title names nativity and theophany, not the nativity/);
+  });
+
+  it('the date options: --date wins over --year; --year is read only for a named Vespers file of a Lord\'s-feast Eve', () => {
+    assert.equal(convert(weekendEve(), { year: 2030 }).date, NATIVITY_EVE);
+    assert.throws(() => toPropers(weekendEve(), '9 Synthetic Feast VESP.rtf', { year: 2028, ...NO_PROV }), /carries no date: pass --date/);
+    assert.throws(() => toPropers(weekendEve(), '3 Nativity ORTHROS.rtf', { year: 2028, ...NO_PROV }), /carries no date: pass --date/);
+    assert.throws(() => toPropers(weekendEve(), 'Dec 24 2028 VESP.rtf', { year: 2027, ...NO_PROV }), /--year 2027 disagrees with the file name/);
+    // "Great VESPERS" is a Vespers file name only for a Lord's-feast Eve.
+    assert.throws(() => toPropers(weekendEve(), 'Ascension Bilingual Great VESPERS FINAL.rtf', { date: NATIVITY_EVE, ...NO_PROV }),
+      /is not a Divine Liturgy Variables \(READ\), Vespers \(VESP\)/);
+  });
+});
+
+describe('WEV-6: the KJV names the Guide gives Old Testament lessons', () => {
+  const { bookOfTitle, bookOfName, kjvReading } = require('../../scripts/lib/kjv');
+  it('titles: the Septuagint\'s four Books of Kings, the prophets, "Joshua the Son of Nun"; no number, no book', () => {
+    const cases = [['The reading from the First Book of Kings.', '1SA'], ['The reading from the Second Book of Kings.', '2SA'],
+      ['The reading from the Third Book of Kings.', '1KI'], ['The reading from the Fourth Book of Kings.', '2KI'],
+      ['The reading from the Prophecy of Isaiah.', 'ISA'], ['The reading from the book of Judges.', 'JDG'],
+      ['The reading from Joshua the Son of Nun.', 'JOS'], ['The Reading from Exodus', 'EXO'],
+      ['The reading from Kings.', null], ['The reading from Samuel.', null], ['The reading from the Wisdom of Solomon.', null]];
+    for (const [t, b] of cases) assert.equal(bookOfTitle(t), b, t);
+    assert.equal(kjvReading('The reading from the Fourth Book of Kings.', '2:6-8').book, '2KI');
+  });
+  it('inline names: KJV "I/II Kings", the Septuagint\'s "3/4 Kings"; no such number, no book', () => {
+    for (const [n, b] of [['I Kings', '1KI'], ['2 Kings', '2KI'], ['III Kings', '1KI'], ['4 Kings', '2KI'], ['IV Kings', '2KI'],
+      ['Baruch', 'BAR'], ['Gen', 'GEN'], ['John', 'JHN'], ['Job', 'JOB'], ['4 Luke', null], ['Kings', null]]) {
+      assert.equal(bookOfName(n), b, n);
+    }
+  });
+  it('a reference naming another book than its title stops, except Baruch read as Jeremiah\'s prophecy', () => {
+    assert.equal(kjvReading('The reading from the Prophecy of Jeremiah', 'Baruch 4:1-2').book, 'BAR');
+    assert.throws(() => kjvReading('The reading from Genesis.', 'Baruch 4:1'), /names another book than its title/);
+    assert.throws(() => kjvReading('The reading from the Prophecy of Jeremiah', 'Isaiah 9:6'), /names another book than its title/);
+  });
+});
+
+describe('WEV-7: corpus-run runs a weekend-Eve file for its next weekend Eve, and checks its readings', () => {
+  const { spawnSync } = require('node:child_process');
+  const { saturdayGreat } = require('../fixtures/antiochian/vesp-files');
+  it('the date, the line that says so, the leak check, and a converter from before GL-153', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gl153-corpus-'));
+    for (const y of ['1999', '2026']) fs.mkdirSync(path.join(dir, y));
+    fs.writeFileSync(path.join(dir, '1999', 'Jan 09 1999 VESP.rtf'), saturdayGreat(), 'latin1');
+    fs.writeFileSync(path.join(dir, '2026', '2 Nativity VESP.rtf'), weekendEve(), 'latin1');
+    const runIt = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'antiochian', 'corpus-run.js'), '--dir', dir, '--kind', 'VESP', ...args],
+      { encoding: 'utf8' });
+    let r = runIt();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /- VESP: 2\/2 converted and checked/);
+    assert.match(r.stdout, /- run for the next weekend Eve of the Nativity or Theophany \(GL-153\): 1 file\(s\): 2026\/2 Nativity VESP\.rtf → 2028-12-24\n/);
+    assert.match(r.stdout, /- scripture \(GL-152\): 0\/1 converted READ\/ORTHROS\/VESP files hold the Guide's reading text \(0 8-word runs; 7 Guide reading paragraphs found in 1 files\)/);
+    r = runIt('--year', '1999');
+    assert.equal(r.status, 0);
+    assert.ok(!/next weekend Eve|scripture/.test(r.stdout), r.stdout);
+    // A converter that keeps the Guide's words is caught on this file too.
+    const stub = path.join(dir, 'leaky-convert.js');
+    fs.writeFileSync(stub, `const real = require(${JSON.stringify(path.join(ROOT, 'scripts', 'antiochian-convert.js'))});
+const { readRtf } = require(${JSON.stringify(path.join(ROOT, 'scripts', 'lib', 'rtf-paragraphs.js'))});
+module.exports = { provenance: real.provenance, weekendEveDate: real.weekendEveDate, toPropers(buf, name, opts) {
+  const p = real.toPropers(buf, name, opts);
+  p.notes.push({ heading: 'leak', lines: readRtf(buf).map(x => x.text) });
+  return p;
+} };
+`);
+    r = runIt('--converter', stub, '--year', '2026');
+    assert.equal(r.status, 1, 'a leak fails the run');
+    assert.match(r.stdout, /- scripture \(GL-152\): 1\/1 converted READ\/ORTHROS\/VESP files hold the Guide's reading text \([1-9]\d* 8-word runs;/);
+    // A converter with no weekendEveDate gets the folder's year, as before GL-153.
+    const old = path.join(dir, 'old-convert.js');
+    fs.writeFileSync(old, `const real = require(${JSON.stringify(path.join(ROOT, 'scripts', 'antiochian-convert.js'))});
+module.exports = { provenance: real.provenance, toPropers: real.toPropers };
+`);
+    r = runIt('--converter', old, '--year', '2026');
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /the Eve 2026-12-24 is a Thursday/);
+    assert.ok(!/next weekend Eve/.test(r.stdout));
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});

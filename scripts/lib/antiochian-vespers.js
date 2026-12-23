@@ -554,7 +554,7 @@ function eveTroparionLine(g, p, line, d, ctx) {
   };
   // "(Refrain) …words": the refrain, printed after the troparion.
   const paren = /^\(\s*Refrain\s*\)\s*(.+)$/i.exec(p.text);
-  if (paren && line.kind !== 'speaker') { refrain(paren[1].trim()); return; }
+  if (paren) { refrain(paren[1].trim()); return; }
   switch (line.kind) {
     case 'speaker':
       if (!['choir', 'people'].includes(line.speaker)) throw new Error(`the ${line.speaker}'s line under "${normHeading(g.at)}": this shape is not built`);
@@ -588,9 +588,10 @@ function eveLessonLine(g, p, line, d, ctx) {
   const t = p.text;
   const said = (speaker, text) => ({ speaker, text });
   if (!g.title) {
-    if (line.kind === 'speaker' && /^(?:The )?reading (?:is )?from /i.test(line.text)) {
+    // The title, by its speaker; printed with none, the reader's (Epistle) or the priest's (Gospel).
+    if ((line.kind === 'speaker' || line.kind === 'text') && /^(?:The )?reading (?:is )?from /i.test(line.text)) {
       g.title = line.text;
-      g.titleSpeaker = line.speaker;
+      g.titleSpeaker = line.speaker || (g.kind === 'epistle' ? 'reader' : 'priest');
       return;
     }
     if (line.kind === 'speaker') { g.before.push(said(line.speaker, line.text)); return; }
@@ -655,6 +656,9 @@ const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'liti
 /** A weekend Eve's lessons (GL-153): the series, and the hymns sung between them. */
 const EVE_ZONE = new Set(['readings', 'eveTroparion', 'stichoi']);
 const EVE_LINES = { eveTroparion: eveTroparionLine, stichoi: stichoiLine, epistle: eveLessonLine, gospel: eveLessonLine };
+/** What a group of these kinds collects, besides its items. */
+const lessonState = () => ({ before: [], title: null, titleSpeaker: null, after: [], lesson: null, end: [] });
+const GROUP_STATE = { readings: () => ({ readings: [], pending: [] }), epistle: lessonState, gospel: lessonState };
 const LITIA_KINDS = new Set(['litiaStichera', 'litia', 'intercession', 'artoklasia']);
 /** Forgiveness Sunday evening's rite of mutual forgiveness, placed after the
  *  Dismissal (GL-098). */
@@ -711,11 +715,11 @@ function parseVespers(paras, ctx) {
       // sung between two series, not the evening's troparia; the stichoi
       // follow it, and the next series continues the lessons.
       const zone = g && EVE_ZONE.has(g.kind) ? g.kind : null;
-      if (zone && c.kind === 'apolytikion' && /^TROPARION\b/.test(c.heading)) c = { ...c, kind: 'eveTroparion' };
+      if (zone && /^TROPARION\b/.test(c.heading)) c = { ...c, kind: 'eveTroparion' };
       if (c.kind === 'stichoi' && zone !== 'eveTroparion') {
         throw new Error(`"${normHeading(t)}" not after a troparion among the lessons: this shape is not built`);
       }
-      const nextSeries = c.kind === 'readings' && (zone === 'eveTroparion' || zone === 'stichoi');
+      const nextSeries = c.kind === 'readings' && zone === 'eveTroparion';
       if (c.kind === 'subtitle') {
         if (!g || g.kind !== 'note') throw new Error(`unknown heading "${normHeading(t)}"`);
         g.items.push({ type: 'hymn', text: t });
@@ -763,8 +767,7 @@ function parseVespers(paras, ctx) {
       inNotice = false;
       g = { ...c, part, items: [], melody: c.melody || null, at: t, cur: null,
         plural: /\b(?:TROPARIA|APOLYTIKIA)\b/.test(c.heading) };
-      if (c.kind === 'readings') Object.assign(g, { readings: [], pending: [] });
-      if (c.kind === 'epistle' || c.kind === 'gospel') Object.assign(g, { before: [], title: null, titleSpeaker: null, after: [], lesson: null, end: [] });
+      if (GROUP_STATE[c.kind]) Object.assign(g, GROUP_STATE[c.kind]());
       d.groups.push(g);
       continue;
     }
@@ -1258,7 +1261,7 @@ const EVE_FEAST = { nativity: /\bNativity\b/i, theophany: /\b(?:Theophany|Epipha
  * Eve of the feast the file names, or the run stops.
  */
 function eveForm(d, date, head, groups) {
-  const ep = groups('epistle')[0] || null, gos = groups('gospel')[0] || null;
+  const [ep] = groups('epistle'), [gos] = groups('gospel');
   if (!ep && !gos) return null;
   need(ep && gos, ep ? 'the Gospel after the Epistle' : 'the Epistle before the Gospel');
   const form = getLordsFeastEveForm(new Date(`${date}T12:00:00Z`), 'new', { jurisdiction: 'antiochian' });
@@ -1279,9 +1282,10 @@ function eveForm(d, date, head, groups) {
   // The lessons, then the Epistle and the Gospel, in that order, with nothing between.
   const at = (x) => d.groups.indexOf(x);
   const zone = d.groups.filter(x => EVE_ZONE.has(x.kind));
-  need(zone.length && zone[0].kind === 'readings', 'the Old Testament readings');
+  // (A troparion or stichoi heading is read only after lessons, so the run starts with them.)
+  need(zone.length, 'the Old Testament readings');
   const first = at(zone[0]);
-  if (d.groups.slice(first, at(ep)).some(x => !EVE_ZONE.has(x.kind)) || at(gos) !== at(ep) + 1 || at(ep) !== first + zone.length) {
+  if ([...zone, ep, gos].some((x, i) => d.groups[first + i] !== x)) {
     throw new Error('the lessons, the Epistle and the Gospel not in one run: this shape is not built');
   }
   if (zone[zone.length - 1].kind !== 'readings') throw new Error('a troparion after the last lessons: this shape is not built');
@@ -1319,7 +1323,7 @@ function weekendEveDate(filename, fromYear) {
   if (!feast) return null;
   for (let y = fromYear; y < fromYear + 12; y++) {
     const form = getLordsFeastEveForm(new Date(`${eveOf(feast, y)}T12:00:00Z`), 'new', { jurisdiction: 'antiochian' });
-    if (form && form.form === 'greatVespersWithReadings') return eveOf(feast, y);
+    if (form.form === 'greatVespersWithReadings') return eveOf(feast, y);
   }
   return null;
 }
@@ -1361,7 +1365,9 @@ function eveSections(d, scripture) {
     ot.push(block(`j-ot-hymn-rubric-${i}`, 'rubric', null, label(x)));
     const tone = x.tone ? { tone: x.tone } : {};
     if (x.kind === 'eveTroparion') {
-      if (x.refrain) refrain = x.refrain;
+      // Its own refrain, for the stichoi after it (the troparion sung again
+      // after Glory has none, and none follow it).
+      refrain = x.refrain || null;
       x.items.forEach((it, k) => {
         const id = `j-ot-hymn-${i}-${k}`;
         if (it.type === 'doxology') ot.push(block(id, 'doxology', 'choir', it.text));

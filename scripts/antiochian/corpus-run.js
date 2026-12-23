@@ -205,15 +205,16 @@ function main() {
         // year (GL-153) serves only a Saturday or Sunday Eve: run it for the
         // first one from its folder's year (a converter before GL-153 has no
         // weekendEveDate, and gets the year as before).
-        const eveDate = kind === 'VESP' && converter.weekendEveDate ? converter.weekendEveDate(name, Number(year)) : null;
+        const eveDate = converter.weekendEveDate ? converter.weekendEveDate(name, Number(year)) : null;
         if (eveDate) eveRuns.push(`${year}/${name} → ${eveDate}`);
         const propers = toPropers(fs.readFileSync(file), name, eveDate
           ? { date: eveDate, input: record, weekdayTemplate }
           : { year: Number(year), input: record, weekdayTemplate });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
-        // A weekend Eve's Vespers prints the Epistle and Gospel (GL-153): checked too.
-        if (LEAK_KINDS.has(kind) || (kind === 'VESP' && propers.eve)) {
+        // A weekend Eve's Vespers prints the Epistle and Gospel (GL-153): checked
+        // too (only that file carries `eve`).
+        if (LEAK_KINDS.has(kind) || propers.eve) {
           const l = scriptureLeak(fs.readFileSync(file), propers, readRtf);
           leak.files++;
           leak.kinds.add(kind);

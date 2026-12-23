@@ -59,7 +59,9 @@
 // `rubrics.temple` (jurisdiction-patron.js, GL-065).
 //
 // The section is replaced in place: its new content sits where its first base
-// block sat. An EMPTY list deletes the section (Antiochian Sundays have no
+// block sat. A section the render prints in separate runs (the Vesperal
+// Liturgy's two "Troparion with Verses") is keyed one run at a time as
+// "<section> #<n>" (GL-154, RUN_KEY below). An EMPTY list deletes the section (Antiochian Sundays have no
 // Beatitudes). A section the base does not have is skipped and reported,
 // unless the file places it.
 //
@@ -273,16 +275,41 @@ function placementIndex(blocks, { where, anchor }) {
   return last < 0 ? -1 : last + 1;
 }
 
+// A section the render prints in SEPARATE runs (GL-154: the Vesperal
+// Liturgy's "Troparion with Verses" after the third and after the sixth
+// reading) is one name for two places. The plain key keeps its meaning (every
+// block of that name, swapped in where the first run sat); a key
+// "<section> #<n>" addresses the n-th run alone, counted on the render as
+// assembled (before any swap), when the render has no section literally so
+// named. Its entries are written under the plain section name.
+const RUN_KEY = /^(.+) #([1-9]\d*)$/;
+
+/** Map block → its 1-based run number within its section, over `blocks`. */
+function sectionRuns(blocks) {
+  const runOf = new Map(), count = new Map();
+  blocks.forEach((b, i) => {
+    if (i === 0 || blocks[i - 1].section !== b.section) count.set(b.section, (count.get(b.section) || 0) + 1);
+    runOf.set(b, count.get(b.section));
+  });
+  return runOf;
+}
+
 /** Returns { blocks, report }. Never mutates the input array.
  *  `strict`: a keep naming a missing base block throws instead of warning. */
 function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
   const report = { source: propers._source || null, replaced: [], skipped: [], missingKeeps: [] };
   const placements = placementsOf(propers);
+  const runOf = sectionRuns(blocks);
   let out = blocks.slice();
-  for (const [section, entries] of Object.entries(propers.sections || {})) {
-    const base = out.filter(b => b.section === section);
-    const placed = !base.length && placements.get(section);
-    if (!base.length && !placed) { report.skipped.push(section); continue; }
+  for (const [key, entries] of Object.entries(propers.sections || {})) {
+    // "<section> #<n>": the n-th run of <section> (see RUN_KEY above).
+    const run = !blocks.some(b => b.section === key) && RUN_KEY.exec(key);
+    const section = run ? run[1] : key;
+    const base = run
+      ? out.filter(b => b.section === section && runOf.get(b) === +run[2])
+      : out.filter(b => b.section === section);
+    const placed = !base.length && !run && placements.get(section);
+    if (!base.length && !placed) { report.skipped.push(key); continue; }
     if (placed) {
       // The render lacks the section and the file says where it goes: a
       // one-block placeholder there, which the swap below replaces.
@@ -311,11 +338,14 @@ function applyJurisdictionPropers(blocks, propers, { strict = false } = {}) {
                     _source: e._source || propers._source || null });
       }
     }
-    const at = out.findIndex(b => b.section === section);
-    out = out.filter(b => b.section !== section);
+    // The blocks swapped out: the section's, or that one run's.
+    const baseSet = new Set(base);
+    const gone = run ? (b => baseSet.has(b)) : (b => b.section === section);
+    const at = out.findIndex(gone);
+    out = out.filter(b => !gone(b));
     out.splice(at, 0, ...next);
     if (placed) (report.inserted ||= []).push({ section, [placed.where]: placed.anchor, blocks: next.length });
-    else report.replaced.push({ section, before: base.length, after: next.length });
+    else report.replaced.push({ section: key, before: base.length, after: next.length });
   }
   if (report.missingKeeps.length) {
     const where = `${propers.jurisdiction || '?'} propers ${propers.date || ''}`.trim();

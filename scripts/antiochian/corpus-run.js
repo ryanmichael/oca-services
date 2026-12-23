@@ -5,7 +5,7 @@
  * corpus-run: run THIS checkout's Antiochian converter over the REAL Guide files.
  *
  *   node scripts/antiochian/corpus-run.js                    # every kind, every year
- *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS | PRESAN
+ *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS | PRESAN | VESPLIT
  *   node scripts/antiochian/corpus-run.js --kind READ --year 2026 --show 5
  *   node scripts/antiochian/corpus-run.js --dir <guide-raw>  # default: see "Where" below
  *   node scripts/antiochian/corpus-run.js --converter <file>  # another converter module
@@ -50,10 +50,11 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
-const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS', 'PRESAN'];
+const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS', 'PRESAN', 'VESPLIT'];
 // The kinds whose readings are checked for the Guide's words (GL-152). PRESAN
 // (GL-094): its Old Testament lessons and a saint's Epistle and Gospel.
-const LEAK_KINDS = new Set(['READ', 'ORTHROS', 'HOURS', 'PRESAN']);
+// VESPLIT (GL-154): the Vesperal Liturgy's lessons, Epistle and Gospel.
+const LEAK_KINDS = new Set(['READ', 'ORTHROS', 'HOURS', 'PRESAN', 'VESPLIT']);
 
 function die(msg, code = 2) { console.error(`corpus-run: ${msg}`); process.exit(code); }
 
@@ -72,6 +73,8 @@ function kindOf(name) {
   // ("1 Nativity Royal Hours BOTH") is run for its folder's year.
   if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'HOURS';
   if (/\bPRESAN\b/i.test(base)) return 'PRESAN';
+  // The Vesperal Liturgy (GL-154): "Vesp LIT", "Vesperal-LIT", before VESP.
+  if (/(^|[\s_-])Vesp(?:eral)?[\s_-]+LIT(?:urgy)?([\s_-]|$)/i.test(base)) return 'VESPLIT';
   if (/\bORTHROS\b/i.test(base)) return 'ORTHROS';
   if (/\bLITART\b/i.test(base)) return 'LITART';
   if (/\bLITIA\b/i.test(base)) return 'LITIA';
@@ -249,7 +252,7 @@ function main() {
   if (undated.length) console.log(`- not run: ${undated.length} named feast file(s) with no date in the name (the converter needs --date for those)`);
   if (eveRuns.length) console.log(`- run for the next weekend Eve of the Nativity or Theophany (GL-153): ${eveRuns.length} file(s): ${eveRuns.join('; ')}`);
   if (leak.files) {
-    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN', 'VESP'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
+    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN', 'VESP', 'VESPLIT'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
       + `(${leak.runs} ${SHINGLE}-word runs; ${leak.paragraphs} Guide reading paragraphs found in ${leak.withReadings} files)`);
     for (const f of leak.leakingFiles.slice(0, show)) console.log(`    ${f}`);
   }

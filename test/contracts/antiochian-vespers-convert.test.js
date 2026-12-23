@@ -466,7 +466,7 @@ test('a missing part or an unbuilt shape stops the run, without echoing text', (
 
 // ── The file name ─────────────────────────────────────────────────────────────
 
-test('file names: VESP, LITART and LITIA are read; the Vesperal Liturgy, reader\'s services and other types are refused', () => {
+test('file names: VESP, LITART and LITIA are read; the Vesperal Liturgy is its own kind (GL-154); reader\'s services and other types are refused', () => {
   const n = (s) => { const i = nameInfo(s); return [i.type, i.family, i.month, i.day, i.year]; };
   assert.deepStrictEqual(n('Dec 12 2026 VESP.rtf'), ['vespers', 'dated', 12, 12, 2026]);
   assert.deepStrictEqual(n('Sep 25 VESP.rtf'), ['vespers', 'mmdd', 9, 25, null]);
@@ -477,8 +477,11 @@ test('file names: VESP, LITART and LITIA are read; the Vesperal Liturgy, reader\
   assert.strictEqual(nameInfo('Dec 12 2026 Bilingual VESP.rtf').bilingual, true);
   assert.strictEqual(nameInfo('Dec 13 2026 READ.rtf').type, 'read');
   assert.throws(() => dateFor(nameInfo('11A-Agape-VESP.rtf')), /--date/);
-  assert.throws(() => nameInfo('2 Nativity Vesp LIT.rtf'), /not a Divine Liturgy Variables \(READ\), Vespers \(VESP\), Litia/);
-  assert.throws(() => nameInfo('Holy-Sat-Vesperal-Lit-NEW.rtf'), /not a Divine Liturgy Variables/);
+  // A Vesp LIT file is never read as Vespers: it is the Vesperal Liturgy's own
+  // kind (GL-154, antiochian-vesperal-liturgy.test.js).
+  assert.strictEqual(nameInfo('2 Nativity Vesp LIT.rtf').type, 'vesperalLiturgy');
+  assert.strictEqual(nameInfo('Holy-Sat-Vesperal-Lit-NEW.rtf').type, 'vesperalLiturgy');
+  assert.strictEqual(nameInfo('2-Theophany-Vesperal-LIT.rtf').type, 'vesperalLiturgy');
   assert.throws(() => nameInfo('Mar 22 2020 Readers VESP.rtf'), /reader's service: not built/);
   assert.strictEqual(nameInfo('Dec 13 2026 ORTHROS.rtf').type, 'orthros', 'Orthros files: GL-080 (antiochian-orthros-convert.test.js)');
   assert.strictEqual(convert(saturdayGreat(), 'Jan 10 1999 VESP.rtf').date, '1999-01-10', 'the name wins over the header');

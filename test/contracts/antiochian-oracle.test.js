@@ -503,6 +503,16 @@ describe('The Guide oracle with leave-one-out (GL-130)', () => {
         const card2 = JSON.parse(fs.readFileSync(report, 'utf8'));
         assert.doesNotMatch(JSON.stringify(card2), /PLACEHOLDER/);
         assert.ok(card2.totals.match > 0 && card2.totals.missing > 0);
+        assert.deepEqual(card2.window, { since: '2026-10-01', through: '2026-12-19' }, 'no years: the gate refuses it (GL-131)');
+        // --window-years: the last n archived years, recorded for the
+        // server's corpus gate (GL-131).
+        assert.equal(run(conv, '--window-years', '0').status, 2);
+        assert.equal(run(conv, '--window-years', '2', '--since', '2026-10-01').status, 2, 'one or the other');
+        const w = run(conv, '--report', report, '--window-years', '2');
+        assert.equal(w.status, 0, w.stderr);
+        assert.match(w.stdout, /window: the last 2 archived years, since 2024-12-19/);
+        assert.deepEqual(JSON.parse(fs.readFileSync(report, 'utf8')).window,
+          { since: '2024-12-19', through: '2026-12-19', years: 2 });
       } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     });
   });

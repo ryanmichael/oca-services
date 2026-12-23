@@ -139,17 +139,27 @@ describe('Jurisdiction propers: the private store', () => {
     assert.deepEqual(outsideAntiphons(ant.blocks).map(b => b.id), withGreatEntranceHierarch(outsideAntiphons(withoutDismissalRepeat(oca.blocks)).map(b => b.id)),
       `${WITHOUT_FILE}: with no file the Antiochian render must keep the OCA block order`);
     assert.ok(!ant.blocks.some(b => b.source === 'antiochian-propers' || b.text === SENTINEL));
-    assert.deepEqual(ant.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'no-file', applied: false });
+    const { corpus, ...unapplied } = ant.jurisdictionPropers;
+    assert.deepEqual(unapplied, { jurisdiction: 'antiochian', status: 'no-file', applied: false });
+    // No scorecard in the store: the corpus does not serve, and says why and
+    // which sections have no Antiochian text (GL-131).
+    assert.equal(corpus.gate.pass, false);
+    assert.equal(corpus.gate.why, 'no-scorecard');
+    assert.ok(corpus.missing.length > 0 && corpus.missing.every(m => typeof m.section === 'string' && m.slots > 0));
     assert.equal(oca.jurisdictionPropers, undefined, 'an OCA render carries no jurisdiction report');
   });
 
   it('INV-3: /healthz says how many of the next 4 Sundays have a file', async () => {
     const h = await getJson('/healthz');
     assert.equal(h.ok, true);
-    assert.deepEqual(h.jurisdictionPropers, {
+    const { sources, unchecked, ...ant } = h.jurisdictionPropers.jurisdictions.antiochian;
+    assert.deepEqual({ ...h.jurisdictionPropers, jurisdictions: { antiochian: ant } }, {
       store: 'mounted',
       jurisdictions: { antiochian: { nextSundays: 4, withFile: 1, missing: SUNDAYS.filter(d => d !== WITH_FILE) } },
     });
+    // By source (GL-131): no scorecard, so nothing is served from the corpus.
+    assert.deepEqual(sources, { guide: 1, corpus: 0, none: 3 });
+    assert.ok(unchecked.every(d => SUNDAYS.includes(d) && d !== WITH_FILE));
     assert.ok(!JSON.stringify(h).includes(STORE_DIR), '/healthz must not reveal the store path');
   });
 });

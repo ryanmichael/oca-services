@@ -372,6 +372,9 @@ function makeRenderer({ layer = 'antiochian', root = ROOT } = {}) {
     return cache.get(url);
   };
   render.stack = RENDER_STACK;
+  // Any URL, uncached, on the same booted server: { status, body } (GL-131's
+  // contract renders the real jurisdiction's stack with it).
+  render.get = get;
   render.clear = () => cache.clear();
   render.dispose = () => { try { fs.rmSync(empty, { recursive: true, force: true }); } catch (_) {} };
   return render;

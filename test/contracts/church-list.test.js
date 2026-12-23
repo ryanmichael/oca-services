@@ -219,8 +219,11 @@ describe('Church list', () => {
       const d = await getJson(`/api/liturgy?date=${DEMO_DATE}&translation=antiochian${extra}`);
       assert.ok(!d.blocks.some(b => (b.text || '').includes(DEMO_SENTINEL)),
         `the store's propers show to an unlisted jurisdiction (${extra || 'no preview'})`);
-      assert.deepEqual(d.jurisdictionPropers, { jurisdiction: 'antiochian', status: 'not-public', applied: false },
+      // `corpus` (GL-131) says why the corpus does not serve either.
+      const { corpus, ...why } = d.jurisdictionPropers;
+      assert.deepEqual(why, { jurisdiction: 'antiochian', status: 'not-public', applied: false },
         'the response does not say why the Antiochian propers were not applied');
+      assert.equal(corpus?.gate?.pass, false, 'an unlisted jurisdiction is never served from the corpus');
     }
   });
 

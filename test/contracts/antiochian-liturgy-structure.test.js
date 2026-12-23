@@ -189,8 +189,9 @@ describe('Antiochian Sunday Liturgy structure (GL-062)', () => {
       assert.deepEqual(r.jurisdictionPropers.skipped, [], `${date}: a section had no base`);
       assert.deepEqual(r.jurisdictionPropers.missingKeeps, [], `${date}: a keep named no block`);
     }
-    assert.deepEqual((await ant(PLAIN)).jurisdictionPropers,
-      { jurisdiction: JUR, status: 'no-file', applied: false });
+    const { corpus, ...plain } = (await ant(PLAIN)).jurisdictionPropers;
+    assert.deepEqual(plain, { jurisdiction: JUR, status: 'no-file', applied: false });
+    assert.equal(corpus?.gate?.pass, false, 'no scorecard: not served from the corpus (GL-131)');
   });
 
   it('INV-1: no Beatitudes on any Sunday, with or without a file', async () => {

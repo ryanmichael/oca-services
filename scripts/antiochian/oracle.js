@@ -7,6 +7,12 @@
 //        [--report <file>]   the full scorecard as JSON (keys and counts only)
 //        [--since <date>]    score only Guide files dated on or after it
 //                            (the layers still come from every file)
+//        [--window-years <n>] score only the last n archived years (since =
+//                            the newest file's date minus n years) and record
+//                            `window.years` in the report: the scorecard the
+//                            server's corpus gate reads (GL-131,
+//                            server-lib/overlays/jurisdiction-corpus.js) must
+//                            be written this way
 //        [--top <n>]         worst addresses printed (default 30)
 //
 // Design: projects/antiochian-liturgy/design/any-date.md ("The oracle").
@@ -55,7 +61,9 @@
 const fs = require('fs');
 const path = require('path');
 const fill = require('./fill-layers');
-const { getLiturgicalSeason } = require('../../calendar/seasons');
+// The season key the server's corpus gate reads the scorecard by (GL-131):
+// one function, so the two cannot disagree.
+const { seasonOf } = require('../../server-lib/overlays/jurisdiction-corpus');
 
 const OUTCOMES = ['match', 'differs', 'wrong-hymn', 'missing'];
 
@@ -212,15 +220,16 @@ function judge(guideText, served) {
   return { outcome: 'wrong-hymn', why: 'other-hymn' };
 }
 
-// ── Seasons ──────────────────────────────────────────────────────────────────
+// ── The window ───────────────────────────────────────────────────────────────
 
-const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-
-/** The season of the day a file's service belongs to: a Vespers (and its
- *  Litia) file is dated on its civil evening and sings the next day. */
-function seasonOf(date, service) {
-  const day = service === 'vespers' || service === 'litia' ? addDays(date, 1) : date;
-  return getLiturgicalSeason(new Date(`${day}T12:00:00Z`));
+/** `years` years before the newest file's date: the first date of the last
+ *  `years` archived years (GL-131's window). Feb 29 falls to Mar 1. */
+function windowSince(files, years) {
+  const newest = files.reduce((m, f) => (f.data.date > m ? f.data.date : m), '');
+  if (!newest) return null;
+  const d = new Date(`${newest}T12:00:00Z`);
+  d.setUTCFullYear(d.getUTCFullYear() - years);
+  return d.toISOString().slice(0, 10);
 }
 
 // ── Scoring ──────────────────────────────────────────────────────────────────
@@ -239,6 +248,7 @@ function score(surveyed, { base, since = null, detail = false } = {}) {
   const whys = { missing: {}, 'wrong-hymn': {} };
   const totals = { ...tally(), hymns: 0, unsung: 0, files: 0 };
   let skippedBySince = 0;
+  let through = null;          // the newest scored file's date
   const items = [];            // detail: every judged Guide hymn (keys only)
 
   const row = (service, season) => {
@@ -260,6 +270,7 @@ function score(surveyed, { base, since = null, detail = false } = {}) {
   for (const rec of surveyed.records) {
     if (rec.date < (since || '')) { skippedBySince++; continue; }
     const D = rec.date;
+    if (!through || D > through) through = D;
     const r = row(rec.service, seasonOf(D, rec.service));
     r.files++; totals.files++;
     for (const s of rec.sections) {
@@ -297,6 +308,9 @@ function score(surveyed, { base, since = null, detail = false } = {}) {
     addresses,
     unrendered: surveyed.unrendered,
     skippedBySince,
+    // What was scored: the server's corpus gate (GL-131) reads `years`, set
+    // by the CLI's --window-years.
+    window: { since, through },
     ...(detail ? { items } : {}),
   };
 }
@@ -333,12 +347,15 @@ function summary(card, { top = 30 } = {}) {
 async function main(argv) {
   const args = argv.slice(2);
   const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-  const valued = new Set(['--report', '--since', '--top', '--layer']);
+  const valued = new Set(['--report', '--since', '--top', '--layer', '--window-years']);
   const positional = args.filter((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]));
-  const usage = 'usage: npm run antiochian:oracle -- <converted-dir> [--report <file>] [--since YYYY-MM-DD] [--top <n>] [--layer <id>]';
+  const usage = 'usage: npm run antiochian:oracle -- <converted-dir> [--report <file>] [--since YYYY-MM-DD | --window-years <n>] [--top <n>] [--layer <id>]';
   if (positional.length !== 1) { console.error(usage); return 2; }
-  const since = opt('--since', null);
+  let since = opt('--since', null);
   if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) { console.error(`bad --since ${since}`); return 2; }
+  const windowYears = opt('--window-years', null);
+  if (windowYears !== null && !/^[1-9]\d*$/.test(windowYears)) { console.error(`bad --window-years ${windowYears}`); return 2; }
+  if (windowYears !== null && since) { console.error('--since and --window-years: give one'); return 2; }
   const top = Number(opt('--top', 30));
   if (!Number.isInteger(top) || top < 0) { console.error(`bad --top ${opt('--top')}`); return 2; }
   const layer = opt('--layer', 'antiochian');
@@ -346,11 +363,16 @@ async function main(argv) {
 
   const { files, skipped } = fill.readConverted(path.resolve(positional[0]));
   console.log(`${files.length} converted files${skipped.length ? `, ${skipped.length} skipped` : ''}`);
+  if (windowYears !== null) {
+    since = windowSince(files, Number(windowYears));
+    console.log(`window: the last ${windowYears} archived years, since ${since}`);
+  }
   const render = fill.makeRenderer({ layer });
   const base = fill.makeBase();
   try {
     const card = await runOracle({ files, render, base, since });
     card.skipped = skipped;
+    if (windowYears !== null) card.window.years = Number(windowYears);
     console.log(summary(card, { top }));
     const reportFile = opt('--report', null);
     if (reportFile) {
@@ -373,4 +395,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { runOracle, survey, score, makeEngine, editionsWithout, judge, seasonOf, summary, main, OUTCOMES };
+module.exports = { runOracle, survey, score, makeEngine, editionsWithout, judge, seasonOf, windowSince, summary, main, OUTCOMES };

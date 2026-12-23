@@ -20,7 +20,8 @@ const { getMenaionRanked }     = require('./menaion');
 const { pickPrincipalByOrthocalOrder,
         applyPrincipalOverride,
         loadOrthocalForDate }  = require('./menaion-principal');
-const { GREAT_FEAST_VARIANTS } = require('./propers');
+const { propersFor }           = require('./propers');
+const { loadVariableSourceJSON } = require('./variable-source-overlay');
 const { matinsGloryEntryOn }   = require('./movable-commemorations');
 const { srcOf, srcAt, srcOfItem, withSrc, withSrcOf } = require('./src-address');
 
@@ -61,6 +62,35 @@ function concatWithSrc(...arrays) {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
+// ─── Per-stack reads (GL-141) ────────────────────────────────────────────────
+// festal-matins/<feast>.json and feast-canons/<feast>.json were read with the
+// plain loader, so no overlay (committed, or the private root) reached them.
+// They are now read through the path cascade for the request's stack; with
+// no stack, or none of its ids carrying the file, that is the base file with
+// the same source addresses the plain loader stamped.
+//
+// The cascade caches its merge and hands every caller the same object, while
+// the plain loader parsed afresh. The spec built below shares subtrees with
+// what it read, and the Matins routes write into them (the Gospel enrichment
+// sets `spec.gospel.text`), so the merge is copied first. Symbol-keyed
+// metadata (source addresses, layer marks) is carried by reference.
+function cloneTree(v) {
+  if (!v || typeof v !== 'object') return v;
+  const out = Array.isArray(v) ? [] : {};
+  for (const k of Reflect.ownKeys(v)) {        // an array's `length` copies as itself
+    if (typeof k === 'symbol') { Object.defineProperty(out, k, Object.getOwnPropertyDescriptor(v, k)); continue; }
+    out[k] = cloneTree(v[k]);
+  }
+  return out;
+}
+
+/** `variable-sources/<relPath>` for `stack`, a private copy. A missing base
+ *  file throws, as the plain loader did. */
+function readVariableSource(relPath, stack) {
+  const merged = loadVariableSourceJSON(relPath, stack);
+  return merged ? cloneTree(merged) : loadJSON(`variable-sources/${relPath}`);
+}
+
 // ─── Matins Spec Builder ──────────────────────────────────────────────────────
 
 /**
@@ -75,11 +105,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
  * Build Sunday Matins spec from Octoechos data.
  * Sundays always use the Great Doxology path and have a Gospel.
  */
-function _loadFestalMatins(feastKey, season, dow, tone) {
+function _loadFestalMatins(feastKey, season, dow, tone, stack) {
   const festalPath = path.join(ROOT, 'variable-sources', 'festal-matins', `${feastKey}.json`);
   if (!fs.existsSync(festalPath)) return null;
 
-  const data = loadJSON(`variable-sources/festal-matins/${feastKey}.json`);
+  const data = readVariableSource(`festal-matins/${feastKey}.json`, stack);
   const isSunday = dow === 'sunday';
 
   const spec = {
@@ -112,8 +142,8 @@ function _loadFestalMatins(feastKey, season, dow, tone) {
   return spec;
 }
 
-function _buildGreatFeastMatinsStub(feastKey, season, date) {
-  const variant = GREAT_FEAST_VARIANTS[feastKey];
+function _buildGreatFeastMatinsStub(feastKey, season, date, stack) {
+  const variant = propersFor(stack).GREAT_FEAST_VARIANTS[feastKey];
   if (!variant) return null;
 
   const trop = variant.troparia?.[0];
@@ -610,9 +640,9 @@ const AFTERFEAST_CANON_ODES = ['ode1', 'ode3', 'ode4', 'ode5', 'ode6', 'ode7', '
 // `saintCanon` is mat.canon from a menaion file that has `afterfeastOf: "<key>"`.
 // Returns a merged canon object shaped exactly like a two-canon menaion file
 // (irmos = feast, irmos2 = saint, secondCanon-tagged troparia = saint's).
-function _mergeAfterFeastCanon(saintCanon) {
+function _mergeAfterFeastCanon(saintCanon, stack) {
   const feastKey = saintCanon.afterfeastOf;
-  const feastCanon = loadJSON(`variable-sources/feast-canons/${feastKey}.json`);
+  const feastCanon = readVariableSource(`feast-canons/${feastKey}.json`, stack);
 
   const merged = {
     tone: feastCanon.tone,
@@ -651,7 +681,11 @@ function _mergeAfterFeastCanon(saintCanon) {
   return merged;
 }
 
-function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new') {
+// opts.stack — the active translation / parish overlay id (GL-141): the
+// festal-matins and feast-canons files and the Great Feast table are read
+// through its overlays. Omitted, they are the base files.
+function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new', opts = {}) {
+  const { stack } = opts;
   // For Old Style, the menaion / Great Feast / Vigil-saint lookups consult the
   // Julian (M, D), not the Gregorian civil date. Day-of-week, Pascha-relative
   // math, and the URL field continue to use the unadjusted civil date.
@@ -698,7 +732,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
   // (Theophany, Nativity, Transfiguration, Forerunner-feasts, etc.) fall
   // through to the menaion branch below.
   if (feastKey) {
-    const festalSpec = _loadFestalMatins(feastKey, season, dow, tone);
+    const festalSpec = _loadFestalMatins(feastKey, season, dow, tone, stack);
     if (festalSpec) return festalSpec;
     // No festal file AND the menaion has no matins data either — nothing
     // meaningful to render in Holy/Bright Week; bail rather than emit a
@@ -734,8 +768,8 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
     // Octoechos returned null and no festal matins data — fall back to a
     // minimal stub from GREAT_FEAST_VARIANTS so the service is at least
     // browsable; this signals a content gap rather than a 404.
-    if (feastKey && GREAT_FEAST_VARIANTS[feastKey]) {
-      return _buildGreatFeastMatinsStub(feastKey, season, date);
+    if (feastKey && propersFor(stack).GREAT_FEAST_VARIANTS[feastKey]) {
+      return _buildGreatFeastMatinsStub(feastKey, season, date, stack);
     }
     return null;
   }
@@ -912,7 +946,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
   if (mat.canon) {
     // Afterfeast: merge shared feast canon (Canon I) with saint's canon (Canon II)
     const srcCanon = mat.canon.afterfeastOf
-      ? _mergeAfterFeastCanon(mat.canon)
+      ? _mergeAfterFeastCanon(mat.canon, stack)
       : mat.canon;
 
     const canonSpec = {

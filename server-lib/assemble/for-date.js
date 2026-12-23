@@ -41,7 +41,7 @@ const { VERSE_SRC }                               = require('../../assemblers/_s
 // A General-Menaion row's own Aposticha verse (GL-134): the row's address,
 // naming its `verse` field rather than its text.
 const verseOfRow = (row) => { const a = srcOf(row); return a ? { ...a, field: 'verse' } : null; };
-const { PENTECOSTARION_SUNDAY_OVERRIDES, DAY_PATRONS, GREAT_FEAST_VARIANTS, MENAION_APOSTICHA_VERSES } = require('../sources/propers');
+const { propersFor } = require('../sources/propers');
 const LIC_REPEAT_PATTERNS = require('../../variable-sources/lic-repeat-patterns.json');
 const { buildDismissalSpec }                      = require('../sources/dismissal-spec');
 const { serviceSetFor }                           = require('../sources/calendar');
@@ -59,6 +59,11 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
   // applied to the entry itself (see applyLityaPolicy in sources/calendar.js).
   const calendarEntry = entryOverride || getCalendarEntry(date, style, { rubrics: opts.rubrics });
   if (!calendarEntry) return null;
+  // opts.stack — the active translation / parish overlay id. The propers
+  // tables (Pentecostarion Sunday stichera, Great Feast aposticha verses, the
+  // Menaion aposticha table) are read through its overlays (GL-141); omitted,
+  // they are the base files.
+  const { PENTECOSTARION_SUNDAY_OVERRIDES, GREAT_FEAST_VARIANTS, MENAION_APOSTICHA_VERSES } = propersFor(opts.stack);
   const vespersFixed = vespersFixedBase;
 
   const dbSource = buildDbSource(date, pronoun);
@@ -1478,7 +1483,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
     // Composed by the shared helper so Vespers and Matins cannot drift —
     // see server-lib/sources/dismissal-spec.js for why it was extracted.
     calendarEntry.vespers.dismissal =
-      buildDismissalSpec(calendarEntry, { isGreatVespers });
+      buildDismissalSpec(calendarEntry, { isGreatVespers, stack: opts.stack });
   }
 
   const reqSources = Object.assign({}, sources, { db: dbSource, menaion: menaionOverride });

@@ -63,29 +63,7 @@ const MENAION_HYMN_OVERRIDES = {
     },
   },
 };
-const {
-  GREAT_FEAST_VARIANTS,
-  PENTECOSTARION_SUNDAY_OVERRIDES,
-  COCELEBRATED_OVERLAYS,
-  LITURGY_DEFAULTS,
-  DAY_PATRONS,
-  COMMUNION_HYMNS,
-  SUNDAY_PROKEIMENA,
-  SUNDAY_ALLELUIA,
-  WEEKDAY_PROKEIMENA,
-  WEEKDAY_ALLELUIA,
-  LENTEN_SUNDAY_PROKEIMENA,
-  LENTEN_SUNDAY_ALLELUIA,
-  LENTEN_SUNDAY_COMMUNION,
-  HOLY_FATHERS_PROPER,
-  SUNDAY_BEFORE_ELEVATION_PROPER,
-  SUNDAY_AFTER_ELEVATION_PROPER,
-  FOUNDING_CHURCH_PROPER,
-  FOREFATHERS_SUNDAY_PROPER,
-  SUNDAY_BEFORE_NATIVITY_PROPER,
-  SUNDAY_AFTER_NATIVITY_PROPER,
-  GENERAL_MENAION_PROPERS,
-} = require('./propers');
+const { propersFor } = require('./propers');
 const { movableEntry } = require('./movable-commemorations');
 
 // ── Provenance tags ─────────────────────────────────────────────────────────
@@ -314,6 +292,33 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   //   the already-cascaded `srcs`. Passing it lets those reads go through the
   //   per-stack cascade in sources/variable-source-overlay.js. Omitting it is
   //   safe and yields the shared base text.
+  //   It also selects the propers tables (GL-141): great-feast-variants,
+  //   pentecostarion-sunday-overrides, daily-propers and the rest are read
+  //   through the stack's overlays (propers.js propersFor), so a committed or
+  //   private overlay of those files reaches this Liturgy.
+  const {
+    GREAT_FEAST_VARIANTS,
+    PENTECOSTARION_SUNDAY_OVERRIDES,
+    COCELEBRATED_OVERLAYS,
+    LITURGY_DEFAULTS,
+    DAY_PATRONS,
+    COMMUNION_HYMNS,
+    SUNDAY_PROKEIMENA,
+    SUNDAY_ALLELUIA,
+    WEEKDAY_PROKEIMENA,
+    WEEKDAY_ALLELUIA,
+    LENTEN_SUNDAY_PROKEIMENA,
+    LENTEN_SUNDAY_ALLELUIA,
+    LENTEN_SUNDAY_COMMUNION,
+    HOLY_FATHERS_PROPER,
+    SUNDAY_BEFORE_ELEVATION_PROPER,
+    SUNDAY_AFTER_ELEVATION_PROPER,
+    FOUNDING_CHURCH_PROPER,
+    FOREFATHERS_SUNDAY_PROPER,
+    SUNDAY_BEFORE_NATIVITY_PROPER,
+    SUNDAY_AFTER_NATIVITY_PROPER,
+    GENERAL_MENAION_PROPERS,
+  } = propersFor(opts.stack);
   const includeLesserSaints       = !!opts.includeLesserSaints;
   const includeSecondGospel       = !!opts.includeSecondGospel;
   // Opt-in: only an explicit `true` attaches a cocelebrated-overlay koinonikon.

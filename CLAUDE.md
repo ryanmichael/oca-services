@@ -92,7 +92,12 @@ node render.js                    # render static HTML files
   `local-sources/variable-sources/<id>/<relPath>` /
   `$JURISDICTION_PROPERS_DIR/variable-sources/<id>/<relPath>` (GL-119; read by
   `resolveOctoechos`, `resolveTriodion`, `loadVariableSourceJSON`; contract
-  `test/contracts/private-variable-root.test.js`).
+  `test/contracts/private-variable-root.test.js`). The propers tables
+  (great-feast-variants, pentecostarion-sunday-overrides, daily-propers, …)
+  are read per request through `propersFor(stack)` (`server-lib/sources/propers.js`;
+  its module-level exports are the base files only), and Matins reads
+  festal-matins/feast-canons through the cascade (GL-141;
+  `test/contracts/propers-overlay-reach.test.js`).
 - **Tone calculation:** Saturday Great Vespers uses the tone of the week that
   is ending (the preceding Sunday's tone), NOT the upcoming Sunday's tone.
 - **Menaion injection:** `getSticheraDay()` splits Lord I Call stichera between

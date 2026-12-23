@@ -94,7 +94,7 @@ function handle(req, res, ctx) {
       let result;
       try {
         result = assembleForDate(vespersDate, pronoun, entryOverride, vespersFixedResolved, reqSources, style,
-          { rubrics: overlayRubrics });
+          { rubrics: overlayRubrics, stack: translation });
       } catch (err) {
         console.error('assembleForDate error:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -116,7 +116,7 @@ function handle(req, res, ctx) {
         { translation, service: 'vespers', date, youYour: pronoun === 'yy' });
       const season = calendarEntry.liturgicalContext?.season || null;
       const dow    = calendarEntry.dayOfWeek || null;
-      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style);
+      const liturgicalLabel = getDayLabel(calendarEntry, dow, season, calendarEntry.date, style, translation);
 
       // Use calendar entry commemorations if present; otherwise fall back to Menaion DB
       let commemorations = calendarEntry.commemorations || [];

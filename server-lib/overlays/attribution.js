@@ -100,6 +100,10 @@ const BOOK_NAMES = {
   octoechos: 'Octoechos', triodion: 'Triodion', pentecostarion: 'Pentecostarion',
   'pentecostarion-sunday-overrides': 'Pentecostarion', menaion: 'Menaion',
   'feast-canons': 'feast canons', 'festal-matins': 'festal Matins', prokeimena: 'prokeimena',
+  // The propers tables propers.js reads per stack (GL-141).
+  'great-feast-variants': 'feast propers', 'cocelebrated-overlays': 'feast propers',
+  'daily-propers': 'Liturgy propers', 'liturgy-defaults': 'Liturgy propers',
+  'general-menaion-propers': 'General Menaion', 'menaion-aposticha-verses': 'Menaion',
 };
 
 function layerProvenance(n, l) {

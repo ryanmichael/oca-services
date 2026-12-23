@@ -16,7 +16,7 @@
 //
 // See audit rule M31-matins-dismissal-proper.
 
-const { DAY_PATRONS, GREAT_FEAST_VARIANTS } = require('./propers');
+const { propersFor } = require('./propers');
 
 /**
  * @param {Object} calendarEntry  the entry for the LITURGICAL day being dismissed
@@ -24,10 +24,14 @@ const { DAY_PATRONS, GREAT_FEAST_VARIANTS } = require('./propers');
  * @param {boolean} opts.isGreatVespers  true when composing for Great Vespers —
  *        a Saturday Great Vespers begins the Sunday celebration and so takes the
  *        resurrectional opening. Matins of a Saturday does not.
+ * @param {string|null} opts.stack  active translation / parish overlay id:
+ *        the festal introit and the weekday patron are read through its
+ *        overlays (propers.js propersFor, GL-141).
  * @returns {Object|null}
  */
 function buildDismissalSpec(calendarEntry, opts = {}) {
   if (!calendarEntry) return null;
+  const { DAY_PATRONS, GREAT_FEAST_VARIANTS } = propersFor(opts.stack);
 
   const dow      = calendarEntry.dayOfWeek;
   const feastKey = calendarEntry.liturgicalContext?.greatFeast;

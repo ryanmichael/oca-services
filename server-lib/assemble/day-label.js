@@ -1,7 +1,7 @@
 'use strict';
 
 const { calculatePascha, getGreatFeastKey } = require('../../calendar-rules');
-const { GREAT_FEAST_VARIANTS, LITURGICAL_DAY_LABELS } = require('../sources/propers');
+const { propersFor } = require('../sources/propers');
 const { SEASONS } = require('../../constants/seasons');
 
 const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -19,7 +19,10 @@ function ordinal(n) {
 
 // `date` is the civil date. `style` ('new' | 'old') moves only the fixed Great
 // Feasts; the Sunday numbering and the movable feasts follow civil Pascha.
-function getDayLabel(entry, dow, season, date, style = 'new') {
+// `stack` (the active translation / parish overlay id) reads the label tables
+// through its overlays (GL-141); omitted, the base files.
+function getDayLabel(entry, dow, season, date, style = 'new', stack = null) {
+  const { GREAT_FEAST_VARIANTS, LITURGICAL_DAY_LABELS } = propersFor(stack);
   // Great Feasts override every season's default label.
   if (date) {
     const d = date instanceof Date ? date : new Date(date + 'T12:00:00Z');

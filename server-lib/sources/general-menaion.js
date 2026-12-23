@@ -2,7 +2,7 @@
 
 const { withSrc, rowSrc } = require('./src-address');
 
-const { openDb } = require('../cache/sqlite');
+const { openDb, surfaceDbError } = require('../cache/sqlite');
 
 // A rank or office. Never a person's name, so it may always be stripped from
 // the front of a title.
@@ -331,6 +331,7 @@ function getGeneralMenaionTexts(saintType, title, commemorationId) {
     }
     return null;
   } catch (err) {
+    surfaceDbError(err, 'getGeneralMenaionTexts');
     console.error('getGeneralMenaionTexts error:', err.message);
     return null;
   } finally {

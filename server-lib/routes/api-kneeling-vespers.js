@@ -439,7 +439,15 @@ function handle(req, res, ctx) {
         blocks,
         ...(jurisdictionPropers ? { jurisdictionPropers } : {}),
       }));
-      })();
+      })().catch(err => {
+        // Without this a throw here (a DbReadError on a locked oca.db, GL-136,
+        // or any other) was an unhandled rejection and the request hung.
+        console.error('Kneeling Vespers route error:', err);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Internal server error.' }));
+        }
+      });
 
 }
 

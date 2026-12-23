@@ -4,7 +4,7 @@
 // troparia, litya, epistle, gospel) for a given date out of oca.db and
 // builds a nested object the assembler's deepGet() can navigate.
 
-const { openDb }              = require('../cache/sqlite');
+const { openDb, surfaceDbError } = require('../cache/sqlite');
 const { getLiturgicalKey }    = require('../../calendar-rules');
 const { deduplicateBySource } = require('../../oca-psalter');
 const { withSrc, rowSrc, srcOf } = require('./src-address');
@@ -204,6 +204,7 @@ function buildDbSource(date, pronoun) {
     const topKey = litKey || date;
     return buildNestedPath(topKey, { vespers });
   } catch (err) {
+    surfaceDbError(err, 'buildDbSource');
     console.error('buildDbSource error:', err.message);
     return {};
   } finally {
@@ -231,7 +232,7 @@ function getDbBlocks(date, pronoun, service = 'vespers') {
       FROM blocks WHERE date = ? AND pronoun = ? AND service = ?
       ORDER BY section, block_order
     `).all(date, pronoun, service);
-  } catch { return []; }
+  } catch (err) { surfaceDbError(err, 'getDbBlocks'); return []; }
   finally { db?.close(); }
 }
 

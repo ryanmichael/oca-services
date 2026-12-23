@@ -1,6 +1,6 @@
 'use strict';
 
-const { openDb }              = require('../cache/sqlite');
+const { openDb, surfaceDbError } = require('../cache/sqlite');
 const { fixedFeastDate }      = require('../../calendar-rules');
 const { withSrc, withSrcOf, rowSrc } = require('./src-address');
 
@@ -97,6 +97,7 @@ function getSticheraDay(month, day, opts = {}) {
       ...c, stichera: applyToStichera(ovr, month, day, c, c.stichera),
     }));
   } catch (err) {
+    surfaceDbError(err, 'getSticheraDay');
     console.error('getSticheraDay error:', err.message);
     return null;
   } finally {
@@ -260,6 +261,7 @@ function getMenaionRanked(month, day, opts = {}) {
 
     return { principal, sticheraComm, notable, all: enriched };
   } catch (err) {
+    surfaceDbError(err, 'getMenaionRanked');
     console.error('getMenaionRanked error:', err.message);
     return null;
   } finally {
@@ -326,7 +328,7 @@ function getMenaionDayList(month, day, opts = {}) {
       }
     }
     return { principal: rows[0].title, commemorations: rows.map(r => r.title) };
-  } catch { return null; }
+  } catch (err) { surfaceDbError(err, 'getMenaionDayList'); return null; }
   finally { db?.close(); }
 }
 
@@ -385,6 +387,7 @@ function getMenaionDay(month, day, opts = {}) {
         getTroparia.all(c.id).map(t => splitPodoben(withSrc(t, troparionSrc(c.id, t))))),
     }));
   } catch (err) {
+    surfaceDbError(err, 'getMenaionDay');
     console.error('getMenaionDay error:', err.message);
     return null;
   } finally {
@@ -417,6 +420,7 @@ function getMenaionPatron(commemorationId) {
     }
     return out;
   } catch (err) {
+    surfaceDbError(err, 'getMenaionPatron');
     console.error('getMenaionPatron error:', err.message);
     return null;
   } finally {
@@ -483,6 +487,7 @@ function getLeavetakingFeastStichera(month, day, comm, opts = {}) {
     const ovr = overridesFrom(opts, fm, fd);
     return { id: host.id, title: host.title, stichera: applyToStichera(ovr, fm, fd, host, deduped) };
   } catch (err) {
+    surfaceDbError(err, 'getLeavetakingFeastStichera');
     console.error('getLeavetakingFeastStichera error:', err.message);
     return null;
   } finally {
@@ -520,6 +525,7 @@ function getMenaionHymn({ month, day, title, section, order } = {}, opts = {}) {
       { id: r.commId, title: r.title }, [row], { adds: false });
     return withSrcOf({ text: out.text, tone: out.tone, label: out.label, dbSource: out.dbSource }, out);
   } catch (err) {
+    surfaceDbError(err, 'getMenaionHymn');
     console.error('getMenaionHymn error:', err.message);
     return null;
   } finally {

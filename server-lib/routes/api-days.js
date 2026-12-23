@@ -109,7 +109,10 @@ function handle(req, res, ctx) {
             feast          = dayList.principal;
             commemorations = dayList.commemorations;
           }
-        } catch (_) {}
+        } catch (err) {
+          // A DB read error is not "no commemorations" (GL-136).
+          if (require('../cache/sqlite').isDbError(err)) throw err;
+        }
 
         // A registered Sunday (the Forefathers, the Fathers…) is named, not
         // numbered; a Great Feast's own label still wins.

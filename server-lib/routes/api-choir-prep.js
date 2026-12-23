@@ -76,7 +76,10 @@ function handle(req, res, ctx) {
         const dayList = getMenaionDayListOn(date, { style, temple: getOverlayRubrics(translation)?.temple,
           rubrics: getOverlayRubrics(translation) });
         if (dayList) commemorations = dayList.commemorations;
-      } catch (_) {}
+      } catch (err) {
+        // A DB read error is not "no commemorations" (GL-136).
+        if (require('../cache/sqlite').isDbError(err)) throw err;
+      }
 
       const svcMap = {
         greatVespers:    { key: 'greatVespers',    name: 'Great Vespers',                  endpoint: '/api/service' },

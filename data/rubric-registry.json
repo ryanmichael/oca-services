@@ -422,6 +422,16 @@
         "matins"
       ]
     },
+    "matinsSoulSaturdayKathisma17": {
+      "label": "Matins: Kathisma 17 and the Evlogitaria on Soul Saturdays",
+      "description": "On a Saturday of the departed (Meatfare Saturday, the Soul Saturdays of Great Lent and the Saturday before Pentecost; not on the Annunciation or its leave-taking: calendar/seasons.js isMemorialSaturday), Kathisma 17, the Amomos, is read even when the other Psalter kathismata are omitted (matins.omitPsalterKathismata), and the Evlogitaria of the departed and the Little Litany for the departed with its prayer follow it in place of its Little Litany, before its sessional hymns. Texts from panikhida-fixed.json, plural and with no names. Antiochian practice: the Guide’s Saturday Orthros of every Soul Saturday prints the first kathisma hymns, then Kathisma 17, the Evlogetaria for the departed, the litany and the prayer for the departed, then the second kathisma hymns (projects/antiochian-liturgy/research/other-services.md §4; GL-097).",
+      "namespace": "matins.soulSaturdayKathisma17",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "matins"
+      ]
+    },
     "royalHoursOmitTypika": {
       "label": "Royal Hours: end with the Hours' dismissal (no Typika)",
       "description": "When on, the Royal Hours of the Nativity end after the Ninth Hour with the Hours' own dismissal (“Meet it is”, “More honorable”, “Glory… now and ever…”, “Lord, have mercy” ×3, “Father, bless”) instead of the Typika the OCA order appoints. St John of Damascus, Tyler, serves it this way (choir packet 2026-12-17, Royal Hours p27).",

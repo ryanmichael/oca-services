@@ -104,7 +104,7 @@ describe('Rubric fragments (GL-147)', () => {
       assert.equal(raw.rubrics?.[ns], undefined, `${ns} is declared in its fragment, not in manifest.json`);
     }
     const r = getOverlayRubrics('antiochian');
-    // Every knob the GL-062/075/076/081/082/090/133/150 contracts read, resolved.
+    // Every knob the GL-062/075/076/081/082/090/097/133/150 contracts read, resolved.
     assert.deepEqual(r, {
       calendarLayer: 'antiochian',
       menaion: { textSource: 'antiochian' },
@@ -115,7 +115,7 @@ describe('Rubric fragments (GL-147)', () => {
       matins: {
         omitPsalterKathismata: true, canonKatavasiaeOnly: true, laudsFourPlusFour: true,
         greatDoxologyInDoxastikonTone: true, troparionAfterDoxologyByToneBlock: true,
-        endsIntoLiturgy: true,
+        endsIntoLiturgy: true, soulSaturdayKathisma17: true,
       },
     });
     // A DB-backed parish (in-memory overlay) on antiochian: its own vespers

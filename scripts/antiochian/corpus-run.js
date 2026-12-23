@@ -160,7 +160,11 @@ function main() {
   const show = Number(opt('--show', 3));
 
   // THIS checkout's converter (the branch under test), not the main checkout's.
-  const { toPropers, provenance } = require(path.resolve(opt('--converter', path.join(ROOT, 'scripts', 'antiochian-convert.js'))));
+  const converter = require(path.resolve(opt('--converter', path.join(ROOT, 'scripts', 'antiochian-convert.js'))));
+  const { toPropers, provenance } = converter;
+  // The weekday template (GL-086), as the converter's CLI reads it; a
+  // converter from before GL-086 has none and ignores the option.
+  const weekdayTemplate = converter.loadWeekdayTemplate ? converter.loadWeekdayTemplate() : null;
   const { checkPropers } = require(path.join(ROOT, 'scripts', 'antiochian-check.js'));
   const { readRtf } = require(path.join(ROOT, 'scripts', 'lib', 'rtf-paragraphs.js'));
   const leak = { files: 0, withReadings: 0, paragraphs: 0, leakingFiles: [], runs: 0 };
@@ -182,7 +186,7 @@ function main() {
       const file = path.join(ydir, name);
       try {
         const record = provenance(file, { noProvenance: !fs.existsSync(`${file}.headers`) && !fs.existsSync(`${file}.meta.json`) });
-        const propers = toPropers(fs.readFileSync(file), name, { year: Number(year), input: record });
+        const propers = toPropers(fs.readFileSync(file), name, { year: Number(year), input: record, weekdayTemplate });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
         if (kind === 'READ' || kind === 'ORTHROS') {
@@ -206,6 +210,7 @@ function main() {
   if (!total) die(`no ${want === 'ALL' ? '' : `${want} `}RTF files under ${dir} for ${years.join(', ') || 'any year'}.`);
 
   console.log(`corpus: ${dir} (${years.join(', ')})`);
+  if (converter.loadWeekdayTemplate) console.log(`weekday template (GL-086): ${weekdayTemplate ? converter.weekdayTemplatePath() : 'none (node scripts/antiochian/weekday-liturgy.js writes it)'}`);
   const byKind = new Map();
   for (const [key, t] of [...tally].sort()) {
     const [kind, lang] = key.split(' ');

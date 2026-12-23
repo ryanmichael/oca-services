@@ -417,7 +417,12 @@ function editionsOf(obs) {
  * was sung. Best-attested first (most dates), then newest, then sha256.
  */
 function hymnsOf(obs) {
-  const eds = editionsOf(obs);
+  return groupHymns(editionsOf(obs));
+}
+
+/** hymnsOf from editions already in editionsOf's shape and order (the oracle
+ *  drops one date from them, GL-130). */
+function groupHymns(eds) {
   const rank = new Map(eds.map((e, i) => [e, i]));
   const seedOrder = [...eds].sort((a, b) => b.dates.length - a.dates.length);
   const groups = [];
@@ -439,9 +444,37 @@ function hymnsOf(obs) {
  * written. Returns { hymn | null, others: the hymns not written }.
  */
 function chooseHymn(obs) {
-  const hymns = hymnsOf(obs);
+  return chooseAmong(hymnsOf(obs));
+}
+
+/** chooseHymn over hymns already grouped (hymnsOf's order). */
+function chooseAmong(hymns) {
   if (hymns.length > 1 && hymns[1].dates.length === hymns[0].dates.length) return { hymn: null, others: hymns };
   return { hymn: hymns[0], others: hymns.slice(1) };
+}
+
+/** Commemorations whose Menaion rows a render sings, for an added hymn in a
+ *  section with no stichera row to stand next to. */
+const commsOf = (blocks) => new Set(blocks.filter(b => b.src && (b.src.table === 'stichera' || b.src.table === 'troparia'))
+  .map(b => b.src.commemoration));
+
+/**
+ * One Guide section against its render: the Guide's items, the render's slots,
+ * the pairs, the kept slots, and each unpaired Guide HYMN with the `add`
+ * address it would attach to (null: none). Shared with the oracle (GL-130),
+ * so both see the same pairing.
+ */
+function alignSection(entries, blocks, section, comms) {
+  const { items, keep } = guideItems(entries);
+  const { slots, kept: keptCount } = renderSlots(blocks, section, keep);
+  const paired = versesWithTheirHymns(items, slots, align(items, slots));
+  const slotOf = new Map(paired);
+  const unpaired = [];
+  items.forEach((g, i) => {
+    if (slotOf.has(i) || g.type !== 'hymn') return;
+    unpaired.push({ i, attach: attachAdd(items, slots, slotOf, i, section, comms) });
+  });
+  return { items, slots, paired, kept: keptCount, unpaired };
 }
 
 /**
@@ -462,20 +495,14 @@ async function collect(files, render) {
     const blocks = await render(data.service, data.date);
     if (!Array.isArray(blocks)) { unrendered.push({ file: rel, service: data.service, date: data.date }); continue; }
     const rendered = new Set(blocks.map(b => b.section));
-    // Commemorations whose Menaion rows this render sings, for an added hymn
-    // in a section with no stichera row to stand next to.
-    const comms = new Set(blocks.filter(b => b.src && (b.src.table === 'stichera' || b.src.table === 'troparia'))
-      .map(b => b.src.commemoration));
+    const comms = commsOf(blocks);
 
     for (const [section, entries] of Object.entries(data.sections)) {
       if (!Array.isArray(entries)) continue;
       if (!rendered.has(section)) { sections.notInRender.push({ file: rel, section }); continue; }
       sections.aligned++;
-      const { items, keep } = guideItems(entries);
-      const { slots, kept: k } = renderSlots(blocks, section, keep);
+      const { items, slots, paired, kept: k, unpaired } = alignSection(entries, blocks, section, comms);
       keptSlots += k;
-      const paired = versesWithTheirHymns(items, slots, align(items, slots));
-      const slotOf = new Map(paired);
       const pairedSlots = new Set(paired.map(([, j]) => j));
 
       for (const [i, j] of paired) {
@@ -491,15 +518,14 @@ async function collect(files, render) {
 
       // Guide hymns with no slot: attach to the commemoration whose stichera
       // stand next to them, else report them unattached.
-      items.forEach((g, i) => {
-        if (slotOf.has(i) || g.type !== 'hymn') return;
-        const attach = attachAdd(items, slots, slotOf, i, section, comms);
+      for (const { i, attach } of unpaired) {
+        const g = items[i];
         guideOnly.push({ date: data.date, service: data.service, section, position: g.index, id: g.id,
           attachedTo: attach ? attach.key : null });
-        if (!attach) return;
+        if (!attach) continue;
         if (!adds.has(attach.key)) adds.set(attach.key, { add: attach, obs: [] });
         adds.get(attach.key).obs.push({ date: data.date, text: g.text, tone: g.tone });
-      });
+      }
     }
     // Render sections with variable slots the Guide file does not print.
     for (const s of rendered) {
@@ -582,6 +608,25 @@ function textLeaves(node, at = []) {
 const pathStr = (p) => p.join('/');
 
 /**
+ * Where a node address's text goes in the base file: its sung leaf (the string
+ * itself, or the object's `text`), and the index in that path of the first
+ * array it passes through (-1: none; the overlay then writes the array whole).
+ * No leaf: { why }.
+ */
+function nodeLeaf(base, addr) {
+  const tree = base.node(addr.rel);
+  const v = getIn(tree, addr.path);
+  const leaf = typeof v === 'string' ? addr.path : (isObj(v) && typeof v.text === 'string' ? [...addr.path, 'text'] : null);
+  if (!leaf) return { why: v === undefined ? 'no base node' : 'a node holding several hymns' };
+  let at = -1;
+  for (let k = 0, cur = tree; k < leaf.length; k++) {
+    if (Array.isArray(cur)) { at = k; break; }
+    cur = cur[leaf[k]];
+  }
+  return { leaf, at };
+}
+
+/**
  * Collected observations → the layer files and the report.
  * Returns { overlays: Map(relPath → json), menaion: json, report }.
  */
@@ -642,18 +687,11 @@ function build(collected, { base, layer = 'antiochian', files = [] }) {
     if (!chosen) continue;
     const { newest, meta } = chosen;
     if (addr.kind === 'node') {
-      const tree = base.node(addr.rel);
-      const v = getIn(tree, addr.path);
-      const leaf = typeof v === 'string' ? addr.path : (isObj(v) && typeof v.text === 'string' ? [...addr.path, 'text'] : null);
+      const { leaf, at, why } = nodeLeaf(base, addr);
       if (!leaf) {
         report.counts.unresolved++;
-        report.unresolved.push({ address: key, why: v === undefined ? 'no base node' : 'a node holding several hymns' });
+        report.unresolved.push({ address: key, why });
         continue;
-      }
-      let at = -1;
-      for (let k = 0, cur = tree; k < leaf.length; k++) {
-        if (Array.isArray(cur)) { at = k; break; }
-        cur = cur[leaf[k]];
       }
       const o = overlay(addr.rel);
       o.fill.entries[pathStr(leaf)] = meta;
@@ -872,6 +910,7 @@ if (require.main === module) {
 
 module.exports = {
   fillLayers, collect, build, readConverted, makeBase, makeRenderer, writeLayers, summary,
-  align, versesWithTheirHymns, guideItems, renderSlots, addressOf, markOf, marksPair, overlap, textLeaves, editionsOf,
-  hymnsOf, chooseHymn, SAME_HYMN, GENERATED_BY, RENDER_STACK, META_KEYS, SUNG_BESIDE_TEXT,
+  align, versesWithTheirHymns, guideItems, renderSlots, alignSection, commsOf, addressOf, markOf, marksPair, overlap,
+  textLeaves, editionsOf, hymnsOf, groupHymns, chooseHymn, chooseAmong, getIn, pathStr, nodeLeaf, norm, sha256,
+  SAME_HYMN, GENERATED_BY, RENDER_STACK, META_KEYS, SUNG_BESIDE_TEXT,
 };

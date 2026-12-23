@@ -99,10 +99,13 @@ const SERVICE_CATALOG = [
     // the vigil row left the service unreachable. Tyler 2026-11-20 — the list
     // showed "All-Night Vigil" → "Service not available for this date".
     // `eveNotServed`: Holy Saturday evening, whose Vespers entry is Pascha's —
-    // that Vespers is sung on Pascha evening (calendar/generators/bright-week.js).
-    isServed: (d) => (d.vespersEntry?.vespers?.serviceType === 'greatVespers' && !d.vespersEntry?.vespers?.serviceKey
-        && !d.vespersEntry?.vespers?.eveNotServed)
-      || (d.vespersEntry?.vespers?.serviceType === 'all-night-vigil' && d.vespersEntry?.vespers?.servedAlone === true),
+    // that Vespers is sung on Pascha evening (calendar/generators/bright-week.js);
+    // and, under a usage that keeps few vigils (vespers.allNightVigilOnlyOn,
+    // Antiochian), a weekday eve of the Nativity or Theophany it does not keep
+    // as one: Vespers was the Vesperal Liturgy's, that afternoon (GL-091).
+    isServed: (d) => !d.vespersEntry?.vespers?.eveNotServed && (
+      (d.vespersEntry?.vespers?.serviceType === 'greatVespers' && !d.vespersEntry?.vespers?.serviceKey)
+      || (d.vespersEntry?.vespers?.serviceType === 'all-night-vigil' && d.vespersEntry?.vespers?.servedAlone === true)),
   },
   {
     key: 'dailyVespers', name: 'Daily Vespers', kind: 'date',
@@ -156,7 +159,10 @@ const SERVICE_CATALOG = [
     propers: 'presanctified',
     description: 'Lenten Wednesday and Friday evening Liturgy of the Presanctified Gifts.',
     keywords: ['presanctified', 'lent', 'lenten', 'wednesday', 'friday', 'let my prayer arise', 'gregory'],
-    isServed: (d) => d.ctx.isPresanctifiedDay(d.cur, d.style),
+    // The day's jurisdiction adds its own Lenten weekdays (GL-094: the
+    // Antiochian Great Canon Thursday and saints' days, liturgy-day.js
+    // PRESANCTIFIED_ADDED_DAYS); the route asks the same.
+    isServed: (d) => d.ctx.isPresanctifiedDay(d.cur, d.style, { jurisdiction: d.jurisdiction }),
   },
   {
     key: 'bridegroomMatins', name: 'Bridegroom Matins', kind: 'date',
@@ -226,8 +232,13 @@ const SERVICE_CATALOG = [
     // Damascus (Tyler) served it Wed 2026-11-25 in place of Daily Vespers, and
     // many parishes serve it on Thanksgiving Day itself. The route renders it
     // for any date, so search still opens it the rest of the year.
+    // Not on any Antiochian day (GL-091): the Archdiocese appoints no Akathist
+    // for Thanksgiving. Its Guide posts that day's Divine Liturgy, with its own
+    // antiphons (the `liturgy` row), and the Akathist only as an undated file,
+    // which, like an undated order file, is never listed on a day
+    // (projects/antiochian-liturgy/research/other-services.md §17).
     isServed: (d) => {
-      if (d.cur.getUTCMonth() !== 10) return false;
+      if (d.jurisdiction === 'antiochian' || d.cur.getUTCMonth() !== 10) return false;
       const tg = usThanksgivingDay(d.cur.getUTCFullYear());
       const day = d.cur.getUTCDate();
       return day === tg - 1 || day === tg;

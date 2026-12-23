@@ -98,17 +98,18 @@ describe('Rubric fragments (GL-147)', () => {
     const dir = path.join(TRANSLATIONS_DIR, 'antiochian');
     const raw = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
     const fragments = fs.readdirSync(path.join(dir, 'rubrics')).sort();
-    assert.deepEqual(fragments, ['antiphons.json', 'liturgy.json', 'lordICall.json', 'matins.json', 'menaion.json', 'vespers.json']);
+    assert.deepEqual(fragments, ['antiphons.json', 'liturgy.json', 'lordICall.json', 'matins.json', 'menaion.json', 'presanctified.json', 'vespers.json']);
     for (const f of fragments) {
       const ns = f.replace(/\.json$/, '');
       assert.equal(raw.rubrics?.[ns], undefined, `${ns} is declared in its fragment, not in manifest.json`);
     }
     const r = getOverlayRubrics('antiochian');
-    // Every knob the GL-062/075/076/081/082/090/097/133/150 contracts read, resolved.
+    // Every knob the GL-062/075/076/081/082/090/091/097/133/150 contracts read, resolved.
     assert.deepEqual(r, {
       calendarLayer: 'antiochian',
       menaion: { textSource: 'antiochian' },
-      vespers: { omitSaturdayKathisma: true, omitReadKathisma: true, litiaArtoklasia: true },
+      vespers: { omitSaturdayKathisma: true, omitReadKathisma: true, litiaArtoklasia: true,
+                 allNightVigilOnlyOn: ['12-25'] },
       lordICall: { dailyMenaionUpToSix: true },
       antiphons: { sundayRefrainsOnly: true },
       liturgy: { omitDismissalTroparia: true },
@@ -117,6 +118,8 @@ describe('Rubric fragments (GL-147)', () => {
         greatDoxologyInDoxastikonTone: true, troparionAfterDoxologyByToneBlock: true,
         endsIntoLiturgy: true, soulSaturdayKathisma17: true,
       },
+      // GL-094 (test/contracts/antiochian-presanctified.test.js).
+      presanctified: { omitEphremAfterLetMyPrayer: true, gladsomeLightRead: true, fifthWeekKathismata: true },
     });
     // A DB-backed parish (in-memory overlay) on antiochian: its own vespers
     // knob merges beside the jurisdiction's fragment knobs.
@@ -125,7 +128,8 @@ describe('Rubric fragments (GL-147)', () => {
       rubrics: { vespers: { servesLitya: 'never' } } }, data: {} });
     try {
       const p = getOverlayRubrics(pid);
-      assert.deepEqual(p.vespers, { omitSaturdayKathisma: true, omitReadKathisma: true, litiaArtoklasia: true, servesLitya: 'never' });
+      assert.deepEqual(p.vespers, { omitSaturdayKathisma: true, omitReadKathisma: true, litiaArtoklasia: true,
+                                      allNightVigilOnlyOn: ['12-25'], servesLitya: 'never' });
       assert.equal(p.matins.laudsFourPlusFour, true);
       assert.equal(p.calendarLayer, 'antiochian');
     } finally { clearInMemoryOverlay(pid); }

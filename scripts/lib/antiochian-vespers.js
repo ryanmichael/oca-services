@@ -532,21 +532,33 @@ const LITIA_KINDS = new Set(['litiaStichera', 'litia', 'intercession', 'artoklas
 /** A Soul Saturday eve's memorial Trisagion, placed after the Vespers (GL-097). */
 const MEMORIAL_SECTION = 'Trisagion for the Departed';
 
+/**
+ * Splits a Vespers or Litia file into header, groups, instructions, notice.
+ * The Presanctified files (GL-094, scripts/lib/antiochian-presanctified.js)
+ * are Lenten Vespers with readings, and read through this parser with:
+ *   ctx.classify  their own heading map (falls back to classifyVespers)
+ *   ctx.header    their own title-block check (instead of vespersHeader)
+ *   ctx.lines     { <group kind>: reader } for kinds this parser has no reader
+ *                 for, or reads another way (the Lenten readings)
+ * With none of them set it is the Vespers parser, unchanged.
+ */
 function parseVespers(paras, ctx) {
   const d = { header: [], groups: [], instructions: [], notice: [], litiaPointer: null, patronTroparion: null };
   let g = null, part = null, inNotice = false, memorial = false;
   const seen = new Set();
+  const classifyHeading = ctx.classify || classifyVespers;
 
   const english = ctx.bilingual
-    ? englishParagraphs(bilingualEnglish(paras), classifyVespers, bilingualHeading)
-    : englishParagraphs(paras, classifyVespers);
+    ? englishParagraphs(bilingualEnglish(paras), classifyHeading,
+      (p, seenHeading) => bilingualHeading(p, seenHeading, classifyHeading))
+    : englishParagraphs(paras, classifyHeading);
   for (const p of english) {
     const t = p.text;
     if (p.heading) {
       // The title block says which kind of file this is: check it before
       // reading any heading, so a wrong file stops on its title.
-      if (!g && !d.groups.length) vespersHeader(d.header, ctx.litiaFile);
-      let c = classifyVespers(t);
+      if (!g && !d.groups.length) (ctx.header || vespersHeader)(d.header, ctx.litiaFile);
+      let c = classifyHeading(t);
       // "In Tone Six" after a hymn (not merged into the heading above): the
       // tone of the next hymn under the same heading.
       const toneOnly = !c && g && STICHERA.has(g.kind) && splitTone(normHeading(`X ${t}`));
@@ -619,7 +631,8 @@ function parseVespers(paras, ctx) {
       else instruction(null, { ...line, text: t }, d, ctx);
       continue;
     }
-    if (STICHERA.has(g.kind)) sticheraLine(g, p, line, d, ctx);
+    if (ctx.lines && ctx.lines[g.kind]) ctx.lines[g.kind](g, p, line, d, ctx);
+    else if (STICHERA.has(g.kind)) sticheraLine(g, p, line, d, ctx);
     else if (g.kind === 'prokeimenon') prokLine(g, p, line, d, ctx);
     else if (g.kind === 'readings') readingsLine(g, p, line, d, ctx);
     else if (g.kind === 'dismissal') dismissalLine(g, p, line, d);
@@ -1027,7 +1040,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
   return litiaFile ? litiaPropers(filename, info, date, d, opts) : vespersOf(filename, info, date, d, opts);
 }
 
-module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, MEMORIAL_SECTION,
+module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, MEMORIAL_SECTION, parseVespers,
   // Shared with scripts/lib/antiochian-orthros.js (GL-080).
   _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
     label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },

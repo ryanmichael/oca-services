@@ -1,6 +1,6 @@
 'use strict';
 
-const { applyServicePropers } = require('../overlays/jurisdiction-propers');
+const { applyServicePropers, jurisdictionOf } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -67,9 +67,11 @@ function handle(req, res, ctx) {
       const translation = resolveTranslation(q);
       const style       = resolveStyle(q, translation);
 
+      // The jurisdiction's own added days (GL-094), as the day list asks.
+      const jurisdiction = jurisdictionOf(translation);
       {
         const d = new Date(date + 'T12:00:00Z');
-        if (!isPresanctifiedDay(d, style)) {
+        if (!isPresanctifiedDay(d, style, { jurisdiction })) {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({
             error: 'The Liturgy of the Presanctified Gifts is not served on this date.',
@@ -133,7 +135,8 @@ function handle(req, res, ctx) {
 
         let blocks;
         try {
-          blocks = assemblePresanctified(calendarEntry, vespersFixedResolved, liturgyFixedResolved, presanctifiedFixedResolved, assemblerSources);
+          blocks = assemblePresanctified(calendarEntry, vespersFixedResolved, liturgyFixedResolved, presanctifiedFixedResolved, assemblerSources,
+            getOverlayRubrics(translation));
         } catch (err) {
           console.error('assemblePresanctified error:', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });

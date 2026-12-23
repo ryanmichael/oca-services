@@ -49,6 +49,7 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
   liturgy: VARIABLE_SECTIONS,
   vespers: ['Lord, I Have Cried', 'Evening Prokeimenon', 'Aposticha', 'Troparia', 'Dismissal'],
   litia: ['Litia and Artoklasia'],
+  presanctified: ['Lord, I Have Cried', 'Evening Prokeimenon', 'Let My Prayer Arise', 'Dismissal'],
   // Orthros (GL-080): the sections every Sunday Orthros has (assemblers/matins.js).
   // The kathisma hymns, kontakion and katavasiae sit in split base sections
   // and are kept unplaced until GL-081, so they are not listed here.

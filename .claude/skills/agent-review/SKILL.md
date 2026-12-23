@@ -106,7 +106,7 @@ MAIN=$(git rev-parse --show-toplevel)
 RW="$MAIN/../.review-worktrees/<ID>"
 git worktree add --detach "$RW" staging
 ln -s "$MAIN/node_modules" "$RW/node_modules"      # a worktree has none
-git -C "$RW" merge --no-edit agent/<id>             # conflict → verdict CHANGES, stop
+git -C "$RW" merge --no-edit agent/<id>             # conflict → dg-round.js resolve <ID> (docs/dg-round.md), then review the new sha
 ( cd "$RW" && scripts/db-merge.sh )                 # only if the branch adds storage/migrations/*.sql
 ```
 

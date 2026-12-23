@@ -451,6 +451,10 @@ describe('Feature contract: stored text is well-formed in both registers', () =>
     // Delimited on both sides, so "thrice-blessed" and "the Thrice-Holy" in verse
     // do not match.
     '\\((?:twice|thrice|\\d+\\s*x)\\)', '\\*(?:twice|thrice)\\*',
+    // Lambertsen's italic TONE header, "*In Tone II:* …" or with the melody,
+    // "*In Tone VIII: Spec. Mel.: “…”:* …". 5 Lord I Call rows opened with it
+    // until 2026-12-22 (GL-049); nothing here looked for a tone header at all.
+    '\\*In (?:Tone [IVX]+|the same tone)\\b[^*]{0,80}:\\*',
   ].join('|'), 'i');
 
   it('INV-5: no NEW hymn begins mid-sentence', () => {

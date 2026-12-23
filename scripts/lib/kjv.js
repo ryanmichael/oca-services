@@ -19,6 +19,22 @@
 //                                   first chapter's last verse).
 // A verse in both must agree, or the index refuses to load.
 //
+// The Old Testament (GL-153: the Vespers lessons of a weekend Eve of the
+// Nativity or Theophany). data/orthocal's Old Testament lessons ARE the KJV:
+// they match a public-domain KJV dataset on all 2,085 of their verses that
+// dataset has (6 apparent differences are footnote words the dataset leaves
+// in the verse; measured 2026-12-23, see data/kjv-supplement.json _otSource).
+// So the canonical books are read, and Baruch (KJV Apocrypha; its 7 verses
+// checked against eBible's "King James Version + Apocrypha", 2026-12-23).
+// Wisdom and the Song of the Three Youths are not: unchecked, so a lesson
+// from them stops the conversion.
+//
+// VERSIFICATION. A reference is the KJV's. Where the Guide numbers a lesson
+// by another versification, `versification` in data/kjv-supplement.json maps
+// the printed reference to the KJV's, with its evidence (Baruch 3:36-4:4 is
+// the KJV's 3:35-4:4: the lesson begins "This is our God", KJV 3:35, and the
+// OCA's own lection for that reading is 3:35-4:4).
+//
 // A reference that cannot be read or a verse that is not found THROWS: the
 // conversion stops. It never falls back to the Guide's own text.
 
@@ -42,7 +58,23 @@ const BOOKS = [
   ['1PE', 'peter', 1], ['2PE', 'peter', 2], ['1JN', 'john', 1], ['2JN', 'john', 2], ['3JN', 'john', 3],
   ['JUD', 'jude'],
 ];
+// The Old Testament (GL-153), KJV names. Kings by the KJV ("I Kings" = 1KI);
+// the Septuagint's "Third/Fourth Book of Kings" is read in bookOfTitle.
+const OT_BOOKS = [
+  ['GEN', 'genesis'], ['EXO', 'exodus'], ['LEV', 'leviticus'], ['NUM', 'numbers'], ['DEU', 'deuteronomy'],
+  ['JOS', 'joshua'], ['JDG', 'judges'], ['RUT', 'ruth'], ['1SA', 'samuel', 1], ['2SA', 'samuel', 2],
+  ['1KI', 'kings', 1], ['2KI', 'kings', 2], ['JOB', 'job'], ['PRO', 'proverbs'],
+  ['ISA', 'isaiah'], ['JER', 'jeremiah'], ['EZK', 'ezekiel'], ['DAN', 'daniel'], ['JOL', 'joel'],
+  ['AMO', 'amos'], ['JON', 'jonah'], ['MIC', 'micah'], ['ZEP', 'zephaniah'], ['ZEC', 'zechariah'],
+  ['MAL', 'malachi'], ['BAR', 'baruch'],
+];
+const NT_CODES = new Set(BOOKS.map(([c]) => c));
+BOOKS.push(...OT_BOOKS);
+// The Septuagint's four Books of Kings: 1-2 Samuel and 1-2 Kings of the KJV.
+const LXX_KINGS = { first: '1SA', second: '2SA', third: '1KI', fourth: '2KI' };
 const ORDINAL = { first: 1, second: 2, third: 3, '1': 1, '2': 2, '3': 3, i: 1, ii: 2, iii: 3 };
+// Inline "III Kings" / "4 Kings" (the Septuagint's numbering) are 1-2 Kings.
+const LXX_KINGS_NUM = { '3': '1KI', iii: '1KI', '4': '2KI', iv: '2KI' };
 // A wrong ordinal ("Second Epistle to the Romans", "Epistle of St. Peter") matches no row: null.
 const code = (name, n = null) => {
   const hit = BOOKS.find(([, nm, k]) => nm === name && (k || null) === n);
@@ -72,16 +104,29 @@ function bookOfTitle(title) {
   }
   // The catholic letters: "epistle of (St.) James / Peter / John / Jude".
   if ((m = /\bepistle of (james|peter|john|jude)\b/.exec(t))) return code(m[1], n);
+  // The Old Testament (GL-153): "… from Genesis", "… the Prophecy of Isaiah",
+  // "… the book of Judges", "… Joshua the Son of Nun", "… the Fourth Book of
+  // Kings" (the Septuagint's: 2 Kings of the KJV).
+  if ((m = /\b(first|second|third|fourth) book of (?:the )?kings\b/.exec(t))) return LXX_KINGS[m[1]];
+  if ((m = /\breading (?:is )?from (?:the )?(?:(?:prophecy|book) of (?:the )?(?:prophet )?)?([a-z]+)\b/.exec(t))) {
+    const hit = OT_BOOKS.find(([, nm, k]) => nm === m[1] && !k);
+    if (hit) return hit[0];
+  }
   return null;
 }
 
 /** An inline book name in a reference ("Luke", "1 Cor", "II Timothy"), or null. */
 function bookOfName(name) {
-  const m = /^(?:(1|2|3|i{1,3}|first|second|third)\s*)?([a-z]+)\.?$/i.exec(String(name).trim());
+  const m = /^(?:(1|2|3|4|i{1,3}|iv|first|second|third)\s*)?([a-z]+)\.?$/i.exec(String(name).trim());
   if (!m) return null;
-  const n = m[1] ? ORDINAL[m[1].toLowerCase()] : null;
+  const num = m[1] ? m[1].toLowerCase() : null;
   const word = m[2].toLowerCase();
-  // A name or its first three letters or more ("Gal", "Cor"); a numbered book needs its number.
+  if (word === 'kings' && LXX_KINGS_NUM[num]) return LXX_KINGS_NUM[num];
+  const n = num ? (ORDINAL[num] || -1) : null;
+  // The whole name; else its first three letters or more ("Gal", "Cor"),
+  // when only one book starts so; a numbered book needs its number.
+  const exact = BOOKS.filter(([, nm, k]) => nm === word && (k || null) === n);
+  if (exact.length === 1) return exact[0][0];
   const hits = BOOKS.filter(([, nm, k]) => word.length >= 3 && nm.startsWith(word) && (k || null) === n);
   return hits.length === 1 ? hits[0][0] : null;
 }
@@ -102,7 +147,9 @@ function buildIndex(orthocalDir, supplementFile) {
     const day = JSON.parse(fs.readFileSync(path.join(orthocalDir, f), 'utf8'));
     for (const r of day.readings) {
       for (const v of r.passage) {
-        // New Testament books only: the Old Testament lessons are another translation.
+        // The books above only (GL-153: the Old Testament ones checked to be
+        // the KJV); Wisdom, the Song of the Three Youths and composite lessons
+        // are left out.
         if (!codes.has(v.book)) continue;
         const k = `${v.book} ${v.chapter}:${v.verse}`;
         const text = v.content.trim();
@@ -117,7 +164,7 @@ function buildIndex(orthocalDir, supplementFile) {
     if (verses.has(k) && verses.get(k) !== text) throw new Error(`KJV supplement: ${k} disagrees with data/orthocal`);
     verses.set(k, text);
   }
-  return { verses, lengths: sup.chapterLengths };
+  return { verses, lengths: sup.chapterLengths, versification: sup.versification || {} };
 }
 
 /** The repo's index, built once a process. */
@@ -140,7 +187,7 @@ function parseRef(ref, book) {
   for (const raw of src.split(/[;,]/)) {
     let part = raw.trim().replace(/^(?:\+|and\b)\s*/i, '');
     if (!part) throw new Error(`reference "${src}": an empty part`);
-    const named = /^((?:[1-3]|i{1,3})?\s*[A-Za-z]+\.?)\s+(?=\d)/.exec(part);
+    const named = /^((?:[1-4]|iv|i{1,3})?\s*[a-z]+\.?)\s+(?=\d)/i.exec(part);
     if (named) {
       const b = bookOfName(named[1]);
       if (!b) throw new Error(`reference "${src}": no book "${named[1].trim()}"`);
@@ -161,7 +208,7 @@ function parseRef(ref, book) {
     }
   }
   for (const s of spans) {
-    if (!s.book) throw new Error(`reference "${src}": no book (its title names no New Testament book)`);
+    if (!s.book) throw new Error(`reference "${src}": no book (its title names no book the KJV store reads)`);
     if (s.to.c < s.from.c || (s.to.c === s.from.c && s.to.v < s.from.v)) throw new Error(`reference "${src}": a range that runs backwards`);
   }
   return spans;
@@ -200,12 +247,26 @@ function versesOf(spans) {
  */
 function kjvReading(title, ref, { joiner = ' ' } = {}) {
   const titled = bookOfTitle(title);
-  const spans = parseRef(ref, titled);
-  // A reference that names its own book ("Colossians 3:4-11") must name the title's.
-  if (titled && spans[0].book !== titled) throw new Error(`reference "${String(ref).trim()}" names another book than its title`);
+  let spans = parseRef(ref, titled);
+  // A reference that names its own book ("Colossians 3:4-11") must name the
+  // title's. Baruch is read as "the Prophecy of Jeremiah" (Baruch was his
+  // scribe; the OCA's lection is titled so too).
+  const sameBook = (a, b) => a === b || (a === 'JER' && b === 'BAR');
+  if (titled && !sameBook(titled, spans[0].book)) throw new Error(`reference "${String(ref).trim()}" names another book than its title`);
+  // Another versification's reference → the KJV's (data/kjv-supplement.json).
+  const printed = spanKey(spans);
+  const mapped = index().versification[printed];
+  if (mapped) spans = parseRef(mapped, null);
   const vs = versesOf(spans);
   const book = spans[0].book;
-  return { book, ref: String(ref).trim(), verses: vs, text: vs.map(v => v.text).join(joiner), label: LABEL };
+  return { book, ref: mapped || String(ref).trim(), ...(mapped ? { printedRef: String(ref).trim() } : {}),
+    verses: vs, text: vs.map(v => v.text).join(joiner), label: LABEL };
+}
+
+/** Spans as one key: "BAR 3:36-4:4", "MAT 10:32-33; MAT 10:37-38". */
+function spanKey(spans) {
+  return spans.map(s => `${s.book} ${s.from.c}:${s.from.v}${
+    s.to.c === s.from.c && s.to.v === s.from.v ? '' : `-${s.to.c === s.from.c ? '' : `${s.to.c}:`}${s.to.v}`}`).join('; ');
 }
 
 /** What a KJV reading block carries: its label, and its own _source (it wins over the Guide file's). */
@@ -251,4 +312,4 @@ function rewriteReadings(propers) {
 }
 
 module.exports = { kjvReading, rewriteReadings, bookOfTitle, bookOfName, parseRef, versesOf, tags, LABEL,
-  READING_SECTIONS, buildIndex, _index: index };
+  READING_SECTIONS, buildIndex, spanKey, NT_CODES, _index: index };

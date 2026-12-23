@@ -387,10 +387,76 @@ const bilingualLitart = () => doc(
   LB('THE GREAT DISMISSAL'), LP('Priest: May psi, through omega.'), LP('Choir: Amen.'),
   ...COPYRIGHT);
 
+/**
+ * A weekend Eve of the Nativity or Theophany (GL-153): Great Vespers with
+ * all the readings ("2 Nativity VESP", "2-Theophany VESP"). No prokeimenon;
+ * three series of lessons, the first two each followed by a troparion with
+ * its refrain, psalm stichoi "+ … (Refrain)", and Glory … the troparion
+ * whole; then the Epistle and the Gospel. The REFERENCES are real (the KJV is
+ * read for them); every lesson's own words are made up and marked GUIDE, so a
+ * test can show none of them is kept. `series`: the second edition's
+ * "THE FIRST SERIES OF OLD TESTAMENT PASSAGES" headings, numbering anew.
+ */
+const weekendEve = ({ feast = 'nativity', series = false, entrance = 'THE HOLY ENTRANCE' } = {}) => {
+  const nat = feast === 'nativity';
+  const head = (n) => H(series ? `THE ${['FIRST', 'SECOND', 'THIRD'][n]} SERIES OF OLD TESTAMENT PASSAGES` : 'THE OLD TESTAMENT READINGS');
+  const label = (k) => C(`The ${['First', 'Second', 'Third', 'Fourth', 'Fifth'][k]} Reading`);
+  const lesson = (k, title, words) => [label(k), SPK('Deacon', run('wisdom words')), SPK('Reader', run(title)),
+    SPK('Deacon', run('attend words')), SPK('Reader', run(`GUIDE ${words} lesson words`))];
+  // [title, Nativity reference; Theophany reference]
+  const R = nat
+    ? ['The reading from Genesis. (1:1-3)', 'The reading from the Prophecy of Jeremiah (Baruch 3:36-4:4).',
+      'The reading from the Prophecy of Micah. (4:6-7, 5:2-4)', 'The reading from the Prophecy of Isaiah. (9:6-7)']
+    : ['The reading from Genesis. (1:1-3)', 'The Reading from Exodus (15:22-16:1).',
+      'The reading from the Fourth Book of Kings. (II Kings 2:6-8)', 'The reading from the Third Book of Kings. (I Kings 18:30-32)'];
+  return doc(
+    TITLE(nat ? 'Great Vespers on December 24' : 'Great Vespers of January 06'),
+    C(nat ? 'The Synthetic Nativity of Nobody' : 'The Synthetic Theophany of Nobody'),
+    ...(nat ? [] : [C('(served on the evening prior)')]),
+    ...HEAD_FIXED,
+    H('"LORD, I HAVE CRIED" IN TONE TWO'), SPK('Choir', run('lord i have cried words')), P('psalm words'),
+    SOURCE('For the Synthetic Feast in Tone Two'),
+    ...COUNTDOWN([6, 5, 4, 3, 2, 1], 'eve'),
+    H('DOXASTICON FOR THE SYNTHETIC FEAST IN TONE TWO'), GLORY('Glory placeholder.'), P('eve lic doxastikon words'),
+    H(entrance), I('(entrance rubric words)'), SPK('Deacon', run('entrance prayer words')), SPK('Deacon', run('Wisdom! Stand upright!')),
+    H('O GLADSOME LIGHT'), SPK('Choir', run('gladsome light words')),
+    I('No daily prokeimenon placeholder words.'),
+    head(0), ...lesson(0, R[0], 'first'), ...lesson(1, R[1], 'second'),
+    H('TROPARION IN TONE SIX'), SPK('Choir', run('eve troparion one words')), P('Refrain: eve refrain one words'),
+    H('STICHOI FROM PSALM 86 IN TONE SIX'), P('+ first stichos words (Refrain)'), P('+ second stichos words (Refrain)'),
+    H('TROPARION IN TONE SIX'), GLORY('Glory placeholder.'), P('eve troparion one whole words'),
+    head(1), ...lesson(series ? 0 : 2, R[2], 'third'),
+    H('TROPARION IN TONE FIVE'), P('eve troparion two words'), P('(Refrain) …eve refrain two words'),
+    H('STICHOI FROM PSALM 92 IN TONE FIVE'), P('+ third stichos words (Refrain)'),
+    H('TROPARION IN TONE FIVE'), GLORY('Glory placeholder.'), P('eve troparion two whole words'),
+    head(2), ...lesson(series ? 0 : 3, R[3], 'fourth'),
+    H('THE EPISTLE'), SPK('Deacon', run('attend words')), SPK('Reader', run('epistle prokeimenon words')),
+    SPK('Deacon', run('wisdom words')),
+    SPK('Reader', run(nat ? 'The reading from the Epistle of St. Paul to the Hebrews. (1:1-3)'
+      : 'The reading from the First Epistle of St. Paul to the Corinthians. (9:19-21)')),
+    SPK('Deacon', run('attend words')), SPK('Reader', run('GUIDE epistle lesson words')),
+    SPK('Priest', run('peace to the reader words')), SPK('Choir', run('alleluia words')),
+    H('THE GOSPEL'), SPK('Deacon', run('gospel wisdom words')), SPK('Priest', run('peace words')), SPK('Choir', run('spirit words')),
+    SPK('Priest', run(`The reading from the Holy Gospel according to St. Luke. (${nat ? '2:1-3' : '3:1-3'})`)),
+    SPK('Choir', run('glory to thee words')), SPK('Deacon', run('attend words')),
+    SPK('Priest', run('GUIDE gospel lesson words')), P('GUIDE gospel lesson words more'),
+    SPK('Choir', run('glory to thee words')),
+    ...BEFORE_APOSTICHA,
+    LI('If your parish will offer the Service of the Litia and Artoklasia, it is done here.'),
+    H('THE APOSTICHA FOR THE SYNTHETIC FEAST'), C('In Tone Two'), P('eve aposticha 0'),
+    VERSE(1, 'eve aposticha verse 1'), P('eve aposticha 1'), VERSE(2, 'eve aposticha verse 2'), P('eve aposticha 2'),
+    H('DOXASTICON FOR THE SYNTHETIC FEAST IN TONE FOUR'), GLORY(), P('eve aposticha doxastikon words'),
+    ...AFTER_APOSTICHA,
+    H('APOLYTIKION OF THE SYNTHETIC FEAST IN TONE FOUR'), P('eve apolytikion words'),
+    H('THE DISMISSAL'), SPK('Deacon', run('lead wisdom words')), SPK('Choir', run('lead answer words')),
+    SPK('Priest', run('May sigma, through tau.')), SPK('Choir', run('Amen.')),
+    ...COPYRIGHT);
+};
+
 module.exports = {
   SOURCE, STICHOS, COUNTDOWN, WEEKDAY_PROKEIMENA,
   saturdayGreat, feastEve, dailyWednesday, lentenSunday, soulSaturdayEve, litart, bilingualLitia,
-  paschalSaturday, undatedFeast, bilingualSaturday, bilingualLitart,
+  paschalSaturday, undatedFeast, bilingualSaturday, bilingualLitart, weekendEve,
   // The bilingual table helpers (the bilingual ORTHROS fixtures reuse them).
   cell, row, AR, LB, LP,
 };

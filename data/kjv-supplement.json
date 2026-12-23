@@ -1,6 +1,14 @@
 {
   "_source": "King James Version (public domain in the US). The 15 verses below are those no data/orthocal reading carries (2026 Antiochian Epistles: 2 Tim 1:3-7, Titus 3:8-15, Acts 11:27-28), taken from the public-domain KJV dataset github.com/thiagobodruk/bible (json/en_kjv.json; italics braces removed, apostrophes curled as data/orthocal prints them). That dataset matched data/orthocal's KJV on 6,981 of its 6,982 New Testament verses (the one difference: Acts 3:7 'ankle'/'ancle'). Check each verse word for word (GL-152). Chapter lengths: the same dataset, KJV versification.",
   "_why": "scripts/lib/kjv.js reads the KJV from data/orthocal by reference; this file fills the verses it lacks and gives each chapter's last verse for a range that crosses chapters.",
+  "_otSource": "GL-153: the Old Testament chapter lengths below (KJV versification) are from the same public-domain dataset (github.com/thiagobodruk/bible, json/en_kjv.json). BAR (Baruch, KJV Apocrypha; not in that dataset) gives chapters 3 and 4 only, 37 verses each, from eBible's 'King James Version + Apocrypha' (ebible.org/eng-kjv BAR03, BAR04, numbered without gaps; data/orthocal's own Baruch 3:35-4:4 runs 3:35, 3:36, 3:37, 4:1); its other chapters are unknown (null), so a range across them stops. Baruch 3:35-4:4 as data/orthocal gives it matches eBible's 'King James Version + Apocrypha' (checked 2026-12-23). The Old Testament VERSES are data/orthocal's (scripts/lib/kjv.js), which match that dataset on all 2,085 of its Old Testament verses the dataset has (GL-153, 2026-12-23; its 6 apparent differences are footnote words the dataset leaves in the verse).",
+  "versification": {
+    "_why": "GL-153: a printed reference numbered by another versification (the Guide's) → the KJV's. Each entry gives its evidence; kjvReading maps a reference only when it is listed here.",
+    "BAR 3:36-4:4": "Baruch 3:35-4:4"
+  },
+  "_versificationEvidence": {
+    "BAR 3:36-4:4": "The Nativity Eve's fifth Vespers lesson. The Guide prints Baruch 3:36-4:4 and begins it with the verse the KJV numbers 3:35 ('This is our God'); the OCA's lection for the same reading in data/orthocal (2026-12-24, Vespers and the Third Hour) is Baruch 3.35-4.4. Read literally, the KJV's 3:36-4:4 would drop the lesson's first verse."
+  },
   "verses": {
     "2TI 1:3": "I thank God, whom I serve from my forefathers with pure conscience, that without ceasing I have remembrance of thee in my prayers night and day;",
     "2TI 1:4": "Greatly desiring to see thee, being mindful of thy tears, that I may be filled with joy;",
@@ -44,6 +52,32 @@
     "1JN": [10, 29, 24, 21, 21],
     "2JN": [13],
     "3JN": [14],
-    "JUD": [25]
+    "JUD": [25],
+    "GEN": [31, 25, 24, 26, 32, 22, 24, 22, 29, 32, 32, 20, 18, 24, 21, 16, 27, 33, 38, 18, 34, 24, 20, 67, 34, 35, 46, 22, 35, 43, 55, 32, 20, 31, 29, 43, 36, 30, 23, 23, 57, 38, 34, 34, 28, 34, 31, 22, 33, 26],
+    "EXO": [22, 25, 22, 31, 23, 30, 25, 32, 35, 29, 10, 51, 22, 31, 27, 36, 16, 27, 25, 26, 36, 31, 33, 18, 40, 37, 21, 43, 46, 38, 18, 35, 23, 35, 35, 38, 29, 31, 43, 38],
+    "LEV": [17, 16, 17, 35, 19, 30, 38, 36, 24, 20, 47, 8, 59, 57, 33, 34, 16, 30, 37, 27, 24, 33, 44, 23, 55, 46, 34],
+    "NUM": [54, 34, 51, 49, 31, 27, 89, 26, 23, 36, 35, 16, 33, 45, 41, 50, 13, 32, 22, 29, 35, 41, 30, 25, 18, 65, 23, 31, 40, 16, 54, 42, 56, 29, 34, 13],
+    "DEU": [46, 37, 29, 49, 33, 25, 26, 20, 29, 22, 32, 32, 18, 29, 23, 22, 20, 22, 21, 20, 23, 30, 25, 22, 19, 19, 26, 68, 29, 20, 30, 52, 29, 12],
+    "JOS": [18, 24, 17, 24, 15, 27, 26, 35, 27, 43, 23, 24, 33, 15, 63, 10, 18, 28, 51, 9, 45, 34, 16, 33],
+    "JDG": [36, 23, 31, 24, 31, 40, 25, 35, 57, 18, 40, 15, 25, 20, 20, 31, 13, 31, 30, 48, 25],
+    "RUT": [22, 23, 18, 22],
+    "1SA": [28, 36, 21, 22, 12, 21, 17, 22, 27, 27, 15, 25, 23, 52, 35, 23, 58, 30, 24, 42, 15, 23, 29, 22, 44, 25, 12, 25, 11, 31, 13],
+    "2SA": [27, 32, 39, 12, 25, 23, 29, 18, 13, 19, 27, 31, 39, 33, 37, 23, 29, 33, 43, 26, 22, 51, 39, 25],
+    "1KI": [53, 46, 28, 34, 18, 38, 51, 66, 28, 29, 43, 33, 34, 31, 34, 34, 24, 46, 21, 43, 29, 53],
+    "2KI": [18, 25, 27, 44, 27, 33, 20, 29, 37, 36, 21, 21, 25, 29, 38, 20, 41, 37, 37, 21, 26, 20, 37, 20, 30],
+    "JOB": [22, 13, 26, 21, 27, 30, 21, 22, 35, 22, 20, 25, 28, 22, 35, 22, 16, 21, 29, 29, 34, 30, 17, 25, 6, 14, 23, 28, 25, 31, 40, 22, 33, 37, 16, 33, 24, 41, 30, 24, 34, 17],
+    "PRO": [33, 22, 35, 27, 23, 35, 27, 36, 18, 32, 31, 28, 25, 35, 33, 33, 28, 24, 29, 30, 31, 29, 35, 34, 28, 28, 27, 28, 27, 33, 31],
+    "ISA": [31, 22, 26, 6, 30, 13, 25, 22, 21, 34, 16, 6, 22, 32, 9, 14, 14, 7, 25, 6, 17, 25, 18, 23, 12, 21, 13, 29, 24, 33, 9, 20, 24, 17, 10, 22, 38, 22, 8, 31, 29, 25, 28, 28, 25, 13, 15, 22, 26, 11, 23, 15, 12, 17, 13, 12, 21, 14, 21, 22, 11, 12, 19, 12, 25, 24],
+    "JER": [19, 37, 25, 31, 31, 30, 34, 22, 26, 25, 23, 17, 27, 22, 21, 21, 27, 23, 15, 18, 14, 30, 40, 10, 38, 24, 22, 17, 32, 24, 40, 44, 26, 22, 19, 32, 21, 28, 18, 16, 18, 22, 13, 30, 5, 28, 7, 47, 39, 46, 64, 34],
+    "EZK": [28, 10, 27, 17, 17, 14, 27, 18, 11, 22, 25, 28, 23, 23, 8, 63, 24, 32, 14, 49, 32, 31, 49, 27, 17, 21, 36, 26, 21, 26, 18, 32, 33, 31, 15, 38, 28, 23, 29, 49, 26, 20, 27, 31, 25, 24, 23, 35],
+    "DAN": [21, 49, 30, 37, 31, 28, 28, 27, 27, 21, 45, 13],
+    "JOL": [20, 32, 21],
+    "AMO": [15, 16, 15, 13, 27, 14, 17, 14, 15],
+    "JON": [17, 10, 10, 11],
+    "MIC": [16, 13, 12, 13, 15, 16, 20],
+    "ZEP": [18, 15, 20],
+    "ZEC": [21, 13, 10, 14, 11, 15, 14, 23, 17, 12, 17, 14, 9, 21],
+    "MAL": [14, 17, 18, 6],
+    "BAR": [null, null, 37, 37]
   }
 }

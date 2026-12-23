@@ -16,6 +16,7 @@ const assembleTroparia                            = require('./common-parts/trop
 const { _litCatechumens, _litLitaniesFaithful }   = require('./liturgy-parts/litanies');
 const { _litBlessedBeTheName,
         _litClosingDoxology, _litPsalm33 }        = require('./liturgy-parts/thanksgiving');
+const { presanctifiedKathisma }                   = require('../calendar/liturgy-day');
 
 /**
  * Assembles the Liturgy of the Presanctified Gifts for a given calendar day.
@@ -30,12 +31,22 @@ const { _litBlessedBeTheName,
  * @param {Object} liturgyFixed       - Parsed fixed-texts/liturgy-fixed.json
  * @param {Object} presanctifiedFixed - Parsed fixed-texts/presanctified-fixed.json
  * @param {Object} sources            - { triodion, menaion, octoechos, prokeimena, db }
+ * @param {Object} [rubrics]          - the overlay's merged rubrics. `presanctified.*`
+ *   (GL-094; data/rubric-registry.json; all off for the base and Tyler, on for
+ *   the Antiochian jurisdiction, fixed-texts/translations/antiochian/rubrics/
+ *   presanctified.json; research: projects/antiochian-liturgy/research/
+ *   other-services.md §6):
+ *     omitEphremAfterLetMyPrayer  no Prayer of St Ephrem after "Let my prayer arise"
+ *     gladsomeLightRead           "O Gladsome Light" read by the reader, not sung
+ *     fifthWeekKathismata         the fifth week's own Kathisma (liturgy-day.js
+ *                                 presanctifiedKathisma), else Kathisma 18
  * @returns {ServiceBlock[]}
  */
-function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanctifiedFixed, sources) {
+function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanctifiedFixed, sources, rubrics = {}) {
   warnings.reset();
   const blocks = [];
   const vespers = calendarDay.vespers;
+  const knobs = rubrics.presanctified || {};
 
   // ── VESPERS PORTION ──────────────────────────────────────────────────────────
 
@@ -48,8 +59,10 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   // 3. Great Litany
   blocks.push(...assembleGreatLitany(vespersFixed));
 
-  // 4. Kathisma 18 (always Kathisma 18 at the Presanctified)
-  blocks.push(...assembleKathismaReading(18, 'Kathisma'));
+  // 4. Kathisma 18, or in the fifth week the week's own (knob fifthWeekKathismata)
+  const kathisma = presanctifiedKathisma(new Date(`${calendarDay.date}T12:00:00Z`),
+    { fifthWeek: knobs.fifthWeekKathismata === true });
+  blocks.push(...assembleKathismaReading(kathisma, 'Kathisma'));
   blocks.push(...assembleLittleLitany(vespersFixed));
 
   // 5. Lord, I Call (with Lenten stichera)
@@ -59,9 +72,10 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   blocks.push(makeBlock('entrance-wisdom', 'The Entrance', 'prayer', 'deacon',
     vespersFixed.entrance.wisdom));
 
-  // 7. Gladsome Light
-  blocks.push(makeBlock('gladsome-light', 'Gladsome Light', 'hymn', 'choir',
-    vespersFixed['gladsome-light']));
+  // 7. Gladsome Light: sung, or read by the reader (knob gladsomeLightRead)
+  blocks.push(knobs.gladsomeLightRead === true
+    ? makeBlock('gladsome-light', 'Gladsome Light', 'prayer', 'reader', vespersFixed['gladsome-light'], { label: 'Read' })
+    : makeBlock('gladsome-light', 'Gladsome Light', 'hymn', 'choir', vespersFixed['gladsome-light']));
 
   // 8. Prokeimena + OT Readings (Genesis, Proverbs — Lenten double pattern)
   blocks.push(...assembleProkeimenon(vespers.prokeimenon, vespersFixed, sources));
@@ -71,8 +85,8 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   // 9. "Let My Prayer Arise" (Psalm 140 with prostrations)
   blocks.push(..._psLetMyPrayerArise(presanctifiedFixed));
 
-  // 10. Prayer of St. Ephrem
-  blocks.push(..._psPrayerOfEphrem(presanctifiedFixed));
+  // 10. Prayer of St. Ephrem (none: knob omitEphremAfterLetMyPrayer)
+  if (knobs.omitEphremAfterLetMyPrayer !== true) blocks.push(..._psPrayerOfEphrem(presanctifiedFixed));
 
   // 11. Aposticha (Lenten)
   blocks.push(...assembleAposticha(vespers.aposticha, calendarDay, vespersFixed, sources));

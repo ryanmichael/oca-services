@@ -441,6 +441,36 @@
       "appliesTo": [
         "royal-hours"
       ]
+    },
+    "presanctifiedOmitEphremAfterLetMyPrayer": {
+      "label": "Presanctified: no Prayer of St Ephrem after “Let my prayer arise”",
+      "description": "The OCA order says the Prayer of St Ephrem, with its prostrations, after “Let my prayer arise”. When on, it is left out there. Antiochian practice: the Archdiocese's Presanctified template says the prayer and prostrations are not done at this point, allowed only if pastoral need arises (projects/antiochian-liturgy/research/other-services.md §6, template p.15 fn.6).",
+      "namespace": "presanctified.omitEphremAfterLetMyPrayer",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedGladsomeLightRead": {
+      "label": "Presanctified: “O Gladsome Light” is read",
+      "description": "When on, “O Gladsome Light” at the Presanctified Liturgy is read by the reader instead of sung by the choir. Antiochian practice: the Archdiocese's Presanctified template and weekly sheets head it “O Gladsome Light (Plain Reading)” (projects/antiochian-liturgy/research/other-services.md §6).",
+      "namespace": "presanctified.gladsomeLightRead",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
+    },
+    "presanctifiedFifthWeekKathismata": {
+      "label": "Presanctified: the fifth week's own Kathisma",
+      "description": "The Presanctified reads Kathisma 18. When on, the fifth week of Lent reads its own: Monday 10, Tuesday 19, Wednesday 7, Thursday 12, Friday 18. Antiochian practice: the Archdiocese's Presanctified template (p.5; projects/antiochian-liturgy/research/other-services.md §6), and the Guide's fifth-week sheets print the Seventh and Twelfth Kathismata.",
+      "namespace": "presanctified.fifthWeekKathismata",
+      "type": "boolean",
+      "default": false,
+      "appliesTo": [
+        "presanctified"
+      ]
     }
   }
 }

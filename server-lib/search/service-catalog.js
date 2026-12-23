@@ -159,7 +159,10 @@ const SERVICE_CATALOG = [
     propers: 'presanctified',
     description: 'Lenten Wednesday and Friday evening Liturgy of the Presanctified Gifts.',
     keywords: ['presanctified', 'lent', 'lenten', 'wednesday', 'friday', 'let my prayer arise', 'gregory'],
-    isServed: (d) => d.ctx.isPresanctifiedDay(d.cur, d.style),
+    // The day's jurisdiction adds its own Lenten weekdays (GL-094: the
+    // Antiochian Great Canon Thursday and saints' days, liturgy-day.js
+    // PRESANCTIFIED_ADDED_DAYS); the route asks the same.
+    isServed: (d) => d.ctx.isPresanctifiedDay(d.cur, d.style, { jurisdiction: d.jurisdiction }),
   },
   {
     key: 'bridegroomMatins', name: 'Bridegroom Matins', kind: 'date',

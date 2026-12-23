@@ -89,7 +89,11 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
   For Antiochian (GL-088) the rule is built: `getLordsFeastEveForm` in `calendar/liturgy-day.js`
   says `greatVespersWithReadings` for a Saturday or Sunday Eve, the Eve's Liturgy is Chrysostom and
   the feast's is Basil, and the feast reads the Guide's `<date>.basil.json` / `<date>.john.json`.
-  The Vespers-with-readings render waits on its converter (see `projects/antiochian-liturgy/notes/GL-088.md`).
+  The Vespers-with-readings evening (GL-153) reads the Guide's weekend file (`2 Nativity VESP`, `2-Theophany VESP`)
+  through the VESP converter: no prokeimenon, the lessons, the troparia with their stichoi, the Epistle and the Gospel
+  placed after O Gladsome Light, every lesson in the KJV for its printed reference
+  (`scripts/lib/antiochian-vespers.js`, `test/contracts/antiochian-weekend-eve-vespers.test.js`;
+  notes `projects/antiochian-liturgy/notes/GL-153.md`). The base's weekend Eve keeps its Vigil Vespers.
 - **Theophany Eve:** built 2026-12-22, see below.
 - **Tyler:** hears the OCA texts. Mother Raphaela's Menaion (Tyler's Menaion source) also has the Royal Hours; whether Tyler takes it waits on Connie.
 

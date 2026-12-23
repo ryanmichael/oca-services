@@ -186,6 +186,7 @@ function main() {
   const tally = new Map(); // `${kind} ${lang}` -> { ok, fail }
   const reasons = new Map(); // `${kind}: ${reasonKey}` -> { first, files }
   const undated = []; // named feast files (no date in the name): need --date, not a converter defect
+  const eveRuns = []; // GL-153: a Lord's-feast Eve's Vespers, run for its next weekend Eve
   let total = 0;
   for (const year of years) {
     const ydir = path.join(dir, year);
@@ -200,10 +201,20 @@ function main() {
       const file = path.join(ydir, name);
       try {
         const record = provenance(file, { noProvenance: !fs.existsSync(`${file}.headers`) && !fs.existsSync(`${file}.meta.json`) });
-        const propers = toPropers(fs.readFileSync(file), name, { year: Number(year), input: record, weekdayTemplate });
+        // A Vespers file named for the Eve of the Nativity or Theophany with no
+        // year (GL-153) serves only a Saturday or Sunday Eve: run it for the
+        // first one from its folder's year (a converter before GL-153 has no
+        // weekendEveDate, and gets the year as before).
+        const eveDate = converter.weekendEveDate ? converter.weekendEveDate(name, Number(year)) : null;
+        if (eveDate) eveRuns.push(`${year}/${name} → ${eveDate}`);
+        const propers = toPropers(fs.readFileSync(file), name, eveDate
+          ? { date: eveDate, input: record, weekdayTemplate }
+          : { year: Number(year), input: record, weekdayTemplate });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
-        if (LEAK_KINDS.has(kind)) {
+        // A weekend Eve's Vespers prints the Epistle and Gospel (GL-153): checked
+        // too (only that file carries `eve`).
+        if (LEAK_KINDS.has(kind) || propers.eve) {
           const l = scriptureLeak(fs.readFileSync(file), propers, readRtf);
           leak.files++;
           leak.kinds.add(kind);
@@ -236,8 +247,9 @@ function main() {
   console.log('\n## corpus-run (paste into the handoff)\n');
   for (const [kind, k] of byKind) console.log(`- ${kind}: ${k.ok}/${k.n} converted and checked (${k.parts.join(', ')})`);
   if (undated.length) console.log(`- not run: ${undated.length} named feast file(s) with no date in the name (the converter needs --date for those)`);
+  if (eveRuns.length) console.log(`- run for the next weekend Eve of the Nativity or Theophany (GL-153): ${eveRuns.length} file(s): ${eveRuns.join('; ')}`);
   if (leak.files) {
-    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
+    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN', 'VESP'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
       + `(${leak.runs} ${SHINGLE}-word runs; ${leak.paragraphs} Guide reading paragraphs found in ${leak.withReadings} files)`);
     for (const f of leak.leakingFiles.slice(0, show)) console.log(`    ${f}`);
   }

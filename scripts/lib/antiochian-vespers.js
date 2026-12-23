@@ -52,6 +52,28 @@
 //                          deletes the base's. A file that also prints the
 //                          Vespers dismissal before it places it `after` that.
 //
+// A weekend Eve of the Nativity or Theophany (GL-153: "2 Nativity VESP",
+// "2-Theophany VESP" / "… Great VESPERS", "Dec 24 / Jan 05 Bilingual VESP")
+// is Great Vespers WITH THE READINGS: no prokeimenon, three series of
+// Old Testament lessons (a troparion, its psalm stichoi and Glory … the
+// troparion after the first two), then the Epistle and the Gospel. Read only
+// for the civil evening of an Eve that falls on a Saturday or Sunday (a
+// weekday Eve's evening is the Vesperal Liturgy: calendar/liturgy-day.js
+// getLordsFeastEveForm); any other date stops the run. A named file takes
+// --date, or --year for that year's Eve. The file then has
+//   Evening Prokeimenon    an empty list (deleted: the Guide prints none)
+//   Old Testament Readings each lesson (Wisdom, title, Let us attend, the
+//                          reference, the KJV's words), the troparion, its
+//                          refrain, each stichos then the refrain, Glory and
+//                          the troparion whole, in printed order
+//   Epistle, Gospel        the lines before, the title, the lines between,
+//                          the reference, the KJV's words, the lines after
+// placed (GL-149: the base's evening has none of them) after 'Gladsome
+// Light', each after the one before, and the Aposticha before 'Nunc
+// Dimittis' (the base's Nativity and Theophany Eves render none). Every
+// lesson's WORDS are the King James Version's for the printed reference
+// (scripts/lib/kjv.js, GL-152), never the Guide's; `scripture` records them.
+//
 // LITART / LITIA → `<jurisdiction>/litia/<civil evening>.json`. The file holds
 // the whole insert in printed order under `sections['Litia and Artoklasia']`;
 // its Great Dismissal is kept unplaced. `placement.placed: false` says only
@@ -74,8 +96,10 @@
 const path = require('path');
 const {
   KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, dismissalLine, titleCase,
-  NOTICE, NOTICE_TOO, MONTHS, pad, allCaps,
+  NOTICE, NOTICE_TOO, MONTHS, pad, allCaps, kjvText, kjvTags,
 } = require('../antiochian-convert')._guide;
+const { getLordsFeastEveForm } = require('../../calendar/liturgy-day');
+const { LABEL: KJV_LABEL } = require('./kjv');
 
 // THEOTOKOS is listed so that it is never "corrected" to THEOTOKION (two
 // edits apart): "APOSTICHA FOR THE NATIVITY OF THE THEOTOKOS" is the Aposticha.
@@ -90,7 +114,7 @@ const FIXED = [
   [/^(?:THE )?(?:GREAT|PEACE) LITANY$/, 'greatLitany'],
   [/^(?:THE )?LITTLE LITANY$/, 'littleLitany'],
   [/\bBLESSED IS THE MAN\b|\bKATHISMA\b/, 'kathisma'],
-  [/^(?:THE )?(?:LITTLE |EVENING )?ENTRANCE$/, 'entrance'],
+  [/^(?:THE )?(?:LITTLE |EVENING |HOLY )?ENTRANCE$/, 'entrance'],
   [/\bGLADSOME LIGHT\b|\bJOYFUL LIGHT\b|\bPHOS HILARON\b/, 'phosHilaron'],
   [/\bFERVENT SUPPLICATION\b|\bAUGMENTED LITANY\b/, 'ferventLitany'],
   [/^(?:THE )?EVENING PRAYER$|\bVOUCHSAFE\b/, 'eveningPrayer'],
@@ -152,6 +176,13 @@ function classifyVespers(text) {
     return k('prokeimenon', { great: /\bGREAT PROKEIMENON\b/.test(bare), ...(day ? { day: day[1] } : {}) });
   }
   if (/\bOLD TESTAMENT READINGS?\b|^(?:THE )?READINGS$|\bPAREMIA\b|^(?:THE )?PROPHECIES$/.test(bare)) return k('readings');
+  // A weekend Eve of the Nativity or Theophany (GL-153): its lessons in
+  // series ("THE FIRST SERIES OF OLD TESTAMENT PASSAGES"), the psalm stichoi
+  // sung with the troparion after a series, then the Epistle and the Gospel.
+  if (/^(?:THE )?(?:\w+ SERIES OF )?OLD TESTAMENT PASSAGES?$/.test(bare)) return k('readings');
+  if (/^STICHOI\b/.test(bare)) return k('stichoi');
+  if (/^(?:THE )?EPISTLE(?: READING)?$/.test(bare)) return k('epistle');
+  if (/^(?:THE )?(?:HOLY )?GOSPEL(?: READING)?$/.test(bare)) return k('gospel');
   // Lessons from the Acts or the Epistles (St Stephen's eve, an Apostle's).
   if (/\bNEW TESTAMENT READINGS?\b/.test(bare)) return k('readings');
   if (/\bAPOSTICHA\b/.test(bare)) return k('aposticha');
@@ -506,6 +537,85 @@ function readingsLine(g, p, line, d, ctx) {
   r.lines.push(line.kind === 'speaker' ? line.text : t);
 }
 
+// ── A weekend Eve's lessons (GL-153) ─────────────────────────────────────────
+//
+// Great Vespers with the readings, on a Saturday or Sunday Eve of the
+// Nativity or Theophany: after a series of lessons, the troparion with its
+// refrain, the psalm stichoi (each followed by the refrain), and Glory … the
+// troparion whole; after the last series, the Epistle and the Gospel.
+
+/** The troparion among the lessons: the choir's troparion, its refrain, Glory and the troparion again. */
+function eveTroparionLine(g, p, line, d, ctx) {
+  const items = g.items;
+  const refrain = (text) => {
+    if (!text) throw new Error(`a refrain with no words under "${normHeading(g.at)}"`);
+    g.refrain = text;
+    items.push({ type: 'refrain', text });
+  };
+  // "(Refrain) …words": the refrain, printed after the troparion.
+  const paren = /^\(\s*Refrain\s*\)\s*(.+)$/i.exec(p.text);
+  if (paren) { refrain(paren[1].trim()); return; }
+  switch (line.kind) {
+    case 'speaker':
+      if (!['choir', 'people'].includes(line.speaker)) throw new Error(`the ${line.speaker}'s line under "${normHeading(g.at)}": this shape is not built`);
+      items.push({ type: 'hymn', text: line.text });
+      return;
+    case 'refrain': refrain(line.text); return;
+    case 'doxology': items.push({ type: 'doxology', text: line.text }); return;
+    case 'instruction': instruction(g, line, d, ctx); return;
+    case 'text': items.push({ type: 'hymn', text: line.text }); return;
+    default: throw new Error(`no reader for a ${line.kind} line under "${normHeading(g.at)}"`);
+  }
+}
+
+/** The psalm stichoi: "+ verse (Refrain)", the refrain sung after each verse so marked. */
+function stichoiLine(g, p, line, d, ctx) {
+  if (line.kind === 'instruction' && !/^\+/.test(p.text)) { instruction(g, line, d, ctx); return; }
+  const m = /^\+\s*(.+)$/.exec(p.text) || (line.kind === 'verse' ? [null, line.text] : null);
+  if (!m) throw new Error(`the stichoi: a line that is not a "+" verse under "${normHeading(g.at)}"`);
+  const after = /\s*\(\s*Refrain\s*\)\.?$/i;
+  g.items.push({ type: 'verse', text: m[1].replace(after, '').trim(), refrain: after.test(m[1]) });
+}
+
+/**
+ * The Epistle or the Gospel at Vespers: the lines before the title ("Let us
+ * attend", the prokeimenon, "Wisdom"), the title and its reference, the lines
+ * between it and the lesson ("Glory to Thee, O Lord", "Let us attend"), the
+ * lesson (its WORDS are never kept: the KJV's are read for the reference,
+ * GL-152), and the lines after it ("Peace be to thee", "Alleluia").
+ */
+function eveLessonLine(g, p, line, d, ctx) {
+  const t = p.text;
+  const said = (speaker, text) => ({ speaker, text });
+  if (!g.title) {
+    // The title, by its speaker; printed with none, the reader's (Epistle) or the priest's (Gospel).
+    if ((line.kind === 'speaker' || line.kind === 'text') && /^(?:The )?reading (?:is )?from /i.test(line.text)) {
+      g.title = line.text;
+      g.titleSpeaker = line.speaker || (g.kind === 'epistle' ? 'reader' : 'priest');
+      return;
+    }
+    if (line.kind === 'speaker') { g.before.push(said(line.speaker, line.text)); return; }
+    if (line.kind === 'instruction') { instruction(g, line, d, ctx); return; }
+    throw new Error(`${g.kind === 'epistle' ? 'the Epistle' : 'the Gospel'}: a line before "The reading from" that is not a speaker's`);
+  }
+  // The reference printed on its own line under the title.
+  if (!g.lesson && !g.after.length && /^\(.*\)\.?$/.test(t) && !/\)\s*\.?$/.test(g.title)) {
+    g.title = `${g.title.replace(/\.$/, '')} ${t}`;
+    return;
+  }
+  if (line.kind === 'instruction') { instruction(g, line, d, ctx); return; }
+  if (!g.lesson) {
+    // The lesson is the title's speaker's next line (or an unlabelled one).
+    if (line.kind === 'speaker' && line.speaker !== g.titleSpeaker) { g.after.push(said(line.speaker, line.text)); return; }
+    if (line.kind === 'speaker' || line.kind === 'text') { g.lesson = { speaker: line.kind === 'speaker' ? line.speaker : g.titleSpeaker, paragraphs: 1 }; return; }
+  } else {
+    if (line.kind === 'speaker') { g.end.push(said(line.speaker, line.text)); return; }
+    // A lesson printed in several paragraphs; never after the answer to it.
+    if (line.kind === 'text' && !g.end.length) { g.lesson.paragraphs++; return; }
+  }
+  throw new Error(`${g.kind === 'epistle' ? 'the Epistle' : 'the Gospel'}: a ${line.kind} line where no such line belongs`);
+}
+
 /** Litanies, prayers, the Litia and Artoklasia: one item per paragraph, speakers carried on. */
 function serviceLine(g, p, line, d, ctx) {
   const items = g.items;
@@ -541,7 +651,14 @@ function noteLine(g, p) { g.items.push({ type: 'hymn', text: p.text }); }
 
 const STICHERA = new Set(['lordICall', 'doxastikon', 'theotokion', 'aposticha', 'apolytikion', 'litiaStichera']);
 const SERVICE = new Set(['fixed', 'litia', 'intercession', 'artoklasia', 'memorial', 'unplaced', 'forgiveness']);
-const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'litia', 'artoklasia', 'forgiveness']);
+const ONCE = new Set(['lordICall', 'prokeimenon', 'readings', 'dismissal', 'litia', 'artoklasia', 'forgiveness',
+  'epistle', 'gospel']);
+/** A weekend Eve's lessons (GL-153): the series, and the hymns sung between them. */
+const EVE_ZONE = new Set(['readings', 'eveTroparion', 'stichoi']);
+const EVE_LINES = { eveTroparion: eveTroparionLine, stichoi: stichoiLine, epistle: eveLessonLine, gospel: eveLessonLine };
+/** What a group of these kinds collects, besides its items. */
+const lessonState = () => ({ before: [], title: null, titleSpeaker: null, after: [], lesson: null, end: [] });
+const GROUP_STATE = { readings: () => ({ readings: [], pending: [] }), epistle: lessonState, gospel: lessonState };
 const LITIA_KINDS = new Set(['litiaStichera', 'litia', 'intercession', 'artoklasia']);
 /** Forgiveness Sunday evening's rite of mutual forgiveness, placed after the
  *  Dismissal (GL-098). */
@@ -594,6 +711,15 @@ function parseVespers(paras, ctx) {
         continue;
       }
       if (!c) throw new Error(`unknown heading "${normHeading(t)}"`);
+      // Among the lessons (GL-153), "TROPARION IN TONE SIX" is the troparion
+      // sung between two series, not the evening's troparia; the stichoi
+      // follow it, and the next series continues the lessons.
+      const zone = g && EVE_ZONE.has(g.kind) ? g.kind : null;
+      if (zone && /^TROPARION\b/.test(c.heading)) c = { ...c, kind: 'eveTroparion' };
+      if (c.kind === 'stichoi' && zone !== 'eveTroparion') {
+        throw new Error(`"${normHeading(t)}" not after a troparion among the lessons: this shape is not built`);
+      }
+      const nextSeries = c.kind === 'readings' && zone === 'eveTroparion';
       if (c.kind === 'subtitle') {
         if (!g || g.kind !== 'note') throw new Error(`unknown heading "${normHeading(t)}"`);
         g.items.push({ type: 'hymn', text: t });
@@ -625,7 +751,7 @@ function parseVespers(paras, ctx) {
       if (c.kind === 'prokeimenon' && seen.has(c.day ? 'prokeimenon' : 'prokeimenon-day')) {
         throw new Error('a prokeimenon for a weekday and one for no day: this shape is not built');
       }
-      if (ONCE.has(c.kind) && seen.has(onceKey)) throw new Error(`a second ${onceKey}: this shape is not built`);
+      if (ONCE.has(c.kind) && seen.has(onceKey) && !nextSeries) throw new Error(`a second ${onceKey}: this shape is not built`);
       seen.add(onceKey);
       if (c.kind === 'prokeimenon') seen.add(c.day ? 'prokeimenon-day' : 'prokeimenon');
       // Which sung part a Glory / Both now heading belongs to.
@@ -641,7 +767,7 @@ function parseVespers(paras, ctx) {
       inNotice = false;
       g = { ...c, part, items: [], melody: c.melody || null, at: t, cur: null,
         plural: /\b(?:TROPARIA|APOLYTIKIA)\b/.test(c.heading) };
-      if (c.kind === 'readings') Object.assign(g, { readings: [], pending: [] });
+      if (GROUP_STATE[c.kind]) Object.assign(g, GROUP_STATE[c.kind]());
       d.groups.push(g);
       continue;
     }
@@ -657,6 +783,7 @@ function parseVespers(paras, ctx) {
       continue;
     }
     if (ctx.lines && ctx.lines[g.kind]) ctx.lines[g.kind](g, p, line, d, ctx);
+    else if (EVE_LINES[g.kind]) EVE_LINES[g.kind](g, p, line, d, ctx);
     else if (STICHERA.has(g.kind)) sticheraLine(g, p, line, d, ctx);
     else if (g.kind === 'prokeimenon') prokLine(g, p, line, d, ctx);
     else if (g.kind === 'readings') readingsLine(g, p, line, d, ctx);
@@ -915,8 +1042,12 @@ function vespersOf(filename, info, date, d, opts) {
     prok = proks.find(x => x.day === evening) || null;
     if (!prok) throw new Error(`no ${evening} prokeimenon among the weekdays printed (${days.join(', ')})`);
   }
-  need(prok && prok.refrain, 'the prokeimenon');
-  const readings = one('readings');
+  // A weekend Eve of the Nativity or Theophany (GL-153): its own date rule
+  // and shape, read below. It prints no prokeimenon (its rubric says
+  // none is sung), so it has none to check.
+  const eve = eveForm(d, date, head, groups);
+  if (!eve || prok) need(prok && prok.refrain, 'the prokeimenon');
+  const readings = eve ? null : one('readings');
   if (readings) {
     need(readings.readings.length, 'the Old Testament readings');
     readings.readings.forEach((r, i) => need(r.title && r.lines.length, `Old Testament reading ${i + 1}`));
@@ -939,7 +1070,10 @@ function vespersOf(filename, info, date, d, opts) {
 
   // The deacon's "Let us attend" / "Peace be unto all" are the base's; the
   // Guide's heading stands for the announcement.
-  sections['Evening Prokeimenon'] = [
+  if (!prok) {
+    // The weekend Eve prints none: the base's is deleted (an empty list).
+    sections['Evening Prokeimenon'] = [];
+  } else sections['Evening Prokeimenon'] = [
     { keep: 'prok-intro', optional: true }, { keep: 'prok-response', optional: true },
     block('j-prok-rubric', 'rubric', null, label(prok), prok.great ? { great: true } : {}),
     ...prok.items.map((it, i) => {
@@ -971,6 +1105,20 @@ function vespersOf(filename, info, date, d, opts) {
     });
   }
 
+  const placement = [];
+  let scripture = null;
+  if (eve) {
+    scripture = [];
+    Object.assign(sections, eveSections(d, scripture));
+    // The base's evening has none of the three (GL-149 places them); a
+    // render that has one replaces it in place. The base's Nativity and
+    // Theophany Eves render no Aposticha either: the Guide's go before the
+    // Song of Simeon, where Great Vespers sings them.
+    placement.push({ section: OT_SECTION, after: 'Gladsome Light' },
+      { section: EPISTLE_SECTION, after: OT_SECTION }, { section: GOSPEL_SECTION, after: EPISTLE_SECTION },
+      { section: 'Aposticha', before: 'Nunc Dimittis' });
+  }
+
   sections.Aposticha = [
     ...apost.flatMap((x, i) => headed(x, 'j-apo', i)),
     ...inPart('aposticha').filter(x => x.kind !== 'aposticha').flatMap((x, i) => headed(x, 'j-apo-dox', i, { role: ROLE[x.kind] })),
@@ -987,7 +1135,6 @@ function vespersOf(filename, info, date, d, opts) {
   // instead, so the file places the two after the Song of Simeon and deletes
   // the litany when the Guide printed none. A render that has its own
   // Troparia replaces them in place (placement is ignored, GL-149).
-  const placement = [];
   let placedEphrem = null;   // then recorded in `fixed` no more
   if (head.kind === 'lenten') {
     placement.push({ section: 'Troparia', after: 'Nunc Dimittis' });
@@ -1063,6 +1210,7 @@ function vespersOf(filename, info, date, d, opts) {
   return {
     ...common(filename, info, date, d, head, opts),
     vespers: head.kind,
+    ...(eve ? { eve } : {}),
     tone: head.tone, title: head.title, commemorations: head.commemorations,
     ...(days.length > 1 ? { prokeimenonDay: { sung: prok.day, printed: days } } : {}),
     patron: {
@@ -1090,8 +1238,163 @@ function vespersOf(filename, info, date, d, opts) {
     // One object for the memorial alone (GL-097), else the list (GL-098): GL-149 reads either.
     ...(memorialPlacement && !placement.length ? { placement: memorialPlacement }
       : memorialPlacement || placement.length ? { placement: [...placement, memorialPlacement].filter(Boolean) } : {}),
+    ...(scripture ? { scripture: { translation: KJV_LABEL, readings: scripture } } : {}),
     sections,
   };
+}
+
+// ── A weekend Eve's Great Vespers with the readings (GL-153) ─────────────────
+
+const OT_SECTION = 'Old Testament Readings';
+// The base Vesperal Liturgy's names for its Epistle and Gospel (assemblers/vesperal-liturgy.js).
+const EPISTLE_SECTION = 'Epistle';
+const GOSPEL_SECTION = 'Gospel';
+const EVE_FEAST = { nativity: /\bNativity\b/i, theophany: /\b(?:Theophany|Epiphany)\b/i };
+
+/**
+ * The weekend-Eve form, or null for any other Vespers file. A Vespers file
+ * that prints the Epistle and the Gospel is Great Vespers with all the
+ * readings, which the Antiochian Archdiocese serves on the evening of an Eve
+ * of the Nativity (12-24) or Theophany (01-05) that falls on a Saturday or
+ * Sunday (GL-088: calendar/liturgy-day.js getLordsFeastEveForm). On a weekday
+ * Eve the Vesperal Liturgy serves that evening, so the date must be a weekend
+ * Eve of the feast the file names, or the run stops.
+ */
+function eveForm(d, date, head, groups) {
+  const [ep] = groups('epistle'), [gos] = groups('gospel');
+  if (!ep && !gos) return null;
+  need(ep && gos, ep ? 'the Gospel after the Epistle' : 'the Epistle before the Gospel');
+  const form = getLordsFeastEveForm(new Date(`${date}T12:00:00Z`), 'new', { jurisdiction: 'antiochian' });
+  if (!form || form.day !== 'eve') {
+    throw new Error(`${date} is not the Eve of the Nativity or Theophany: Vespers with the Epistle and Gospel is built for a weekend Eve only`);
+  }
+  if (form.form !== 'greatVespersWithReadings') {
+    throw new Error(`the Eve ${date} is a ${form.eveDow[0].toUpperCase()}${form.eveDow.slice(1)}: on a weekday Eve the Vesperal Liturgy serves that evening; this file is the Saturday/Sunday form`);
+  }
+  const named = Object.keys(EVE_FEAST).filter(f => EVE_FEAST[f].test([head.title, ...d.header].join(' ')));
+  if (named.length !== 1 || named[0] !== form.feast) {
+    throw new Error(`the title names ${named.join(' and ') || 'no feast'}, not the ${form.feast} its date ${date} is the Eve of`);
+  }
+  for (const [x, what] of [[ep, 'the Epistle'], [gos, 'the Gospel']]) {
+    need(x.title, `${what}: its title`);
+    need(x.lesson, `${what}: its lesson`);
+  }
+  // The lessons, then the Epistle and the Gospel, in that order, with nothing between.
+  const at = (x) => d.groups.indexOf(x);
+  const zone = d.groups.filter(x => EVE_ZONE.has(x.kind));
+  // (A troparion or stichoi heading is read only after lessons, so the run starts with them.)
+  need(zone.length, 'the Old Testament readings');
+  const first = at(zone[0]);
+  if ([...zone, ep, gos].some((x, i) => d.groups[first + i] !== x)) {
+    throw new Error('the lessons, the Epistle and the Gospel not in one run: this shape is not built');
+  }
+  if (zone[zone.length - 1].kind !== 'readings') throw new Error('a troparion after the last lessons: this shape is not built');
+  for (const x of zone.filter(y => y.kind === 'stichoi')) need(x.items.length, `the verses under "${normHeading(x.at)}"`);
+  for (const x of zone.filter(y => y.kind === 'eveTroparion')) need(x.items.some(i => i.type === 'hymn'), `the troparion under "${normHeading(x.at)}"`);
+  return { feast: form.feast, eveDow: form.eveDow, form: form.form };
+}
+
+/**
+ * The Lord's feast whose Eve a Vespers file NAME declares, or null: a named
+ * file ("2 Nativity VESP", "2-Theophany Great VESPERS") or an undated one
+ * ("Dec 24 Bilingual VESP", "Jan 05 Bilingual VESP"). Only a file with no year
+ * is asked: a dated file carries its own date.
+ */
+function lordsFeastOfName(base) {
+  if (/\bNativity\b|^Dec[\s_-]+24\b/i.test(base)) return 'nativity';
+  if (/\b(?:Theophany|Epiphany)\b|^Jan[\s_-]+0?5\b/i.test(base)) return 'theophany';
+  return null;
+}
+
+/** The Eve of `feast` in civil year `y`: 12-24 or 01-05. */
+const eveOf = (feast, y) => `${y}-${feast === 'nativity' ? '12-24' : '01-05'}`;
+
+/**
+ * For a Vespers file named for a Lord's-feast Eve with no year in its name:
+ * the first Eve from civil year `fromYear` on that falls on a Saturday or
+ * Sunday (the only evening its weekend form serves). corpus-run converts such
+ * a file for that date; null for any other file.
+ */
+function weekendEveDate(filename, fromYear) {
+  let info;
+  try { info = require('../antiochian-convert').nameInfo(filename); } catch { return null; }
+  if (info.type !== 'vespers' || info.year) return null;
+  const feast = lordsFeastOfName(info.base);
+  if (!feast) return null;
+  for (let y = fromYear; y < fromYear + 12; y++) {
+    const form = getLordsFeastEveForm(new Date(`${eveOf(feast, y)}T12:00:00Z`), 'new', { jurisdiction: 'antiochian' });
+    if (form.form === 'greatVespersWithReadings') return eveOf(feast, y);
+  }
+  return null;
+}
+
+/** The lessons, the hymns between them, the Epistle and the Gospel: KJV words for each printed reference. */
+function eveSections(d, scripture) {
+  const lesson = (section, idPrefix, title, what, speaker) => {
+    const m = /^(.*?)\s*\(([^)]*)\)\.?$/.exec(title);
+    if (!m) throw new Error(`${what}: no (reference) in its title, so no King James text`);
+    const kjv = kjvText(m[1], m[2], what);
+    scripture.push({ section, book: kjv.book, ref: kjv.ref, verses: kjv.verses.length,
+      ...(kjv.printedRef ? { printedRef: kjv.printedRef } : {}) });
+    return {
+      title: block(`${idPrefix}-title`, 'prayer', speaker, m[1]),
+      ref: block(`${idPrefix}-ref`, 'rubric', null, m[2]),
+      text: block(`${idPrefix}-text`, 'prayer', speaker, kjv.text, kjvTags(kjv)),
+    };
+  };
+  const said = (items, prefix) => items.map((it, k) => block(`${prefix}-${k}`, spoken(it.speaker), it.speaker, it.text));
+
+  const zone = d.groups.filter(x => EVE_ZONE.has(x.kind));
+  const ot = [];
+  let n = 0, refrain = null;
+  zone.forEach((x, i) => {
+    if (x.kind === 'readings') {
+      need(x.readings.length, 'the Old Testament readings');
+      for (const r of x.readings) {
+        n++;
+        // (A lesson's lines need its title first: readingsLine stops otherwise.)
+        need(r.lines.length, `Old Testament reading ${n}`);
+        const l = lesson(OT_SECTION, `j-ot-${n}`, r.title, `Old Testament reading ${n}`, 'reader');
+        ot.push(
+          ...(r.before.length ? said(r.before, `j-ot-${n}-before`) : []),
+          { ...l.title, ...(r.label ? { label: r.label } : {}) },
+          ...said(r.after, `j-ot-${n}-after`),
+          l.ref, l.text);
+      }
+      return;
+    }
+    ot.push(block(`j-ot-hymn-rubric-${i}`, 'rubric', null, label(x)));
+    const tone = x.tone ? { tone: x.tone } : {};
+    if (x.kind === 'eveTroparion') {
+      // Its own refrain, for the stichoi after it (the troparion sung again
+      // after Glory has none, and none follow it).
+      refrain = x.refrain;
+      x.items.forEach((it, k) => {
+        const id = `j-ot-hymn-${i}-${k}`;
+        if (it.type === 'doxology') ot.push(block(id, 'doxology', 'choir', it.text));
+        else ot.push(block(id, 'hymn', 'choir', it.text, { ...tone, ...(it.type === 'refrain' ? { role: 'refrain' } : { role: 'troparion' }) }));
+      });
+      return;
+    }
+    // The stichoi: each verse, then the troparion's refrain where printed.
+    x.items.forEach((it, k) => {
+      ot.push(block(`j-ot-hymn-${i}-${k}`, 'verse', 'reader', it.text));
+      if (it.refrain) {
+        need(refrain, `the refrain the verses under "${normHeading(x.at)}" call for`);
+        ot.push(block(`j-ot-hymn-${i}-${k}-refrain`, 'hymn', 'choir', refrain, { ...tone, role: 'refrain' }));
+      }
+    });
+  });
+
+  const nt = (kind, section, prefix) => {
+    const x = d.groups.find(y => y.kind === kind);
+    const what = kind === 'epistle' ? 'the Epistle' : 'the Gospel';
+    const l = lesson(section, prefix, x.title, what, x.titleSpeaker);
+    return [...said(x.before, `${prefix}-before`), l.title, ...said(x.after, `${prefix}-after`), l.ref,
+      { ...l.text, speaker: x.lesson.speaker }, ...said(x.end, `${prefix}-end`)];
+  };
+  return { [OT_SECTION]: ot, [EPISTLE_SECTION]: nt('epistle', EPISTLE_SECTION, 'j-ep'),
+    [GOSPEL_SECTION]: nt('gospel', GOSPEL_SECTION, 'j-gos') };
 }
 
 /** Entry point from scripts/antiochian-convert.js. */
@@ -1102,6 +1405,7 @@ function vespersPropers(paras, filename, info, date, opts = {}) {
 }
 
 module.exports = { vespersPropers, classifyVespers, checkStichera, BASE_DISMISSAL_LEAD, MEMORIAL_SECTION, FORGIVENESS_SECTION, EPHREM_SECTION, parseVespers,
+  OT_SECTION, EPISTLE_SECTION, GOSPEL_SECTION, lordsFeastOfName, weekendEveDate, eveOf,
   // Shared with scripts/lib/antiochian-orthros.js (GL-080).
   _parts: { instruction, sticheraLine, prokLine, serviceLine, noteLine, inlineRepeat, itemBlocks, headed,
     label, spoken, block, need, times, ROLE, VESPERS_KEYWORDS, FIXED },

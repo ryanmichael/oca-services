@@ -79,12 +79,14 @@ const KATHISMA = (ordinal, psalm) => [
  * A weekly file. `verses`: the numbered verses printed with a sticheron each;
  * `penitential`: the fifth Wednesday's ten stichera before Verse 10 and ten
  * more after Verse 1 (30 in all); `kathisma`: [ordinal, first psalm];
- * `saint`: the Epistle, Gospel and Koinonikon of a saint's day.
+ * `saint`: the Epistle, Gospel and Koinonikon of a saint's day; `compline`:
+ * the first Wednesday's Compline Gospel.
  */
 const weekly = ({ date = 'March 17, 2027', tone = 'EIGHT', verses = TEN, penitential = false,
   kathisma = null, saint = false, plainReading = true, uprightRubric = false, passages = false,
   rubricAfterFirst = true, title = 'Presanctified Divine Liturgy Variables on', toneLine = true,
-  skipHymn = null, penitentialBefore = 10, theotokion = true, readings = true, dismissal = true, carry = false } = {}) => doc(
+  skipHymn = null, penitentialBefore = 10, theotokion = true, readings = true, dismissal = true, carry = false,
+  compline = false, gospelLesson = 'plain', usualKoinonikon = false, refuse = null, epistleTitle = 'priest' } = {}) => doc(
   ...(title ? [TITLE(title), TITLE(date)] : []),
   // `title: null, toneLine: null`: no title block at all.
   ...(toneLine ? [TITLE(`Tone 8; Synthetic Weekday in Great Lent`)] : toneLine === false ? [TITLE('Synthetic Weekday in Great Lent')] : []),
@@ -106,17 +108,56 @@ const weekly = ({ date = 'March 17, 2027', tone = 'EIGHT', verses = TEN, peniten
   // `readings: 'empty'` / `dismissal: 'empty'`: the heading with nothing under it.
   ...(readings === 'empty' ? [H('THE OLD TESTAMENT READINGS'), LI('The service continues as usual.')]
     : readings ? READINGS({ uprightRubric, passages, rubricAfterFirst, carry }) : []),
+  // `compline`: the first Wednesday's Compline Gospel, under its own heading.
+  ...(compline ? [
+    H('THE WEDNESDAY COMPLINE GOSPEL'),
+    SPK('Priest', run('The reading from the Holy Gospel according to St. Mark. (11:22-26 & Matt 7:7-8)')),
+    P('synthetic compline words never kept'),
+  ] : []),
+  // A saint's day, in the template's shape (its "THE EPISTLE" and "THE
+  // GOSPEL"): the announcements, the title, the lesson, the closing lines.
+  // `gospelLesson`: 'plain' (no speaker) or 'priest' (labelled, as the real
+  // files print it); `usualKoinonikon`: the usual hymn printed after the
+  // saint's (2018); `refuse`: a shape the converter must refuse ('noLesson',
+  // 'secondLesson', 'twoEpistles', 'twoKoinonika'; 'lessonLast' is read: the
+  // Gospel's lesson is its last line); `epistleTitle: 'plain'`: the Epistle's
+  // title with no speaker.
   ...(saint ? [
+    I('A synthetic rubric before the Epistle.'),
     H('THE EPISTLE (For the Synthetic Martyrs)'),
-    SPK('Reader', run('The reading from the Epistle of St. Paul to the Hebrews. (12:1-10)')),
-    SPK('Reader', run('synthetic epistle words never kept')),
+    // `carry`: unlabelled lines before the title, the reader's when first, else the last speaker's.
+    ...(carry ? [P('Synthetic epistle first!')] : []),
+    SPK('Deacon', run('Synthetic epistle attend!')),
+    ...(carry ? [P('Synthetic epistle answer!')] : []),
+    SPK('Reader', run('synthetic saint prokeimenon words')),
+    SPK('Deacon', run('Synthetic epistle wisdom!')),
+    // The priest announces the Epistle (2018-2024; 2026: the reader).
+    epistleTitle === 'plain' ? P('The reading from the Epistle of St. Paul to the Hebrews. (12:1-10)')
+      : SPK('Priest', run('The reading from the Epistle of St. Paul to the Hebrews. (12:1-10)')),
+    SPK('Deacon', run('Synthetic epistle attend again!')),
+    ...(refuse === 'noLesson' ? [] : [SPK('Reader', run('synthetic epistle words never kept')),
+      P('synthetic epistle words never kept, a second paragraph')]),
+    SPK('Priest', run('Synthetic peace to the reader!')),
+    SPK('Choir', run('Synthetic alleluia.')),
+    ...(refuse === 'secondLesson' ? [P('synthetic second lesson words never kept')] : []),
+    ...(refuse === 'twoEpistles' ? [H('THE EPISTLE'),
+      SPK('Reader', run('The reading from the Epistle of St. Paul to the Romans. (1:1-2)')), P('synthetic words')] : []),
     H('THE GOSPEL (For the Synthetic Martyrs)'),
     SPK('Deacon', run('Synthetic gospel wisdom!')),
     I('A synthetic rubric at the Gospel.'),
+    SPK('Priest', run('Synthetic peace to all.')),
+    SPK('Choir', run('Synthetic and to thy spirit.')),
     SPK('Priest', run('The reading from the Holy Gospel according to St. Matthew. (20:1-16)')),
-    P('synthetic gospel words never kept'),
+    SPK('Choir', run('Synthetic glory to thee.')),
+    SPK('Deacon', run('Synthetic gospel attend!')),
+    gospelLesson === 'priest' ? SPK('Priest', run('synthetic gospel words never kept')) : P('synthetic gospel words never kept'),
+    ...(refuse === 'lessonLast' ? [] : [SPK('Choir', run('Synthetic glory to thee again.'))]),
+    I('A synthetic rubric before the koinonikon.'),
     H('THE KOINONIKON (COMMUNION HYMN) FOR THE SYNTHETIC MARTYRS IN TONE ONE'),
     SPK('Choir', run('synthetic koinonikon words')),
+    ...(refuse === 'twoKoinonika' ? [H('KOINONIKON (COMMUNION HYMN) FOR THE SAINT'), P('synthetic words')] : []),
+    ...(usualKoinonikon ? [I('A synthetic rubric for the usual hymn.'),
+      H('THE KOINONIKON (COMMUNION HYMN)'), SPK('Choir', run('synthetic usual koinonikon words'))] : []),
     H('**ENDNOTE**'), P('synthetic endnote words'),
   ] : []),
   ...(dismissal === 'empty' ? [H('THE DISMISSAL')] : dismissal ? DISMISSAL : []), ...COPYRIGHT);

@@ -94,6 +94,12 @@ function fileType(base) {
     if (/\bReaders?\b/i.test(base)) throw new Error(`"${base}" is a reader's service: not built`);
     return 'vespers';
   }
+  // "2-Theophany Great VESPERS": the weekend Eve's Great Vespers with the
+  // readings (GL-153), the Guide's second edition of the VESP file. Only a
+  // name that declares a Lord's-feast Eve: other "Vespers" names are not built.
+  if (/(^|[\s_-])Great[\s_-]+VESPERS([\s_-]|$)/i.test(base) && require('./lib/antiochian-vespers').lordsFeastOfName(base)) {
+    return 'vespers';
+  }
   // Orthros (GL-080): Sunday, Festal, Saturday and Daily Orthros. Holy Week
   // Matins prints the full canon and is Phase 6; the 2020 reader's Orthros is
   // another service. `ORTHROS1` is a duplicate upload (C.5, 12).
@@ -605,6 +611,14 @@ function toPropers(rtf, filename, opts = {}) {
     // The Royal Hours (GL-087) key the file by the morning they are served,
     // which a weekend Eve moves to the Friday before: their own date rule.
     return require('./lib/antiochian-royal-hours').royalHoursPropers(readRtf(rtf), filename, info, opts);
+  }
+  // A named Vespers file of a Lord's-feast Eve (GL-153, "2 Nativity VESP")
+  // takes --year for that civil year's Eve; the file is then refused unless
+  // the Eve falls on a Saturday or Sunday (its only evening).
+  if (info.type === 'vespers' && info.family === 'named' && !opts.date && opts.year) {
+    const V = require('./lib/antiochian-vespers');
+    const feast = V.lordsFeastOfName(info.base);
+    if (feast) opts = { ...opts, date: V.eveOf(feast, opts.year) };
   }
   const date = dateFor(info, opts);
   if (info.type === 'presanctified') {
@@ -1129,6 +1143,8 @@ function main(args) {
 // Exported before main runs: scripts/lib/antiochian-vespers.js reads `_guide`
 // from this module while a Vespers file converts.
 module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon,
+  // GL-153: the weekend Eve a Lord's-feast Vespers file (no year in its name) is run for (corpus-run).
+  weekendEveDate: (name, year) => require('./lib/antiochian-vespers').weekendEveDate(name, year),
   parseRead: (rtf) => parse(readRtf(rtf)), loadWeekdayTemplate, weekdayTemplatePath, WEEKDAY_TEMPLATE,
   // Shared with scripts/lib/antiochian-vespers.js (the Vespers and Litia files).
   _guide: { MONTHS, KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, allCaps,

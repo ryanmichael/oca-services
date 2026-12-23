@@ -25,11 +25,24 @@
 //                        printed, the Guide's title and reference, and a
 //                        "[Book ref]" placeholder for the lesson (as the base
 //                        prints). The lesson's own words are NEVER kept: the
-//                        Guide prints a modern version, and our KJV store
-//                        holds only the New Testament (scripts/lib/kjv.js).
+//                        Guide prints a modern version. (Our KJV store,
+//                        scripts/lib/kjv.js, reads the Old Testament too
+//                        since GL-153; reading these lessons from it is not
+//                        done here yet.)
 //   Let My Prayer Arise  from the template, when one is found: the priest's
 //                        verses and the choir's refrain, as the Archdiocese
 //                        sings it (the base gives the choir both)
+//   Epistle Reading,     a saint's day only (St Mark, the Forty Martyrs, the
+//   Gospel Reading       Forerunner's Head; GL-156): the printed announcements,
+//                        the reference and title, and the KING JAMES VERSION's
+//                        words for the reference (scripts/lib/kjv.js, GL-152),
+//                        never the Guide's. The base has no such sections, so
+//                        the file's `placement` (GL-149) puts them after "Let
+//                        My Prayer Arise", where the template prints them.
+//   Communion Hymn       a saint's day only: the saint's Koinonikon, then the
+//                        base's "O taste and see" (`keep: 'ch-text'`): the
+//                        saint's is sung at the clergy's communion, "O taste
+//                        and see" at the faithful's (the saints' files)
 //   Dismissal            the printed exchange, whole (and its patron slot)
 //   and, from the template (GL-157), the parts of the Antiochian order the
 //   base's render places from the jurisdiction's rubrics: the Litany of
@@ -46,14 +59,16 @@
 // stops, and `gladsomeLight.read` says the heading reads "(Plain Reading)".
 // Fixed parts it also prints (Psalm 103, the litanies, the Kathisma's psalms,
 // the Entrance, "O Gladsome Light") go to `fixed`, placed in no section, as
-// the Vespers converter does. The Epistle, the Gospel and a saint's
-// Koinonikon (St Mark, the Forty Martyrs) go to `unplaced` with their title
-// and reference only: the base Presanctified has no reading section for them.
+// the Vespers converter does. The first Wednesday's Compline Gospel goes to
+// `unplaced` with its title and reference only (the template reads it here
+// only when the parish serves no Great Compline that evening), and so does a
+// printed "O taste and see" (the base's Communion Hymn is that hymn).
 
 const fs = require('fs');
 const path = require('path');
-const { normHeading, splitTone, titleCase, MONTHS, pad } = require('../antiochian-convert')._guide;
+const { normHeading, splitTone, titleCase, MONTHS, pad, kjvText, kjvTags } = require('../antiochian-convert')._guide;
 const { classifyVespers, checkStichera, parseVespers, _parts } = require('./antiochian-vespers');
+const { LABEL: KJV_LABEL } = require('./kjv');
 const { itemBlocks, headed, label, spoken, block, need, ROLE, instruction, serviceLine } = _parts;
 const { presanctifiedKathisma, isIlluminationLitanyDay } = require('../../calendar/liturgy-day');
 const { getWeekOfLent } = require('../../calendar/seasons');
@@ -165,14 +180,84 @@ function lentenReadingsLine(g, p, line, d, ctx) {
   r.body++;
 }
 
-/** An Epistle or Gospel: its title and reference only. */
+/**
+ * An Epistle or Gospel (a saint's day, the first Wednesday's Compline Gospel):
+ * its lines in order, the title ("The reading from …" (ref)) and its speaker.
+ * Each line records whether it came after the title; the lesson among those
+ * is found when the section is built (scriptureSection), and only COUNTED:
+ * its words are never kept.
+ */
 function scriptureLine(g, p, line, d, ctx) {
   if (line.kind === 'instruction') { instruction(g, line, d, ctx); return; }
-  const m = READING_TITLE.exec(line.kind === 'speaker' ? line.text : p.text);
-  if (!m) return;   // the reading's announcements and words: never kept
-  if (g.title) throw new Error(`two titles under "${normHeading(g.at)}"`);
-  Object.assign(g, { title: m[1], ref: m[2].trim() });
+  g.lines = g.lines || [];
+  const said = line.kind === 'speaker' ? line.text : p.text;
+  const m = READING_TITLE.exec(said);
+  if (m) {
+    if (g.title) throw new Error(`two titles under "${normHeading(g.at)}"`);
+    Object.assign(g, { title: m[1], ref: m[2].trim(), titleSpeaker: line.kind === 'speaker' ? line.speaker : null });
+    return;
+  }
+  g.lines.push({ afterTitle: !!g.title, speaker: line.kind === 'speaker' ? line.speaker : null,
+    text: line.text, ...(line.kind === 'verse' ? { verse: true } : {}) });
 }
+
+// The section a saint's reading is placed in, its block ids, and who reads it
+// (the template's EPISTLE and GOSPEL parts: the reader the Epistle, the priest
+// the Gospel).
+const READING_PLACE = {
+  epistle: { section: 'Epistle Reading', prefix: 'j-ep', reads: 'reader', what: 'the Epistle' },
+  gospel: { section: 'Gospel Reading', prefix: 'j-gos', reads: 'priest', what: 'the Gospel' },
+};
+
+/** The first Wednesday's Compline Gospel, printed under its own heading. */
+const isCompline = (x) => /\bCOMPLINE\b/.test(normHeading(x.heading));
+
+/**
+ * A saint's Epistle or Gospel as its section: the heading, what is said
+ * before the title (the prokeimenon, "Wisdom!"), the reference and the title,
+ * what is said before the lesson ("Let us attend!"), the KING JAMES VERSION's
+ * words for the reference (GL-152: never the Guide's), and what is said after
+ * it (the priest's peace to the reader, the Alleluia, the "Glory to Thee"). The lesson is the
+ * run of lines after the title said by the one who reads it, or by no one;
+ * none, or a second run, stops the run. Returns { blocks, kjv }.
+ */
+function scriptureSection(x) {
+  const { prefix, reads, what } = READING_PLACE[x.reading];
+  // The title and its reference are read together (READING_TITLE), and a
+  // title means a line was read, so `lines` is there.
+  need(x.title, `the title and reference of ${what}`);
+  const before = x.lines.filter(l => !l.afterTitle);
+  const after = x.lines.filter(l => l.afterTitle);
+  const isLesson = (l) => !l.speaker || l.speaker === reads;
+  const from = after.findIndex(isLesson);
+  need(from >= 0, `the lesson of ${what}`);
+  let to = from;
+  while (to < after.length && isLesson(after[to])) to++;
+  if (after.slice(to).some(isLesson)) throw new Error(`${what}: a second lesson after the first: this shape is not built`);
+  const kjv = kjvText(x.title, x.ref, what);
+  let last = null;
+  const said = (ls, at) => ls.map((l, k) => {
+    // An unlabelled line before the title is said by whoever spoke last.
+    const speaker = l.speaker || (last && last.speaker) || 'reader';
+    last = { speaker };
+    return block(`${prefix}-${at}-${k}`, l.verse ? 'verse' : spoken(speaker), speaker, l.text);
+  });
+  return {
+    kjv,
+    blocks: [
+      block(`${prefix}-label`, 'rubric', null, label(x)),
+      ...said(before, 'before'),
+      block(`${prefix}-ref`, 'rubric', null, x.ref),
+      block(`${prefix}-title`, 'prayer', x.titleSpeaker || reads, `${x.title}.`),
+      ...said(after.slice(0, from), 'attend'),
+      block(`${prefix}-text`, 'prayer', reads, kjv.text, kjvTags(kjv)),
+      ...said(after.slice(to), 'after'),
+    ],
+  };
+}
+
+/** A koinonikon heading that names whose it is ("… FOR ST. MARK", "… FOR THE SAINT"): the saint's. */
+const isSaintsKoinonikon = (x) => /\bFOR\b/.test(normHeading(x.heading));
 
 // ── The template ──────────────────────────────────────────────────────────────
 
@@ -480,6 +565,44 @@ function presanctifiedPropers(paras, filename, info, date, opts = {}) {
   const order = templateSections(template, day);
   Object.assign(sections, order.sections);
 
+  // A saint's day (St Mark, the Forty Martyrs, the Forerunner's Head): the
+  // Epistle and Gospel after "Let my prayer arise", where the template prints
+  // them, with a rubric naming those saints' nights; the base has no such
+  // section, so the file places them (GL-149).
+  // The first Wednesday's Compline Gospel stays unplaced: the template reads
+  // it here only when the parish serves no Great Compline that evening.
+  const scripture = groups('scripture');
+  const saintReadings = scripture.filter(x => !isCompline(x));
+  const placement = [];
+  const kjvReadings = [];
+  for (const kind of ['epistle', 'gospel']) {
+    const xs = saintReadings.filter(x => x.reading === kind);
+    if (!xs.length) continue;
+    if (xs.length > 1) throw new Error(`two ${READING_PLACE[kind].what.slice(4)}s for the day: this shape is not built`);
+    const { section } = READING_PLACE[kind];
+    const { blocks, kjv } = scriptureSection(xs[0]);
+    sections[section] = blocks;
+    placement.push({ section, after: placement.length ? placement[placement.length - 1].section : 'Let My Prayer Arise' });
+    kjvReadings.push({ section, book: kjv.book, ref: kjv.ref, verses: kjv.verses.length });
+  }
+
+  // The saint's Koinonikon is sung at the clergy's communion, "O taste and
+  // see" at the faithful's: the rubrics of the saints' PRESAN files say so
+  // (2018 and 2024 name both; 2026 names the clergy's), and the template
+  // prints "O taste and see" at both communions. So the base's Communion
+  // Hymn stays, after the saint's. A koinonikon heading naming no one is that
+  // usual hymn, printed: the base's stands for it.
+  const koinonika = groups('koinonikon');
+  const saintsKoin = koinonika.filter(isSaintsKoinonikon);
+  if (saintsKoin.length > 1) throw new Error('two saints\' Koinonika: this shape is not built');
+  if (saintsKoin.length) {
+    sections['Communion Hymn'] = [
+      // "Choir: …" reads as the choir's response: it is the hymn.
+      ...headed(saintsKoin[0], 'j-koin', 0).map(b => (b.type === 'response' ? { ...b, type: 'hymn' } : b)),
+      { keep: 'ch-text' },
+    ];
+  }
+
   sections.Dismissal = dismissal.items.map((l, i) => block(`j-dis-${i}`, spoken(l.speaker), l.speaker, l.text,
     l.slots.length ? { slots: l.slots } : {}));
 
@@ -513,14 +636,17 @@ function presanctifiedPropers(paras, filename, info, date, opts = {}) {
     instructions: d.instructions,
     notes: d.groups.filter(x => x.kind === 'note').map(x => ({ heading: titleCase(x.heading), lines: x.items.map(it => it.text) })),
     fixed,
-    // The base Presanctified has no Epistle, Gospel or saint's Koinonikon:
-    // their titles are kept, never the readings' words.
+    // The Compline Gospel: its title kept, never its words. The usual
+    // Koinonikon, printed: the base's Communion Hymn is that hymn.
     unplaced: [
-      ...groups('scripture').map(x => ({ heading: titleCase(x.heading), reading: x.reading, placed: false,
-        why: 'the base Presanctified has no Epistle or Gospel section', title: x.title || null, ref: x.ref || null })),
-      ...groups('koinonikon').map((x, i) => ({ heading: titleCase(x.heading), placed: false,
-        why: 'the base Presanctified sings its own Communion Hymn', blocks: itemBlocks(x, `j-koin-${i}`) })),
+      ...scripture.filter(isCompline).map(x => ({ heading: titleCase(x.heading), reading: x.reading, placed: false,
+        why: 'the Compline Gospel: read here only when the parish serves no Great Compline that evening (the template)',
+        title: x.title || null, ref: x.ref || null })),
+      ...koinonika.filter(x => !isSaintsKoinonikon(x)).map((x, i) => ({ heading: titleCase(x.heading), placed: false,
+        why: 'the usual Koinonikon: the base\'s Communion Hymn', blocks: itemBlocks(x, `j-koin-usual-${i}`) })),
     ],
+    ...(kjvReadings.length ? { scripture: { translation: KJV_LABEL, readings: kjvReadings } } : {}),
+    ...(placement.length ? { placement } : {}),
     sections,
   };
 }

@@ -121,7 +121,7 @@ function bookOfName(name) {
   // ("Isaiah" is no "I saiah").
   const m = /^(?:([1-4])\s*|(iv|i{1,3}|first|second|third)\s+)?([a-z]+)\.?$/i.exec(String(name).trim());
   if (!m) return null;
-  const num = (m[1] || m[2] || '').toLowerCase() || null;
+  const num = (m[1] || m[2] || '').toLowerCase();
   const word = m[3].toLowerCase();
   if (word === 'kings' && LXX_KINGS_NUM[num]) return LXX_KINGS_NUM[num];
   // ("4 Luke": no such number, so no book.)

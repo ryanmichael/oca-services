@@ -1352,7 +1352,8 @@ function eveSections(d, scripture) {
       need(x.readings.length, 'the Old Testament readings');
       for (const r of x.readings) {
         n++;
-        need(r.title && r.lines.length, `Old Testament reading ${n}`);
+        // (A lesson's lines need its title first: readingsLine stops otherwise.)
+        need(r.lines.length, `Old Testament reading ${n}`);
         const l = lesson(OT_SECTION, `j-ot-${n}`, r.title, `Old Testament reading ${n}`, 'reader');
         ot.push(
           ...(r.before.length ? said(r.before, `j-ot-${n}-before`) : []),
@@ -1367,7 +1368,7 @@ function eveSections(d, scripture) {
     if (x.kind === 'eveTroparion') {
       // Its own refrain, for the stichoi after it (the troparion sung again
       // after Glory has none, and none follow it).
-      refrain = x.refrain || null;
+      refrain = x.refrain;
       x.items.forEach((it, k) => {
         const id = `j-ot-hymn-${i}-${k}`;
         if (it.type === 'doxology') ot.push(block(id, 'doxology', 'choir', it.text));

@@ -378,6 +378,13 @@ describe('WEV-5: what each part of the weekend-Eve file may hold', () => {
   // The fixture's made-up lesson words (test/fixtures/antiochian/vesp-files.js weekendEve).
   const BODY = (w) => `GUIDE ${w} lesson alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho`;
   const gospelOf = (text) => convert(text).sections[GOSPEL_SECTION];
+  /** The fixture with its whole Gospel replaced by these paragraphs. */
+  const gospel = (...paras) => {
+    const src = weekendEve().toString();
+    const a = src.indexOf(H('THE GOSPEL')), b = src.indexOf(H('THE LITANY OF FERVENT SUPPLICATION'));
+    assert.ok(a > 0 && b > a);
+    return src.slice(0, a) + H('THE GOSPEL') + paras.join('') + src.slice(b);
+  };
 
   it('the troparion: a refrain with no words, or a deacon\'s line, stops the run', () => {
     assert.throws(() => convert(swap(P('Refrain: eve refrain one words'), P('Refrain:'))), /a refrain with no words under "TROPARION IN TONE SIX"/);
@@ -410,7 +417,7 @@ describe('WEV-5: what each part of the weekend-Eve file may hold', () => {
 
   it('the Gospel: a title with no speaker and its reference on the next line; a rubric beside it kept out', () => {
     const g = gospelOf(swap(GOSPEL_TITLE,
-      `${I('(a rubric before the title)')}${P('The reading from the Holy Gospel according to St. Luke.')}${P('(2:1-3)')}${I('(a rubric after the title)')}`));
+      `${I('The reading from the Gospel is the priest\'s (a rubric before the title).')}${P('The reading from the Holy Gospel according to St. Luke.')}${P('(2:1-3)')}${I('(a rubric after the title)')}`));
     const by = Object.fromEntries(g.map(b => [b.id, b]));
     // (the title's closing stop goes when the reference is joined to it, as for the Old Testament lessons)
     assert.deepEqual([by['j-gos-title'].text, by['j-gos-title'].speaker, by['j-gos-ref'].text],
@@ -427,10 +434,16 @@ describe('WEV-5: what each part of the weekend-Eve file may hold', () => {
     const noRef = 'The reading from the Holy Gospel according to St. Luke.';
     assert.throws(() => convert(swap(GOSPEL_TITLE, `${SPK('Priest', run(noRef))}${SPK('Choir', run('glory words'))}${P('(2:1-3)')}`)),
       /the Gospel: no \(reference\) in its title/);
-    // … or after the lesson.
-    const lessonLine = SPK('Priest', run(BODY('gospel')));
-    assert.throws(() => convert(swap(GOSPEL_TITLE, SPK('Priest', run(noRef))).replace(lessonLine, `${lessonLine}${P('(2:1-3)')}`)),
+    // … or straight after the lesson.
+    assert.throws(() => convert(gospel(SPK('Priest', run(noRef)), SPK('Priest', run('lesson words')), P('(2:1-3)'), SPK('Choir', run('glory words')))),
       /the Gospel: no \(reference\) in its title/);
+  });
+
+  it('the Gospel read by its title\'s speaker: a deacon\'s title, the deacon\'s lesson', () => {
+    const g = convert(gospel(SPK('Deacon', run('The reading from the Holy Gospel according to St. Luke. (2:1-3)')),
+      SPK('Choir', run('glory words')), SPK('Deacon', run('lesson words')), SPK('Choir', run('glory words')))).sections[GOSPEL_SECTION];
+    assert.deepEqual(g.map(b => [b.id, b.speaker]), [['j-gos-title', 'deacon'], ['j-gos-after-0', 'choir'], ['j-gos-ref', null],
+      ['j-gos-text', 'deacon'], ['j-gos-end-0', 'choir']]);
   });
 
   it('the Gospel: a line no Gospel has stops the run', () => {
@@ -452,6 +465,9 @@ describe('WEV-5: what each part of the weekend-Eve file may hold', () => {
       /missing: Old Testament reading 2/);
     assert.throws(() => convert(swap(H('TROPARION IN TONE SIX'), `${H('THE OLD TESTAMENT READINGS')}${H('TROPARION IN TONE SIX')}`)),
       /a second readings: this shape is not built/);
+    // Only the lessons may come again after a troparion.
+    assert.throws(() => convert(swap(H('STICHOI FROM PSALM 92 IN TONE FIVE'), `${H('"LORD, I HAVE CRIED" IN TONE TWO')}${P('second lic words')}${H('STICHOI FROM PSALM 92 IN TONE FIVE')}`)),
+      /a second lordICall: this shape is not built/);
     assert.throws(() => convert(swap(H('THE EPISTLE'), `${H('APOLYTIKION OF THE SYNTHETIC FEAST IN TONE ONE')}${P('stray apolytikion words')}${H('THE EPISTLE')}`)),
       /not in one run/);
   });

@@ -1,0 +1,2 @@
+# Running logs: two branches that each add an entry keep both, no conflict.
+projects/**/NOTES.md merge=union

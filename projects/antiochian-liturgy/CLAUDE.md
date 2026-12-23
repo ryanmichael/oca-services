@@ -33,4 +33,4 @@ The texts come from AOCANA's Online Liturgical Guide. They carry Holy Transfigur
 - Antiochian practice that differs from OCA (antiphon refrains, the Third Antiphon, no Beatitudes) is asserted by position in a contract test and falsified.
 
 ## Notes
-The running log is in NOTES.md, and the plan and open questions are in PLAN.md. Read both first.
+A ticket's notes go in `notes/GL-NNN.md`, one file per ticket (`notes/README.md`); never add a ticket's entry to NOTES.md. The older log, rulings and permissions are in NOTES.md, and the plan and open questions are in PLAN.md. Read both first.

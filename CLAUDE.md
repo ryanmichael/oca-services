@@ -150,8 +150,9 @@ The work backlog lives in `.dg/` as `GL-NNN` tickets (rules for agent lanes:
   `milestone`) defined by an exit check; children point to it with `parent:`.
   `node .claude/skills/backlog-intake/milestones.js` shows progress. Template
   and rules: the `backlog-intake` skill.
-- **Rounds:** `node scripts/dg-round.js` says which phase is due (FILL →
-  BUILDING → ACT → MEASURE → JUDGE → WAITING) and runs fill / measure / act.
+- **Rounds:** `node scripts/dg-round.js` says which phase is due and runs it.
+  **Review first (12-22):** open review work parks the Ready queue (`drain`;
+  `resume` releases it), then ACT → RESOLVE → MEASURE → JUDGE, then FILL.
   Since 12-21 `act` lands the round's own verdicts: MERGE merges into staging
   and pushes, CHANGES goes back to the agents. BLOCK and production stay with
   Ryan. Antiochian work that cannot reach anyone yet may merge at a LIGHT

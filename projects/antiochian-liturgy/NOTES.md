@@ -1,5 +1,7 @@
 # Notes: Antiochian Liturgy
 
+**A ticket's notes go in `notes/GL-NNN.md`, not here (since 2026-12-22).** This file keeps the older entries and what belongs to no single ticket.
+
 A running log, newest first. Record decisions **with the reason**, and record dead ends so nobody tries them again. **Quote no licensed text here.**
 
 ## 2026-12-22 — GL-128 rework: hymns, not texts (the archive run)

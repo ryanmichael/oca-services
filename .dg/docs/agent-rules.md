@@ -74,6 +74,12 @@ ticket cites.
     sibling ticket as the UNION of both sides (both features stay), and re-run
     both tickets' tests.
 
+12. **Project notes go in your ticket's own file**, `projects/<project>/notes/
+    <ID>.md` (create it), never at the top of a shared `NOTES.md`. Sibling
+    tickets run at the same time, and a shared log made them conflict. A ticket
+    that says "record it in NOTES.md" means this file. (2026-12-21/22: 6 of 9
+    send-backs were conflicts between siblings.)
+
 ## How to verify (the audit is not enough)
 
 - The audit has passed 0/0/0 on defects that were then heard in church. A

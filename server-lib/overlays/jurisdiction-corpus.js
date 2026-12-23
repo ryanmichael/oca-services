@@ -10,14 +10,24 @@
 //      overlays, GL-119, and the Menaion layer, GL-133) is OFFERED, with
 //      `jurisdictionPropers.status = 'corpus'`, only when BOTH hold:
 //        complete   every variable slot of the render sings the
-//                   jurisdiction's text. A slot is a block with a source
-//                   address (`src`, GL-134) of type hymn or verse: the same
-//                   slots the layer filler (scripts/antiochian/fill-layers.js
-//                   renderSlots) fills. Its text is the jurisdiction's when
-//                   its address carries the jurisdiction's layer mark
-//                   (src-address.js layerOf) or a propers file put it there
-//                   (the evening's Litia insert). Never filled silently with
-//                   OCA text: one translation per service.
+//                   jurisdiction's text. A variable slot is
+//                     - a block with a source address (`src`, GL-134) of type
+//                       hymn, verse or response: the hymns and verses the
+//                       layer filler (scripts/antiochian/fill-layers.js
+//                       renderSlots) fills, and a refrain a book supplies (a
+//                       feast's antiphon refrains, the festal megalynarion);
+//                     - a hymn or verse with NO address, unless it is one of
+//                       the INVARIABLE texts below (the ordinary: the same
+//                       words on every date it is sung, translated by the
+//                       fixed-text overlay, never by the corpus). Fail closed:
+//                       an unaddressed hymn nobody listed is a gap, and so is
+//                       any unaddressed block whose `source` names a book.
+//                   Its text is the jurisdiction's when its address carries
+//                   the jurisdiction's layer mark (src-address.js layerOf) or
+//                   a propers file put it there (the evening's Litia insert).
+//                   An unaddressed variable hymn can only be the latter.
+//                   Never filled silently with OCA text: one translation per
+//                   service.
 //        threshold  the service and season pass the oracle (GL-130) in the
 //                   jurisdiction's scorecard: at least
 //                   `minMatchOrDiffersPct` % match + differs and at most
@@ -59,6 +69,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const THRESHOLD_FILE = path.join(ROOT, 'data', 'jurisdiction-corpus-threshold.json');
 const SCORECARD_NAME = 'oracle-scorecard.json';
 const SLOT_TYPES = new Set(['hymn', 'verse']);
+// The books a variable text comes from (test/_shared/src-resolve.js BOOKS): a
+// block whose `source` is one of them sings that book's text, addressed or not.
+const BOOKS = new Set(['octoechos', 'menaion', 'triodion', 'pentecostarion', 'feast', 'general-menaion',
+  'daily-propers', 'liturgy-defaults', 'seasonal-communion-hymns', 'parish', 'unknown']);
 const JUR_RE = /^[a-z-]+$/;
 
 // ── The threshold ───────────────────────────────────────────────────────────
@@ -151,18 +165,98 @@ function corpusGate(jurisdiction, service, date, { env = process.env, localDir, 
   const row = sc.card.byService.find(r => r && r.service === service && r.season === season);
   if (!row || !(row.hymns > 0)) return { pass: false, season, why: 'no-score' };
   const hymns = row.hymns;
-  const matchOrDiffers = Math.round((((row.match || 0) + (row.differs || 0)) / hymns) * 1000) / 10;
+  // The gate compares the exact share; only the reported number is rounded
+  // (1959 of 2000 is 97.95 %: below 98, though it prints as 98.0).
+  const pct = (((row.match || 0) + (row.differs || 0)) / hymns) * 100;
   const wrongHymn = row['wrong-hymn'] || 0;
-  const score = { files: row.files || 0, hymns, matchOrDiffers, wrongHymn };
+  const score = { files: row.files || 0, hymns, matchOrDiffers: Math.round(pct * 10) / 10, wrongHymn };
   if (wrongHymn > t.maxWrongHymn) return { pass: false, season, why: 'wrong-hymn', score };
-  if (matchOrDiffers < t.minMatchOrDiffersPct) return { pass: false, season, why: 'below-threshold', score };
+  if (pct < t.minMatchOrDiffersPct) return { pass: false, season, why: 'below-threshold', score };
   return { pass: true, season, score };
 }
 
 // ── Completeness ────────────────────────────────────────────────────────────
 
-/** A variable slot: a block with a source address that sings a hymn or verse. */
-const isSlot = (b) => !!b?.src && SLOT_TYPES.has(b.type);
+/**
+ * THE INVARIABLE TEXTS: hymns and verses that carry no source address because
+ * they are the ordinary of the service, the same words on every date they are
+ * sung (or one of a fixed pair the rubric picks). They come from fixed-texts/
+ * and a jurisdiction's wording of them is its fixed-text overlay's business
+ * (fixed-texts/translations/<id>/), not the corpus's: they are not slots.
+ * Matched by block id, and never for a block whose `source` names a book.
+ * Anything else that is a hymn or verse with no address is a variable slot
+ * (fail closed). Measured on the 2027 renders of Vespers, Matins and the
+ * Liturgy (notes: projects/antiochian-liturgy/notes/GL-131.md).
+ *
+ * NOT here, on purpose (a gap until they carry an address and a layer):
+ *   litya-hymn-N, litya-now-hymn   the Ascension and Pentecost Litia stichera
+ *                                  (hand-loaded into vespers-fixed.json)
+ *   apost-hymn-N, apost-now-hymn   the Paschal stichera at the Aposticha
+ *   pm-odeN-irm, pm-odeN-trop-N,   the Paschal Matins canon, its Ode IX
+ *   pm-ode9-ref-N, pm-ode9-irm-ref megalynaria, hypakoe, kontakion, ikos,
+ *   pm-hypakoe, pm-kont, pm-ikos,  exapostilarion, stichera of the Praises
+ *   pm-exap-N, pm-lauds-rs-N,      and of Pascha, the Chrysostom troparion,
+ *   pm-lauds-ps-N, pm-chr-trop,    and "Thy Resurrection, O Christ Savior":
+ *   pm-proc                        the Pentecostarion's propers of the day
+ */
+const INVARIABLE = [
+  // Psalm verses (the Psalter): the psalm a rubric appoints, not a hymn.
+  [/^lic-verse-\d+$/,           'Lord, I Have Cried: verses of Psalms 140, 141, 129, 116'],
+  [/^apost-verse-\d+$/,         'Aposticha: the psalm verses the day appoints'],
+  [/^a[123]-v\d+$/,             'Liturgy antiphons: psalm verses'],
+  [/^gitl-v\d+$/,               'God is the Lord: verses of Psalm 117'],
+  [/^poly-ps\d+-v\d+$/,         'Polyeleos: verses of Psalms 134, 135'],
+  [/^pg-ps\d+-verse$/,          'after the Matins Gospel: Psalm 50'],
+  [/^alleluia-v\d+$/,           'the Lenten Alleluia: verses of Isaiah 26'],
+  [/^pm-stichos-\d+$|^pm-lauds-(open|v\d+|pv-\d+|rs-st-\d+|ps-st-\d+)$/,
+                                'Paschal Matins: verses of Psalms 67, 148-150'],
+  // The Beatitudes and the canticles: Scripture, every time.
+  [/^beat-v\d+$/,               'the Beatitudes (Matthew 5)'],
+  [/^mag-verse-\d+$/,           'the Magnificat (Luke 1)'],
+  // Refrains and the ordinary's hymns: fixed-texts, one text (or a fixed pair).
+  [/^gitl-(refrain|rep-\d+)$/,  'God is the Lord, the refrain'],
+  [/^mag-refrain-(\d+|final)$/, 'More honorable than the Cherubim'],
+  [/^alleluia(-refrain)?(-rep-\d+)?$|^all-(text|r\d+|\d+-r\d+)$/, 'Alleluia (the refrain alone)'],
+  [/^evlog-(\d+|refrain|r\d+)$/, 'the Sunday Evlogitaria: the same troparia every Sunday'],
+  [/^departed-evlog-(\d+|ref-\d+|triad|theot)$/, 'the Evlogitaria for the departed: the same every Soul Saturday'],
+  [/^(having-beheld|pm-hb-\d+)$/, 'Having beheld the Resurrection'],
+  [/^pg-(glory-verse|theotokion)$/, 'Through the prayers of the Apostles / of the Theotokos'],
+  [/^let-everything$/,          'Let everything that breathes'],
+  [/^great-doxology(-trisagion)?$/, 'the Great Doxology'],
+  [/^trop-after-dox$/,          'Today salvation / Having risen from the tomb: the Horologion pair, by tone'],
+  [/^gladsome-light$/,          'O Gladsome Light'],
+  [/^art-(rejoice|troparion-\d+)$/, 'the Artoklasia: Rejoice, O Virgin; Rich men have turned poor'],
+  [/^only-begotten-son$/,       'Only-begotten Son'],
+  [/^tris-(text|final|bapt-\d+|bapt-final|cross-\d+|cross-final)$/,
+                                'the Trisagion and its festal replacements (As many as; Before Thy Cross)'],
+  [/^cherubic-(part\d+|alleluia|hymn)$/, 'the Cherubic Hymn and its replacements (Let all mortal flesh; Of Thy Mystical Supper)'],
+  [/^sanctus$/,                 'Holy, holy, holy'],
+  [/^megalynarion$/,            'It is truly meet / All of creation (St Basil): a feast\'s own is addressed'],
+  [/^cof-body-of-christ$/,      'Receive the Body of Christ'],
+  [/^we-have-seen$/,            'We have seen the true Light (Christ is risen in Paschaltide)'],
+  [/^let-our-mouths$/,          'Let our mouths be filled'],
+  [/^bbn-text$/,                'Blessed be the Name of the Lord'],
+  [/^kont-\d+$/,                'Protection of Christians, the kontakion-theotokion: every other kontakion is addressed'],
+  // "Christ is risen" and the Paschal refrains, wherever the Paschal order sings them.
+  [/^cd-paschal$|^dis-(christ-is-risen-(priest|choir|thrice)|unto-us)$/, 'Christ is risen, at the dismissal'],
+  [/^pm-(pt-(cl|ch)-\d+|stichos-resp-\d+|glory-resp|now-resp|split-(pr|ch)|cl-split-(cl|ch)|dis-ft-\d+|dis-dox|ode\d+-kat|lauds-pt-\d+|lauds-final)$/,
+                                'Paschal Matins: Christ is risen, and the doxology'],
+  [/^pm-ode[1-8]-ref-\d+$/,     'Paschal canon, Odes I-VIII: Christ is risen / O Most Holy Trinity'],
+];
+const isInvariable = (b) => !BOOKS.has(b.source) && INVARIABLE.some(([re]) => re.test(String(b.id)));
+
+/** An addressed slot: a block with a source address that sings a hymn or a
+ *  verse, or a refrain a book supplies. (The ones the layers can replace.) */
+const isSlot = (b) => !!b?.src && (SLOT_TYPES.has(b.type) || b.type === 'response');
+
+/** An unaddressed variable slot: a hymn or verse with no source address that
+ *  is not one of the INVARIABLE texts, or any unaddressed block a book sang. */
+const isUnaddressedVariable = (b) => !!b && !b.src
+  && (SLOT_TYPES.has(b.type) || (b.type === 'response' && BOOKS.has(b.source)))
+  && !isInvariable(b);
+
+/** Any variable slot, addressed or not. */
+const isVariable = (b) => isSlot(b) || isUnaddressedVariable(b);
 
 /** Is this block's text the jurisdiction's: from its layers or a propers file? */
 function isJurisdictionText(b, jurisdiction) {
@@ -171,13 +265,16 @@ function isJurisdictionText(b, jurisdiction) {
   return !!l && l.jurisdiction === jurisdiction;
 }
 
+/** A variable slot still singing another translation's text. */
+const isGap = (b, jurisdiction) => isVariable(b) && !isJurisdictionText(b, jurisdiction);
+
 /** The variable slots still singing another translation's text, by section,
  *  in service order: { slots, gaps, missing: [{ section, slots }] }. */
 function corpusGaps(blocks, jurisdiction) {
   const bySection = new Map();
   let slots = 0, gaps = 0;
   for (const b of blocks) {
-    if (!isSlot(b)) continue;
+    if (!isVariable(b)) continue;
     slots++;
     if (isJurisdictionText(b, jurisdiction)) continue;
     gaps++;
@@ -211,7 +308,7 @@ function isPreviewHost(env = process.env) {
 /** A copy of `blocks` with every slot that is not the jurisdiction's text
  *  flagged `corpusGap: true` (new objects; the input is untouched). */
 function flagGaps(blocks, jurisdiction) {
-  const out = blocks.map(b => (isSlot(b) && !isJurisdictionText(b, jurisdiction) ? { ...b, corpusGap: true } : b));
+  const out = blocks.map(b => (isGap(b, jurisdiction) ? { ...b, corpusGap: true } : b));
   if (blocks._warnings) out._warnings = blocks._warnings;
   return out;
 }
@@ -235,6 +332,7 @@ function decisionOf(jurisdiction, service, date) {
 function clearDecisions() { decisions.clear(); }
 
 module.exports = {
-  loadThreshold, seasonOf, readScorecard, corpusGate, corpusGaps, decideCorpus, isSlot, isJurisdictionText,
+  loadThreshold, seasonOf, readScorecard, corpusGate, corpusGaps, decideCorpus, isSlot, isVariable, isUnaddressedVariable,
+  isInvariable, isJurisdictionText, isGap, INVARIABLE, BOOKS,
   isPreviewHost, flagGaps, recordDecision, decisionOf, clearDecisions, SCORECARD_NAME, THRESHOLD_FILE,
 };

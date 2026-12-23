@@ -9,8 +9,8 @@
  *          `jurisdictionPropers.status = 'corpus'`, when every variable slot
  *          sings the jurisdiction's text AND the oracle scorecard passes the
  *          threshold for its service and season (a real render: the
- *          Pentecost 2027 Liturgy, its layers filled by fill-layers from a
- *          synthetic Guide file of placeholders).
+ *          Liturgy of the Myrrh-bearers' Sunday 2027, its layers filled by
+ *          fill-layers from a synthetic Guide file of placeholders).
  *   INV-2  One section without the jurisdiction's text: the status stays
  *          `no-file` and the response names THAT section (and only it).
  *   INV-3  Under the threshold (match + differs below the minimum, any
@@ -26,7 +26,17 @@
  *   INV-7  The decision's parts, on synthetic blocks: which text counts as
  *          the jurisdiction's, the scorecard's guards (local wins, store only
  *          when public), the config, the season key the oracle shares, the
- *          oracle's --window-years.
+ *          oracle's --window-years, the gate's exact (unrounded) comparison.
+ *   INV-8  Variable text with no source address is a gap, not skipped (review
+ *          2026-12-23): on the real renders of the Ascension and Pentecost
+ *          evenings (Litia stichera from vespers-fixed.json), a Paschal
+ *          Saturday evening (the Paschal stichera at the Aposticha), with
+ *          EVERY addressed slot marked the jurisdiction's and a passing
+ *          scorecard, the evening is not servable and `missing` names exactly
+ *          those sections. The Pentecost Liturgy with the filler's slots
+ *          marked is not servable either: the feast's antiphon refrains
+ *          (addressed responses) are slots. Only the listed INVARIABLE texts
+ *          (the ordinary) are not slots.
  *
  * Synthetic placeholders only: no licensed text in this file, ever
  * (projects/antiochian-liturgy/CLAUDE.md). In process, no port.
@@ -64,7 +74,10 @@ function writeCard(dir, card) {
 
 describe('GL-131: the corpus serves a date the Guide has no file for', () => {
   const fill = require(path.join(ROOT, 'scripts', 'antiochian', 'fill-layers.js'));
-  const D = '2027-06-20';                       // Pentecost 2027: every Liturgy slot is layerable
+  // The Sunday of the Myrrh-bearers 2027: every Liturgy slot is a node the
+  // filler can layer. (Not Pentecost: the filler does not fill a feast's
+  // antiphon refrains, so that Liturgy is never complete; INV-8 holds it.)
+  const D = '2027-05-16';
   const SEASON = corpus.seasonOf(D, 'liturgy');
   const OMIT = 'Communion Hymn';                // the section INV-2 leaves without Antiochian text
   const ENV = ['PRIVATE_VARIABLE_SOURCES_DIR', 'JURISDICTION_PROPERS_DIR', 'JURISDICTION_PUBLIC',
@@ -228,7 +241,7 @@ describe('GL-131: the corpus serves a date the Guide has no file for', () => {
   });
 
   it('INV-6: /healthz counts the next 4 Sundays by source', async () => {
-    const now = new Date(2027, 5, 14, 12);     // Monday 2027-06-14: Sundays 06-20, 06-27, 07-04, 07-11
+    const now = new Date(2027, 4, 10, 12);     // Monday 2027-05-10: Sundays 05-16, 05-23, 05-30, 06-06
     const sundays = propersLib.nextSundays(4, now);
     assert.equal(sundays[0], D);
     const env = { JURISDICTION_PROPERS_DIR: store, JURISDICTION_PUBLIC: JUR, JURISDICTION_SCORECARD_DIR: cards.pass };
@@ -254,6 +267,54 @@ describe('GL-131: the corpus serves a date the Guide has no file for', () => {
     } finally {
       fs.rmSync(path.join(dir, `${sundays[2]}.json`));
     }
+  });
+
+  it('INV-8: unaddressed variable hymns and addressed refrains are gaps (real renders, every addressed slot marked)', async () => {
+    const empty = tmp('inv8-empty'); dirs.push(empty);
+    process.env.PRIVATE_VARIABLE_SOURCES_DIR = empty;          // base text only
+    invalidate();
+    const marked = (blocks) => blocks.map(b => (b.src
+      ? { ...b, src: withLayer(b.src, { id: JUR, jurisdiction: JUR, root: 'local', book: 'synthetic' }) } : b));
+    const cardDir = tmp('inv8-card'); dirs.push(cardDir);
+    const CASES = [
+      // [route, service, date, the gap blocks: section → ids]
+      ['service', 'vespers', '2027-06-09', { 'Litia and Artoklasia':
+        ['litya-hymn-0', 'litya-hymn-1', 'litya-hymn-2', 'litya-hymn-3', 'litya-hymn-4', 'litya-hymn-5', 'litya-now-hymn'] }],
+      ['service', 'vespers', '2027-06-19', { 'Litia and Artoklasia':
+        ['litya-hymn-0', 'litya-hymn-1', 'litya-hymn-2', 'litya-now-hymn'] }],
+      ['service', 'vespers', '2027-05-15', { Aposticha:
+        ['apost-hymn-1', 'apost-hymn-2', 'apost-hymn-3', 'apost-hymn-4', 'apost-now-hymn'] }],
+    ];
+    writeCard(cardDir, scorecard(CASES.map(([, service, date]) => row(service, corpus.seasonOf(date, service)))));
+    for (const [route, service, date, want] of CASES) {
+      const r = await render.get(`/api/${route}?date=${date}&translation=${JUR}&format=json`);
+      assert.equal(r.status, 200, `${route} ${date}`);
+      const blocks = marked(JSON.parse(r.body).blocks);
+      const d = corpus.decideCorpus(blocks, { jurisdiction: JUR, service, date, env: {}, localDir: cardDir });
+      assert.equal(d.gate.pass, true, `${date}: the scorecard passes`);
+      assert.equal(d.servable, false, `${date}: OCA text still sings, so not servable`);
+      assert.deepEqual(d.missing, Object.entries(want).map(([section, ids]) => ({ section, slots: ids.length })), date);
+      const gapIds = blocks.filter(b => corpus.isGap(b, JUR)).map(b => b.id);
+      assert.deepEqual(gapIds, Object.values(want).flat(), `${date}: the gap blocks, by position`);
+      // Not vacuous: those blocks are all that stand in the way.
+      const ids = new Set(gapIds);
+      assert.equal(corpus.decideCorpus(blocks.filter(b => !ids.has(b.id)),
+        { jurisdiction: JUR, service, date, env: {}, localDir: cardDir }).servable, true, `${date}: the rest is complete`);
+    }
+    // The Pentecost Liturgy with what the filler fills (addressed hymns and
+    // verses) marked: the feast's antiphon refrains (addressed responses) still
+    // sing OCA text, so it is not servable. (INV-1 used to be this date.)
+    const PD = '2027-06-20';
+    const pr = await render.get(`/api/liturgy?date=${PD}&translation=${JUR}&format=json`);
+    const pent = JSON.parse(pr.body).blocks.map(b => (b.src && (b.type === 'hymn' || b.type === 'verse')
+      ? { ...b, src: withLayer(b.src, { id: JUR, jurisdiction: JUR, root: 'local', book: 'synthetic' }) } : b));
+    writeCard(cardDir, scorecard([row('liturgy', corpus.seasonOf(PD, 'liturgy'))]));
+    const pd = corpus.decideCorpus(pent, { jurisdiction: JUR, service: 'liturgy', date: PD, env: {}, localDir: cardDir });
+    assert.equal(pd.gate.pass, true);
+    assert.equal(pd.servable, false, 'Pentecost: the refrains are OCA');
+    assert.deepEqual(pd.missing, [{ section: 'First Antiphon', slots: 4 }, { section: 'Second Antiphon', slots: 4 },
+                                  { section: 'Third Antiphon', slots: 3 }]);
+    assert.ok(pent.filter(b => corpus.isGap(b, JUR)).every(b => b.type === 'response' && b.src), 'only the addressed refrains');
   });
 });
 
@@ -391,6 +452,86 @@ describe('GL-131: the decision, on synthetic blocks', () => {
       writeCard(d, scorecard([null, row('liturgy', SEASON)]));
       assert.equal(corpus.corpusGate(JUR, 'liturgy', D, { env: {}, localDir: d, threshold: T }).pass, true, 'a null row is skipped');
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+
+  it('the gate compares the exact share, not the rounded one', () => {
+    const T = { minMatchOrDiffersPct: 98, maxWrongHymn: 0, windowYears: 2 };
+    const at = (r) => {
+      const d = tmp('unit-exact');
+      try { writeCard(d, scorecard([r])); return corpus.corpusGate(JUR, 'liturgy', D, { env: {}, localDir: d, threshold: T }); }
+      finally { fs.rmSync(d, { recursive: true, force: true }); }
+    };
+    const low = at(row('liturgy', SEASON, { hymns: 2000, match: 1000, differs: 959 }));   // 97.95 %
+    assert.equal(low.pass, false, '1959 of 2000 is below 98 %');
+    assert.equal(low.why, 'below-threshold');
+    assert.equal(low.score.matchOrDiffers, 98, 'the reported number is still rounded');
+    assert.equal(at(row('liturgy', SEASON, { hymns: 2000, match: 1000, differs: 960 })).pass, true, '1960 of 2000 passes');
+    assert.equal(at(row('liturgy', SEASON, { hymns: 10000, match: 5000, differs: 4795 })).why, 'below-threshold',
+      '9795 of 10000');
+  });
+
+  it('a hymn or verse with no address is a gap unless it is one of the INVARIABLE texts', () => {
+    const plain = (id, extra = {}) => ({ section: 'S', id, type: 'hymn', text: `SYN ${id}`, ...extra });
+    // Not on the list: a variable slot, and a gap.
+    for (const b of [plain('litya-hymn-0', { source: 'fixed' }), plain('apost-hymn-1'), plain('pm-ode1-irm'),
+                     plain('pm-ode9-ref-0', { type: 'verse' }), plain('pm-proc'), plain('something-new')]) {
+      assert.equal(corpus.isUnaddressedVariable(b), true, b.id);
+      assert.equal(corpus.isGap(b, JUR), true, b.id);
+      const d = decide([...complete(), b]);
+      assert.equal(d.servable, false, b.id);
+      assert.deepEqual(d.missing, [{ section: 'S', slots: 1 }], b.id);
+    }
+    // On the list: not a slot at all.
+    for (const b of [plain('gladsome-light'), plain('lic-verse-3', { type: 'verse' }), plain('cherubic-part1'),
+                     plain('kont-1'), plain('trop-after-dox'), plain('pm-ode8-ref-1', { type: 'verse' }),
+                     plain('departed-evlog-2'), plain('art-troparion-0'), plain('megalynarion')]) {
+      assert.equal(corpus.isInvariable(b), true, b.id);
+      assert.equal(corpus.isVariable(b), false, b.id);
+      assert.equal(decide([...complete(), b]).servable, true, b.id);
+    }
+    // A listed id that a BOOK sang is variable all the same.
+    for (const source of ['menaion', 'pentecostarion', 'octoechos', 'feast']) {
+      assert.equal(corpus.isGap(plain('kont-1', { source }), JUR), true, `kont-1 from the ${source}`);
+    }
+    assert.equal(corpus.isVariable(plain('kont-1', { source: 'fixed' })), false, "the fixed texts' own source is not a book");
+    // The list matches whole ids only.
+    assert.equal(corpus.isVariable(plain('gladsome-light-2')), true, 'a suffix is not the listed id');
+    assert.equal(corpus.isVariable(plain('x-gladsome-light')), true, 'a prefix is not the listed id');
+    // Types: a prayer, rubric or doxology with no address is never a slot; a
+    // response is one only when a book sang it.
+    for (const type of ['prayer', 'rubric', 'doxology']) {
+      assert.equal(corpus.isVariable(plain('something-new', { type })), false, type);
+      assert.equal(corpus.isVariable(plain('something-new', { type, source: 'menaion' })), false, `${type} from a book`);
+    }
+    assert.equal(corpus.isVariable(plain('gl-response', { type: 'response' })), false, 'a litany response');
+    assert.equal(corpus.isGap(plain('a1-r0', { type: 'response', source: 'feast' }), JUR), true, 'a refrain a book sang');
+    // An addressed response is an addressed slot: the layer mark decides.
+    const ref = { section: 'A', id: 'a2-r0', type: 'response', text: 'SYN', source: 'feast', src: node('f', 'refrain') };
+    assert.equal(corpus.isSlot(ref), true);
+    assert.equal(corpus.isGap(ref, JUR), true, 'unmarked: OCA text');
+    assert.equal(corpus.isGap({ ...ref, src: mark(ref.src) }, JUR), false, 'marked: the jurisdiction\'s');
+    assert.equal(decide([...complete(), { ...ref, src: mark(ref.src) }]).servable, true);
+    assert.equal(corpus.isSlot({ ...ref, type: 'prayer' }), false, 'an addressed prayer is not a slot');
+    // A propers file's own block (the Litia insert) has no address and is the jurisdiction's.
+    const insert = plain('l1', { source: `${JUR}-propers` });
+    assert.equal(corpus.isVariable(insert), true);
+    assert.equal(corpus.isGap(insert, JUR), false);
+    assert.equal(corpus.isUnaddressedVariable(null), false);
+    assert.equal(corpus.isUnaddressedVariable(plain('something-new', { src: node('n') })), false,
+      'an addressed hymn is an addressed slot, not an unaddressed one');
+    assert.equal(corpus.isUnaddressedVariable(ref), false, 'nor an addressed refrain');
+    assert.equal(corpus.isVariable(undefined), false);
+    // A preview host flags the unaddressed gap too.
+    const flagged = corpus.flagGaps([...complete(), plain('litya-hymn-0', { source: 'fixed' }), plain('gladsome-light')], JUR);
+    assert.deepEqual(flagged.filter(b => b.corpusGap).map(b => b.id), ['litya-hymn-0']);
+  });
+
+  it('every INVARIABLE entry says why', () => {
+    assert.ok(corpus.INVARIABLE.length > 20);
+    for (const [re, why] of corpus.INVARIABLE) {
+      assert.ok(re instanceof RegExp && re.source.startsWith('^') && re.source.endsWith('$'), `anchored: ${re}`);
+      assert.ok(typeof why === 'string' && why.length > 8, `a reason for ${re}`);
+    }
   });
 
   it('the config: one file, and a malformed one refuses', () => {

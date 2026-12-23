@@ -25,9 +25,12 @@ const HEAD_FIXED = [
   H('THE GREAT LITANY'), SPK('Deacon', run('first petition words')), SPK('Choir', run('answer words')),
   P('second petition words'),
 ];
-const BEFORE_APOSTICHA = [
+const FERVENT = [
   H('THE LITANY OF FERVENT SUPPLICATION'), SPK('Deacon', run('fervent petition words')),
   SPK('Choir', run('answer words')), I('(thrice)'),
+];
+const BEFORE_APOSTICHA = [
+  ...FERVENT,
   H('THE EVENING PRAYER'), SPK('Reader', run('evening prayer words')),
   H('THE LITANY OF SUPPLICATION'), SPK('Deacon', run('supplication petition words')), SPK('Choir', run('grant words')),
   H('THE PEACE'), SPK('Priest', run('peace words')), SPK('Choir', run('spirit words')),
@@ -132,10 +135,12 @@ const dailyWednesday = () => doc(
   ...COPYRIGHT);
 
 /** Lenten Sunday Vespers (Sunday evening): a great prokeimenon, the prayer of
- *  St Ephrem printed, Lenten troparia. With `forgiveness`, the first one (Feb
- *  22 2026 VESP): the rite of mutual forgiveness after the dismissal, with the
- *  theotokion sung during it. */
-const lentenSunday = ({ forgiveness = false } = {}) => doc(
+ *  St Ephrem printed, Lenten troparia, and no Litany of Fervent Supplication
+ *  (none of the 24 real Lenten Sunday files 2023-2026 prints one; `fervent`
+ *  prints it). With `forgiveness`, the first one (Feb 22 2026 VESP): the rite
+ *  of mutual forgiveness after the dismissal, with the theotokion sung during
+ *  it. */
+const lentenSunday = ({ forgiveness = false, fervent = false } = {}) => doc(
   TITLE('Lenten Sunday Vespers of Monday, March 15, 1999'), C('Synthetic Lenten Monday'), C('(served on the evening prior)'),
   ...HEAD_FIXED,
   H('“LORD, I HAVE CRIED” IN TONE TWO'), P('lenten psalm words'),
@@ -146,7 +151,7 @@ const lentenSunday = ({ forgiveness = false } = {}) => doc(
   H('THE GREAT PROKEIMENON IN TONE EIGHT'), I('great refrain words'),
   VERSE(1, 'great verse one (Refrain)'), VERSE(2, 'great verse two (Refrain)'),
   VERSE(3, 'great verse three (Refrain)'), VERSE(4, 'great verse four (Refrain)'),
-  ...BEFORE_APOSTICHA,
+  ...(fervent ? BEFORE_APOSTICHA : BEFORE_APOSTICHA.slice(FERVENT.length)),
   H('APOSTICHA FROM THE TRIODION IN TONE FOUR'), P('lenten aposticha 0'),
   VERSE(1, 'lenten aposticha verse 1'), P('lenten aposticha 1'),
   VERSE(2, 'lenten aposticha verse 2'), P('lenten aposticha 2'),

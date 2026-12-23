@@ -15,6 +15,10 @@
  *   node scripts/dg-round.js drain [--wait <min>]
  *                                            # park Ready, wait for running agents (default 90)
  *   node scripts/dg-round.js resume          # release the parked tickets to Ready
+ *   node scripts/dg-round.js begin           # claim the board for one round; prints RUN: <code>
+ *   node scripts/dg-round.js end --run <code> [--keep-parked]
+ *                                            # release the parked tickets and the claim
+ *   node scripts/dg-round.js end --force     # by hand: drop a claim whose round is dead
  *   node scripts/dg-round.js resolve <ID>    # open a branch's conflict with staging
  *   node scripts/dg-round.js resolve <ID> --continue | --give-up "why"
  *
@@ -86,6 +90,11 @@
  * like any rework. Conflicts it may not touch (scripts/lib/round-resolve.js),
  * and --give-up, become a CHANGES verdict that act sends back.
  *
+ * One round at a time (scripts/lib/round-claim.js): `begin` claims the board, and
+ * while that claim is live every command that changes something needs its
+ * `--run <code>`. A second `begin` prints PHASE: OTHER-RUN. With no live claim
+ * a command run by hand needs no code; it holds the claim while it runs.
+ *
  * State: reviews/round-state.json (gitignored): per ticket, the branch sha
  * measured, the report, and the verdict. A rework changes the sha, so the
  * ticket is measured again.
@@ -98,6 +107,7 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { antiochianLive } = require('./lib/review-tier');
 const { decidePhase } = require('./lib/round-phase');
+const claim = require('./lib/round-claim');
 const { tooHard, hasMarkers } = require('./lib/round-resolve');
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
@@ -105,6 +115,7 @@ const COMMON = path.resolve(ROOT, execFileSync('git', ['rev-parse', '--git-commo
 const MAIN = path.dirname(COMMON);
 const ISSUES = path.join(MAIN, '.dg/issues');
 const STATE_FILE = path.join(MAIN, 'reviews/round-state.json');
+const CLAIM_FILE = path.join(MAIN, 'reviews/round-claim.json');
 const TRAIN = path.join(MAIN, 'scripts/review-train.js');
 
 const HOLD = ['needs-ruling', 'source-gap', 'human-action', 'services-lane', 'milestone', 'umbrella'];
@@ -112,6 +123,9 @@ const PRIORITY = { critical: 0, high: 1, medium: 2, low: 3 };
 const BUSY_RE = 'claude -p|node .*server.js|--test';
 
 const argv = process.argv.slice(2);
+// Taken out of argv so no command mistakes the code for one of its arguments.
+const runAt = argv.indexOf('--run');
+const runCode = runAt >= 0 ? argv.splice(runAt, 2)[1] || '' : null;
 const flag = n => argv.includes(n);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const maxPending = Number(opt('--max-pending', 4));
@@ -253,10 +267,55 @@ function printStatus(s) {
       console.log(`    ${r.id} ${r.sha ? r.sha.slice(0, 7) : '(no branch)'} ${r.measured ? (r.verdict ? `verdict ${r.verdict}` : 'measured, unjudged') : r.conflicts.length ? `CONFLICT with staging: ${r.conflicts.join(', ')}` : 'unmeasured'}${r.report ? ` — ${path.relative(MAIN, r.report)}` : ''}`);
     }
   }
+  const c = claim.read(CLAIM_FILE);
+  if (claim.isLive(c)) console.log(`  active: ${describe(c)}${c.code === runCode ? ' (this one)' : ''}`);
   if (s.parked.length) console.log(`  parked by the round (released by fill / resume): ${s.parked.join(', ')}`);
   if (s.unpushed.length) console.log(`  unpushed merges: ${s.unpushed.join('; ')}`);
   if (s.eligible.length) console.log(`  eligible to fill: ${s.eligible.map(t => `${t.id} [${t.priority}]`).join(', ')}`);
   if (s.held.length) console.log(`  agent-ok but held: ${s.held.map(h => `${h.id} (${h.why})`).join(', ')}`);
+}
+
+// ---------- one round at a time ----------
+const minutesAgo = iso => Math.round((Date.now() - Date.parse(iso)) / 60000);
+const describe = c => `round ${c.code}, last active ${minutesAgo(c.touchedAt)} min ago`;
+
+// Before any command that changes something. Exits when another round is live.
+function guard() {
+  if (runCode !== null) {
+    if (!claim.touch(CLAIM_FILE, runCode, process.pid)) {
+      const c = claim.read(CLAIM_FILE);
+      die(`this round's claim (${runCode || 'no code given'}) is gone${c ? `; the board is held by ${describe(c)}` : ''}. Nothing changed. Stop here.`, 1);
+    }
+    process.on('exit', () => claim.touch(CLAIM_FILE, runCode));
+    return;
+  }
+  const t = claim.take(CLAIM_FILE, { pid: process.pid });
+  if (t.other) die(`another round is active (${describe(t.other)}). Nothing changed. A round passes --run <code>; if that round is dead: node scripts/dg-round.js end --force`, 1);
+  process.on('exit', () => claim.drop(CLAIM_FILE, t.code));
+}
+
+function begin() {
+  const t = claim.take(CLAIM_FILE);
+  if (t.other) {
+    console.log(`PHASE: OTHER-RUN\n  another round is active (${describe(t.other)}). End now and change nothing.`);
+    return;
+  }
+  console.log(`RUN: ${t.code}${t.tookOver ? ` (took over the dead round ${t.tookOver})` : ''}`);
+  printStatus(survey());
+}
+
+function end() {
+  if (flag('--force')) {
+    const c = claim.read(CLAIM_FILE);
+    if (c) claim.drop(CLAIM_FILE, c.code);
+    console.log(c ? `dropped the claim of ${describe(c)}. Parked tickets, if any: run resume.` : 'no claim to drop.');
+    return;
+  }
+  if (runCode === null) die('usage: end --run <code> [--keep-parked]   (or end --force)');
+  guard();
+  if (!flag('--keep-parked')) release();
+  claim.drop(CLAIM_FILE, runCode);
+  console.log(`ENDED: ${runCode}`);
 }
 
 // ---------- drain / resume ----------
@@ -691,13 +750,14 @@ const cmd = argv.find(a => !a.startsWith('--') && !['--max-pending', '--wait'].i
 if (flag('--help') || flag('-h')) {
   console.log(fs.readFileSync(__filename, 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, ''));
 } else if (!cmd || cmd === 'status') {
+  if (runCode !== null) guard();
   const s = survey();
   if (flag('--json')) console.log(JSON.stringify(s, null, 2)); else printStatus(s);
-} else if (cmd === 'fill') fill();
-else if (cmd === 'measure') measure();
-else if (cmd === 'mark') mark();
-else if (cmd === 'act') act();
-else if (cmd === 'drain') drain();
-else if (cmd === 'resume') release();
-else if (cmd === 'resolve') resolve();
-else die(`unknown command ${cmd}; --help`);
+} else if (cmd === 'begin') begin();
+else if (cmd === 'end') end();
+else {
+  const run = { fill, measure, mark, act, drain, resume: release, resolve }[cmd];
+  if (!run) die(`unknown command ${cmd}; --help`);
+  if (!flag('--dry-run')) guard();
+  run();
+}

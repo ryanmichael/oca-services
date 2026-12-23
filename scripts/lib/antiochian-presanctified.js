@@ -44,6 +44,12 @@
 //                        saint's is sung at the clergy's communion, "O taste
 //                        and see" at the faithful's (the saints' files)
 //   Dismissal            the printed exchange, whole (and its patron slot)
+//   and, from the template (GL-157), the parts of the Antiochian order the
+//   base's render places from the jurisdiction's rubrics: the Litany of
+//   Fervent Supplication; the Litany for those preparing for Illumination
+//   (from the fourth Wednesday); Psalm 50 and the Prayer of St Ephrem after
+//   "Now the Powers"; the Lenten post-communion hymn; Psalms 33 and 144 after
+//   the Dismissal (templateSections; the file's `order` says which were placed)
 // The ORDER is not the file's: the Prayer of St Ephrem after "Let my prayer
 // arise", the read "O Gladsome Light" and the fifth week's Kathisma are the
 // jurisdiction's rubrics (fixed-texts/translations/antiochian/rubrics/
@@ -64,7 +70,7 @@ const { normHeading, splitTone, titleCase, MONTHS, pad, kjvText, kjvTags } = req
 const { classifyVespers, checkStichera, parseVespers, _parts } = require('./antiochian-vespers');
 const { LABEL: KJV_LABEL } = require('./kjv');
 const { itemBlocks, headed, label, spoken, block, need, ROLE, instruction, serviceLine } = _parts;
-const { presanctifiedKathisma } = require('../../calendar/liturgy-day');
+const { presanctifiedKathisma, isIlluminationLitanyDay } = require('../../calendar/liturgy-day');
 const { getWeekOfLent } = require('../../calendar/seasons');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -315,6 +321,112 @@ function letMyPrayerFromTemplate(template) {
   });
 }
 
+// ── The rest of the template's order (GL-157) ─────────────────────────────────
+
+/**
+ * The parts of the Antiochian order the base's render places from the
+ * jurisdiction's rubrics (assemblers/presanctified.js, GL-157), each found in
+ * the template by its heading and, where the template prints a heading twice,
+ * by the part it follows. `after`: the first such part after that one.
+ * `litany`: the template's response markers give the choir's answers.
+ * `drop`: speakers not placed (the choir's conclusion of "Now the Powers",
+ * which the template prints inside Psalm 50, is the base's own block).
+ * `inherit`: a line with no speaker continues the last speaker's.
+ */
+const TEMPLATE_SECTIONS = [
+  { section: 'Litany of Fervent Supplication', key: 'litanyOfFerventSupplication', id: 'j-fervent',
+    litany: true, inherit: true },
+  { section: 'Litany for Those Preparing for Illumination', key: 'litanyForThosePreparingForIllumination',
+    id: 'j-illumination', litany: true, inherit: true, when: isIlluminationLitanyDay },
+  { section: 'Psalm 50 at the Transfer of the Gifts', key: 'psalm50', id: 'j-ps50',
+    drop: ['choir', 'people'], inherit: true },
+  { section: 'Prayer of St. Ephrem', key: 'prayerOfStEphraimTheSyrian', after: 'psalm50', id: 'j-ephrem-np', inherit: true },
+  { section: 'Lenten Post-Communion Hymn', key: 'lentenPostCommunionHymn', id: 'j-lenten-pc', hymn: true },
+  { section: 'Psalm 33', key: 'psalm33', after: 'dismissal', id: 'j-ps33-end' },
+  { section: 'Psalm 144', key: 'psalm144', id: 'j-ps144' },
+];
+
+/** A part by key (a repeated heading's "-2" ignored), the first after `after` when given; undefined when none. */
+function templatePart(parts, key, after) {
+  const same = (x, k) => x.key === k || x.key.startsWith(`${k}-`);
+  const from = after ? parts.findIndex(x => same(x, after)) : -1;
+  if (after && from < 0) return undefined;
+  return parts.slice(from + 1).find(x => same(x, key));
+}
+
+/** "Lord, have mercy" (thrice) → the answer as sung. */
+function responseText(r) {
+  const once = /[.!?]$/.test(r.text) ? r.text : `${r.text}.`;
+  return r.thrice ? [once, once, once].join(' ') : once;
+}
+
+/**
+ * A litany's choir answers, by the template's markers: a marker answers the
+ * line it follows and every petition after it, until the choir's own printed
+ * line ("To Thee, O Lord", "Amen": "until noted"). A petition the choir
+ * answers in print takes no marker's answer.
+ */
+function litanyResponses(lines, markers) {
+  const out = new Array(lines.length).fill(null);
+  const choirNext = (i) => i + 1 < lines.length && ['choir', 'people'].includes(lines[i + 1].speaker);
+  let cur = null;
+  lines.forEach((l, i) => {
+    if (['choir', 'people'].includes(l.speaker)) cur = null;
+    else if (l.speaker === 'deacon' && !choirNext(i)) out[i] = cur;
+    for (const m of markers.filter(x => x.after === i)) {
+      cur = m;
+      if (l.speaker === 'deacon' && !choirNext(i)) out[i] = m;
+    }
+  });
+  return out;
+}
+
+/** One template part → the section's blocks. */
+function partBlocks(part, spec) {
+  let last = null;
+  const lines = part.lines.map(l => {
+    const speaker = l.speaker || (spec.inherit ? last : null);
+    if (l.speaker) last = l.speaker;
+    return { speaker, text: l.text };
+  });
+  if (spec.litany && !Array.isArray(part.responses)) {
+    throw new Error(`the template's "${part.heading}" has no response markers: re-run scripts/antiochian/presanctified-template.js`);
+  }
+  const answers = spec.litany ? litanyResponses(lines, part.responses) : [];
+  const out = [];
+  lines.forEach((l, i) => {
+    if ((spec.drop || []).includes(l.speaker)) return;
+    const type = !l.speaker ? 'prayer'
+      : spec.hymn && ['choir', 'people'].includes(l.speaker) ? 'hymn' : spoken(l.speaker);
+    out.push(block(`${spec.id}-${i}`, type, l.speaker, l.text));
+    if (answers[i]) out.push(block(`${spec.id}-${i}-resp`, 'response', 'choir', responseText(answers[i])));
+  });
+  return out;
+}
+
+/**
+ * The template's words for the parts of the Antiochian order (GL-157), by
+ * the base's section names: { sections, placed, skipped }. A part the
+ * template does not print, or one its day does not take (the Illumination
+ * litany before the fourth Wednesday), is skipped with the reason: the base's
+ * text (or its placeholder) stays.
+ */
+function templateSections(template, day) {
+  const parts = Array.isArray(template?.parts) ? template.parts : null;
+  const sections = {}, placed = [], skipped = [];
+  for (const spec of TEMPLATE_SECTIONS) {
+    if (!parts) { skipped.push({ section: spec.section, why: `no template (${TEMPLATE})` }); continue; }
+    if (spec.when && !spec.when(day)) { skipped.push({ section: spec.section, why: 'not said on this day' }); continue; }
+    const part = templatePart(parts, spec.key, spec.after);
+    if (!part) { skipped.push({ section: spec.section, why: 'the template prints no such part' }); continue; }
+    const blocks = partBlocks(part, spec);
+    if (!blocks.length) { skipped.push({ section: spec.section, why: 'the template\'s part has no lines' }); continue; }
+    sections[spec.section] = blocks;
+    placed.push(spec.section);
+  }
+  return { sections, placed, skipped };
+}
+
 // ── Output ────────────────────────────────────────────────────────────────────
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -448,6 +560,10 @@ function presanctifiedPropers(paras, filename, info, date, opts = {}) {
   const template = opts.presanctifiedTemplate !== undefined ? opts.presanctifiedTemplate : loadPresanctifiedTemplate();
   const lmp = letMyPrayerFromTemplate(template);
   if (lmp) sections['Let My Prayer Arise'] = lmp;
+  // The rest of the template's order (GL-157): the parts the jurisdiction's
+  // rubrics place, in the template's words.
+  const order = templateSections(template, day);
+  Object.assign(sections, order.sections);
 
   // A saint's day (St Mark, the Forty Martyrs, the Forerunner's Head): the
   // Epistle and Gospel after "Let my prayer arise", where the template prints
@@ -515,6 +631,7 @@ function presanctifiedPropers(paras, filename, info, date, opts = {}) {
     readings: readings.readings.map(r => ({ label: r.label, title: r.title, ref: r.ref, paragraphs: r.body })),
     letMyPrayer: lmp ? { from: 'the Presanctified template' }
       : { from: null, why: template ? 'the template prints no "Let my prayer arise"' : `no template (${TEMPLATE}): the base's stays` },
+    order: { placed: order.placed, skipped: order.skipped },
     patron: { troparion: null, dismissal: dismissal.items.some(l => l.slots.length > 0) },
     instructions: d.instructions,
     notes: d.groups.filter(x => x.kind === 'note').map(x => ({ heading: titleCase(x.heading), lines: x.items.map(it => it.text) })),
@@ -535,4 +652,5 @@ function presanctifiedPropers(paras, filename, info, date, opts = {}) {
 }
 
 module.exports = { presanctifiedPropers, parsePresanctified, classifyPresanctified, presanctifiedHeader, kathismaNumber,
-  letMyPrayerFromTemplate, loadPresanctifiedTemplate, presanctifiedTemplatePath, TEMPLATE };
+  letMyPrayerFromTemplate, loadPresanctifiedTemplate, presanctifiedTemplatePath, TEMPLATE,
+  templateSections, litanyResponses, TEMPLATE_SECTIONS };

@@ -118,8 +118,10 @@ describe('Rubric fragments (GL-147)', () => {
         greatDoxologyInDoxastikonTone: true, troparionAfterDoxologyByToneBlock: true,
         endsIntoLiturgy: true, soulSaturdayKathisma17: true,
       },
-      // GL-094 (test/contracts/antiochian-presanctified.test.js).
-      presanctified: { omitEphremAfterLetMyPrayer: true, gladsomeLightRead: true, fifthWeekKathismata: true },
+      // GL-094 and GL-157 (test/contracts/antiochian-presanctified.test.js).
+      presanctified: { omitEphremAfterLetMyPrayer: true, gladsomeLightRead: true, fifthWeekKathismata: true,
+                       omitApostichaToTroparia: true, ferventSupplication: true, illuminationLitany: true,
+                       psalm50AfterNowThePowers: true, lentenPostCommunionHymn: true, psalmsAfterDismissal: true },
     });
     // A DB-backed parish (in-memory overlay) on antiochian: its own vespers
     // knob merges beside the jurisdiction's fragment knobs.

@@ -13,10 +13,13 @@ const assembleAposticha                           = require('./vespers-parts/apo
 const assembleNuncDimittis                        = require('./vespers-parts/nunc-dimittis');
 const assembleTroparia                            = require('./common-parts/troparia');
 
-const { _litCatechumens, _litLitaniesFaithful }   = require('./liturgy-parts/litanies');
+const { _litAugmentedLitany, _litCatechumens,
+        _litLitaniesFaithful }                    = require('./liturgy-parts/litanies');
 const { _litBlessedBeTheName,
         _litClosingDoxology, _litPsalm33 }        = require('./liturgy-parts/thanksgiving');
-const { presanctifiedKathisma }                   = require('../calendar/liturgy-day');
+const { presanctifiedKathisma,
+        isIlluminationLitanyDay }                 = require('../calendar/liturgy-day');
+const { getPsalter, psalmBody }                   = require('../oca-psalter');
 
 /**
  * Assembles the Liturgy of the Presanctified Gifts for a given calendar day.
@@ -40,13 +43,34 @@ const { presanctifiedKathisma }                   = require('../calendar/liturgy
  *     gladsomeLightRead           "O Gladsome Light" read by the reader, not sung
  *     fifthWeekKathismata         the fifth week's own Kathisma (liturgy-day.js
  *                                 presanctifiedKathisma), else Kathisma 18
+ *   and the order of the Archdiocese's template (GL-157; by its part headings,
+ *   the Guide's "Presanctified Liturgy.rtf"):
+ *     omitApostichaToTroparia     no Aposticha, Song of Simeon or troparia
+ *     ferventSupplication         the Litany of Fervent Supplication before the
+ *                                 Catechumens
+ *     illuminationLitany          the Litany for those preparing for
+ *                                 Illumination after the Catechumens, from the
+ *                                 fourth Wednesday (isIlluminationLitanyDay)
+ *     psalm50AfterNowThePowers    Psalm 50 and the Prayer of St Ephrem after
+ *                                 "Now the Powers", before the Litany
+ *     lentenPostCommunionHymn     the Lenten post-communion hymn for "We have
+ *                                 seen the true Light"
+ *     psalmsAfterDismissal        Psalms 33 and 144 after the Dismissal
+ *   The texts are the base's where it has them (the Fervent Supplication,
+ *   Psalms 50, 33 and 144, the Prayer of St Ephrem). The Illumination litany
+ *   and the Lenten hymn have none in the repo: a placeholder holds their place
+ *   (and warns), which the jurisdiction's propers file fills from the template
+ *   (scripts/lib/antiochian-presanctified.js templateSections).
+ * @param {Object} [opts]
+ * @param {string|null} [opts.translation]  the psalter cascade (Psalms 50, 144)
  * @returns {ServiceBlock[]}
  */
-function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanctifiedFixed, sources, rubrics = {}) {
+function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanctifiedFixed, sources, rubrics = {}, opts = {}) {
   warnings.reset();
   const blocks = [];
   const vespers = calendarDay.vespers;
   const knobs = rubrics.presanctified || {};
+  const day = new Date(`${calendarDay.date}T12:00:00Z`);
 
   // ── VESPERS PORTION ──────────────────────────────────────────────────────────
 
@@ -60,8 +84,7 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   blocks.push(...assembleGreatLitany(vespersFixed));
 
   // 4. Kathisma 18, or in the fifth week the week's own (knob fifthWeekKathismata)
-  const kathisma = presanctifiedKathisma(new Date(`${calendarDay.date}T12:00:00Z`),
-    { fifthWeek: knobs.fifthWeekKathismata === true });
+  const kathisma = presanctifiedKathisma(day, { fifthWeek: knobs.fifthWeekKathismata === true });
   blocks.push(...assembleKathismaReading(kathisma, 'Kathisma'));
   blocks.push(...assembleLittleLitany(vespersFixed));
 
@@ -88,23 +111,39 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   // 10. Prayer of St. Ephrem (none: knob omitEphremAfterLetMyPrayer)
   if (knobs.omitEphremAfterLetMyPrayer !== true) blocks.push(..._psPrayerOfEphrem(presanctifiedFixed));
 
-  // 11. Aposticha (Lenten)
-  blocks.push(...assembleAposticha(vespers.aposticha, calendarDay, vespersFixed, sources));
+  // 11-13. Aposticha (Lenten), Nunc Dimittis, Troparia (none: knob omitApostichaToTroparia)
+  if (knobs.omitApostichaToTroparia !== true) {
+    blocks.push(...assembleAposticha(vespers.aposticha, calendarDay, vespersFixed, sources));
+    blocks.push(...assembleNuncDimittis(vespersFixed));
+    blocks.push(...assembleTroparia(vespers.troparia, sources));
+  }
 
-  // 12. Nunc Dimittis
-  blocks.push(...assembleNuncDimittis(vespersFixed));
-
-  // 13. Troparia
-  blocks.push(...assembleTroparia(vespers.troparia, sources));
+  // 13a. Litany of Fervent Supplication (knob ferventSupplication)
+  if (knobs.ferventSupplication === true) blocks.push(..._litAugmentedLitany(liturgyFixed));
 
   // 14. Litany for the Catechumens (uses liturgy fixed text)
   blocks.push(..._litCatechumens(liturgyFixed));
+
+  // 14a. Litany for those preparing for Illumination, from the fourth Wednesday
+  //      (knob illuminationLitany)
+  if (knobs.illuminationLitany === true && isIlluminationLitanyDay(day)) {
+    blocks.push(_placeholder('illumination-litany', 'Litany for Those Preparing for Illumination'));
+  }
 
   // 15. Litanies of the Faithful
   blocks.push(..._litLitaniesFaithful(liturgyFixed));
 
   // 16. "Now the Powers of Heaven" (replaces Cherubic Hymn)
   blocks.push(..._psNowThePowers(presanctifiedFixed));
+
+  // 16a. Psalm 50 and the Prayer of St Ephrem (knob psalm50AfterNowThePowers)
+  if (knobs.psalm50AfterNowThePowers === true) {
+    // Its own section name: the fifth Wednesday's Kathisma 7 already holds a
+    // "Psalm 50", and a propers section is matched by name.
+    blocks.push(..._psPsalm(50, opts.translation,
+      { section: 'Psalm 50 at the Transfer of the Gifts', speaker: 'priest' }));
+    blocks.push(..._psPrayerOfEphrem(presanctifiedFixed, 'ephrem-np'));
+  }
 
   // 17. Litany of Supplication (Presanctified variant)
   blocks.push(..._psSupplication(presanctifiedFixed));
@@ -135,10 +174,13 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   {
     const section = 'Post-Communion';
     const pc = presanctifiedFixed['post-communion'];
-    blocks.push(
-      makeBlock('pcb-priest',   section, 'prayer',   'priest', pc.priest),
-      makeBlock('pcb-response', section, 'response', 'choir',  pc.people),
-    );
+    blocks.push(makeBlock('pcb-priest',   section, 'prayer',   'priest', pc.priest));
+    // The Lenten post-communion hymn in its place (knob lentenPostCommunionHymn)
+    if (knobs.lentenPostCommunionHymn === true) {
+      blocks.push(_placeholder('lenten-post-communion-hymn', 'Lenten Post-Communion Hymn'));
+    } else {
+      blocks.push(makeBlock('pcb-response', section, 'response', 'choir',  pc.people));
+    }
   }
 
   // 22. Litany of Thanksgiving
@@ -154,11 +196,17 @@ function assemblePresanctified(calendarDay, vespersFixed, liturgyFixed, presanct
   // 24a. Closing Doxology
   blocks.push(..._litClosingDoxology(false));
 
-  // 25. Psalm 33
-  blocks.push(..._litPsalm33(liturgyFixed));
-
-  // 26. Dismissal
-  blocks.push(..._psDismissal(presanctifiedFixed));
+  // 25. Psalm 33, before the Dismissal; or after it, with Psalm 144
+  //     (knob psalmsAfterDismissal)
+  if (knobs.psalmsAfterDismissal === true) {
+    blocks.push(..._psDismissal(presanctifiedFixed));
+    blocks.push(..._litPsalm33(liturgyFixed));
+    blocks.push(..._psPsalm(144, opts.translation));
+  } else {
+    blocks.push(..._litPsalm33(liturgyFixed));
+    // 26. Dismissal
+    blocks.push(..._psDismissal(presanctifiedFixed));
+  }
 
   blocks._warnings = warnings.get();
   return blocks;
@@ -186,13 +234,29 @@ function _psLetMyPrayerArise(f) {
   return blocks;
 }
 
-function _psPrayerOfEphrem(f) {
+function _psPrayerOfEphrem(f, id = 'ephrem') {
   const section = 'Prayer of St. Ephrem';
   const pe = f['prayer-of-st-ephrem'];
   return [
-    makeBlock('ephrem-rubric', section, 'rubric', null, pe.rubric),
-    makeBlock('ephrem-text',   section, 'prayer', 'all', pe.text),
+    makeBlock(`${id}-rubric`, section, 'rubric', null, pe.rubric),
+    makeBlock(`${id}-text`,   section, 'prayer', 'all', pe.text),
   ];
+}
+
+/** A psalm from the psalter (the request's cascade), as Great Compline prints one. */
+function _psPsalm(n, translation, { section = `Psalm ${n}`, speaker = null } = {}) {
+  const ps = getPsalter(translation ?? null)[String(n)];   // fixed-texts/psalter.json: all 150
+  return [
+    makeBlock(`ps${n}-rubric`, section, 'rubric', null, `Psalm ${n}`),
+    makeBlock(`ps${n}-text`,   section, 'prayer', speaker, psalmBody(ps).join('\n')),
+  ];
+}
+
+/** A part with no text in the repo: its place, held until a propers file fills it. */
+function _placeholder(id, section) {
+  warnings.push({ source: 'presanctified', key: id, scope: section,
+    detail: 'no base text: the jurisdiction\'s propers file supplies it' });
+  return makeBlock(`${id}-missing`, section, 'rubric', null, `[${section}]`);
 }
 
 function _psNowThePowers(f) {

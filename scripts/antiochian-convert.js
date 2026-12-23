@@ -1093,6 +1093,10 @@ function main(args) {
     console.log(`  Lord, I have cried: ${propers.stichera.count} stichera${propers.stichera.penitential ? ' (the penitential stichera)' : ''}`);
     console.log(`  Kathisma: ${propers.kathisma.printed ? `printed ${propers.kathisma.printed}` : 'not printed'}; the rule gives ${propers.kathisma.rule}`);
     console.log(`  Let my prayer arise: ${propers.letMyPrayer.from || `the base's (${propers.letMyPrayer.why})`}`);
+    // GL-157: the rest of the Antiochian order, from the template.
+    const { placed, skipped } = propers.order;
+    console.log(`  from the template: ${placed.length ? placed.join(', ') : 'nothing'}`
+      + (skipped.length ? `; the base's: ${skipped.map(x => `${x.section} (${x.why})`).join(', ')}` : ''));
     if (propers.unplaced.length) console.log(`  kept unplaced: ${propers.unplaced.map(u => u.heading).join(', ')}`);
   }
   if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);

@@ -210,6 +210,10 @@ function nextSundays(n = 4, now = new Date()) {
 
 /** For /healthz: is the store there, and how many of the next 4 Sundays' Liturgy
  *  files does each listed jurisdiction have? null when neither variable is set.
+ *  `sources` counts them by where the Liturgy comes from (GL-131): guide (a
+ *  file), corpus (the last render of that Sunday served from the corpus, and
+ *  the oracle gate still passes) or none; `unchecked` lists the Sundays with
+ *  no file that no one has rendered since the process started, counted none.
  *  Names and counts only, never a path or a text. */
 function jurisdictionStoreStatus({ env = process.env, now = new Date() } = {}) {
   const dir = env.JURISDICTION_PROPERS_DIR;
@@ -223,9 +227,27 @@ function jurisdictionStoreStatus({ env = process.env, now = new Date() } = {}) {
     const missing = mounted
       ? sundays.filter(d => !fs.existsSync(path.join(dir, jur, 'liturgy', `${d}.json`)))
       : sundays.slice();
-    jurisdictions[jur] = { nextSundays: sundays.length, withFile: sundays.length - missing.length, missing };
+    jurisdictions[jur] = { nextSundays: sundays.length, withFile: sundays.length - missing.length, missing,
+                           ...sundaySources(jur, sundays, missing, env) };
   }
   return { store: !dir ? 'unset' : mounted ? 'mounted' : 'missing', jurisdictions };
+}
+
+/** The next Sundays by source of their Liturgy: { sources: { guide, corpus,
+ *  none }, unchecked }. Stats and cached reads only (see jurisdictionStoreStatus). */
+function sundaySources(jurisdiction, sundays, missing, env) {
+  const { decisionOf, corpusGate } = require('./jurisdiction-corpus');
+  const sources = { guide: sundays.length - missing.length, corpus: 0, none: 0 };
+  const unchecked = [];
+  for (const d of missing) {
+    const last = decisionOf(jurisdiction, 'liturgy', d);
+    if (last === 'corpus' && corpusGate(jurisdiction, 'liturgy', d, { env }).pass) sources.corpus++;
+    else {
+      sources.none++;
+      if (!last) unchecked.push(d);
+    }
+  }
+  return { sources, unchecked };
 }
 
 /** The file's placements (GL-149): Map section → { where: 'before'|'after',
@@ -387,14 +409,19 @@ function applyLitiaPropers(blocks, propers, rubrics, { strict = false } = {}) {
  *             that converts after this hook leaves it false.
  *
  * Returns { blocks, jurisdictionPropers, unapplied }.
- *   jurisdictionPropers — the report when a file applied, else null.
+ *   jurisdictionPropers — the report when a file applied, or when the render
+ *               with no Guide file is served from the corpus (status
+ *               'corpus', GL-131: jurisdiction-corpus.js); else null.
  *   unapplied — for a non-OCA jurisdiction with no usable file,
- *               { jurisdiction, status, applied: false } (status from
- *               findJurisdictionPropers); else null. /api/liturgy returns it
+ *               { jurisdiction, status, applied: false, corpus? } (status from
+ *               findJurisdictionPropers; `corpus`, when the Guide has no file,
+ *               says why the corpus does not serve: the oracle gate and the
+ *               missing sections); else null. /api/liturgy returns it
  *               so a missing date is never silent; the other routes leave it
  *               out, so their render is byte-identical without a file.
- * Without a file `blocks` is the SAME array. An assembler's `_warnings` list
- * rides over onto a new array.
+ * Without a file `blocks` is the SAME array, except on a preview host
+ * (JURISDICTION_PREVIEW), where an incomplete corpus render's gap blocks are
+ * flagged on a copy. An assembler's `_warnings` list rides over onto a new array.
  */
 function applyServicePropers(blocks, { translation, service, date, youYour = false,
                                        env = process.env, strict = false, liturgy = null } = {}) {
@@ -414,7 +441,17 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   const { propers, status } = findJurisdictionPropers(jur, service, date, { env, liturgy });
   // Vespers also takes the evening's Litia and Artoklasia insert (GL-076).
   const litia = service === 'vespers' ? findJurisdictionPropers(jur, 'litia', date, { env }).propers : null;
-  if (!propers && !litia) return { ...none, unapplied: { jurisdiction: jur, status, applied: false } };
+  // No Guide file: the render from the layers is offered as the
+  // jurisdiction's only when complete and over the oracle threshold (GL-131).
+  // (A found file's status is 'local' or 'store', never one of NO_GUIDE_FILE.)
+  const corpus = NO_GUIDE_FILE.has(status)
+    ? (out) => corpusDecision(out, { jurisdiction: jur, service, date, env }) : null;
+  if (!propers && !litia) {
+    const c = corpus && corpus(blocks);
+    if (c && c.served) return { ...none, jurisdictionPropers: c.report };
+    return { ...none, blocks: c ? c.blocks : blocks,
+             unapplied: { jurisdiction: jur, status, applied: false, ...(c ? { corpus: c.info } : {}) } };
+  }
   const applied = propers ? applyJurisdictionPropers(blocks, propers, { strict })
     : { blocks: blocks.slice(), report: { source: null, replaced: [], skipped: [], missingKeeps: [] } };
   {
@@ -438,7 +475,10 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
     // A litia file that did not apply, and no Vespers file: the render is
     // the base's, unchanged, so say nothing more than a missing file would.
     if (!propers && placed.report.skipped) {
-      return { ...none, unapplied: { jurisdiction: jur, status, applied: false, litia: placed.report } };
+      const c = corpus && corpus(blocks);
+      if (c && c.served) return { ...none, jurisdictionPropers: { ...c.report, litia: placed.report } };
+      return { ...none, ...(c ? { blocks: c.blocks } : {}),
+               unapplied: { jurisdiction: jur, status, applied: false, litia: placed.report, ...(c ? { corpus: c.info } : {}) } };
     }
   }
   const kept = new Set(blocks);
@@ -452,14 +492,48 @@ function applyServicePropers(blocks, { translation, service, date, youYour = fal
   }
   require('./attribution').stampPropers(applied.blocks, jur);
   if (blocks._warnings) applied.blocks._warnings = blocks._warnings;
+  // Only a litia file: the rest of the evening is the layers' render, served
+  // from the corpus under the same gate (the insert counts as the
+  // jurisdiction's text).
+  const c = corpus && corpus(applied.blocks);
   return {
-    blocks: applied.blocks,
+    blocks: c ? c.blocks : applied.blocks,
     // With only a litia file, `status` is still the Vespers file's ('no-file')
-    // and `litia` reports the insert.
-    jurisdictionPropers: { jurisdiction: jur, status, applied: true, header: propers?.header || null,
-                           service, date, ...applied.report },
+    // and `litia` reports the insert, unless the corpus serves the rest.
+    jurisdictionPropers: { jurisdiction: jur, status: c && c.served ? 'corpus' : status, applied: true,
+                           header: propers?.header || null, service, date, ...applied.report,
+                           ...(c ? { corpus: c.info } : {}) },
     unapplied: null,
   };
+}
+
+// The lookup statuses that mean "the Guide has no file for this date and
+// service" (GL-131). An unreadable file, a file for the other Liturgy or a
+// malformed key is a problem with a file, not its absence: no corpus.
+const NO_GUIDE_FILE = new Set(['no-file', 'not-public', 'no-store']);
+
+/**
+ * The corpus decision on a render with no Guide file (jurisdiction-corpus.js).
+ * Records it for /healthz. Returns { served, blocks, info, report }:
+ *   served  the render is the jurisdiction's, `report` its jurisdictionPropers
+ *           (status 'corpus')
+ *   blocks  the render to send: the same array, except on a preview host,
+ *           where an incomplete render's gap blocks are flagged
+ *   info    what the response says: season, the oracle gate, the missing
+ *           sections (names and counts only)
+ */
+function corpusDecision(blocks, { jurisdiction, service, date, env }) {
+  const corpus = require('./jurisdiction-corpus');
+  const d = corpus.decideCorpus(blocks, { jurisdiction, service, date, env });
+  corpus.recordDecision(jurisdiction, service, date, d.servable ? 'corpus' : 'none');
+  const info = { season: d.season, gate: d.gate, slots: d.slots, missing: d.missing };
+  if (d.servable) {
+    return { served: true, blocks, info,
+             report: { jurisdiction, status: 'corpus', applied: true, header: null, service, date, corpus: info } };
+  }
+  const preview = corpus.isPreviewHost(env) && d.gaps > 0;
+  return { served: false, blocks: preview ? corpus.flagGaps(blocks, jurisdiction) : blocks,
+           info: preview ? { ...info, preview: true } : info };
 }
 
 module.exports = { jurisdictionOf, findJurisdictionPropers, loadJurisdictionPropers, applyJurisdictionPropers,

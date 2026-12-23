@@ -213,8 +213,10 @@ describe('jurisdiction propers: one hook, every catalog service', () => {
     const r = applyServicePropers(blocks, { translation: TR, service: 'vespers', date: '1900-01-01', env: {} });
     assert.strictEqual(r.blocks, blocks, 'no file → the SAME array');
     assert.strictEqual(r.jurisdictionPropers, null);
-    assert.deepEqual(r.unapplied, { jurisdiction: JUR, status: 'not-public', applied: false },
+    const { corpus, ...unapplied } = r.unapplied;
+    assert.deepEqual(unapplied, { jurisdiction: JUR, status: 'not-public', applied: false },
       'a non-OCA jurisdiction with no file says why');
+    assert.equal(corpus.gate.pass, false, 'and why the corpus does not serve (GL-131)');
     for (const t of [null, 'oca', 'st-john-damascus-tyler']) {
       assert.strictEqual(applyServicePropers(blocks, { translation: t, service: 'vespers', date: '2027-01-02' }).blocks,
         blocks, `${t}: not a non-OCA jurisdiction → untouched`);
@@ -267,7 +269,9 @@ describe('jurisdiction propers: one hook, every catalog service', () => {
       assert.equal(page0.status, 200, pageUrl);
       if (s.key === 'liturgy') {
         // /api/liturgy alone says why nothing applied (GL-057), as it did.
-        assert.deepEqual(api0.json.jurisdictionPropers, { jurisdiction: JUR, status: 'no-file', applied: false });
+        const { corpus, ...why } = api0.json.jurisdictionPropers;
+        assert.deepEqual(why, { jurisdiction: JUR, status: 'no-file', applied: false });
+        assert.equal(corpus?.gate?.pass, false, 'no scorecard: not served from the corpus (GL-131)');
       } else {
         assert.ok(!('jurisdictionPropers' in api0.json), 'no file → no report key');
       }

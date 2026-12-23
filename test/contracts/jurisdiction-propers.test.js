@@ -184,10 +184,12 @@ test('/healthz store status: how many of the next 4 Sundays have a file', (t) =>
   }
   assert.strictEqual(jurisdictionStoreStatus({ env: {}, now }), null, 'neither variable set → nothing');
   assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PROPERS_DIR: dir, JURISDICTION_PUBLIC: 'antiochian' }, now }),
-    { store: 'mounted', jurisdictions: { antiochian: { nextSundays: 4, withFile: 2, missing: ['2026-12-27', '2027-01-10'] } } });
+    { store: 'mounted', jurisdictions: { antiochian: { nextSundays: 4, withFile: 2, missing: ['2026-12-27', '2027-01-10'],
+      sources: { guide: 2, corpus: 0, none: 2 }, unchecked: ['2026-12-27', '2027-01-10'] } } });
   assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PROPERS_DIR: path.join(dir, 'gone'), JURISDICTION_PUBLIC: 'antiochian' }, now }).store,
     'missing', 'a store that is not mounted says so');
   assert.deepStrictEqual(jurisdictionStoreStatus({ env: { JURISDICTION_PUBLIC: 'antiochian' }, now }),
     { store: 'unset', jurisdictions: { antiochian: { nextSundays: 4, withFile: 0,
-      missing: ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'] } } });
+      missing: ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'],
+      sources: { guide: 0, corpus: 0, none: 4 }, unchecked: ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'] } } });
 });

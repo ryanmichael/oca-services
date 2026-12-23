@@ -1,0 +1,6 @@
+{
+  "_note": "GL-131: when a jurisdiction's service with no Guide file may be served from its corpus layers (server-lib/overlays/jurisdiction-corpus.js). A service and season serves only when the oracle scorecard (npm run antiochian:oracle -- <dir> --window-years <windowYears> --report <file>) shows at least minMatchOrDiffersPct % of the Guide's hymns as match or differs and at most maxWrongHymn wrong-hymn, scored over the last windowYears archived years. Design: projects/antiochian-liturgy/design/any-date.md. Ryan may change the numbers; maxWrongHymn should stay 0.",
+  "minMatchOrDiffersPct": 98,
+  "maxWrongHymn": 0,
+  "windowYears": 2
+}

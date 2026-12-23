@@ -16,6 +16,12 @@
  * A service sung in parts (the Vigil, the Pascha collection) takes each
  * part's file, the one that part's own route reads.
  *
+ * An ORDER service (catalog `order: true`, GL-148) has no propers: the
+ * jurisdiction's order file already is its text. It is exempt from ROUTES;
+ * instead, on a 2027 date, a synthetic order file put in the store makes
+ * /api/days offer it and /api/order/<key> serve it, and removing the file
+ * takes both away.
+ *
  * Synthetic text only. Nothing here reads local-sources/ (licensed texts).
  */
 
@@ -68,7 +74,8 @@ const ROUTES = {
   akathistThanksgiving: { api: '/api/akathist-thanksgiving' },
 };
 
-const DATE_SERVICES = SERVICE_CATALOG.filter(s => s.kind === 'date');
+const DATE_SERVICES  = SERVICE_CATALOG.filter(s => s.kind === 'date' && !s.order);
+const ORDER_SERVICES = SERVICE_CATALOG.filter(s => s.kind === 'date' && s.order);
 
 function get(urlPath) {
   return new Promise((resolve, reject) => {
@@ -148,7 +155,51 @@ describe('jurisdiction propers: one hook, every catalog service', () => {
       assert.deepEqual(parts ? parts.map(p => p[1]) : [s.propers], [].concat(s.propers),
         `${s.key}: the contract's parts must be the catalog's propers, in order`);
     }
+    for (const s of ORDER_SERVICES) {
+      assert.ok(!ROUTES[s.key], `${s.key}: an order service takes no propers file; it has no ROUTES entry`);
+      assert.ok(!s.propers, `${s.key}: an order service has no propers name`);
+    }
   });
+
+  for (const s of ORDER_SERVICES) {
+    it(`${s.key} (order): served on a date while a synthetic order file sits in the store, not after`, async (t) => {
+      assert.ok(!s.jurisdictions || s.jurisdictions.includes(JUR),
+        `${s.key}: this contract's store lists only ${JUR}; extend it for another jurisdiction`);
+      const { LOCAL_DIR } = require('../../server-lib/overlays/jurisdiction-propers');
+      // A 2027 Tuesday no local (dev) order file is keyed to.
+      let date = '2027-03-16';
+      while (fs.existsSync(path.join(LOCAL_DIR, JUR, 'order', s.key, `${date}.json`))) date = addDays(date, 7);
+      const dayOf = async () => (await get(`/api/days?from=${date}&to=${date}&translation=${TR}`)).json[0];
+      const url = `/api/order/${s.key}?date=${date}&translation=${TR}`;
+
+      assert.equal((await dayOf()).services[s.key], false, `${s.key}: offered on ${date} with no file`);
+      assert.equal((await get(url)).status, 404);
+
+      const marker = `GL148 ORDER ${s.key}`;
+      const dir = path.join(STORE, JUR, 'order', s.key);
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, `${date}.json`);
+      t.after(() => fs.rmSync(file, { force: true }));
+      fs.writeFileSync(file, JSON.stringify({ _source: 'synthetic (GL-148 contract)', jurisdiction: JUR,
+        service: s.key, date, title: s.name, sections: [
+          { name: 'Synthetic', blocks: [{ id: 'gl148', type: 'hymn', speaker: 'choir', text: marker }] }] }));
+
+      const day = await dayOf();
+      assert.equal(day.services[s.key], true, `${s.key}: not offered on ${date} with a file in the store`);
+      assert.deepEqual(day.orderServices, [{ key: s.key, name: s.name }]);
+      const r = await get(url);
+      assert.equal(r.status, 200, r.body.slice(0, 200));
+      assert.deepEqual(r.json.blocks.map(b => [b.id, b.text, b.attribution]), [['gl148', marker, JUR]]);
+      assert.deepEqual((r.json.attribution || []).map(a => a.jurisdiction), [JUR]);
+      const page = await get(`${url}&format=html`);
+      assert.ok(page.body.includes(marker) && page.body.includes('attribution-notice'), `${s.key}: the page`);
+
+      fs.rmSync(file, { force: true });
+      assert.equal((await dayOf()).services[s.key], false, `${s.key}: still offered after the file went`);
+      const gone = await get(url);
+      assert.deepEqual([gone.status, gone.json.status], [404, 'no-file']);
+    });
+  }
 
   it('the hook refuses a propers name the catalog does not list, and is a no-op with no file', () => {
     assert.throws(() => applyServicePropers([], { translation: TR, service: 'no-such-service', date: '2027-01-02' }),

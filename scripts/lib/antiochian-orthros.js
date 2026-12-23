@@ -24,6 +24,7 @@
 //   Matins Prokeimenon     the base's "Let us attend" kept; the prokeimenon
 //   Matins Gospel          the base's litany and exclamation kept unless
 //                          printed; the printed lines, reference and Gospel
+//                          (its words the KJV's for the reference: GL-152)
 //   Post-Gospel Stichera   the troparia after Psalm 50; the base's "O God,
 //                          save Thy people" kept
 //   Magnificat             the Magnifications, when printed
@@ -54,7 +55,7 @@
 const path = require('path');
 const {
   KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, dismissalLine, titleCase,
-  NOTICE, NOTICE_TOO, MONTHS, pad,
+  NOTICE, NOTICE_TOO, MONTHS, pad, kjvText, kjvTags,
 } = require('../antiochian-convert')._guide;
 const {
   BASE_DISMISSAL_LEAD, checkStichera,
@@ -696,8 +697,16 @@ function orthrosOf(filename, info, date, d, opts) {
     ];
   }
 
+  // The Gospel's words are the KING JAMES VERSION's for the printed
+  // reference (GL-152): the Guide's own text (the RSV) never enters the file,
+  // and a reference the KJV cannot resolve stops the conversion.
+  const scripture = [];
   if (gospel) {
     const m = /^(.*?)\s*\(([^)]*)\)\.?$/.exec(gospel.title);
+    if (!m) throw new Error('the Orthros Gospel: no (reference) in its title, so no King James text');
+    // Verse per paragraph, as the base's Matins Gospel (api-matins.js).
+    const kjv = kjvText(m[1], m[2], 'the Orthros Gospel', { joiner: '\n\n' });
+    scripture.push({ section: 'Matins Gospel', book: kjv.book, ref: kjv.ref, verses: kjv.verses.length });
     const said = (items, at) => items.map((it, k) => block(`j-mgos-${at}-${k}`, spoken(it.speaker), it.speaker, it.text,
       it.repeat ? { repeat: it.repeat } : {}));
     // The base sings the litany and exclamation before the Gospel; a file
@@ -706,11 +715,11 @@ function orthrosOf(filename, info, date, d, opts) {
     sections['Matins Gospel'] = [
       ...(printsLitany ? [] : ['gospel-intro', 'gospel-response', 'gospel-excl', 'gospel-amen'].map(id => ({ keep: id, optional: true }))),
       ...said(gospel.before, 'before'),
-      ...(m ? [block('j-mgos-ref', 'rubric', null, m[2])] : []),
-      block('j-mgos-title', 'prayer', gospel.titleSpeaker || 'priest', m ? m[1] : gospel.title, {
+      block('j-mgos-ref', 'rubric', null, m[2]),
+      block('j-mgos-title', 'prayer', gospel.titleSpeaker || 'priest', m[1], {
         ...(gospel.for ? { for: gospel.for } : {}), ...(gospel.eothinon ? { eothinon: gospel.eothinon } : {}) }),
       ...said(gospel.answer, 'answer'),
-      block('j-mgos-text', 'prayer', 'priest', gospel.lines.join('\n'), m ? { label: m[2] } : {}),
+      block('j-mgos-text', 'prayer', 'priest', kjv.text, kjvTags(kjv)),
       ...said(gospel.after, 'after'),
     ];
   }
@@ -817,6 +826,8 @@ function orthrosOf(filename, info, date, d, opts) {
       dismissal: !!sections.Dismissal && dismissal.items.some(l => l.slots.length > 0),
     },
     doxology: dox ? { great: dox.great, tone: dox.tone || null } : null,
+    // The Gospel's words are the KJV's, by reference (GL-152), not the Guide's.
+    scripture: { translation: 'King James Version', readings: scripture },
     instructions: d.instructions,
     ...(d.corrections.length ? { headingCorrections: d.corrections } : {}),
     notes: d.groups.filter(x => x.kind === 'note').map(x => ({ heading: titleCase(x.heading), lines: x.items.map(it => it.text) })),

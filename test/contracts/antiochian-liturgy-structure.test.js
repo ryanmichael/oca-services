@@ -322,7 +322,12 @@ describe('Antiochian Sunday Liturgy structure (GL-062)', () => {
       assert.equal(inSection(bs, 'Gospel Reading').filter(b => b.type === 'rubric').length, 1, `${date}: Gospel citations`);
       // In order: the file's prokeimenon, its Epistle, the Alleluia, its Gospel.
       const at = (text) => bs.findIndex(b => b.text === text);
-      const prok = at('refrain words'), ep = at('epistle body one\nepistle body two'), gos = at('gospel body');
+      // The readings' words are the KJV's (GL-152): found by id, labelled, sourced to the KJV.
+      const prok = at('refrain words'), ep = bs.findIndex(b => b.id === 'j-ep-text'), gos = bs.findIndex(b => b.id === 'j-gos-text');
+      for (const i of [ep, gos]) {
+        assert.ok(i > 0 && bs[i].label === 'King James Version' && /^King James Version \(public domain\)/.test(bs[i]._source || ''),
+          `${date}: reading ${i} is the KJV, labelled and sourced`);
+      }
       assert.ok(prok > 0 && ep > prok && firstAt(bs, 'Alleluia') > ep && gos > lastAt(bs, 'Alleluia'),
         `${date}: prokeimenon ${prok}, epistle ${ep}, alleluia ${firstAt(bs, 'Alleluia')}, gospel ${gos}`);
       assert.equal(bs[prok].section, 'Prokeimenon');

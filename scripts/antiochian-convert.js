@@ -24,7 +24,9 @@
 // projects/antiochian-liturgy/research/guide-inventory.md (C.2-C.5):
 //   antiphons (feasts, afterfeasts, Pentecostarion), the eisodikon, apolytikia
 //   (with the patron rubric as a SLOT), kontakia, the anti-trisagion, the
-//   Epistle with its unlabelled prokeimenon, the Gospel, the megalynarion
+//   Epistle with its unlabelled prokeimenon, the Gospel (both read in the
+//   King James Version by their printed reference, never in the Guide's own
+//   words: GL-152, scripts/lib/kjv.js), the megalynarion
 //   ("instead of It is truly meet"), koinonikon, the post-communion hymn, the
 //   dismissal (with the patron placeholder as a SLOT), notes.
 // Bilingual files: the English column only.
@@ -45,6 +47,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { readRtf } = require('./lib/rtf-paragraphs');
 const { checkPropers } = require('./antiochian-check');
+const { kjvReading, tags: kjvBlockTags, LABEL: KJV_LABEL } = require('./lib/kjv');
 
 const ROOT = path.resolve(__dirname, '..');
 const MONTHS = {
@@ -661,15 +664,24 @@ function toPropers(rtf, filename, opts = {}) {
     sections.Trisagion = [...headed(anti, 'j-tris', 0), { keep: 'tris-peace' }, { keep: 'tris-peace-resp' }];
   }
 
+  // The readings (GL-152): the Guide's title and reference, the KING JAMES
+  // VERSION's words for that reference. The Guide's own text (the Gospel is
+  // the RSV) never enters the file; a reference the KJV cannot resolve stops
+  // the conversion.
+  const scripture = [];
   const reading = (prefix, r, before, after) => {
+    const what = prefix === 'ep' ? 'the Epistle' : 'the Gospel';
     const m = /^(.*?)\s*\(([^)]*)\)\.?$/.exec(r.title);
+    if (!m) throw new Error(`${what}: no (reference) in its title, so no King James text`);
+    const kjv = kjvText(m[1], m[2], what);
+    scripture.push({ section: prefix === 'ep' ? 'Epistle Reading' : 'Gospel Reading', book: kjv.book, ref: kjv.ref, verses: kjv.verses.length });
     return [
       ...before,
-      ...(m ? [block(`j-${prefix}-ref`, 'rubric', null, m[2])] : []),
-      block(`j-${prefix}-title`, 'prayer', prefix === 'ep' ? 'reader' : 'priest', m ? m[1] : r.title,
+      block(`j-${prefix}-ref`, 'rubric', null, m[2]),
+      block(`j-${prefix}-title`, 'prayer', prefix === 'ep' ? 'reader' : 'priest', m[1],
         r.for ? { for: r.for } : {}),
       ...(prefix === 'ep' ? [{ keep: 'ep-attend' }] : [{ keep: 'gos-attend' }]),
-      block(`j-${prefix}-text`, 'prayer', 'reader', r.lines.join('\n')),
+      block(`j-${prefix}-text`, 'prayer', 'reader', kjv.text, kjvTags(kjv)),
       ...after,
     ];
   };
@@ -748,6 +760,8 @@ function toPropers(rtf, filename, opts = {}) {
       dismissal: dismissal.items.some(l => l.slots.length > 0),
     },
     prokeimenon: { from: prokSplit ? 'one paragraph, split at its first sentence' : 'two paragraphs' },
+    // The readings' words are the KJV's, by reference (GL-152), not the Guide's.
+    scripture: { translation: KJV_LABEL, readings: scripture },
     // Where the Third Antiphon came from: 'printed', 'the resurrectional
     // apolytikion' (an ordinary Sunday), or null (the base's stays).
     thirdAntiphon: { from: thirdAntiphon },
@@ -810,6 +824,20 @@ function outputDir(given) {
   }
   return dir;
 }
+
+// ── Scripture (GL-152) ────────────────────────────────────────────────────────
+
+/** The KJV words for a reading the Guide titles `title` (ref): throws, naming the reading, when it cannot. */
+function kjvText(title, ref, what, opts = {}) {
+  try {
+    return kjvReading(title, ref, opts);
+  } catch (err) {
+    throw new Error(`${what}: ${err.message}`);
+  }
+}
+
+/** What a KJV reading block carries (scripts/lib/kjv.js). */
+const kjvTags = kjvBlockTags;
 
 const wasSplit = (propers) => /one paragraph/.test((propers.prokeimenon && propers.prokeimenon.from) || '');
 
@@ -883,7 +911,7 @@ function main(args) {
 module.exports = { toPropers, nameInfo, dateFor, classify, outputDir, provenance, splitProkeimenon,
   // Shared with scripts/lib/antiochian-vespers.js (the Vespers and Litia files).
   _guide: { MONTHS, KEYWORDS, normHeading, fuzz, splitTone, englishParagraphs, lineOf, allCaps,
-    dismissalLine, titleCase, NOTICE, NOTICE_TOO, pad } };
+    dismissalLine, titleCase, NOTICE, NOTICE_TOO, pad, kjvText, kjvTags } };
 
 if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); }

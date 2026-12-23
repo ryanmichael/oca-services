@@ -40,6 +40,17 @@ describe('service catalog', () => {
       assert.ok(['date', 'form'].includes(s.kind), s.key);
       if (s.kind === 'date') assert.equal(typeof s.isServed, 'function', `${s.key} needs isServed`);
       if (s.kind === 'form') assert.ok(s.form, `${s.key} needs a form id`);
+      // GL-148: an entry limited to some jurisdictions, and the order services.
+      if ('jurisdictions' in s) {
+        assert.ok(Array.isArray(s.jurisdictions) && s.jurisdictions.length
+          && s.jurisdictions.every(j => /^[a-z-]+$/.test(j)), `${s.key}: jurisdictions must be a non-empty list of ids`);
+      }
+      if ('order' in s) {
+        assert.equal(s.order, true, `${s.key}: order is true or absent`);
+        assert.equal(s.kind, 'date', `${s.key}: an order service opens on a date`);
+        assert.ok(!s.propers, `${s.key}: an order service has no propers (its file is the jurisdiction's text)`);
+        assert.match(s.key, /^[A-Za-z][A-Za-z0-9-]*$/, `${s.key}: the key names its order directory and route`);
+      }
     }
   });
 
@@ -91,12 +102,19 @@ describe('service catalog', () => {
     });
     after(() => proc?.kill());
 
-    it('INV-3: /api/days emits exactly the catalog\'s date-kind services (minus inDays:false)', async () => {
-      const expected = SERVICE_CATALOG.filter(s => s.kind === 'date' && s.inDays !== false).map(s => s.key).sort();
-      const { json } = await get('/api/days?from=2026-09-19&to=2026-09-19');
-      assert.deepEqual(Object.keys(json[0].services).sort(), expected);
-      assert.equal(json[0].services.greatVespers, true, '2026-09-19 is a Saturday');
-    });
+    // For the base (OCA) and for antiochian: an entry limited to some
+    // jurisdictions (GL-148) is listed for those only.
+    for (const [jur, qs] of [['oca', ''], ['antiochian', '&translation=antiochian']]) {
+      it(`INV-3 (${jur}): /api/days emits exactly the catalog's date-kind services for it (minus inDays:false)`, async () => {
+        const expected = SERVICE_CATALOG.filter(s => s.kind === 'date' && s.inDays !== false
+          && (!s.jurisdictions || s.jurisdictions.includes(jur))).map(s => s.key).sort();
+        const { json } = await get(`/api/days?from=2026-09-19&to=2026-09-19${qs}`);
+        assert.deepEqual(Object.keys(json[0].services).sort(), expected);
+        assert.equal(json[0].services.greatVespers, true, '2026-09-19 is a Saturday');
+        // The probe can fail: the two lists differ by the antiochian-only entries.
+        assert.equal(expected.includes('greatCompline'), jur === 'antiochian');
+      });
+    }
 
     it('INV-4: search answers with the next real date — Presanctified lands on a Lenten Wed/Fri', async () => {
       const { json } = await get('/api/search?q=presanctified');

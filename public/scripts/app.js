@@ -159,10 +159,18 @@ function formatWeekRange(startStr, endStr) {
 
 // ─── Fetch helpers ────────────────────────────────────────────────────────────
 
+/** The order services (GL-148: a jurisdiction's service we do not build,
+ *  served from its order file at /api/order/<key>) the day list has named,
+ *  key → name. /api/days names them on the days they are served
+ *  (`orderServices`), so the client keeps no list of its own. */
+const ORDER_SERVICE_NAMES = new Map();
+
 async function fetchDays(from, to) {
   const res = await fetch(`/api/days?from=${from}&to=${to}&today=${todayStr()}${translationParam()}${styleParam()}`);
   if (!res.ok) throw new Error(`/api/days failed: ${res.status}`);
-  return res.json();
+  const days = await res.json();
+  for (const d of days) for (const o of d.orderServices || []) ORDER_SERVICE_NAMES.set(o.key, o.name);
+  return days;
 }
 
 /** The texts in use: the visitor's choice (or a pin), else NO_PARISH_TEXTS. */
@@ -331,6 +339,7 @@ function updateMetaRow(translationId, svcType, date) {
 function serviceUrl(date, svcType) {
   // The Liturgy's service types carry their own endpoints in the registry.
   const endpoint = LITURGY_TYPE_BY_KEY[svcType]?.endpoint
+                 ?? (ORDER_SERVICE_NAMES.has(svcType) ? `/api/order/${svcType}` : null)
                  ?? (  svcType === 'presanctified'     ? '/api/presanctified'
                  : svcType === 'passionGospels'    ? '/api/passion-gospels'
                  : svcType === 'bridegroomMatins'  ? '/api/bridegroom-matins'
@@ -450,6 +459,8 @@ function getServiceRows(day) {
   if (day.services.akathistThanksgiving) {
     rows.push({ key: 'akathistThanksgiving', name: 'Akathist of Thanksgiving', available: true });
   }
+  // A jurisdiction's order services (GL-148), named by /api/days.
+  for (const o of day.orderServices || []) rows.push({ key: o.key, name: o.name, available: true });
   // A weekday Great Feast eve serves Great Vespers or an All-Night Vigil. The
   // weekday morning branch above emits only Matins/Liturgy, and the Saturday
   // and Sunday branches were the ONLY places that ever consulted
@@ -477,6 +488,7 @@ function getServiceRows(day) {
 
 function shouldShowDay(day) {
   const { dayOfWeek: dow, services } = day;
+  if (day.orderServices && day.orderServices.length) return true;   // GL-148
   if (dow === 'saturday' || dow === 'sunday') return true;
   return services.dailyVespers || services.greatVespers || services.allNightVigil || services.burialVespers || services.bridegroomMatins || services.royalHours || services.lamentations || services.vesperalLiturgy || services.passionGospels || services.presanctified || services.paschalHours || services.liturgy || services.kneelingVespers || services.akathistThanksgiving;
 }
@@ -653,6 +665,7 @@ async function _showPanel(rowEl, date, svcType) {
   if (rowEl) rowEl.classList.add('active');
   // Liturgy service types take their panel heading from the registry.
   const svcLabel = LITURGY_TYPE_BY_KEY[svcType]?.panel
+                 ?? ORDER_SERVICE_NAMES.get(svcType)?.toUpperCase()
                  ?? (  svcType === 'dailyVespers'     ? 'DAILY VESPERS'
                  : svcType === 'burialVespers'   ? 'BURIAL VESPERS'
                  : svcType === 'bridegroomMatins' ? 'BRIDEGROOM MATINS'

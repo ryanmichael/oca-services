@@ -70,7 +70,8 @@ function handle(req, res, ctx) {
       // Panikhida / a Vigil?" with the next date it is served (or a form).
       let services = [];
       try {
-        services = searchServices(query, ctx, { style, sources, rubrics, from: new Date(`${today}T12:00:00Z`) });
+        services = searchServices(query, ctx, { style, sources, rubrics, translation,
+                                                from: new Date(`${today}T12:00:00Z`) });
       } catch (err) {
         console.error('/api/search services error:', err);
       }

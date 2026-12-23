@@ -44,6 +44,7 @@ const apiKneelingVespers  = require('./api-kneeling-vespers');
 const apiPaschalHours     = require('./api-paschal-hours');
 const apiPaschaCollection = require('./api-pascha-collection');
 const apiVigil            = require('./api-vigil');
+const apiJurisdictionOrder = require('./api-jurisdiction-order');
 const apiChoirPrep        = require('./api-choir-prep');
 const apiChoirAsset       = require('./api-choir-asset');
 const apiDays             = require('./api-days');
@@ -169,6 +170,8 @@ function dispatchRoute(req, res, ctx) {
     if (pathname === '/api/paschal-hours')                        return apiPaschalHours(req, res, ctx);
     if (pathname === '/api/pascha-collection')                    return apiPaschaCollection(req, res, ctx);
     if (pathname === '/api/vigil')                                return apiVigil(req, res, ctx);
+    // Every `order: true` catalog service (GL-148): one handler.
+    if (apiJurisdictionOrder.ORDER_PATH_RE.test(pathname))        return apiJurisdictionOrder(req, res, ctx);
     if (pathname === '/api/choir-prep')                           return apiChoirPrep(req, res, ctx);
     if (pathname === '/api/choir-asset')                          return apiChoirAsset(req, res, ctx);
     if (pathname === '/api/days')                                 return apiDays(req, res, ctx);

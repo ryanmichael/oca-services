@@ -101,6 +101,12 @@ Blocks keep their ids; only the order changes. The route passes the rubrics in. 
    - the contracts above, on synthetic files only.
 
    Done when the synthetic Great Compline renders for `antiochian` with no `stillOca`, the OCA and Tyler day lists for 2026–2028 are byte-identical, and each contract is falsified.
+
+   **As built (GL-148, 2026-12-22):** assembler `assemblers/order.js`, allowlist `assemblers/order-parts.js` (`blessedIsOurGod`, `trisagionPrayers`, `ourFather`, `greatLitany`, `smallLitany`, `augmentedLitany`; each declares the stem paths it prints, and only helpers that print nothing but those paths are listed, so no dismissal yet), lookup and the one serve/list decision `server-lib/overlays/jurisdiction-order.js` (`resolveOrder`), route `GET /api/order/<key>` (`server-lib/routes/api-jurisdiction-order.js`), contract `test/contracts/jurisdiction-order.test.js`. Choices made here:
+   - "Supplied by an Antiochian layer" = every string under the part's paths sits in a layer of the translation's chain whose jurisdiction is `antiochian` (committed or private), even where the wording equals the OCA's. A psalm counts when a layer replaces it.
+   - "Preview" = a `local-sources/` file: it renders with `stillOca` blocks flagged. A store file with any is 404 `still-oca`.
+   - The day list counts **dated** files only; `default.json` answers the route on any date but is never listed (open question 1 decides whether dateless services want a form entry instead).
+   - `/api/days` adds `orderServices: [{ key, name }]` on a day that has one (never for OCA or Tyler), so the client lists and opens order services without a list of its own. A request for an order service from another jurisdiction is 404 `other-jurisdiction`.
 2. **GL-149: `placement` for any propers section.** The Litia path becomes its first user, with a byte-identical Litia render. A contract inserts a synthetic section `after` and `before`.
 3. **GL-105** as filed, with the knob above.
 4. **Converters:** an `--order` mode that writes an order file from a COMPLINE / UNCTION / VESPLIT Guide file. Each is judged on the real archive with `corpus-run` (agent rule 10). The service tickets GL-095/096/102/108 then each become: a converter mode, a catalog entry, and the date rule for when the Guide posts it.

@@ -7,7 +7,7 @@ const http = require('http');          // also a pre-split server.js global
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const { servicesForDay } = require('../search/service-catalog');
+const { servicesForDay, jurisdictionFor } = require('../search/service-catalog');
 const choirAssets        = require('../search/choir-assets');
 
 function handle(req, res, ctx) {
@@ -107,6 +107,7 @@ function handle(req, res, ctx) {
       const vespersEntry = getCalendarEntry(getNextDateStr(date), style);
       const available = servicesForDay({
         cur: d, dateStr: date, dow: dowStr, season, entry, vespersEntry, style, sources, ctx,
+        translation, jurisdiction: jurisdictionFor(translation),
       });
 
       const toFetch = Object.entries(available)

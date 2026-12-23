@@ -30,6 +30,17 @@
  *                 the same files /api/service and /api/matins read. Every
  *                 route applies them through ONE hook, `applyServicePropers`,
  *                 which refuses a name not listed here (GL-072).
+ *   jurisdictions — optional. The jurisdictions (overlay manifests'
+ *                 `jurisdiction`; no translation = 'oca') that serve this
+ *                 service. /api/days and /api/search skip the entry for any
+ *                 other, so their output for the rest is unchanged (GL-148).
+ *   order       — optional, `true`: a service we do not build, rendered from
+ *                 the jurisdiction's private ORDER FILE by the generic order
+ *                 assembler (assemblers/order.js) at /api/order/<key>
+ *                 (server-lib/routes/api-jurisdiction-order.js). It has no
+ *                 `propers` (the order file already is the jurisdiction's
+ *                 text), and its isServed is orderServed(key): a dated file
+ *                 the route would serve (server-lib/overlays/jurisdiction-order.js).
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -50,6 +61,22 @@ const usThanksgivingDay = (year) => {
   const firstDow = new Date(Date.UTC(year, 10, 1)).getUTCDay();   // 0 = Sunday
   return 1 + ((4 - firstDow + 7) % 7) + 21;
 };
+
+/** The jurisdiction a translation belongs to; no translation (or an overlay
+ *  of none) is the base, 'oca'. */
+function jurisdictionFor(translation) {
+  return require('../overlays/jurisdiction-propers').jurisdictionOf(translation) || 'oca';
+}
+
+/** Does the entry serve the day's jurisdiction? A context without one (a
+ *  caller that passes no translation) is the base's. */
+const servesJurisdiction = (s, d) => !s.jurisdictions || s.jurisdictions.includes(d.jurisdiction || 'oca');
+
+/** isServed for an `order: true` entry: a DATED order file for the day that
+ *  the route would serve (resolveOrder, the route's own decision). */
+const orderServed = (key) => (d) =>
+  require('../overlays/jurisdiction-order').resolveOrder(d.jurisdiction, key, d.dateStr, d.translation,
+                                                         { dated: true }).servable;
 
 const SERVICE_CATALOG = [
   {
@@ -197,6 +224,18 @@ const SERVICE_CATALOG = [
     },
   },
   {
+    // The first order-file service (GL-148), registered for the contracts:
+    // the Antiochian Great Compline, served wherever the Archdiocese's file
+    // for the date sits in the store. Its converter mode and date rule are
+    // GL-095. (The OCA's Great Compline on a weekday Nativity or Theophany
+    // eve is the first half of /api/vigil, not this entry.)
+    key: 'greatCompline', name: 'Great Compline', kind: 'date',
+    order: true, jurisdictions: ['antiochian'],
+    description: 'The late-evening office of the Lenten weekdays and of the eves of great feasts.',
+    keywords: ['compline', 'great compline', 'apodeipnon', 'after supper'],
+    isServed: orderServed('greatCompline'),
+  },
+  {
     key: 'panikhida', name: 'Panikhida', kind: 'form',
     description: 'Memorial service for the departed — enter the names; any day except Bright Week.',
     keywords: ['panikhida', 'pannikhida', 'panihida', 'memorial', 'requiem', 'departed', 'repose', 'reposed',
@@ -215,24 +254,34 @@ const SERVICE_CATALOG = [
   },
 ];
 
-/** Shape the per-date context every `isServed` predicate reads. */
-function dayContext(ctx, cur, style, sources, rubrics = null) {
+/** Shape the per-date context every `isServed` predicate reads. `translation`
+ *  gives it the jurisdiction (GL-148): an order service's file is the
+ *  jurisdiction's, and an entry with `jurisdictions` is skipped for others. */
+function dayContext(ctx, cur, style, sources, rubrics = null, translation = null) {
   const dateStr = cur.toISOString().slice(0, 10);
   const dow = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][cur.getUTCDay()];
   const entry = ctx.getCalendarEntry(dateStr, style, { rubrics });
   const vespersEntry = ctx.getCalendarEntry(ctx.getNextDateStr(dateStr), style, { rubrics });
   const season = entry ? (entry.liturgicalContext?.season || null) : null;
-  return { cur, dateStr, dow, season, entry, vespersEntry, style, sources, ctx };
+  return { cur, dateStr, dow, season, entry, vespersEntry, style, sources, ctx,
+           translation, jurisdiction: jurisdictionFor(translation) };
 }
 
 /** The `services` map /api/days emits for one date. */
 function servicesForDay(d) {
   const out = {};
   for (const s of SERVICE_CATALOG) {
-    if (s.kind !== 'date' || s.inDays === false) continue;
+    if (s.kind !== 'date' || s.inDays === false || !servesJurisdiction(s, d)) continue;
     out[s.key] = !!s.isServed(d);
   }
   return out;
+}
+
+/** The order services served on a day, [{ key, name }], for /api/days to
+ *  name its rows (the client has no fixed list of them). Empty for a
+ *  jurisdiction that has none, and then /api/days leaves the field out. */
+function orderServicesForDay(services) {
+  return SERVICE_CATALOG.filter(s => s.order && services[s.key]).map(s => ({ key: s.key, name: s.name }));
 }
 
 const norm = (s) => String(s).toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
@@ -254,26 +303,28 @@ function matches(entry, query) {
  * First date on/after `from` (UTC noon) on which the service is served,
  * scanning up to `horizonDays` ahead. Null if none in range.
  */
-function nextServed(entry, ctx, from, style, sources, horizonDays = 400, rubrics = null) {
+function nextServed(entry, ctx, from, style, sources, horizonDays = 400, rubrics = null, translation = null) {
   let cur = new Date(from);
   for (let i = 0; i < horizonDays; i++) {
-    if (entry.isServed(dayContext(ctx, cur, style, sources, rubrics))) return cur.toISOString().slice(0, 10);
+    if (entry.isServed(dayContext(ctx, cur, style, sources, rubrics, translation))) return cur.toISOString().slice(0, 10);
     cur = new Date(cur.getTime() + DAY_MS);
   }
   return null;
 }
 
 /** Search hits for a query, ready to serialize. */
-function searchServices(query, ctx, { style = 'new', sources = null, from = null, rubrics = null } = {}) {
+function searchServices(query, ctx, { style = 'new', sources = null, from = null, rubrics = null,
+                                      translation = null } = {}) {
   const start = from || new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z');
+  const jurisdiction = jurisdictionFor(translation);
   const hits = [];
   for (const s of SERVICE_CATALOG) {
-    if (s.searchable === false || !matches(s, query)) continue;
+    if (s.searchable === false || !servesJurisdiction(s, { jurisdiction }) || !matches(s, query)) continue;
     const hit = { key: s.key, name: s.name, description: s.description, kind: s.kind };
     if (s.kind === 'form') {
       hit.form = s.form;
     } else {
-      hit.nextDate = nextServed(s, ctx, start, style, sources, 400, rubrics);
+      hit.nextDate = nextServed(s, ctx, start, style, sources, 400, rubrics, translation);
       hit.svcType  = s.key;
     }
     hits.push(hit);
@@ -284,4 +335,5 @@ function searchServices(query, ctx, { style = 'new', sources = null, from = null
 /** Every propers name some catalog service declares (see `propers` above). */
 const PROPERS_NAMES = new Set(SERVICE_CATALOG.flatMap(s => [].concat(s.propers || [])));
 
-module.exports = { SERVICE_CATALOG, PROPERS_NAMES, dayContext, servicesForDay, searchServices, matches, nextServed };
+module.exports = { SERVICE_CATALOG, PROPERS_NAMES, dayContext, servicesForDay, orderServicesForDay,
+                   searchServices, matches, nextServed, jurisdictionFor, servesJurisdiction };

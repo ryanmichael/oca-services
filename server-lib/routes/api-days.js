@@ -3,7 +3,7 @@
 const fs   = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const { servicesForDay } = require('../search/service-catalog');
+const { servicesForDay, orderServicesForDay, jurisdictionFor } = require('../search/service-catalog');
 const { feastService } = require('../search/feast-service');
 const { visitorToday } = require('../search/visitor-today');
 const { sundayNameFor } = require('../sources/movable-commemorations');
@@ -55,6 +55,9 @@ function handle(req, res, ctx) {
       // policy too) — the same rubrics /api/service assembles with, or the
       // list offers a service the parish does not serve.
       const rubrics     = getOverlayRubrics(translation);
+      // An entry limited to some jurisdictions (an order service, GL-148) is
+      // listed only for theirs; OCA and Tyler rows are unchanged.
+      const jurisdiction = jurisdictionFor(translation);
 
       res.setHeader('Access-Control-Allow-Origin', '*');
 
@@ -118,7 +121,11 @@ function handle(req, res, ctx) {
           ? sundayName : dayLabel;
 
         // One source of truth with /api/search — see server-lib/search/service-catalog.js
-        const services = servicesForDay({ cur, dateStr, dow: dowStr, season, entry, vespersEntry, style, sources, ctx });
+        const services = servicesForDay({ cur, dateStr, dow: dowStr, season, entry, vespersEntry, style, sources, ctx,
+                                          translation, jurisdiction });
+        // The order services (GL-148) served today, named so the client can
+        // list and open them without a list of its own. Absent when none.
+        const orderServices = orderServicesForDay(services);
 
         result.push({
           date:           dateStr,
@@ -140,6 +147,7 @@ function handle(req, res, ctx) {
           // as /api/service titles it. The Litya assembler emits its section
           // whenever the entry has the spec, so the two agree.
           vespersLitya: !!vespersEntry?.vespers?.litya,
+          ...(orderServices.length ? { orderServices } : {}),
         });
 
         cur = new Date(cur.getTime() + DAY_MS_LOCAL);

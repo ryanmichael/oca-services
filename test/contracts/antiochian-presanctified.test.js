@@ -21,7 +21,8 @@
  *   PRES-3  The converter (PRESAN): the counts, the refusals, the Kathisma held
  *           to the rule, and the lesson's words never kept.
  *   PRES-4  The template: its parts, and "Let my prayer arise" from it.
- *   PRES-5  A converted file in the store: its sections land by position.
+ *   PRES-5  A converted file in the store: its sections land by position;
+ *           a saint's Epistle, Gospel and Koinonikon (GL-156) too.
  *
  * Synthetic text only (projects/antiochian-liturgy/CLAUDE.md). The propers
  * store is a temp dir; nothing here reads or writes local-sources/.
@@ -47,6 +48,7 @@ const { getGreatFeastKey } = require(path.join(ROOT, 'calendar', 'fixed-feasts')
 const { toPropers } = require(path.join(ROOT, 'scripts', 'antiochian-convert'));
 const { checkPropers } = require(path.join(ROOT, 'scripts', 'antiochian-check'));
 const { letMyPrayerFromTemplate } = require(path.join(ROOT, 'scripts', 'lib', 'antiochian-presanctified'));
+const { kjvReading, rewriteReadings, LABEL: KJV } = require(path.join(ROOT, 'scripts', 'lib', 'kjv'));
 const { templateParts } = require(path.join(ROOT, 'scripts', 'antiochian', 'presanctified-template'));
 const { getOverlayRubrics } = require(path.join(ROOT, 'server-lib', 'overlays', 'rubrics'));
 const REGISTRY = require(path.join(ROOT, 'data', 'rubric-registry.json'));
@@ -64,6 +66,7 @@ const WED_1      = '2027-03-17';   // first Wednesday
 const FIFTH_WED  = '2027-04-14';   // the fifth Wednesday: Kathisma 7
 const GREAT_CANON = '2027-04-15';  // the Thursday of the Great Canon: antiochian only, Kathisma 12
 const FIFTH_FRI  = '2027-04-16';
+const SAINT_DAY  = '2028-03-09';   // the Forty Martyrs on the Thursday of the second week (Clean Monday 2028-02-28)
 
 const template = () => ({ parts: templateParts(Buffer.from(F.template())).parts });
 const convert = (opts, name, extra = {}) => toPropers(F.weekly(opts), name, { presanctifiedTemplate: null, ...extra });
@@ -181,6 +184,7 @@ function store(propers) {
 before(async () => {
   store(convert({}, 'Mar 24 2027 PRESAN.rtf', { presanctifiedTemplate: template() }));
   store(convert({ penitential: true, kathisma: ['SEVENTH', 46] }, 'Apr 14 2027 PRESAN.rtf'));
+  store(convert({ saint: true, usualKoinonikon: true }, 'Mar 09 2028 PRESAN.rtf'));
   serverProcess = spawn('node', ['server.js'], {
     cwd: ROOT, stdio: 'pipe',
     env: { ...process.env, PORT: String(PORT), JURISDICTION_PROPERS_DIR: STORE, JURISDICTION_PUBLIC: JUR },
@@ -352,18 +356,109 @@ describe('PRES-3: the converter (GL-094)', () => {
     assert.equal(ot.find(b => b.text === 'Synthetic command!').speaker, 'reader');
   });
 
-  it('a saint\'s Epistle, Gospel and Koinonikon: kept unplaced, titles and references only', () => {
+  it('a saint\'s Epistle and Gospel (GL-156): the template\'s order, the KJV\'s words, placed after "Let my prayer arise"', () => {
     const f = convert({ saint: true, passages: true }, 'Mar 09 2028 PRESAN.rtf');
-    assert.deepEqual(f.unplaced.map(u => [u.reading || 'koinonikon', u.ref || null]),
-      [['epistle', '12:1-10'], ['gospel', '20:1-16'], ['koinonikon', null]]);
-    assert.deepEqual(f.unplaced.slice(0, 2).map(u => u.title),
-      ['The reading from the Epistle of St. Paul to the Hebrews', 'The reading from the Holy Gospel according to St. Matthew']);
+    const shape = (sec) => f.sections[sec].map(b => `${b.id}/${b.type}/${b.speaker}`);
+    // THE EPISTLE: attend, the prokeimenon, wisdom; the reference and title;
+    // attend; the lesson (one block: two printed paragraphs); peace, alleluia.
+    assert.deepEqual(shape('Epistle Reading'), ['j-ep-label/rubric/null',
+      'j-ep-before-0/prayer/deacon', 'j-ep-before-1/prayer/reader', 'j-ep-before-2/prayer/deacon',
+      'j-ep-ref/rubric/null', 'j-ep-title/prayer/priest', 'j-ep-attend-0/prayer/deacon',
+      'j-ep-text/prayer/reader', 'j-ep-after-0/prayer/priest', 'j-ep-after-1/response/choir']);
+    // THE GOSPEL: wisdom, peace and its answer; the reference and title; the
+    // glory and attend; the lesson the priest reads; the glory.
+    assert.deepEqual(shape('Gospel Reading'), ['j-gos-label/rubric/null',
+      'j-gos-before-0/prayer/deacon', 'j-gos-before-1/prayer/priest', 'j-gos-before-2/response/choir',
+      'j-gos-ref/rubric/null', 'j-gos-title/prayer/priest', 'j-gos-attend-0/response/choir',
+      'j-gos-attend-1/prayer/deacon', 'j-gos-text/prayer/priest', 'j-gos-after-0/response/choir']);
+    const byId = (sec, id) => f.sections[sec].find(b => b.id === id);
+    assert.equal(byId('Epistle Reading', 'j-ep-before-1').text, 'synthetic saint prokeimenon words');
+    assert.equal(byId('Epistle Reading', 'j-ep-label').text, 'The Epistle (For the Synthetic Martyrs):');
+    assert.deepEqual([byId('Epistle Reading', 'j-ep-ref').text, byId('Epistle Reading', 'j-ep-title').text],
+      ['12:1-10', 'The reading from the Epistle of St. Paul to the Hebrews.']);
+    assert.deepEqual([byId('Gospel Reading', 'j-gos-ref').text, byId('Gospel Reading', 'j-gos-title').text],
+      ['20:1-16', 'The reading from the Holy Gospel according to St. Matthew.']);
+    // The words: the King James Version's for the reference, tagged so.
+    for (const [sec, id, title, ref] of [['Epistle Reading', 'j-ep-text', 'The reading from the Epistle of St. Paul to the Hebrews', '12:1-10'],
+      ['Gospel Reading', 'j-gos-text', 'The reading from the Holy Gospel according to St. Matthew', '20:1-16']]) {
+      const b = byId(sec, id), kjv = kjvReading(title, ref);
+      assert.equal(b.text, kjv.text);
+      assert.equal(b.translation, KJV);
+      assert.match(b._source, /^King James Version \(public domain\)/);
+    }
+    assert.deepEqual(f.scripture, { translation: KJV, readings: [
+      { section: 'Epistle Reading', book: 'HEB', ref: '12:1-10', verses: 10 },
+      { section: 'Gospel Reading', book: 'MAT', ref: '20:1-16', verses: 16 }] });
+    assert.deepEqual(f.placement, [{ section: 'Epistle Reading', after: 'Let My Prayer Arise' },
+      { section: 'Gospel Reading', after: 'Epistle Reading' }]);
+    // rewriteReadings reads the same sections and changes nothing.
+    const again = JSON.parse(JSON.stringify(f));
+    assert.deepEqual(rewriteReadings(again).errors, []);
+    assert.deepEqual(again.sections, f.sections);
+    // Instructions stay out of the text; the endnote is a note; the readings are the older heading's.
     assert.ok(f.instructions.some(i => i.text === 'A synthetic rubric at the Gospel.'));
     assert.deepEqual(f.notes.map(n => n.lines), [['synthetic endnote words']]);
     assert.equal(f.readings.length, 2, 'the older heading, THE OLD TESTAMENT PASSAGES');
-    const two = F.weekly({ saint: true }).replace('synthetic epistle words never kept',
-      'The reading from the Epistle of St. Paul to the Romans. (1:1-2)');
-    assert.throws(() => toPropers(two, 'Mar 09 2028 PRESAN.rtf', { presanctifiedTemplate: null }), /two titles under "THE EPISTLE/);
+    assert.deepEqual(f.unplaced, []);
+    assert.deepEqual(checkPropers(f).errors, []);
+    // A Gospel lesson labelled "Priest:" (as the real files print it) reads the same.
+    const labelled = convert({ saint: true, gospelLesson: 'priest' }, 'Mar 09 2028 PRESAN.rtf');
+    assert.deepEqual(labelled.sections['Gospel Reading'], f.sections['Gospel Reading']);
+    // A title with no speaker is the one who reads it.
+    const plainTitle = convert({ saint: true, epistleTitle: 'plain' }, 'Mar 09 2028 PRESAN.rtf');
+    assert.equal(plainTitle.sections['Epistle Reading'].find(b => b.id === 'j-ep-title').speaker, 'reader');
+    // A lesson with nothing after it: the section ends with the lesson.
+    const last = convert({ saint: true, refuse: 'lessonLast' }, 'Mar 09 2028 PRESAN.rtf').sections['Gospel Reading'];
+    assert.equal(last.at(-1).id, 'j-gos-text');
+    // Unlabelled lines before the title: the reader's when first, else the last speaker's.
+    const carried = convert({ saint: true, carry: true }, 'Mar 09 2028 PRESAN.rtf').sections['Epistle Reading'];
+    assert.deepEqual(carried.filter(b => /^j-ep-before-/.test(b.id)).map(b => `${b.speaker}:${b.text}`),
+      ['reader:Synthetic epistle first!', 'deacon:Synthetic epistle attend!', 'deacon:Synthetic epistle answer!',
+        'reader:synthetic saint prokeimenon words', 'deacon:Synthetic epistle wisdom!']);
+  });
+
+  it('a saint\'s Koinonikon (GL-156): sung first, then the base\'s "O taste and see"; the usual one printed stays the base\'s', () => {
+    const f = convert({ saint: true }, 'Mar 09 2028 PRESAN.rtf');
+    assert.deepEqual(f.sections['Communion Hymn'], [
+      { id: 'j-koin-rubric-0', type: 'rubric', speaker: null, text: 'The Koinonikon (Communion Hymn) for the Synthetic Martyrs, Tone 1:' },
+      { id: 'j-koin-0-0', type: 'hymn', speaker: 'choir', text: 'synthetic koinonikon words' },
+      { keep: 'ch-text' }]);
+    const two = convert({ saint: true, usualKoinonikon: true }, 'Mar 09 2028 PRESAN.rtf');
+    assert.deepEqual(two.sections['Communion Hymn'], f.sections['Communion Hymn']);
+    assert.deepEqual(two.unplaced.map(u => [u.heading, u.blocks.map(b => b.text)]),
+      [['The Koinonikon (Communion Hymn)', ['synthetic usual koinonikon words']]]);
+    // No saint's day: the base's Communion Hymn is untouched.
+    assert.equal(convert({}, 'Mar 17 2027 PRESAN.rtf').sections['Communion Hymn'], undefined);
+  });
+
+  it('the first Wednesday\'s Compline Gospel stays unplaced: its title and reference, never its words', () => {
+    const f = convert({ compline: true }, 'Mar 17 2027 PRESAN.rtf');
+    assert.deepEqual(f.unplaced.map(u => [u.heading, u.reading, u.title, u.ref]),
+      [['The Wednesday Compline Gospel', 'gospel', 'The reading from the Holy Gospel according to St. Mark', '11:22-26 & Matt 7:7-8']]);
+    assert.match(f.unplaced[0].why, /Great Compline/);
+    assert.equal(f.sections['Gospel Reading'], undefined);
+    assert.equal(f.placement, undefined);
+    assert.equal(f.scripture, undefined);
+    assert.doesNotMatch(allStrings({ ...f, _input: null }).join('\n'), /compline words never kept/);
+    // No title printed: none kept, and nothing refused (it is not placed).
+    const untitled = toPropers(F.weekly({ compline: true }).replace('The reading from the Holy Gospel according to St. Mark. (11:22-26 & Matt 7:7-8)',
+      'Synthetic compline line.'), 'Mar 17 2027 PRESAN.rtf', { presanctifiedTemplate: null });
+    assert.deepEqual(untitled.unplaced.map(u => [u.title, u.ref]), [[null, null]]);
+  });
+
+  it('a saint\'s readings refuse what they cannot place', () => {
+    const conv = (opts, rtf = F.weekly({ saint: true, ...opts })) => () =>
+      toPropers(rtf, 'Mar 09 2028 PRESAN.rtf', { presanctifiedTemplate: null });
+    assert.throws(conv({}, F.weekly({ saint: true }).replace('synthetic epistle words never kept, a second paragraph',
+      'The reading from the Epistle of St. Paul to the Romans. (1:1-2)')), /two titles under "THE EPISTLE/);
+    assert.throws(conv({ refuse: 'noLesson' }), /missing: the lesson of the Epistle/);
+    assert.throws(conv({}, F.weekly({ saint: true }).replace('The reading from the Holy Gospel according to St. Matthew. (20:1-16)',
+      'Synthetic no title.')), /missing: the title and reference of the Gospel/);
+    assert.throws(conv({ refuse: 'secondLesson' }), /the Epistle: a second lesson after the first/);
+    assert.throws(conv({ refuse: 'twoEpistles' }), /two Epistles for the day/);
+    assert.throws(conv({ refuse: 'twoKoinonika' }), /two saints' Koinonika/);
+    // A reference the KJV cannot read stops the run: never the Guide's words.
+    assert.throws(conv({}, F.weekly({ saint: true }).replace('(12:1-10)', '(12:1-10 & 13:1)')), /^Error: the Epistle: reference/);
   });
 
   it('a fifth-week file prints its opening: each fixed part kept, placed in no section', () => {
@@ -509,6 +604,40 @@ describe('PRES-5: a converted file in the store (GL-094)', () => {
     assert.notEqual(after(bs, 'Let My Prayer Arise'), 'Prayer of St. Ephrem');
     assert.equal(bs.find(b => b.id === 'gladsome-light').speaker, 'reader');
     assert.doesNotMatch(bs.map(b => b.text || '').join('\n'), /synthetic lesson \d words/);
+  });
+
+  it('a saint\'s day (GL-156): the Epistle and Gospel right after "Let my prayer arise", the saint\'s Koinonikon before "O taste and see"', async () => {
+    const bs = await render(SAINT_DAY, JUR);
+    const plain = await render(WED_1, JUR);   // no file: the render's own order
+    const ids = bs.map(b => b.id);
+    // The neighbours: the last block of "Let my prayer arise", then the
+    // Epistle's first block; the Gospel's last block, then the block that
+    // follows "Let my prayer arise" in a render with no readings.
+    const lmpLast = ids.lastIndexOf(bs.filter(b => b.section === 'Let My Prayer Arise').at(-1).id);
+    assert.equal(ids[lmpLast + 1], 'j-ep-label');
+    const ep = bs.filter(b => b.section === 'Epistle Reading').map(b => b.id);
+    const gos = bs.filter(b => b.section === 'Gospel Reading').map(b => b.id);
+    assert.deepEqual(ids.slice(lmpLast + 1, lmpLast + 1 + ep.length + gos.length), [...ep, ...gos]);
+    const plainIds = plain.map(b => b.id);
+    const plainNext = plainIds[plainIds.lastIndexOf(plain.filter(b => b.section === 'Let My Prayer Arise').at(-1).id) + 1];
+    assert.equal(ids[lmpLast + 1 + ep.length + gos.length], plainNext);
+    assert.equal(ids.indexOf('j-ep-text') + 1, ids.indexOf('j-ep-after-0'));
+    assert.equal(bs.find(b => b.id === 'j-ep-text').text,
+      kjvReading('The reading from the Epistle of St. Paul to the Hebrews', '12:1-10').text);
+    assert.equal(bs.find(b => b.id === 'j-gos-text').text,
+      kjvReading('The reading from the Holy Gospel according to St. Matthew', '20:1-16').text);
+    assert.ok([...ep, ...gos].every(id => bs.find(b => b.id === id).source === `${JUR}-propers`));
+    // The Communion Hymn: the saint's, then the base's own, between the same neighbours.
+    const ch = bs.map((b, i) => [b, i]).filter(([b]) => b.section === 'Communion Hymn');
+    assert.deepEqual(ch.map(([b]) => b.id), ['j-koin-rubric-0', 'j-koin-0-0', 'ch-text']);
+    assert.equal(bs[ch[0][1] - 1].section, 'Communion Prayer');
+    assert.equal(bs[ch.at(-1)[1] + 1].section, 'Post-Communion');
+    assert.equal(bs.find(b => b.id === 'ch-text').text, plain.find(b => b.id === 'ch-text').text);
+    // Every other block keeps the no-file render's order.
+    const added = new Set([...ep, ...gos, 'j-koin-rubric-0', 'j-koin-0-0']);
+    const rest = ids.filter(id => !added.has(id));
+    assert.deepEqual(rest.filter(id => plainIds.includes(id)), plainIds.filter(id => rest.includes(id)));
+    assert.doesNotMatch(bs.map(b => b.text || '').join('\n'), /words never kept/);
   });
 
   it('the fifth Wednesday\'s file: thirty stichera after Kathisma 7', async () => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia or Orthros) before it is used.
+// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros or Royal Hours) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -54,6 +54,12 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
   // and are kept unplaced until GL-081, so they are not listed here.
   matins: ['God is the Lord', 'Troparia', 'Matins Prokeimenon', 'Matins Gospel', 'Post-Gospel Stichera',
     'Exapostilarion', 'Lauds', 'Great Doxology'],
+  // The Royal Hours of the Nativity and Theophany (GL-087): each Hour's
+  // variable parts (assemblers/royal-hours.js), the Typika and the dismissal.
+  'royal-hours': [
+    ...['First Hour', 'Third Hour', 'Sixth Hour', 'Ninth Hour'].flatMap(h =>
+      ['Troparia', 'Stichera', 'Prokeimenon', 'Readings', 'Kontakion'].map(s => `${h} — ${s}`)),
+    'Typika', 'Dismissal'],
 };
 
 /** Returns { errors, warnings, covered, mixed, uncovered }. No entry text in any. */

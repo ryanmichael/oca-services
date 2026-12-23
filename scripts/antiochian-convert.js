@@ -8,6 +8,10 @@
 // scripts/lib/antiochian-vespers.js (GL-074) and is written under `vespers/`
 // or `litia/` instead of `liturgy/`. An Orthros (ORTHROS) file goes through
 // scripts/lib/antiochian-orthros.js (GL-080) and is written under `matins/`.
+// A Royal Hours file of the Nativity or the Theophany goes through
+// scripts/lib/antiochian-royal-hours.js (GL-087) and is written under
+// `royal-hours/`, keyed by the morning the Hours are served (a named file
+// takes --date, or --year for that civil year's Hours).
 //
 //   node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force]
 //        [--date YYYY-MM-DD | --year YYYY]
@@ -72,6 +76,8 @@ const pad = (n) => String(n).padStart(2, '0');
  * Vesperal Liturgy (`Vesp LIT`) and the 2020 reader's services (`Readers VESP`).
  */
 function fileType(base) {
+  // The Royal (Great) Hours (GL-087): scripts/lib/antiochian-royal-hours.js.
+  if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'royalHours';
   if (/(^|[\s_-])(READ|Variables)([\s_-]|$)/i.test(base)) return 'read';
   if (/(^|[\s_-])(LITART|LITIA)([\s_-]|$)/i.test(base)) return 'litia';
   if (/(^|[\s_-])VESP([\s_-]|$)/i.test(base) && !/VESP[\s_-]+LIT/i.test(base)) {
@@ -88,7 +94,7 @@ function fileType(base) {
     }
     return 'orthros';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART) or Orthros (ORTHROS) file name`);
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART) or Orthros (ORTHROS) file name, nor a Royal Hours one`);
 }
 
 /**
@@ -540,6 +546,11 @@ const titleCase = (t) => t.toLowerCase().split(' ')
  */
 function toPropers(rtf, filename, opts = {}) {
   const info = nameInfo(filename);
+  if (info.type === 'royalHours') {
+    // The Royal Hours (GL-087) key the file by the morning they are served,
+    // which a weekend Eve moves to the Friday before: their own date rule.
+    return require('./lib/antiochian-royal-hours').royalHoursPropers(readRtf(rtf), filename, info, opts);
+  }
   const date = dateFor(info, opts);
   if (info.type === 'orthros') {
     // Orthros (GL-080): scripts/lib/antiochian-orthros.js.
@@ -880,6 +891,11 @@ function main(args) {
     console.log(`  note: the header says ${propers.headerDate}; keyed on the file name (${propers.date})`);
   }
   if (propers.variant) console.log(`  variant "${propers.variant}": not read for ${propers.date} until renamed`);
+  if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);
+  if (propers.omitted) {
+    const o = propers.omitted;
+    console.log(`  consecutive form: left out ${o.hourDismissals} Hours' dismissals, ${o.hourOpenings} Hours' openings`);
+  }
   if (propers.file.duplicate) console.log('  note: the name marks a duplicate or draft upload');
   if (record.unrecorded) console.log('  WARNING: no ETag / Last-Modified recorded for this input');
   console.log(`  covered: ${check.covered.join(', ')}`);

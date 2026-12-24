@@ -59,6 +59,9 @@
     "megalynarion": "In thee rejoiceth, O full of grace, all creation, the ranks of Angels and the human race. O sanctified Temple and rational Paradise, boast of virgins, from whom God was incarnate and became a little Child — our God from before the ages! For He made thy womb a throne, and thy body more spacious than the heavens. In thee rejoiceth, O full of grace, all creation. Glory to thee."
   },
   "nativity": {
+    "dismissalIntroit": "May He Who was born in a cavern and lay in a manger for our salvation, Christ our true God,",
+    "dismissalOmitsDaySaints": true,
+    "_dismissalIntroitSource": "reference/sluzhebnik_sts_3liturgies.pdf (St Tikhon's Seminary Press), p.173: \"On the Nativity of Christ, the following Dismissal is used\". It names the Theotokos, the saint of the Liturgy, and all the saints: no saint of the day, no Joachim and Anna.",
     "type": "lord",
     "label": "The Nativity of Christ",
     "antiphons": {

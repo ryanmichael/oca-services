@@ -5,7 +5,7 @@
  * corpus-run: run THIS checkout's Antiochian converter over the REAL Guide files.
  *
  *   node scripts/antiochian/corpus-run.js                    # every kind, every year
- *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS | PRESAN | VESPLIT | COMPLINE
+ *   node scripts/antiochian/corpus-run.js --kind VESP        # READ | VESP | ORTHROS | LITART | LITIA | HOURS | PRESAN | VESPLIT | COMPLINE | LCOMPLINE
  *   node scripts/antiochian/corpus-run.js --kind READ --year 2026 --show 5
  *   node scripts/antiochian/corpus-run.js --dir <guide-raw>  # default: see "Where" below
  *   node scripts/antiochian/corpus-run.js --converter <file>  # another converter module
@@ -50,13 +50,15 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
-const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS', 'PRESAN', 'VESPLIT', 'COMPLINE'];
+const KINDS = ['READ', 'VESP', 'ORTHROS', 'LITART', 'LITIA', 'HOURS', 'PRESAN', 'VESPLIT', 'COMPLINE', 'LCOMPLINE'];
 // The kinds whose readings are checked for the Guide's words (GL-152). PRESAN
 // (GL-094): its Old Testament lessons and a saint's Epistle and Gospel.
 // VESPLIT (GL-154): the Vesperal Liturgy's lessons, Epistle and Gospel.
 // COMPLINE (GL-095): the night's Gospel, printed in the SERVICE file (the
 // quarter, the run's input, prints none), so that file is the one checked.
-const LEAK_KINDS = new Set(['READ', 'ORTHROS', 'HOURS', 'PRESAN', 'VESPLIT', 'COMPLINE']);
+// LCOMPLINE (GL-096): Little Compline's Gospel, printed once in the Akathist
+// file of Fridays 1-4 (kept on the first Friday only).
+const LEAK_KINDS = new Set(['READ', 'ORTHROS', 'HOURS', 'PRESAN', 'VESPLIT', 'COMPLINE', 'LCOMPLINE']);
 
 function die(msg, code = 2) { console.error(`corpus-run: ${msg}`); process.exit(code); }
 
@@ -71,6 +73,9 @@ function corpusDir() {
 function kindOf(name) {
   if (!/\.rtf$/i.test(name)) return null;
   const base = name.replace(/\.rtf$/i, '');
+  // Little Compline of the Lenten evenings (GL-096): the Akathist Fridays, the
+  // 5th week's Great Canon, the eve of Lazarus Saturday.
+  if (require(path.join(ROOT, 'scripts', 'lib', 'antiochian-little-compline.js')).isLittleComplineName(base)) return 'LCOMPLINE';
   // A night's quarter of the Great Canon (GL-095), run with the Great
   // Compline service file of its folder. The service file alone is no night.
   if (require(path.join(ROOT, 'scripts', 'lib', 'antiochian-compline.js')).isQuarterName(base)) return 'COMPLINE';
@@ -108,7 +113,7 @@ const shingles = (t) => {
  * paragraph. Read straight from the RTF, not through the converter, so a converter that kept
  * a reading paragraph anywhere is still caught.
  */
-function guideReadingParagraphs(buf, readRtf) {
+function guideReadingParagraphs(buf, readRtf, { emphasisedRubrics = false } = {}) {
   const out = [], others = [];
   let inReading = false, got = 0;
   // Every paragraph, the Arabic column too: Arabic letters make no runs, and
@@ -120,6 +125,9 @@ function guideReadingParagraphs(buf, readRtf) {
     // A rubric by the converter's own rule (lineOf): a list item, italic, or wholly in parentheses.
     const rubric = p.list || p.italic || /^\(.*\)$/.test(p.text);
     if (/^The reading (?:is )?from /i.test(t)) { inReading = true; got = 0; }
+    // Little Compline (GL-096) sets a centred "**TO BE READ FROM THE HOLY
+    // DOORS**" between the announcement and the text: a rubric, not a heading.
+    else if (emphasisedRubrics && /^\*\*[^*]+\*\*$/.test(p.text.trim())) { /* the reading goes on */ }
     // Great Compline (GL-095) prints each night's Gospel under its own
     // heading, "MONDAY NIGHT – LUKE …", after the announcement.
     else if (heading && /^(?:MON|TUES|WEDNES|THURS|FRI)DAY NIGHT\s*[-–—]\s*(?:MATTHEW|MARK|LUKE|JOHN)\b/i.test(p.text)) { inReading = true; got = 0; }
@@ -153,8 +161,8 @@ function kjvWordsOf(propers) {
 }
 
 /** { paragraphs, leaked }: the Guide's reading paragraphs, and how many of their runs the file holds. */
-function scriptureLeak(buf, propers, readRtf, { alsoPrinted = [] } = {}) {
-  const { readings: paras, others } = guideReadingParagraphs(buf, readRtf);
+function scriptureLeak(buf, propers, readRtf, { alsoPrinted = [], emphasisedRubrics = false } = {}) {
+  const { readings: paras, others } = guideReadingParagraphs(buf, readRtf, { emphasisedRubrics });
   // Another Guide file the output also prints (Great Compline's quarter of
   // the canon, GL-095): its paragraphs are the Guide's own liturgical text.
   for (const b of alsoPrinted) others.push(...readRtf(b).map(p => p.text));
@@ -205,7 +213,12 @@ function main() {
   for (const year of years) {
     const ydir = path.join(dir, year);
     if (!fs.existsSync(ydir)) continue;
-    for (const name of fs.readdirSync(ydir).sort()) {
+    // Little Compline (GL-096): the Akathist file of Fridays 1-4 is run once
+    // per Friday (one order file each), so it counts four times.
+    const LC = require(path.join(ROOT, 'scripts', 'lib', 'antiochian-little-compline.js'));
+    const entries = fs.readdirSync(ydir).sort().flatMap(n => (kindOf(n) === 'LCOMPLINE' ? LC.runsFor(n) : [{}]).map(run => [n, run]));
+    for (const [name, run] of entries) {
+      const label = `${name}${run.friday ? ` (Friday ${run.friday})` : ''}`;
       const kind = kindOf(name);
       if (!kind || (want !== 'ALL' && kind !== want)) continue;
       total++;
@@ -229,7 +242,7 @@ function main() {
         const service = serviceFile ? { rtf: fs.readFileSync(serviceFile), name: path.basename(serviceFile) } : null;
         const propers = toPropers(fs.readFileSync(file), name, eveDate
           ? { date: eveDate, input: record, weekdayTemplate }
-          : { year: Number(year), input: record, weekdayTemplate, ...(service ? { service } : {}) });
+          : { year: Number(year), input: record, weekdayTemplate, ...(service ? { service } : {}), ...run });
         const check = checkPropers(propers);
         if (check.errors.length) throw new Error(`antiochian-check: ${check.errors.join('; ')}`);
         // A weekend Eve's Vespers prints the Epistle and Gospel (GL-153): checked
@@ -237,7 +250,7 @@ function main() {
         if (LEAK_KINDS.has(kind) || propers.eve) {
           const l = service
             ? scriptureLeak(service.rtf, propers, readRtf, { alsoPrinted: [fs.readFileSync(file)] })
-            : scriptureLeak(fs.readFileSync(file), propers, readRtf);
+            : scriptureLeak(fs.readFileSync(file), propers, readRtf, { emphasisedRubrics: kind === 'LCOMPLINE' });
           leak.files++;
           leak.kinds.add(kind);
           if (l.paragraphs) leak.withReadings++;
@@ -251,7 +264,7 @@ function main() {
         tally.get(key).fail++;
         const r = `${kind}: ${reasonKey(msg)}`;
         if (!reasons.has(r)) reasons.set(r, { first: msg, files: [] });
-        reasons.get(r).files.push(`${year}/${name}`);
+        reasons.get(r).files.push(`${year}/${label}`);
       }
     }
   }
@@ -271,7 +284,7 @@ function main() {
   if (undated.length) console.log(`- not run: ${undated.length} named feast file(s) with no date in the name (the converter needs --date for those)`);
   if (eveRuns.length) console.log(`- run for the next weekend Eve of the Nativity or Theophany (GL-153): ${eveRuns.length} file(s): ${eveRuns.join('; ')}`);
   if (leak.files) {
-    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN', 'VESP', 'VESPLIT', 'COMPLINE'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
+    console.log(`- scripture (GL-152): ${leak.leakingFiles.length}/${leak.files} converted ${['READ', 'ORTHROS', ...['HOURS', 'PRESAN', 'VESP', 'VESPLIT', 'COMPLINE', 'LCOMPLINE'].filter(k => leak.kinds.has(k))].join('/')} files hold the Guide's reading text `
       + `(${leak.runs} ${SHINGLE}-word runs; ${leak.paragraphs} Guide reading paragraphs found in ${leak.withReadings} files)`);
     for (const f of leak.leakingFiles.slice(0, show)) console.log(`    ${f}`);
   }

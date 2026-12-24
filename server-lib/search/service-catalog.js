@@ -260,6 +260,22 @@ const SERVICE_CATALOG = [
     isServed: orderServed('greatCompline'),
   },
   {
+    // The second order-file service (GL-096): the Antiochian Little Compline
+    // of the Lenten evenings, listed on a day only when its order file sits in
+    // the store. The converter (scripts/lib/antiochian-little-compline.js)
+    // writes one per evening, from Pascha: Fridays 1-5 of Great Lent with the
+    // Akathist canon and that Friday's stasis of the Akathist Hymn (the whole
+    // hymn on the fifth), the 5th Monday, Wednesday and Thursday with the
+    // Great Canon of St Andrew and the Life of St Mary of Egypt, and the eve of
+    // Lazarus Saturday with its canon.
+    key: 'littleCompline', name: 'Little Compline', kind: 'date',
+    order: true, jurisdictions: ['antiochian'],
+    description: 'The late-evening office of the Lenten Fridays with the Akathist Hymn to the Theotokos; in the fifth week with the Great Canon of St Andrew of Crete.',
+    keywords: ['little compline', 'compline', 'akathist', 'akathist hymn', 'salutations', 'salutations to the theotokos',
+               'stasis', 'great canon', 'st andrew', 'mary of egypt', 'lazarus', 'apodeipnon'],
+    isServed: orderServed('littleCompline'),
+  },
+  {
     key: 'panikhida', name: 'Panikhida', kind: 'form',
     description: 'Memorial service for the departed — enter the names; any day except Bright Week.',
     keywords: ['panikhida', 'pannikhida', 'panihida', 'memorial', 'requiem', 'departed', 'repose', 'reposed',

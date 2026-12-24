@@ -622,5 +622,5 @@ module.exports = {
   isQuarterName, isServiceName, serviceFileBeside, readQuarter, gospelRef, ERRATA, NIGHTS, ANCHORS,
   LITTLE_DOXOLOGY, AFTER_CANON, GOSPEL_SECTION, CANON_SECTION, MIN_OVERLAP,
   // Shared with Little Compline (GL-096).
-  _parts: { englishOf, withHeadings, classifyComplineHeading, blockOf, sectionize, modeOf, overlap },
+  _parts: { englishOf, withHeadings, classifyComplineHeading, blockOf, sectionize, modeOf, overlap, headingCandidate },
 };

@@ -304,7 +304,7 @@ describe('Antiochian Great Compline: corpus-run and the leak check (GL-095)', ()
     for (const n of Object.values(F.QUARTER_NAME)) assert.equal(kindOf(n), 'COMPLINE');
     assert.equal(kindOf('Bilingual_Canon_Part_3_Wednesday.rtf'), 'COMPLINE');
     assert.equal(kindOf(F.SERVICE_NAME), null);
-    assert.equal(kindOf('Little Compline Fifth MON.rtf'), null, 'Little Compline is GL-096');
+    assert.equal(kindOf('Little Compline Fifth MON.rtf'), 'LCOMPLINE', 'Little Compline is its own kind (GL-096)');
   });
 
   it('GC-7: the leak check finds the four printed Gospels, passes the converter, fails one that keeps a Gospel', () => {

@@ -113,6 +113,14 @@ Blocks keep their ids; only the order changes. The route passes the rubrics in. 
 
    **As built (GL-095, 2026-12-23):** Great Compline is the first converter: `scripts/lib/antiochian-compline.js`, kind `COMPLINE`, run on a night's quarter of the Great Canon with the service file beside it; one dated file per night, Clean Monday to Thursday (from Pascha). Every block is inline, so nothing is `stillOca`. The Guide's rubrics place the quarter (after the Little Doxology) and the night's Gospel (KJV, GL-152); the position rules live in `checkGreatCompline`, run by `antiochian-check` for every file of the service. Notes: `notes/GL-095.md`.
 
+   **As built (GL-096, 2026-12-23):** Little Compline (`scripts/lib/antiochian-little-compline.js`, kind `LCOMPLINE`, catalog `littleCompline`) reuses GL-095's readers. One Guide file prints each service whole, and one dated file is written per evening, from Pascha:
+   - Fridays 1-4 of Lent, from one file: the 1-4 file serves four evenings, so `--friday N`, or all four;
+   - Friday 5;
+   - the 5th Monday, Wednesday and Thursday;
+   - the eve of Lazarus Saturday.
+
+   The Guide's rubrics choose Friday N's stasis, the Gospel (Friday 1 only, KJV), the kontakion after the Trisagion (March 23 included) and the 5th week's theotokion. Every block is inline. The position rules (`checkLittleCompline`) compare each file's shape, its stases and canon odes in section order, with the printed one. Notes: `notes/GL-096.md`.
+
 GL-148, GL-149 and GL-105 touch separate files and can run in parallel. GL-148 changes `service-catalog.js`, a hot file: no other ticket touching it runs alongside.
 
 ## Open questions (Ryan)

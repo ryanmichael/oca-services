@@ -94,6 +94,9 @@ function legacyBuildRubrics(row, picks = {}) {
   // Per-day feast Aposticha after the Octoechos — server-lib/assemble/for-date.js.
   if (picked('apostichaFeastAfterOctoechosOn') && coerce(picks.apostichaFeastAfterOctoechosOn, 'csv-strings').length > 0)
     r.aposticha = { ...(r.aposticha || {}), feastAfterOctoechosOn: coerce(picks.apostichaFeastAfterOctoechosOn, 'csv-strings') };
+  // Weekday Octoechos kept inside a feast window — server-lib/assemble/for-date.js.
+  if (picked('vespersWeekdayOctoechosOn') && coerce(picks.vespersWeekdayOctoechosOn, 'csv-strings').length > 0)
+    r.vespers = { ...(r.vespers || {}), weekdayOctoechosOn: coerce(picks.vespersWeekdayOctoechosOn, 'csv-strings') };
   // Registry-only enum, default 'base'. Emitted only when the parish differs.
   if (picked('menaionTextSource') && coerce(picks.menaionTextSource, 'enum') !== 'base')
     r.menaion = { ...(r.menaion || {}), textSource: coerce(picks.menaionTextSource, 'enum') };

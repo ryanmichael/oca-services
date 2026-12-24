@@ -208,7 +208,8 @@ for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
     const EUGENIA_LIC = [/Forsaking the beauty of the world/, /adorn(ed)? (thy|your)self with teaching/, /Creator of righteousness/];
     const EVE_TROP = /Mary was of David's seed/;
     const EUGENIA_TROP = name === 'Tyler' ? /^Your holy martyrs, O Lord/ : /Inspired by the Divine Spirit/;
-    it('INV-9 12-24 Daily Vespers: 3 Eve + 3 Eugenia, "Glory… now and ever…" T2; Eve Aposticha; Eugenia then the Eve', async () => {
+    // Tyler sings the weekday service on this evening instead: INV-11.
+    if (name === 'base') it('INV-9 12-24 Daily Vespers: 3 Eve + 3 Eugenia, "Glory… now and ever…" T2; Eve Aposticha; Eugenia then the Eve', async () => {
       for (const d of ['2026-12-23', '2027-12-23']) {
         const bs = await vespers(d, extra);
         const lic = bs.filter(b => /^lic-hymn-v\d+$/.test(b.id));
@@ -234,6 +235,56 @@ for (const [name, extra] of [['base', ''], ['Tyler', TYLER]]) {
         assert.equal(tr.length, 2, `${d}: two troparia, no Dismissal Theotokion — ${tr.map(t => t.slice(0, 25)).join(' | ')}`);
         assert.match(tr[0], EUGENIA_TROP, `${d}: Eugenia first`);
         assert.match(tr[1], EVE_TROP, `${d}: the Eve at "Glory… now and ever…"`);
+      }
+    });
+
+    // ── 2026-12-23, heard in church ─────────────────────────────────────────
+    // Tyler sang the weekday Octoechos to the Apostles + St Eugenia, with the
+    // weekday Theotokia, and no Nativity stichera (Ryan, after the service).
+    // That is the director's sheet (daily-vespers-2026-12-23.pdf pp.2, 4-6);
+    // her correction replaced only p.3. INV-9 asserted the Forefeast's set for
+    // Tyler too, so the suite was green on the wrong service. Rubric
+    // vespers.weekdayOctoechosOn, features/weekday-octoechos-on.md.
+    const NATIVITY_HYMN = /all-perfect God|completely perfect|Virgin Mother beheld|pure handmaid|time of our salvation|kings of the east|said to the wise men|I support You in my arms|Celebrate, Zion/;
+    if (name === 'Tyler') it('INV-11 12-24 Daily Vespers, Tyler: 3 Octoechos + 3 Eugenia, weekday Theotokia, Octoechos Aposticha; no Nativity stichera', async () => {
+      const SHEET = {
+        lic: [/^O glorious apostles: soldiers, who fought/, /^Spreading out the net of faith/, /^Today, let us praise in song the twelve apostles/],
+        licNow: /^Having thee as our hope and intercession, O Theotokos/,
+        apost: [/^O Christ: by the Holy Spirit/, /^The Holy Spirit lifted up thy disciples/, /^O ye martyrs of the Lord/],
+        apostNow: /^Deliver us from danger, O Theotokos/,
+      };
+      // 2026 is the Wednesday the sheet is for; 2027 (Thursday) sings that
+      // evening's Octoechos in the same shape.
+      for (const [d, sheet] of [['2026-12-23', SHEET], ['2027-12-23', null]]) {
+        const bs = await vespers(d, extra);
+        const lic = bs.filter(b => /^lic-hymn-v\d+$/.test(b.id))
+          .sort((a, b) => Number(b.id.slice(10)) - Number(a.id.slice(10)));
+        assert.equal(lic.length, 6, `${d}: six stichera`);
+        assert.deepEqual(lic.map(b => b.source), ['octoechos', 'octoechos', 'octoechos', 'menaion', 'menaion', 'menaion'], d);
+        EUGENIA_LIC.forEach((re, i) => {
+          assert.match(norm(lic[3 + i].text), re, `${d}: hymn ${i + 4} is St Eugenia's`);
+          assert.match(lic[3 + i].label, /Eugenia/, `${d}: and is named for her`);
+        });
+        // The one hymn after "Glory… now and ever…", whichever slot id holds it.
+        const closing = (sec) => bs.filter(b => b.section === sec && b.type === 'hymn' && /-(glory|now)-hymn$/.test(b.id));
+        const licEnd = closing('Lord, I Have Cried'), apEnd = closing('Aposticha');
+        assert.equal(licEnd.length, 1, `${d}: one combined doxology at Lord I Call`);
+        assert.equal(apEnd.length, 1, `${d}: one combined doxology at the Aposticha`);
+        assert.equal(licEnd[0].source, 'octoechos', d); assert.equal(apEnd[0].source, 'octoechos', d);
+        const ap = ['apost-idiomelon', 'apost-hymn-1', 'apost-hymn-2'].map(id => bs.find(b => b.id === id));
+        assert.ok(ap.every(b => b?.source === 'octoechos'), `${d}: three Octoechos Aposticha`);
+        assert.ok(!apostVerses(bs).some(v => TEMAN.test(v) || AWE.test(v)), `${d}: weekday verses, not Habakkuk`);
+        for (const b of [...lic, ...ap, ...licEnd, ...apEnd]) assert.doesNotMatch(norm(b.text), NATIVITY_HYMN, `${d} ${b.id}`);
+        if (sheet) {
+          sheet.lic.forEach((re, i) => assert.match(norm(lic[i].text), re, `${d}: hymn ${i + 1}`));
+          sheet.apost.forEach((re, i) => assert.match(norm(ap[i].text), re, `${d}: aposticha ${i + 1}`));
+          assert.match(norm(licEnd[0].text), sheet.licNow, d);
+          assert.match(norm(apEnd[0].text), sheet.apostNow, d);
+          assert.deepEqual([lic[0].tone, licEnd[0].tone, ap[0].tone, apEnd[0].tone], [4, 4, 4, 4], `${d}: all Tone 4`);
+        }
+        const tr = bs.filter(b => b.section === 'Troparia' && b.type === 'hymn').map(b => norm(b.text));
+        assert.equal(tr.length, 2, `${d}: two troparia`);
+        assert.match(tr[0], EUGENIA_TROP, d); assert.match(tr[1], EVE_TROP, d);
       }
     });
 

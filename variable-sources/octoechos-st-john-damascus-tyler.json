@@ -128,6 +128,86 @@
       }
     }
   },
+  "tone4": {
+    "wednesday": {
+      "vespers": {
+        "lordICall": {
+          "_note": "St John of Damascus (Tyler), Wednesday-evening Tone 4: the director's typed sheet for the three stichera to the Apostles, and the \"Common Theotokion - Wednesday\" (Tone 4, Obikhod) she prints at \"Glory… now and ever…\" on both Tone 4 Wednesday sheets we hold (2026-09-02, 2026-12-23). Sung 2026-12-23. The sheet's own oddities stay as printed (\"thou twelve apostles\" for \"thy\", \"we honor thee\" of the Apostles). ARRAY REPLACES WHOLESALE: hymns 4-6 and all verses are copied unchanged from the base.",
+          "hymns": [
+            {
+              "text": "O glorious apostles:\nsoldiers, who fought with the prudence that is mighty strength:\nye formed a united front against the enemy,\nand, putting on the full armor of the spirit,\nye destroyed all the forces of the devil,\nwho had stolen as spoils the souls of mankind.//\ntherefore, we honor thee throughout all ages.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "If Thou shouldest mark iniquities, О Lord, О Lord, who shall stand? * For with Thee there is forgiveness.",
+              "order": 1,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 4\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            },
+            {
+              "text": "Spreading out the net of faith in the form of the Cross, O Christ,\nthou twelve apostles caught all the nations,\ndrawing them towards knowledge of thee.\nThey made the sea of the passions dry.\nTherefore, by their prayers that are most pleasing to thee,//\ncall me from the depths of my transgressions, I pray.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "For Thy name’s sake have I patiently waited for Thee, О Lord; my soul hath waited patiently for Thy word, * my soul hath hoped in the Lord.",
+              "order": 2,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 4\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            },
+            {
+              "text": "Today, let us praise in song the twelve apostles, elect of God:\nPeter and Paul, James, Luke and John,\nMatthew, Thomas, Mark, Simon, Philip, and Andrew,\nnow glorified with the wise and godly Bartholomew,//\nand the rest of the seventy apostles.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "From the morning watch until night, from the morning watch * let Israel hope in the Lord.",
+              "order": 3,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.2 (\"DAILY VESPERS / LORD I CALL… / WEDNESDAY STICHERA / TONE 4\", stichera numbered 6, 5, 4). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            },
+            {
+              "text": "With divine myrrh, the divine grace of the Spirit anointed thee the chief hierarch of the people of Myra, for with most sacred virtues as with myrrh thou hast perfumed the ends of the earth, and with thy sweet-smelling supplications thou dost ever dispel the fetid passions; wherefore, we glorify thee with faith and keep thine all-holy memory, О Nicholas.",
+              "_source": "stSergius",
+              "verse": "For with the Lord there is mercy, and with Him there is plenteous redemption; * and He shall redeem Israel out of all his iniquities.",
+              "order": 4
+            },
+            {
+              "text": "As is meet, we bless thee, О Nicholas, as an ever-shining lamp, a universal luminary who hath shone forth in the firmament of the Church and enlightened the world, driving away the gloom of grievous misfortunes, dispelling the winter of griefs, and creating profound serenity.",
+              "_source": "stSergius",
+              "verse": "О praise the Lord, all ye nations; * praise Him, all ye peoples.",
+              "order": 5
+            },
+            {
+              "text": "As one compassionate, and right loving, as a most fervent deliverer, and a true intercessor for the faithful who ask thine aid, О most sacred father Nicholas, appearing and manifesting thyself in dreams, thou didst save those who were about to die unjustly, О fellow citizen with the angels, who standest with the venerable and the righteous.",
+              "_source": "stSergius",
+              "verse": "For He hath made His mercy to prevail over us, * and the truth of the Lord abideth forever.",
+              "order": 6
+            }
+          ],
+          "theotokion": {
+            "text": "Having thee as our hope and intercession, O Theotokos,\nwe fear not the assaults of the foe,\nfor thou dost save our souls.",
+            "_source": "obikhod-common-theotokion",
+            "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.4 (\"Common Theotokion - Wednesday\", Tone 4, Obikhod). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+          }
+        },
+        "aposticha": {
+          "_note": "The director's typed sheet for the Wednesday-evening Tone 4 Aposticha, as printed (\"thee put an end to error\", \"led with Thee\"), except the \"ye\" addressed to Christ in the first, capitalized as Ryan asked for the Tone 2 sheet (2026-12-09). Glory/Theotokion inherit: p.6 \"Deliver us from danger, O Theotokos\" = base. ARRAY REPLACES WHOLESALE; verses copied from the base.",
+          "hymns": [
+            {
+              "text": "O Christ: by the Holy Spirit Ye enlightened the choir of apostles;\nfor their sake wash away the filth of our sins, O God,//\nand have mercy on us.",
+              "_source": "mtMaryDailyOctoechos",
+              "order": 1,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.5 (\"DAILY VESPERS / APOSTIKHA / WEDNESDAY STICHERA / TONE 4\"). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            },
+            {
+              "text": "The Holy Spirit lifted up thy disciples, O Christ God,\nrevealing the unlearned to be teachers.\nAs the all-powerful one, thee put an end to error,//\nby the harmony coming from the notes of the many tongues.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "Unto Thee have I lifted up mine eyes, unto Thee that dwellest in heaven. Behold, as the eyes of servants look unto the hands of their masters, as the eyes of the handmaid look unto the hands of her Mistress, so do our eyes look unto the Lord our God, * until He take pity on us.",
+              "order": 2,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.5 (\"DAILY VESPERS / APOSTIKHA / WEDNESDAY STICHERA / TONE 4\"). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            },
+            {
+              "text": "O ye martyrs of the Lord:\nliving sacrifices, and reasonable offerings;\nperfect incense burnt to God;\nsheep that know God, and are known by him,\ninto whose folds the wolves cannot break://\npray that we may be led with Thee to rest beside the still waters.",
+              "_source": "mtMaryDailyOctoechos",
+              "verse": "Have mercy on us, О Lord, have mercy on us, for greatly are we filled with abasement. Greatly hath our soul been filled therewith; let reproach come upon them that prosper, * and abasement on the proud.",
+              "order": 3,
+              "_provenance": "docs/choir-packets/2026-12-17/pdf/daily-vespers-2026-12-23.pdf p.5 (\"DAILY VESPERS / APOSTIKHA / WEDNESDAY STICHERA / TONE 4\"). Read VISUALLY from the scan; transcribed AS PRINTED, // chant mark kept, singer underlay hyphens joined."
+            }
+          ]
+        }
+      }
+    }
+  },
   "tone6": {
     "saturday": {
       "vespers": {

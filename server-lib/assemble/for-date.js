@@ -316,6 +316,26 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       }
     }
 
+    // A parish may keep the ordinary weekday service on a day whose feast
+    // window has its own (`windowOwnService` below): the Octoechos stichera and
+    // Theotokion at Lord I Call and the Octoechos Aposticha, with only the
+    // SAINT's stichera from the Menaion. The window's rows ("the forefeast":
+    // stichera, both Glorys, the Aposticha) are not sung, so they leave the set
+    // here and the ordinary 3 + 3 weekday split below does the rest.
+    // Parish rubric vespers.weekdayOctoechosOn, per M-D. St John of Damascus,
+    // Tyler on the Eve of the Nativity: sung 2026-12-23, packet 2026-12-17.
+    const keepsWeekdayOctoechos = isWeekdayInjection && !isGreatVespers
+      && calendarEntry.vespers?.serviceType === 'dailyVespers'
+      && Array.isArray(opts.rubrics?.vespers?.weekdayOctoechosOn)
+      && opts.rubrics.vespers.weekdayOctoechosOn.includes(adjustedMD().join('-'));
+    if (keepsWeekdayOctoechos && sticheraData?.[0]) {
+      // What is left is the saint's, though the rows are stored on the window's
+      // commemoration: name the slot for the saint.
+      const saint = feastWindowCoCommemorations(ranked?.all, primary, ...adjustedMD())[0];
+      sticheraData = [{ ...sticheraData[0], title: saint?.title ?? sticheraData[0].title,
+        stichera: sticheraData[0].stichera.filter(s => !/^the (fore|after)feast$/i.test(s.label || '')) }];
+    }
+
     // Whose stichera these are — the principal's, except for the donor case above.
     const sticheraLabel = sticheraData?.[0]?.title ?? primary?.title;
 
@@ -474,6 +494,7 @@ function assembleForDate(date, pronoun, entryOverride, vespersFixedBase, sources
       // and the Forefeast's Aposticha with the Habakkuk verses. Daily Vespers
       // only — a Saturday evening keeps the Resurrection, a vigil its own shape.
       const windowOwnService = isWeekdayInjection && !isGreatVespers && !isVigilFeast
+        && !keepsWeekdayOctoechos
         && calendarEntry.vespers?.serviceType === 'dailyVespers'
         && MENAION_APOSTICHA_VERSES[adjustedMD().join('-')]?.ownWeekdayService === true;
       // `alternative-set` rows are a SECOND set the Menaion offers in place of the

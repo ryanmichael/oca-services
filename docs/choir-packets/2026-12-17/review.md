@@ -21,6 +21,12 @@ Every page read visually (GV 12/12, DL 8/8, DV 9/9). Every non-no-op row below w
 | D9 | DL 12-20 | Resurrection kontakion | OCA order 2026-12-20 (and 2025/2024/2023): Glory… Fathers T1, Now… Forefeast T3 — **no Resurrection kontakion** | `kont-0` T4 "My Savior and Redeemer" rendered | drop on Sunday before Nativity |
 | D10 | GV 12-19 (all tones) | Octoechos hyphens | OCA "life-creating", "all-powerful", "life-bearing" | "lifecreating", "allpowerful", "lifebearing" — 10 compounds stripped in `variable-sources/octoechos.json` (from the original scrape, `7a4ef4c`) | restore hyphens |
 
+> **Corrected 2026-12-23, after the service (Ryan, in church).** For Tyler, D1-D3 read
+> the correction doc too widely. The choir sang the sheet's p.2 (3 Octoechos to the
+> Apostles), 3 to Eugenia from the doc *in place of p.3 only*, the p.4 Theotokion, and
+> the p.5-6 Octoechos Aposticha + Theotokion. No Nativity stichera. Tyler now follows
+> that (`vespersWeekdayOctoechosOn` = 12-24); D1-D3 stand for the base.
+
 ## Tyler parish practice (packet ≠ OCA; Tyler follows Connie)
 
 | # | Service | Piece | Packet | Ours |

@@ -355,6 +355,16 @@
         "vespers"
       ]
     },
+    "vespersWeekdayOctoechosOn": {
+      "label": "Weekday Octoechos kept at Daily Vespers on these days",
+      "description": "Days, as M-D (the content date, the day after the evening), on which the parish sings the ordinary weekday Daily Vespers although the day falls in a Great Feast's window with a service of its own: 3 Octoechos + 3 of the saint at Lord I Call with the weekday Theotokion, and the Octoechos Aposticha. The feast's own stichera are not sung; the troparia are unchanged. St John of Damascus, Tyler on the Eve of the Nativity (12-24; sung 2026-12-23, packet 2026-12-17).",
+      "namespace": "vespers.weekdayOctoechosOn",
+      "type": "csv-strings",
+      "default": [],
+      "appliesTo": [
+        "vespers"
+      ]
+    },
     "menaionTextSource": {
       "label": "Menaion translation the choir sings",
       "description": "Which English translation of the Menaion stichera (Lord I Call, Litya, Aposticha) the parish hears. \"base\" renders the default text (OCA first). \"raphaela\" renders Mother Raphaela's Menaion — the corpus on the St John of Damascus choir site, in modern you/your — wherever it carries the hymn, including days where it appoints different hymns (reference/raphaela/parish-pairs.json); any hymn it lacks falls back to the base. Generated layer: variable-sources/parish-texts/raphaela-menaion.json. Set for St John of Damascus, Tyler, whose choir director prints from this corpus (2026-11-20). The value names a Menaion layer (GL-133, server-lib/sources/menaion-overrides.js): a jurisdiction's manifest may name its own (the Antiochian overlay names \"antiochian\", a private layer); a parish's explicit pick, \"base\" included, wins over it.",

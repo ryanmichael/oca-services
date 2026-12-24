@@ -501,7 +501,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     const g = spec.gospel;
     blocks.push(S('gospel-reading', section, 'prayer', 'priest',
       g.text || `[Gospel: ${g.reading}]`,
-      { label: g.reading, source: g.source || 'gospel' }));
+      { label: g.reading, source: g.source || 'gospel', ...(g.text ? { density: 'compact' } : {}) }));
   }
 
   // ── 12. Having Beheld the Resurrection ─────────────────────────────────────

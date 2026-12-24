@@ -49,8 +49,11 @@ const { resolveSource } = require('./_shared/resolve');
  */
 const DENSITY_RULES = [
   {
-    // Every litany, in every service.
-    sections: /litany|litanies/i,
+    // Every litany, in every service. Two are printed inside a section named
+    // for its hymns: the Litya's petitions, and "Save, O God, Thy people" after
+    // the Matins Gospel. The hymns there have type `hymn`, so no role below
+    // reaches them.
+    sections: /litany|litanies|^the litya$|^litia and artoklasia$|^post-gospel stichera$/i,
     roles: {
       // The short invariant answer: located, not read.
       'response/choir': 'cue',
@@ -76,12 +79,20 @@ const DENSITY_RULES = [
   },
 ];
 
-function normalizeDensity(blocks) {
+// Matins prints each psalm the Reader reads (the Six Psalms, the kathismata,
+// Psalm 50) in a section of its own name ("Psalm 118:1–72" in parts). Not in the shared table: the
+// Liturgy's own "Psalm 33" section is sung. The Polyeleios psalms are sung too,
+// in a section named for that.
+const MATINS_RULES = [
+  { sections: /^psalm \d+(:|$)/i, roles: { 'prayer/reader': 'compact' } },
+];
+
+function normalizeDensity(blocks, rules = DENSITY_RULES) {
   if (!Array.isArray(blocks)) return blocks;
   return blocks.map((b) => {
     if (!b || b.density) return b;              // an explicit tag always wins
     const section = b.section || '';
-    for (const rule of DENSITY_RULES) {
+    for (const rule of rules) {
       if (!rule.sections.test(section)) continue;
       const step = rule.roles[`${b.type}/${b.speaker}`];
       if (step) return { ...b, density: step };
@@ -91,14 +102,18 @@ function normalizeDensity(blocks) {
   });
 }
 
-const withLitanyDensity = (fn) => function (...args) {
-  return normalizeDensity(fn.apply(this, args));
+const withLitanyDensity = (fn, extraRules = []) => {
+  const rules = [...DENSITY_RULES, ...extraRules];
+  return function (...args) {
+    return normalizeDensity(fn.apply(this, args), rules);
+  };
 };
 
 module.exports = {
   assembleVespers:          withLitanyDensity(require('./vespers')),
   assembleLiturgy:          withLitanyDensity(require('./liturgy')),
-  assembleMatins:           withLitanyDensity(require('./matins')),
+  assembleMatins:           withLitanyDensity(require('./matins'), MATINS_RULES),
+  assembleGreatCompline:    withLitanyDensity(require('./great-compline')),
   assemblePresanctified:    withLitanyDensity(require('./presanctified')),
   assembleVesperalLiturgy:  withLitanyDensity(require('./vesperal-liturgy')),
   assemblePaschalHours:     withLitanyDensity(require('./paschal-hours')),

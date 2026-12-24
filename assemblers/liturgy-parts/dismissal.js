@@ -86,8 +86,7 @@ function _litDismissal(dismissalSpec, isBasil, isPaschalPeriod, liturgyFixed) {
   if (dayPatron) parts.push(`of ${dayPatron}`);
   parts.push(`of ${liturgySaintName}`);
   saintsList.forEach(s => parts.push(`of ${s}`));
-  // …except where a feast's printed dismissal leaves them out (the Nativity).
-  if (!dismissalSpec.omitAncestors) parts.push('of the holy and righteous ancestors of God, Joachim and Anna');
+  parts.push('of the holy and righteous ancestors of God, Joachim and Anna');
   const closing = `${parts.join('; ')}; and of all the saints, have mercy on us and save us, forasmuch as He is good and loveth mankind.`;
 
   const blocks = [];

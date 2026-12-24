@@ -129,6 +129,12 @@ psalms, prophecies, Epistles and Gospels are `compact` (all 24 had printed at bo
 Hymns, the Reader's Trisagion prayers and Our Father, and the short priest's cues keep body
 size, as at Vespers. The prokeimenon refrain is the choir's, not the Reader's. INV-11.
 
+**All-Night Vigil (2026-12-24, Ryan's review).** Great Compline bypassed the pass entirely
+(`api-vigil.js` required the assembler directly) and Matins got only its litanies. Now:
+every psalm in both halves, the Matins Gospel, the Litya petitions, "Save, O God, Thy
+people" and the priest's prayer over the loaves step down. Psalm 33 at the Blessing of
+Bread, the Creed, the Trisagion prayers and Our Father keep body size. INV-12.
+
 Guarded by INV-10, which pins each of these by what it IS (section + role)
 rather than by id.
 

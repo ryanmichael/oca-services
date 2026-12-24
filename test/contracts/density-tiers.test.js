@@ -356,6 +356,34 @@ describe('density tiers', () => {
     }
   });
 
+  it('INV-12 — the All-Night Vigil: read text steps down in both halves, sung and said text does not', async () => {
+    const CASES = [
+      ['/api/vigil?date=2026-12-24', true],    // Great Compline + Matins
+      ['/api/vigil?date=2027-01-05', true],
+      ['/api/vigil?date=2026-08-14', false],   // Great Vespers with Litya + Matins
+    ];
+    const LONG = 400;
+    // Said by the people with the Reader, or sung at the Liturgy (Psalm 33).
+    const PEOPLES = /creed|vouchsafe|our-father|heavenly-king|bob-psalm33/;
+    for (const [url, compline] of CASES) for (const q of ['', TYLER]) {
+      const at = url + q;
+      const bl = await blocks(at);
+      const psalms = bl.filter(b => b.type === 'prayer' && b.speaker === 'reader' && /^(gc|mt)-.*ps-?\d+$/.test(b.id) && !PEOPLES.test(b.id));
+      assert.ok(psalms.length >= (compline ? 17 : 7), `${at}: psalms, saw ${psalms.length}`);
+      // Whatever its length: Theophany's is three verses.
+      const gospel = bl.filter(b => b.section === 'Matins Gospel' && b.label && b.speaker === 'priest');
+      assert.deepEqual(gospel.map(b => b.density), ['compact'], `${at}: the Matins Gospel steps down`);
+      assert.ok(bl.some(b => b.section === 'The Litya' && b.speaker === 'deacon'), `${at}: a Litya litany`);
+      // By role: every long text one minister speaks alone.
+      const spoken = bl.filter(b => b.type === 'prayer' && !PEOPLES.test(b.id)
+        && ['priest', 'deacon', 'reader'].includes(b.speaker) && (b.text || '').length > LONG);
+      assert.deepEqual([...psalms, ...spoken].filter(b => b.density !== 'compact').map(b => b.id), [], `${at}: read at body size`);
+      assert.deepEqual(bl.filter(b => b.density && b.type === 'hymn').map(b => b.id), [], `${at}: a hymn was stepped down`);
+      assert.deepEqual(bl.filter(b => b.density && PEOPLES.test(b.id)).map(b => b.id), [], `${at}: the people's own prayers stay at body size`);
+      assert.deepEqual(bl.filter(b => b.section === 'Polyeleios' && b.density).map(b => b.id), [], `${at}: the Polyeleios is sung`);
+    }
+  });
+
   it('INV-7 — what the pew sings or says is NEVER stepped down', async () => {
     const bl = await blocks(`/api/service?date=2026-10-31&pronoun=tt${TYLER}`);
     // Hymns carry no density at all — a sticheron is the reason the booklet

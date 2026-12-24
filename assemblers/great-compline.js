@@ -76,7 +76,8 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
     if (!ps) return;
     B(`${id}-ps${n}-title`, section, 'rubric', null, `Psalm ${n}`);
     // Without the superscription, as the kathismata and Matins print psalms.
-    B(`${id}-ps${n}`, section, 'prayer', 'reader', psalmBody(ps).join('\n'));
+    // Read to the people: one size down (features/booklet-density-tiers.md).
+    B(`${id}-ps${n}`, section, 'prayer', 'reader', psalmBody(ps).join('\n'), { density: 'compact' });
   };
   const comeLet = (id, section) => B(id, section, 'prayer', 'reader', vf.psalm103.intro);
   const trisagionPrayers = (pfx, section) => {

@@ -31,7 +31,7 @@ const { attributionField } = require('../overlays/attribution');
 const { layerCommemorations } = require('../sources/jurisdiction-calendar');
 const { matchOTReadings } = require('../_shared/match-ot-readings');
 const { getGreatComplineFeast } = require('../../calendar/holy-week-services');
-const assembleGreatCompline = require('../../assemblers/great-compline');
+const { assembleGreatCompline } = require('../../assemblers');
 
 function handle(req, res, ctx) {
   const url = req.url || '/';

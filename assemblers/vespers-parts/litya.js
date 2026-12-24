@@ -121,7 +121,7 @@ function assembleBlessingOfBread(fixedTexts, opts = {}) {
   // Priest's blessing prayer over the five loaves
   const prayer = fixedTexts.prayers.blessingOfBread;
   if (prayer) {
-    blocks.push(makeBlock('bob-prayer', section, 'prayer', 'priest', prayer));
+    blocks.push(makeBlock('bob-prayer', section, 'prayer', 'priest', prayer, { density: 'compact' }));
     blocks.push(makeBlock('bob-amen', section, 'response', 'choir', 'Amen.'));
   }
 
@@ -163,7 +163,7 @@ function assembleArtoklasia(fixedTexts, section = LITIA_ARTOKLASIA) {
     blocks.push(makeBlock('art-rejoice', section, 'hymn', 'all', p.blessingTroparion, { tone: 5 }));
   }
   if (p.blessingOfBread) {
-    blocks.push(makeBlock('art-prayer', section, 'prayer', 'priest', p.blessingOfBread));
+    blocks.push(makeBlock('art-prayer', section, 'prayer', 'priest', p.blessingOfBread, { density: 'compact' }));
     blocks.push(makeBlock('art-prayer-amen', section, 'response', 'choir', 'Amen.'));
   }
   if (p.artoklasiaTroparion) {

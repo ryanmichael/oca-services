@@ -88,7 +88,25 @@ describe('Tyler sings its own sheet on the Eve of the Nativity', () => {
       for (const id of ['trop-1', 'trop-3', 'trop-after-dox']) assert.match(text(bs, pre + id), /dawned upon the world/);
       for (const n of [0, 1, 2, 3]) assert.match(text(bs, `${pre}lauds-verse-${n}`), /^V\. Praise Him/);
     }
+    for (const id of ['gc-p2-kontakion', 'mt-canon-kontakion']) assert.match(text(await blocks('vigil', '2026-12-24', TYLER), id), /with a star,/, id);
     for (const id of ['gc-p1-troparion', 'gc-troparion-1-3']) assert.match(text(await blocks('vigil', '2026-12-24', TYLER), id), /dawned upon the world/);
+  });
+
+  it('INV-5: Festal Liturgy: the sheet\'s troparion, antiphons, entrance and ending', async () => {
+    const [bs, base] = [await blocks('liturgy', '2026-12-25', TYLER), await blocks('liturgy', '2026-12-25')];
+    // p7 strikes "has shone to the world" for the "New Version", wherever it is sung.
+    for (const id of ['a3-r0', 'a3-r1', 'a3-r2', 'trop-0', 'dt-trop', 'pot-close-troparion']) assert.match(text(bs, id), /dawned upon the world/, id);
+    assert.ok(!bs.some(b => /has shone to the world/.test(b.text || '')));
+    assert.deepEqual(['a1', 'a2', 'a3'].map(p => bs.filter(b => new RegExp(`^${p}-v\\d`).test(b.id)).length), [3, 4, 3]);
+    assert.equal(text(bs, 'a1-r0'), 'Through the prayers of the Theotokos, save us, O Savior!');
+    assert.match(text(bs, 'kont-0'), /with a star,\s+since for our sake the Eternal God is born/);
+    // p21: the last troparion alone, Glory/Now struck.
+    assert.deepEqual(bs.filter(b => b.section === 'Dismissal Troparia').map(b => b.id), ['dt-rubric', 'dt-trop']);
+    // Base: OCA's own antiphon verses, troparion and ending.
+    assert.match(text(base, 'a1-v0'), /I will make all Thy wonders known\.$/);
+    assert.equal(text(base, 'a3-v1'), '“Until I make Thine enemies Thy footstool!”');
+    assert.match(text(base, 'trop-0'), /has shone to the world/);
+    assert.ok(base.some(b => b.id === 'dt-kont'));
   });
 
   it('INV-4: the OCA base keeps its own text', async () => {

@@ -27,6 +27,9 @@ function _litEntranceHymn(entranceHymn) {
   // No spec object means the hard-coded fallback above: a fixed text, untagged.
   const prov = entranceHymn && typeof entranceHymn === 'object' ? provenanceOf(entranceHymn) : {};
   if (verse) blocks.push(makeBlock('entrance-verse', section, 'verse', 'priest', verse, { ...prov, src: entranceHymn[Symbol.for('gladsomelight.src.entranceVerse')] }));
+  // Nativity: the verse leads straight into the troparion, with no "Come, let
+  // us worship" (OCA 2025-1225 divlit; Tyler packet: "Introit → Troparion").
+  if (verse && entranceHymn.verseOnly) return blocks;
   // `seasonalLayer`: provenance when a parish's dated layer supplied the words.
   const layer = typeof entranceHymn === 'object' ? entranceHymn.seasonalLayer : null;
   blocks.push(makeBlock('entrance-hymn', section, 'hymn', 'choir', text,

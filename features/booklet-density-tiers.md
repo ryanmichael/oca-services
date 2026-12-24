@@ -124,6 +124,11 @@ them is sung — psalm verses, refrains, "Only-begotten Son", the Beatitude
 troparia — so none of it steps down. Only the Little Litanies *between* the
 antiphons do, via the litany rule. Checked on review and confirmed correct.
 
+**Royal Hours (2026-12-23, Ryan's review).** Tagged in `assemblers/royal-hours.js`: the
+psalms, prophecies, Epistles and Gospels are `compact` (all 24 had printed at body size).
+Hymns, the Reader's Trisagion prayers and Our Father, and the short priest's cues keep body
+size, as at Vespers. The prokeimenon refrain is the choir's, not the Reader's. INV-11.
+
 Guarded by INV-10, which pins each of these by what it IS (section + role)
 rather than by id.
 

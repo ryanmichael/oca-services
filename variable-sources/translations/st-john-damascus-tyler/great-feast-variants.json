@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "_note": "Sparse overlay onto variable-sources/great-feast-variants.json for St John of Damascus (Tyler). Arrays replace wholesale.",
+    "_source": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-25.pdf, read against the scans: antiphons p1-7 (the first half of Ps 109:1 joined to the second by pen), troparion p8 (p7 strikes the \"has shone\" text: \"New Version\"), kontakion p9, last troparion p21 (Glory/Now struck). The Ode 9 hymn and the Communion irmoi are a licensed translation: not taken."
+  },
+  "nativity": {
+    "antiphons": {
+      "first": {
+        "refrain": "Through the prayers of the Theotokos, save us, O Savior!",
+        "verses": [
+          "I will give thanks to Thee, O Lord, with my whole heart; I will make all Thy wonders known.",
+          "In the company of the upright, in the congregation, great are the works of the Lord.",
+          "They are sought out according to His will, full of honor and majesty is His work, and His righteousness endures forever."
+        ]
+      },
+      "third": {
+        "refrain": "Thy Nativity, O Christ our God, dawned upon the world the light of wisdom. For by it those who worshipped the stars were taught by a star to adore Thee, the Sun of Righteousness, and to know Thee, the Orient from on high. O Lord, glory to Thee!",
+        "verses": [
+          "The Lord said to my Lord: Sit at My right hand, until I make Your enemies Your footstool!",
+          "The Lord sends forth from Zion Your mighty scepter. Rule in the midst of Your foes!",
+          "Authority shall be with You on the day of Your power, among the splendor of Your holy ones!"
+        ]
+      }
+    },
+    "troparia": [
+      {
+        "tone": 4,
+        "rubric": "Troparion of the Nativity of Christ, Tone 4:",
+        "text": "Thy Nativity, O Christ our God,\ndawned upon the world the light of wisdom.\nFor by it those who worshipped the stars\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.\nO Lord, glory to Thee!",
+        "_source": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-25.pdf p8, p21"
+      }
+    ],
+    "kontakia": [
+      {
+        "tone": 3,
+        "rubric": "Kontakion of the Nativity of Christ, Tone 3:",
+        "text": "Today the Virgin gives birth to the Transcendent One,\nand the earth offers a cave to the Unapproachable One!\nAngels with shepherds glorify Him,\nthe wise men journey with a star,\nsince for our sake the Eternal God is born as a little Child!",
+        "_source": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-25.pdf p9"
+      }
+    ],
+    "dismissalTroparionOnly": true
+  }
+}

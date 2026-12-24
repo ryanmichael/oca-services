@@ -133,3 +133,10 @@ Every row under "Tyler parish practice" for the Royal Hours, Vesperal Liturgy an
 Tyler, except the Matins canon irmoi, Ode 9 refrain and "We praise, we bless" (p8-19): that setting is the
 licensed Holy Transfiguration Monastery translation and cannot be committed here. Correction to the row above:
 the irmoi are not Raphaela wording, and of the sessional hymns only the Ypakoe is printed.
+
+## Festal Liturgy applied 2026-12-23
+
+Tyler: the struck troparion on p7 ("New Version" = p8, "dawned upon the world") everywhere it is sung, the
+antiphon verses and refrain, "with a star… is born", and the last troparion alone (p21). Every parish: OCA's own
+antiphon verses (2025-1225 divlit) and no "Come, let us worship" after the entrance verse. Not taken: the Ode 9
+hymn and the Communion irmoi (licensed translation).

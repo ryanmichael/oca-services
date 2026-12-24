@@ -135,6 +135,10 @@ every psalm in both halves, the Matins Gospel, the Litya petitions, "Save, O God
 people" and the priest's prayer over the loaves step down. Psalm 33 at the Blessing of
 Bread, the Creed, the Trisagion prayers and Our Father keep body size. INV-12.
 
+**Vesperal Liturgy and Presanctified (2026-12-24, Ryan).** Psalms 140 and 141 and the Old
+Testament readings of the Vesperal Liturgy (Nativity and Theophany Eves, Holy Saturday),
+and the Presanctified's kathisma psalms, step down. INV-13.
+
 Guarded by INV-10, which pins each of these by what it IS (section + role)
 rather than by id.
 

@@ -77,9 +77,9 @@ function assembleVesperalLiturgy(vf, vesp, lf, opts = {}) {
     const psalmVerses = vesp.lordICall.psalmVerses;
     blocks.push(S('lic-refrain', section, 'prayer', 'choir', vesp.lordICall.refrain));
 
-    // Psalms 140, 141 (read in full)
-    blocks.push(S('ps140', section, 'prayer', 'reader', psalmVerses.psalm140.text));
-    blocks.push(S('ps141', section, 'prayer', 'reader', psalmVerses.psalm141.text));
+    // Psalms 140, 141 (read in full, so one size down: features/booklet-density-tiers.md)
+    blocks.push(S('ps140', section, 'prayer', 'reader', psalmVerses.psalm140.text, { density: 'compact' }));
+    blocks.push(S('ps141', section, 'prayer', 'reader', psalmVerses.psalm141.text, { density: 'compact' }));
 
     // Psalm 129 + 116 verses with stichera interleaved (dynamic count: On 6 or On 8)
     const stichera = vf.lordICall.stichera;
@@ -151,7 +151,7 @@ function assembleVesperalLiturgy(vf, vesp, lf, opts = {}) {
     blocks.push(S(`reading-${reading.order}-label`, section, 'rubric', 'deacon',
       `${reading.book} (${reading.pericope})`));
     blocks.push(S(`reading-${reading.order}-text`, section, 'prayer', 'reader',
-      reading.text));
+      reading.text, { density: 'compact' }));
   };
   if (vf.readingGroups) {
     vf.readingGroups.forEach((group, g) => {

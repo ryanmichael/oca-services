@@ -79,11 +79,12 @@ const DENSITY_RULES = [
   },
 ];
 
-// Matins prints each psalm the Reader reads (the Six Psalms, the kathismata,
-// Psalm 50) in a section of its own name ("Psalm 118:1–72" in parts). Not in the shared table: the
-// Liturgy's own "Psalm 33" section is sung. The Polyeleios psalms are sung too,
-// in a section named for that.
-const MATINS_RULES = [
+// Matins and the Presanctified print each psalm the Reader reads (the Six
+// Psalms, the kathismata, Psalm 50) in a section of its own name ("Psalm
+// 118:1–72" in parts). Not in the shared table: the Liturgy's own "Psalm 33"
+// section is sung. The Polyeleios psalms are sung too, in a section named for
+// that.
+const READ_PSALM_RULES = [
   { sections: /^psalm \d+(:|$)/i, roles: { 'prayer/reader': 'compact' } },
 ];
 
@@ -112,9 +113,9 @@ const withLitanyDensity = (fn, extraRules = []) => {
 module.exports = {
   assembleVespers:          withLitanyDensity(require('./vespers')),
   assembleLiturgy:          withLitanyDensity(require('./liturgy')),
-  assembleMatins:           withLitanyDensity(require('./matins'), MATINS_RULES),
+  assembleMatins:           withLitanyDensity(require('./matins'), READ_PSALM_RULES),
   assembleGreatCompline:    withLitanyDensity(require('./great-compline')),
-  assemblePresanctified:    withLitanyDensity(require('./presanctified')),
+  assemblePresanctified:    withLitanyDensity(require('./presanctified'), READ_PSALM_RULES),
   assembleVesperalLiturgy:  withLitanyDensity(require('./vesperal-liturgy')),
   assemblePaschalHours:     withLitanyDensity(require('./paschal-hours')),
   assembleMidnightOffice:   withLitanyDensity(require('./midnight-office')),

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros, Royal Hours or Vesperal Liturgy) before it is used.
+// Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros, Royal Hours or Vesperal Liturgy)
+// or ORDER file (Great Compline, GL-095) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -71,9 +72,64 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
     'Epistle', 'Alleluia', 'Gospel', 'Hymn to the Theotokos', 'Communion Hymn', 'Dismissal'],
 };
 
+// The order-file services (GL-148) and their own position rules: an ORDER
+// file's `sections` is an ordered array (assemblers/order.js), not a map.
+const ORDER_RULES = {
+  // GL-095: the quarter after the Little Doxology, this night's Gospel only.
+  greatCompline: (file) => require('./lib/antiochian-compline').checkGreatCompline(file),
+};
+
+/**
+ * An ORDER file (GL-148): the assembler's own validation (a malformed
+ * section, an unknown part, a bad psalm), every inline block with an id, a
+ * type and a text, ids unique, and the service's position rules. `uncovered`
+ * lists the shared parts and psalms: OCA text unless a jurisdiction layer
+ * supplies them (the route decides; here every one is reported).
+ */
+function checkOrderFile(file, errors, warnings) {
+  const { orderGaps } = require('../assemblers/order');
+  const covered = [], uncovered = [];
+  try {
+    for (const g of orderGaps(file, () => false)) uncovered.push(`${g.section}: ${g.part ? `part ${g.part}` : `psalm ${g.psalm}`}`);
+  } catch (err) {
+    errors.push(String(err.message));
+    return { errors, warnings, covered, mixed: [], uncovered };
+  }
+  const ids = new Set();
+  file.sections.forEach((sec, si) => {
+    const inline = sec.blocks.filter(e => !('part' in e) && !('psalm' in e));
+    if (inline.length) covered.push(sec.name);
+    inline.forEach((e, i) => {
+      const at = `${sec.name}[${i}]`;
+      for (const field of ['id', 'type', 'text']) {
+        if (typeof e[field] !== 'string' || !e[field].trim()) errors.push(`${at}: no "${field}"`);
+      }
+      if (e.id) {
+        if (ids.has(e.id)) errors.push(`${at}: duplicate id "${e.id}"`);
+        ids.add(e.id);
+      }
+    });
+    if (!sec.blocks.length) warnings.push(`section ${si + 1} (${sec.name}): empty`);
+  });
+  const rule = ORDER_RULES[file.service];
+  if (rule) errors.push(...rule(file));
+  return { errors, warnings, covered, mixed: [], uncovered };
+}
+
 /** Returns { errors, warnings, covered, mixed, uncovered }. No entry text in any. */
 function checkPropers(file) {
   const errors = [], warnings = [];
+  if (file && Array.isArray(file.sections)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(file.date) && file.date !== null) errors.push('"date" is not YYYY-MM-DD or null');
+    if (!file.jurisdiction) errors.push('no "jurisdiction"');
+    if (!file.service) errors.push('no "service"');
+    if (!file._source) errors.push('no "_source": every text must say where it came from');
+    const input = file._input;
+    if (input !== undefined && (!input || !input.etag || !input.lastModified)) {
+      warnings.push('no ETag / Last-Modified for the Guide file it was converted from');
+    }
+    return checkOrderFile(file, errors, warnings);
+  }
   const sections = file && typeof file.sections === 'object' && file.sections;
   if (!sections) return { errors: ['no "sections" object'], warnings, covered: [], mixed: [], uncovered: [] };
 

@@ -245,14 +245,17 @@ const SERVICE_CATALOG = [
     },
   },
   {
-    // The first order-file service (GL-148), registered for the contracts:
-    // the Antiochian Great Compline, served wherever the Archdiocese's file
-    // for the date sits in the store. Its converter mode and date rule are
-    // GL-095. (The OCA's Great Compline on a weekday Nativity or Theophany
-    // eve is the first half of /api/vigil, not this entry.)
+    // The first order-file service (GL-148): the Antiochian Great Compline,
+    // listed on a day only when the Archdiocese's order file for that date
+    // sits in the store. The converter (GL-095, scripts/lib/antiochian-
+    // compline.js) writes one per night of the first week of Great Lent,
+    // Clean Monday to Thursday, with that night's quarter of the Great Canon
+    // of St Andrew and its Gospel. Other Lenten weeknights (the parish picks
+    // one a week) have no file yet. (The OCA's Great Compline on a weekday
+    // Nativity or Theophany eve is the first half of /api/vigil, not this entry.)
     key: 'greatCompline', name: 'Great Compline', kind: 'date',
     order: true, jurisdictions: ['antiochian'],
-    description: 'The late-evening office of the Lenten weekdays and of the eves of great feasts.',
+    description: 'The late-evening office of the Lenten weeknights; in the first week of Great Lent, with the Great Canon of St Andrew of Crete.',
     keywords: ['compline', 'great compline', 'apodeipnon', 'after supper'],
     isServed: orderServed('greatCompline'),
   },

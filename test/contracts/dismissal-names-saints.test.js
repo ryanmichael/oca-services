@@ -16,7 +16,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { offsetPort } = require('../_shared/port-offset.js');
 const { saintNames } = require('../../server-lib/sources/dismissal-spec.js');
-const PORT = offsetPort(3262);
+const PORT = offsetPort(3201);
 let server;
 const get = async (p) => { const r = await fetch(`http://localhost:${PORT}${p}`); return r.ok ? r.json() : null; };
 

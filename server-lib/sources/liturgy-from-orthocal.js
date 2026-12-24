@@ -1772,8 +1772,6 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         if (feast?.dismissalOmitsDaySaints) return [];
         return saintNames([...coCelebrated, ...s].slice(0, 3));
       })(),
-      // The Nativity's printed dismissal also omits Joachim and Anna.
-      omitAncestors: !!feast?.dismissalOmitsDaySaints,
       // Festal dismissal introit and seasonal Theotokos magnification.
       // Apply on the feast itself and through its afterfeast period.
       dismissalIntroit:

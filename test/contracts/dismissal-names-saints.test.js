@@ -67,7 +67,7 @@ describe('The dismissal names saints, not feasts', () => {
     for (const x of ['', TYLER]) {
       assert.equal(proper(await get(`/api/vigil?date=2026-12-24${x}`)).at(-1), OPEN + END);
       assert.equal(proper(await get(`/api/liturgy?date=2026-12-25${x}`))[0],
-        `${OPEN}of our father among the saints John Chrysostom, Archbishop of Constantinople; ${END}`);
+        `${OPEN}of our father among the saints John Chrysostom, Archbishop of Constantinople; of the holy and righteous ancestors of God, Joachim and Anna; ${END}`);
     }
   });
 

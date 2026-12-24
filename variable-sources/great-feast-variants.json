@@ -61,7 +61,7 @@
   "nativity": {
     "dismissalIntroit": "May He Who was born in a cavern and lay in a manger for our salvation, Christ our true God,",
     "dismissalOmitsDaySaints": true,
-    "_dismissalIntroitSource": "reference/sluzhebnik_sts_3liturgies.pdf (St Tikhon's Seminary Press), p.173: \"On the Nativity of Christ, the following Dismissal is used\". It names the Theotokos, the saint of the Liturgy, and all the saints: no saint of the day, no Joachim and Anna.",
+    "_dismissalIntroitSource": "reference/sluzhebnik_sts_3liturgies.pdf (St Tikhon's Seminary Press), p.173: \"On the Nativity of Christ, the following Dismissal is used\". It names the Theotokos, the saint of the Liturgy, and all the saints: no saint of the day. It also leaves out Joachim and Anna; we still name them (audit rule L38), pending a ruling.",
     "type": "lord",
     "label": "The Nativity of Christ",
     "antiphons": {

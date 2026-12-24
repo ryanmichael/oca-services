@@ -111,6 +111,8 @@ Blocks keep their ids; only the order changes. The route passes the rubrics in. 
 3. **GL-105** as filed, with the knob above.
 4. **Converters:** an `--order` mode that writes an order file from a COMPLINE / UNCTION / VESPLIT Guide file. Each is judged on the real archive with `corpus-run` (agent rule 10). The service tickets GL-095/096/102/108 then each become: a converter mode, a catalog entry, and the date rule for when the Guide posts it.
 
+   **As built (GL-095, 2026-12-23):** Great Compline is the first converter: `scripts/lib/antiochian-compline.js`, kind `COMPLINE`, run on a night's quarter of the Great Canon with the service file beside it; one dated file per night, Clean Monday to Thursday (from Pascha). Every block is inline, so nothing is `stillOca`. The Guide's rubrics place the quarter (after the Little Doxology) and the night's Gospel (KJV, GL-152); the position rules live in `checkGreatCompline`, run by `antiochian-check` for every file of the service. Notes: `notes/GL-095.md`.
+
 GL-148, GL-149 and GL-105 touch separate files and can run in parallel. GL-148 changes `service-catalog.js`, a hot file: no other ticket touching it runs alongside.
 
 ## Open questions (Ryan)

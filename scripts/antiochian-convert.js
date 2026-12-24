@@ -87,6 +87,14 @@ const pad = (n) => String(n).padStart(2, '0');
  * refused, including the 2020 reader's services (`Readers VESP`).
  */
 function fileType(base) {
+  // Great Compline with the Great Canon (GL-095): a night's quarter of the
+  // canon is the input; it reads the service file beside it
+  // (scripts/lib/antiochian-compline.js). The service file alone is no night.
+  const C = require('./lib/antiochian-compline');
+  if (C.isQuarterName(base)) return 'greatCompline';
+  if (C.isServiceName(base)) {
+    throw new Error(`"${base}" is the Great Compline service: convert a night's quarter of the Great Canon (it reads this file)`);
+  }
   // The Royal (Great) Hours (GL-087): scripts/lib/antiochian-royal-hours.js.
   if (/(^|[\s_-])Royal[\s_-]+Hours([\s_-]|$)/i.test(base)) return 'royalHours';
   // The weekly Presanctified variables (GL-094): scripts/lib/antiochian-presanctified.js.
@@ -116,7 +124,7 @@ function fileType(base) {
     }
     return 'orthros';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS), Presanctified (PRESAN) or Vesperal Liturgy (Vesp LIT) file name, nor a Royal Hours one`);
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS), Presanctified (PRESAN) or Vesperal Liturgy (Vesp LIT) file name, nor a Royal Hours one or a quarter of the Great Canon`);
 }
 
 /**
@@ -618,6 +626,13 @@ function toPropers(rtf, filename, opts = {}) {
     // which a weekend Eve moves to the Friday before: their own date rule.
     return require('./lib/antiochian-royal-hours').royalHoursPropers(readRtf(rtf), filename, info, opts);
   }
+  if (info.type === 'greatCompline') {
+    // Great Compline (GL-095): an ORDER file for the night, keyed by its
+    // first-week evening (--year or --date). opts.service: { rtf, name, input }.
+    const svc = opts.service;
+    return require('./lib/antiochian-compline').greatComplineOrder(readRtf(rtf), filename,
+      svc && { paras: readRtf(svc.rtf), name: svc.name, input: svc.input ?? null }, opts);
+  }
   if (info.type === 'vesperalLiturgy') {
     // The Vesperal Liturgy of the Nativity and Theophany Eves (GL-154): keyed
     // by the Eve, a weekday (a named file takes --date or --year).
@@ -1051,13 +1066,13 @@ function loadWeekdayTemplate(given, roots) {
 const wasSplit = (propers) => /one paragraph/.test((propers.prokeimenon && propers.prokeimenon.from) || '');
 
 function main(args) {
-  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url', '--template'];
+  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url', '--template', '--service'];
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
   const input = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
   if (!input) {
     console.error('usage: node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force] '
       + '[--date YYYY-MM-DD | --year YYYY] [--etag … --last-modified …] [--url …] [--no-provenance] '
-      + '[--template <weekday-liturgy.json> | --no-template]');
+      + '[--template <weekday-liturgy.json> | --no-template] [--service <Great Compline.rtf>]');
     return 2;
   }
   if (!/\.rtf$/i.test(input)) throw new Error('give the RTF: the PDF carries only the music links');
@@ -1066,14 +1081,27 @@ function main(args) {
     etag: flag('--etag'), lastModified: flag('--last-modified'), url: flag('--url'),
     noProvenance: args.includes('--no-provenance'),
   });
+  // A quarter of the Great Canon (GL-095) reads the Great Compline service
+  // file: --service, else the one beside it.
+  const C = require('./lib/antiochian-compline');
+  const serviceFile = C.isQuarterName(path.basename(input).replace(/\.rtf$/i, ''))
+    ? (flag('--service') || C.serviceFileBeside(input)) : null;
+  const service = serviceFile ? {
+    rtf: fs.readFileSync(serviceFile), name: path.basename(serviceFile),
+    input: provenance(serviceFile, { noProvenance: args.includes('--no-provenance') }),
+  } : null;
   const propers = toPropers(fs.readFileSync(input), path.basename(input), {
+    service,
     date: flag('--date'), year: flag('--year') ? +flag('--year') : null, input: record,
     weekdayTemplate: args.includes('--no-template') ? null : loadWeekdayTemplate(flag('--template')),
     // The Presanctified template (GL-094): looked for as the weekday one is.
     ...(args.includes('--no-template') ? { presanctifiedTemplate: null } : {}),
   });
   const name = `${propers.date}${propers.variant ? `.${propers.variant}` : ''}.json`;
-  const file = path.join(dir, propers.jurisdiction, propers.service, name);
+  // An ORDER file (GL-148) lives under <jurisdiction>/order/<service>/.
+  const file = propers.order === true
+    ? path.join(dir, propers.jurisdiction, 'order', propers.service, name)
+    : path.join(dir, propers.jurisdiction, propers.service, name);
   const check = checkPropers(propers);
   if (check.errors.length) throw new Error(check.errors.join('; '));
   // A day's file may hold antiphons added by hand: do not overwrite it.
@@ -1111,6 +1139,13 @@ function main(args) {
     if (propers.unplaced.length) console.log(`  kept unplaced: ${propers.unplaced.map(u => u.heading).join(', ')}`);
   }
   if (propers.apolytikion) console.log(`  apolytikion of the ${propers.apolytikion.read}: ${propers.apolytikion.why}`);
+  if (propers.service === 'greatCompline') {
+    // GL-095: what the Guide's rubrics decided, by name and count.
+    console.log(`  ${propers.night} of the first week: quarter ${propers.canon.quarter} of the Great Canon after '${propers.canon.after}', before '${propers.canon.before}' (${propers.canon.sections.length} sections)`);
+    const r = propers.scripture.readings[0];
+    console.log(`  Gospel: ${r.book} ${r.ref} (${r.verses} KJV verses)${r.printedRef ? `; printed "${r.printedRef}" (erratum)` : ''}`);
+    console.log(`  dropped: ${propers.dropped.map(d => `${d.why} (${d.paragraphs})`).join('; ')}`);
+  }
   if (propers.service === 'vesperal-liturgy') {
     // GL-154: what stays the base's, by name.
     console.log(`  Old Testament readings: the base's text kept for ${propers.scripture.keptBase.length}`
@@ -1154,7 +1189,7 @@ function main(args) {
   }
   if (wasSplit(propers)) console.log('  note: the prokeimenon was one paragraph, split at its first sentence');
   if (propers.memorial) console.log(`  memorial Trisagion after the Liturgy: ${propers.memorial.blocks.length} blocks, kept but placed in no section`);
-  if (propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);
+  if (propers.instructions && propers.instructions.length) console.log(`  instructions kept out of the text: ${propers.instructions.length}`);
   return 0;
 }
 

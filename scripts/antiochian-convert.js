@@ -87,6 +87,10 @@ const pad = (n) => String(n).padStart(2, '0');
  * refused, including the 2020 reader's services (`Readers VESP`).
  */
 function fileType(base) {
+  // Little Compline of the Lenten evenings (GL-096): the Akathist Fridays, the
+  // 5th week's Great Canon, the eve of Lazarus Saturday
+  // (scripts/lib/antiochian-little-compline.js).
+  if (require('./lib/antiochian-little-compline').isLittleComplineName(base)) return 'littleCompline';
   // Great Compline with the Great Canon (GL-095): a night's quarter of the
   // canon is the input; it reads the service file beside it
   // (scripts/lib/antiochian-compline.js). The service file alone is no night.
@@ -124,7 +128,7 @@ function fileType(base) {
     }
     return 'orthros';
   }
-  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS), Presanctified (PRESAN) or Vesperal Liturgy (Vesp LIT) file name, nor a Royal Hours one or a quarter of the Great Canon`);
+  throw new Error(`"${base}" is not a Divine Liturgy Variables (READ), Vespers (VESP), Litia (LITART), Orthros (ORTHROS), Presanctified (PRESAN) or Vesperal Liturgy (Vesp LIT) file name, nor a Royal Hours one, a quarter of the Great Canon or a Little Compline one`);
 }
 
 /**
@@ -621,6 +625,11 @@ const titleCase = (t) => t.toLowerCase().split(' ')
  */
 function toPropers(rtf, filename, opts = {}) {
   const info = nameInfo(filename);
+  if (info.type === 'littleCompline') {
+    // Little Compline (GL-096): an ORDER file for one evening, from Pascha
+    // (--year, --date; the 1-4 Akathist file serves four: --friday N).
+    return require('./lib/antiochian-little-compline').littleComplineOrder(readRtf(rtf), filename, opts);
+  }
   if (info.type === 'royalHours') {
     // The Royal Hours (GL-087) key the file by the morning they are served,
     // which a weekend Eve moves to the Friday before: their own date rule.
@@ -1066,16 +1075,21 @@ function loadWeekdayTemplate(given, roots) {
 const wasSplit = (propers) => /one paragraph/.test((propers.prokeimenon && propers.prokeimenon.from) || '');
 
 function main(args) {
-  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url', '--template', '--service'];
+  const VALUED = ['--out', '--date', '--year', '--etag', '--last-modified', '--url', '--template', '--service', '--friday'];
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
   const input = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
   if (!input) {
     console.error('usage: node scripts/antiochian-convert.js <file.rtf> [--out <dir>] [--force] '
       + '[--date YYYY-MM-DD | --year YYYY] [--etag … --last-modified …] [--url …] [--no-provenance] '
-      + '[--template <weekday-liturgy.json> | --no-template] [--service <Great Compline.rtf>]');
+      + '[--template <weekday-liturgy.json> | --no-template] [--service <Great Compline.rtf>] [--friday N]');
     return 2;
   }
   if (!/\.rtf$/i.test(input)) throw new Error('give the RTF: the PDF carries only the music links');
+  // Little Compline (GL-096): the Akathist file of Fridays 1-4, given no
+  // --friday or --date, writes the four evenings, one run each.
+  const LC = require('./lib/antiochian-little-compline');
+  const lcRuns = LC.runsFor(path.basename(input), { friday: flag('--friday'), date: flag('--date') });
+  if (lcRuns.length > 1) return Math.max(...lcRuns.map(r => main([...args, '--friday', String(r.friday)])));
   const dir = outputDir(flag('--out'));
   const record = provenance(input, {
     etag: flag('--etag'), lastModified: flag('--last-modified'), url: flag('--url'),
@@ -1093,6 +1107,7 @@ function main(args) {
   const propers = toPropers(fs.readFileSync(input), path.basename(input), {
     service,
     date: flag('--date'), year: flag('--year') ? +flag('--year') : null, input: record,
+    ...(flag('--friday') ? { friday: +flag('--friday') } : {}),
     weekdayTemplate: args.includes('--no-template') ? null : loadWeekdayTemplate(flag('--template')),
     // The Presanctified template (GL-094): looked for as the weekday one is.
     ...(args.includes('--no-template') ? { presanctifiedTemplate: null } : {}),
@@ -1144,6 +1159,16 @@ function main(args) {
     console.log(`  ${propers.night} of the first week: quarter ${propers.canon.quarter} of the Great Canon after '${propers.canon.after}', before '${propers.canon.before}' (${propers.canon.sections.length} sections)`);
     const r = propers.scripture.readings[0];
     console.log(`  Gospel: ${r.book} ${r.ref} (${r.verses} KJV verses)${r.printedRef ? `; printed "${r.printedRef}" (erratum)` : ''}`);
+    console.log(`  dropped: ${propers.dropped.map(d => `${d.why} (${d.paragraphs})`).join('; ')}`);
+  }
+  if (propers.service === 'littleCompline') {
+    // GL-096: what the Guide's rubrics decided, by name and count.
+    const e = propers.evening;
+    console.log(`  ${e.kind}${e.friday ? ` Friday ${e.friday}` : ''}${e.day ? ` ${e.day}` : ''}: ${LC.shapeOf(propers)}; `
+      + `${propers.canon.segments} canon heading(s), tone ${propers.canon.tones.join(', ')}; stases ${propers.stases.join(', ') || 'none'}`);
+    const r = propers.scripture.readings[0];
+    console.log(`  Gospel: ${r ? `${r.book} ${r.ref} (${r.verses} KJV verses)` : 'none'}`);
+    for (const c of propers.choices) console.log(`  chose "${c.kept}" ("${c.section}") among ${c.among.join(', ')}`);
     console.log(`  dropped: ${propers.dropped.map(d => `${d.why} (${d.paragraphs})`).join('; ')}`);
   }
   if (propers.service === 'vesperal-liturgy') {

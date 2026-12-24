@@ -2,7 +2,7 @@
 'use strict';
 
 // Checks a day's Antiochian propers file (Liturgy, Vespers, Litia, Orthros, Royal Hours or Vesperal Liturgy)
-// or ORDER file (Great Compline, GL-095) before it is used.
+// or ORDER file (Great Compline, GL-095; Little Compline, GL-096) before it is used.
 //
 //   node scripts/antiochian-check.js <file.json> [...]
 //
@@ -77,6 +77,8 @@ const VARIABLE_SECTIONS_BY_SERVICE = {
 const ORDER_RULES = {
   // GL-095: the quarter after the Little Doxology, this night's Gospel only.
   greatCompline: (file) => require('./lib/antiochian-compline').checkGreatCompline(file),
+  // GL-096: the evening's stasis and canon in their printed order, the Gospel on Friday 1 only.
+  littleCompline: (file) => require('./lib/antiochian-little-compline').checkLittleCompline(file),
 };
 
 /**

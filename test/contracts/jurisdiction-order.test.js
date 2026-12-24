@@ -436,7 +436,8 @@ describe('order route, end to end in process (GL-148)', () => {
       assert.deepEqual(s.json.services.map(h => h.key), [], `${t || 'base'}: search offers it`);
     }
     const s = await get(`/api/search?q=compline&translation=${JUR}`);
-    assert.deepEqual(s.json.services.map(h => h.key), [SVC]);
+    // (Little Compline, GL-096, is the other antiochian order service the word finds.)
+    assert.deepEqual(s.json.services.map(h => h.key).sort(), [SVC, 'littleCompline']);
     // Search dates a hit from today (clamped to the server's), so the scan
     // that finds its next date is asked directly, from just before DATE.
     const { nextServed } = require(path.join(ROOT, 'server-lib', 'search', 'service-catalog'));

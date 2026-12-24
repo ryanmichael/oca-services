@@ -43,6 +43,8 @@ function buildDismissalSpec(calendarEntry, opts = {}) {
     || (opts.isGreatVespers && dow === 'saturday' && !feastKey);
 
   const introit = (feastKey && GREAT_FEAST_VARIANTS[feastKey]?.dismissalIntroit) || null;
+  // The Nativity's printed dismissal names no saint of the day.
+  const daySaintsOmitted = !!(feastKey && GREAT_FEAST_VARIANTS[feastKey]?.dismissalOmitsDaySaints);
 
   return {
     opening:    feastKey ? 'feast' : (isSundayService ? 'sunday' : 'weekday'),
@@ -56,8 +58,8 @@ function buildDismissalSpec(calendarEntry, opts = {}) {
     // list — otherwise it is announced twice. Mirrors the Liturgy dismissal,
     // which skips feasts[0] for the same reason.
     //
-    saints: dismissalSaints(calendarEntry.commemorations || [], introit)
-      .map(c => dismissalName(c.title)),
+    saints: daySaintsOmitted ? [] : saintNames(
+      dismissalSaints(calendarEntry.commemorations || [], introit).map(c => c.title)),
   };
 }
 
@@ -76,10 +78,56 @@ function dismissalSaints(comms, introit) {
   return [principal, ...top.slice(0, 2)];
 }
 
+// Titles that name a feast, a day or an event, not a person. The formula reads
+// "through the prayers of … ; of N.", so a title here asks a feast to pray for
+// us: "of Eve of the Nativity of our Lord" (heard 2026-12-23), "of The Nativity
+// of our Lord God and Savior Jesus Christ", "of Sunday after Nativity". Both
+// title families are read: oca.db's (Vespers, Matins) and orthocal's (Liturgy).
+// A feast OF a saint stays: the Nativity of the Forerunner, the Dormition of
+// St Anna, the Conception by St Anna.
+const NOT_A_SAINT = [
+  // The feast windows and the days around them.
+  /^(the )?(forefeast|afterfeast|postfeast|leavetaking|mid-?feast|eve) of\b/i,
+  /^(second|third|\d(nd|rd|th)) day of (the )?(nativity|trinity)/i,
+  // Days and seasons of the calendar.
+  /\b(sunday|saturday)\b/i,
+  /^(begin|beginning)\b/i,
+  /^(church new year|day of rejoicing|day of the holy spirit)\b/i,
+  // Feasts of the Lord, the Theotokos and the Cross.
+  /^(the )?(feast of the )?(holy )?(circumcision|theophany|meeting|nativity|transfiguration|ascension|annunciation|dormition(?!.*\banna\b)|entry|protection)\b.*\b(our lord|most[ -]holy (lady|theotokos|mother of god))/i,
+  /^(the )?(universal )?(exaltation|elevation|procession|veneration) of the (honorable|precious|holy|life)/i,
+  /^(holy )?pentecost$/i,
+  /^the veneration of the magi$/i,
+  // Her Synaxis (12-26): the sentence has just named "His most pure Mother".
+  /^the most[ -]holy (theotokos|mother of god)$/i,
+  // Icons, relics of the Lord and the Theotokos, and events.
+  /\bicons? of (the|our)\b|^(tikhvin|vladimir|kazan) icon/i,
+  /^(the )?placing of the\b/i,
+  /^translation of the image\b/i,
+  /^(commemoration of (the )?)?(founding|great earthquake|apparition of the sign|(first|second|third|fourth|fifth|sixth|seventh) ecumenical council)\b/i,
+];
+// Chains, robes and the like belong to a person; the Cross does not.
+const PRECIOUS_CHAINS = /\bchains\b/i;
+
+/** The dismissal's names from a list of commemoration titles, feasts left out. */
+function saintNames(titles) {
+  // One title can hold a feast and a saint: "Church New Year; Ven. Simeon the
+  // Stylite", "2nd Sunday of Great Lent: St Gregory Palamas".
+  return titles.filter(Boolean)
+    .flatMap(t => String(t).split(/;\s+|(?<=Sunday of Great Lent):\s+(?=St )/))
+    .map(dismissalName)
+    .filter(t => PRECIOUS_CHAINS.test(t) || !NOT_A_SAINT.some(re => re.test(t)));
+}
+
 // "…of Synaxis of All Saints of Alaska" is not English; the formula already
 // supplies the "of". Drop the "Synaxis of" head: "of All Saints of Alaska".
 function dismissalName(title) {
-  return String(title || '').replace(/^Synaxis of\s+/i, '');
+  return String(title || '')
+    .replace(/^Synaxis of\s+/i, '')
+    // A day named for people keeps the people: "Sunday of the Forefathers",
+    // "Saturday of Cheesefare Commemoration of all our God-bearing Fathers…".
+    .replace(/^(Sunday|Saturday) of (?=the (Holy )?(Forefathers|Fathers|Myrrh))/i, '')
+    .replace(/^(Saturday of Cheesefare )?Commemoration of (?=(all our |the holy |departed righteous ))/i, '');
 }
 
-module.exports = { buildDismissalSpec };
+module.exports = { buildDismissalSpec, saintNames };

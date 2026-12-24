@@ -85,7 +85,7 @@ describe('Feature contract: upstream orthocal defects are corrected on read', ()
 
   it('INV-1: the probe can fail — the dismissal does name the day\'s own saints', async () => {
     const t = await dismissalOf(ARCHANGELS);
-    assert.match(t, /of Synaxis of Archangel Michael and the Bodiless Powers/,
+    assert.match(t, /of (Synaxis of )?Archangel Michael and the Bodiless Powers/,
       'the Archangels must still reach the dismissal; without this, INV-2 proves nothing');
   });
 

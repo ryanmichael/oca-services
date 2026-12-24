@@ -64,6 +64,7 @@ const MENAION_HYMN_OVERRIDES = {
   },
 };
 const { propersFor } = require('./propers');
+const { saintNames } = require('./dismissal-spec');
 const { movableEntry } = require('./movable-commemorations');
 
 // ── Provenance tags ─────────────────────────────────────────────────────────
@@ -1768,8 +1769,11 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
         const f = orthocalData.feasts || [];
         const s = orthocalData.saints || [];
         const coCelebrated = feast ? f.slice(1) : f;
-        return [...coCelebrated, ...s].slice(0, 3);
+        if (feast?.dismissalOmitsDaySaints) return [];
+        return saintNames([...coCelebrated, ...s].slice(0, 3));
       })(),
+      // The Nativity's printed dismissal also omits Joachim and Anna.
+      omitAncestors: !!feast?.dismissalOmitsDaySaints,
       // Festal dismissal introit and seasonal Theotokos magnification.
       // Apply on the feast itself and through its afterfeast period.
       dismissalIntroit:

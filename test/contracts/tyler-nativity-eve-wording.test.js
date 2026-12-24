@@ -59,13 +59,13 @@ describe('Tyler sings its own sheet on the Eve of the Nativity', () => {
 
   it('INV-2: Vesperal Liturgy: the troparia between the readings, and all else in place', async () => {
     const [bs, base] = [await blocks('vesperal-liturgy', '2026-12-24', TYLER), await blocks('vesperal-liturgy', '2026-12-24')];
-    for (const id of ['rg1-trop', 'rg1-trop-final']) assert.match(text(bs, id), /^You were born secretly in the cave,/);
-    for (const id of ['rg2-trop', 'rg2-trop-final']) assert.match(text(bs, id), /^You have shone forth from a Virgin, O Christ,/);
-    for (let i = 0; i < 5; i++) {
-      assert.match(text(bs, `rg1-trop-r${i}`), /^And it brought Magi/);
-      assert.match(text(bs, `rg2-trop-r${i}`), /^You have led Magi/);
-    }
-    assert.match(text(bs, 'rg1-trop-v0'), /dwellings of Judah\.$/);
+    // The sheet prints another translation (p12-13), but the choir sang the OCA one
+    // on 12-24-2026 (Ryan, in church): "The star led the Wise Men to worship Thee".
+    const trop = (x) => x.filter(b => /^rg[12]-trop/.test(b.id)).map(b => [b.id, b.text]);
+    assert.ok(trop(bs).length >= 26, 'both troparia with their verses');
+    assert.deepEqual(trop(bs), trop(base));
+    assert.match(text(bs, 'rg1-trop-r0'), /^The star led the Wise Men to worship Thee/);
+    assert.match(text(bs, 'rg2-trop-r0'), /^Thou hast led the Wise Men to worship Thee/);
     assert.match(text(bs, 'lic-hymn-v8'), /the wall which divided[\s\S]*born of a Virgin, have mercy on us/);
     // The readings beside the changed troparia are still all there, unchanged.
     const readings = (x) => x.filter(b => /^reading-\d-/.test(b.id)).map(b => b.text);

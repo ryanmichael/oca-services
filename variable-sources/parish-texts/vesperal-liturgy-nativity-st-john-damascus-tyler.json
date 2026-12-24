@@ -2,7 +2,7 @@
   "_meta": {
     "description": "St. John of Damascus (Tyler) hymns of the Nativity Eve Vesperal Liturgy, where its choir sheet differs from the OCA text.",
     "rule": "Tyler follows the choir director packet in text, tone and register (memory feedback_tyler_match_connie). Read only for ?translation=st-john-damascus-tyler, merged by server-lib/overlays/parish-texts.js; the OCA base never sees this file.",
-    "source": "docs/choir-packets/2026-12-17/pdf/vesperal-liturgy-2026-12-24.pdf, read against the scans: p3-4 (Lord I Call, first sticheron), p12-13 (the two troparia between the readings, with their verses), p14 (Epistle prokeimenon). An object with numeric keys merges onto a list by position. Not taken: \"Thou was\" / \"Thou has\" on p6-8 (typos for wast / hast); the p11 evening prokeimenon, which is Wednesday's (12-24-2026 is a Thursday)."
+    "source": "docs/choir-packets/2026-12-17/pdf/vesperal-liturgy-2026-12-24.pdf, read against the scans: p3-4 (Lord I Call, first sticheron), p14 (Epistle prokeimenon). An object with numeric keys merges onto a list by position. Not taken: \"Thou was\" / \"Thou has\" on p6-8 (typos for wast / hast); the p11 evening prokeimenon, which is Wednesday's (12-24-2026 is a Thursday). Also not taken: p12-13, the two troparia between the readings (\"You were born secretly in the cave\" / \"You have shone forth from a Virgin\"): on 12-24-2026 the choir sang the OCA text instead (\"The star led the Wise Men…\"), as Ryan heard in church, so Tyler takes the base there, verses included."
   },
   "lordICall": {
     "stichera": {
@@ -11,34 +11,6 @@
       },
       "1": {
         "text": "Come, let us greatly rejoice in the Lord,\nas we sing of this present mystery:\nthe wall which divided God from man has been destroyed;\nthe flaming sword withdraws from Eden’s gate;\nthe Cherubim withdraw from the Tree of Life;\nand I, who had been cast out through my disobedience,\nnow feast on the delights of Paradise:\nfor today the Father’s perfect Image,\nmarked with the stamp of His eternity,\nhas taken the form of a servant.\nWithout undergoing change He is born from an unwedded mother;\nHe was true God, and He remains the same,\nbut through His love for mankind,\nHe has become what He never was: true man.\nCome, O faithful, let us cry to Him:\n“O God, born of a Virgin, have mercy on us!”"
-      }
-    }
-  },
-  "readingGroups": {
-    "0": {
-      "troparion": {
-        "text": "You were born secretly in the cave,\nbut heaven spoke through a star and proclaimed You to all, O Savior.\nAnd it brought Magi, who worshipped You with faith:\nWith them, O Lord, have mercy on us!",
-        "refrain": "And it brought Magi, who worshipped You with faith:\nWith them, O Lord, have mercy on us!",
-        "verses": [
-          "His foundations are upon the holy hills; the Lord loves the gates of Zion more than all the dwellings of Judah.",
-          "Glorious things are spoken of you, City of God. I mention Rahab and Babylon among those who know me.",
-          "Behold, Philistia and Tyre, with Ethiopia.",
-          "“This one was born there,” they say. And of Zion it shall be said “This one and that one were born in her;” for the Most High Himself will establish her.",
-          "The Lord records as He registers the peoples, “This one was born there.”"
-        ]
-      }
-    },
-    "1": {
-      "troparion": {
-        "text": "You have shone forth from a Virgin, O Christ,\nspiritual Sun of righteousness,\nand a star showed You, Whom nothing can contain,\ncontained within a cave.\nYou have led Magi to worship You,\nand joining with them, we magnify You:\nGiver of life, glory to You!",
-        "refrain": "You have led Magi to worship You,\nand joining with them, we magnify You:\nGiver of life, glory to You!",
-        "verses": [
-          "The Lord is King, and has put on glorious apparel; the Lord has put on His apparel and girded Himself with strength!",
-          "He has made the world so sure, that it cannot be moved: Your throne is from of old; You are from everlasting!",
-          "The floods have lifted up, O Lord, the floods have lifted up their voice; the floods lift up their waves!",
-          "Mighty are the waves of the sea: the Lord on High is mighty! Your testimonies, Lord, are very sure!",
-          "Holiness becomes Your house, Lord, forever!"
-        ]
       }
     }
   },

@@ -140,3 +140,10 @@ Tyler: the struck troparion on p7 ("New Version" = p8, "dawned upon the world") 
 antiphon verses and refrain, "with a star… is born", and the last troparion alone (p21). Every parish: OCA's own
 antiphon verses (2025-1225 divlit) and no "Come, let us worship" after the entrance verse. Not taken: the Ode 9
 hymn and the Communion irmoi (licensed translation).
+
+## Vesperal Liturgy troparia, corrected after the service 2026-12-24
+
+Sheet p12-13 ("You were born secretly in the cave" / "You have shone forth from a Virgin") was not what the choir
+sang: Ryan heard "Wise Men", the OCA text. Tyler takes the OCA troparia and verses there. The Nativity sheets were
+scanned 12-09 and sit on the site's standing Great Feasts page; this one also carries a Wednesday prokeimenon for a
+Thursday, so it was probably reused from an earlier year. Treat such sheets as less certain than the weekly ones.

@@ -6,7 +6,8 @@
     "sources": {
       "intercessions": "packet p2, typed (the first line from the music line above it; \"interceed\" there is a typo for intercede, as every typed line spells it)",
       "litya": "packet p5: the two stichera the sheet prints (Raphaela Menaion, December 25, Litya, Tone 1, by John the Monk). The sheet stops after these two and goes straight to the Prayers of the Litya (p6), so Tyler sings no third or fourth sticheron and no Glory/Now here.",
-      "aposticha": "packet p7-p10 (Raphaela Menaion, December 25, Apostikha), checked line by line against the scans; p9 reads \"looses the bonds of sin\" where the Raphaela corpus has \"bands\": the sheet wins."
+      "aposticha": "packet p7-p10 (Raphaela Menaion, December 25, Apostikha), checked line by line against the scans; p9 reads \"looses the bonds of sin\" where the Raphaela corpus has \"bands\": the sheet wins.",
+      "troparion": "packet p3 and the end (the parish setting, \"dawned upon the world\"), the same music as Matins p2"
     }
   },
   "intercessions": [
@@ -68,6 +69,9 @@
           "text": "You have come to dwell in a cave, O Christ our God,\nand the manger received You;\nshepherds and Magi worshipped You.\nThen the preaching of the prophets was fulfilled,\nand the angelic powers marveled, crying aloud and saying://\nGlory to Your condescension, only Lover of mankind!",
           "attribution": "Anatolius"
         }
+      },
+      "troparion": {
+        "text": "Thy Nativity, O Christ our God,\ndawned upon the world the light of wisdom.\nFor by it those who worshipped the stars\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.//\nO Lord, glory to Thee!"
       }
     }
   }

@@ -45,6 +45,12 @@ const DEC25 = require(path.join(ROOT, 'variable-sources/menaion/december-25.json
 const JAN06 = require(path.join(ROOT, 'variable-sources/menaion/january-06.json')).matins;
 const JUN29 = require(path.join(ROOT, 'variable-sources/menaion/june-29.json')).matins;
 
+// Tyler sings its own sheet's words at some of these places (12-23): the shape is
+// the same for both, the words come from each one's own resolved file.
+const { loadVariableSourceJSON } = require(path.join(ROOT, 'server-lib/sources/variable-source-overlay.js'));
+const own = (src, q) => q && src === DEC25
+  ? loadVariableSourceJSON('menaion/december-25.json', 'st-john-damascus-tyler').matins : src;
+
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const bare = (id) => id.replace(/^mt-/, '');
 
@@ -106,13 +112,14 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
     }
   });
 
-  for (const [date, service, src] of [
+  for (const [date, service, base] of [
     ['2026-12-25', 'matins', DEC25], ['2026-12-24', 'vigil', DEC25],
     ['2027-01-06', 'matins', JAN06], ['2027-01-05', 'vigil', JAN06],
   ]) {
     it(`INV-2: ${service} ${date} post-Gospel is Glory+sticheron, Now+sticheron, Ps 50+doxasticon`, async () => {
       for (const q of TRANSLATIONS) {
         const bs = await matinsBlocks(service, date, q);
+        const src = own(base, q);
         const label = `${service} ${date}${q}`;
         const g = at(bs, 'pg-glory');
         assert.ok(g >= 0, `${label}: pg-glory`);
@@ -134,16 +141,17 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
     assert.equal(at(bs, 'pg-doxasticon'), -1);
   });
 
-  for (const [date, src] of [['2026-12-25', DEC25], ['2026-06-29', JUN29]]) {
+  for (const [date, base] of [['2026-12-25', DEC25], ['2026-06-29', JUN29]]) {
     it(`INV-3: ${date} sings the canon's own hymn after Ode 3; the after-Polyeleos hymn before the Gospel`, async () => {
       for (const q of TRANSLATIONS) {
         const bs = await matinsBlocks('matins', date, q);
+        const src = own(base, q);
         const label = `${date}${q}`;
         const ll3 = at(bs, 'canon-ll3-amen');
         assert.ok(ll3 >= 0, `${label}: litany after Ode 3`);
-        const own = Array.isArray(src.canon.sedalenAfterOde3) ? src.canon.sedalenAfterOde3 : [src.canon.sedalenAfterOde3];
+        const hymns = Array.isArray(src.canon.sedalenAfterOde3) ? src.canon.sedalenAfterOde3 : [src.canon.sedalenAfterOde3];
         assert.equal(bs[ll3 + 1].id, 'canon-sed3-0', `${label}: the Ode 3 hymn follows the litany`);
-        assert.equal(norm(bs[ll3 + 1].text), norm(own[0].text), `${label}: the canon's own Ode 3 hymn`);
+        assert.equal(norm(bs[ll3 + 1].text), norm(hymns[0].text), `${label}: the canon's own Ode 3 hymn`);
         const polyText = norm(src.sessionalHymns.text);
         const polyAt = bs.findIndex(b => b.type === 'hymn' && norm(b.text) === polyText);
         assert.ok(polyAt >= 0, `${label}: the after-Polyeleos hymn is still sung`);

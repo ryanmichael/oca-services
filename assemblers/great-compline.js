@@ -59,6 +59,9 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
   if (!propers) throw new Error(`Great Compline: no propers for feast '${feast}'`);
   const parish = parishTexts(opts.translation);
   const parishFeast = parish?.feasts?.[feast] || null;
+  // The parish's own setting of the feast troparion, wherever it is sung.
+  const troparion       = parishFeast?.troparion || propers.troparion;
+  const troparionThrice = parishFeast?.troparion || propers.troparionThrice;
   const o = gc.ordinary;
   const psalter = getPsalter(opts.translation ?? null);
   const blocks = [];
@@ -159,8 +162,8 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
   {
     const sec = 'Troparion';
     trisagionPrayers('p1-tri', sec);
-    B('p1-troparion', sec, 'hymn', 'choir', propers.troparion.text,
-      { tone: propers.troparion.tone, label: 'Troparion of the Feast', ...OCA, src: srcOf(propers.troparion) });
+    B('p1-troparion', sec, 'hymn', 'choir', troparion.text,
+      { tone: propers.troparion.tone, label: 'Troparion of the Feast', ...(parishFeast?.troparion ? {} : OCA), src: srcOf(troparion) });
     partEnding('p1', sec, gc.rubrics.basilPrayer);
   }
 
@@ -246,8 +249,8 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
     const sec = 'Troparia';
     B('trop-thrice-rubric', sec, 'rubric', null, 'The Troparion is sung thrice:');
     for (let r = 1; r <= 3; r++) {
-      B(`troparion-1-${r}`, sec, 'hymn', 'choir', propers.troparionThrice.text,
-        { tone: propers.troparionThrice.tone, label: 'Troparion of the Feast', ...OCA, src: srcOf(propers.troparionThrice) });
+      B(`troparion-1-${r}`, sec, 'hymn', 'choir', troparionThrice.text,
+        { tone: propers.troparionThrice.tone, label: 'Troparion of the Feast', ...(parishFeast?.troparion ? {} : OCA), src: srcOf(troparionThrice) });
     }
   }
   blocks.push(...assembleBlessingOfBread(vf, { skipRejoiceOVirgin: true }));

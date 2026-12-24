@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "_note": "Sparse overlay onto variable-sources/menaion/december-25.json for St John of Damascus (Tyler). Objects deep-merge; arrays replace wholesale (see ../../README.md).",
+    "_source": "docs/choir-packets/2026-12-17/pdf/matins-2026-12-25.pdf, read against the scans: troparion p2 and p25, prokeimenon p5, post-Gospel p7, Ypakoe p10, Praises p22-24. Ode 9 katavasia: refrain and irmos again (p19, \"x2\" by pen), in OCA words.",
+    "_notTaken": "The irmoi, the Ode 9 refrain and \"We praise, we bless\" on p8-19 are the Holy Transfiguration Monastery translation (licensed; the repo is public), so Tyler reads OCA there. To serve them, use the private root (server-lib/overlays/private-root.js). Not on the sheet, so OCA: the canon troparia and the other sessional hymns."
+  },
+  "troparion": {
+    "text": "Thy Nativity, O Christ our God,\ndawned upon the world the light of wisdom.\nFor by it those who worshipped the stars\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.//\nO Lord, glory to Thee!",
+    "tone": 4,
+    "label": "Troparion of the Nativity"
+  },
+  "matins": {
+    "prokeimenon": {
+      "refrain": "Out of the womb before the morning star have I begotten Thee; the Lord hath sworn and will not repent."
+    },
+    "postGospelSticheron": {
+      "text": "All things are filled with joy today://\nChrist is born of the Virgin!"
+    },
+    "postGospelDoxasticon": {
+      "text": "Glory to God in the highest, and on earth peace.\nToday Bethlehem receives Him Who ever sits with the Father.\nToday angels glorify with holy hymns the Babe that is born.\nGlory to God in the highest,//\nand on earth peace, good will towards men."
+    },
+    "canon": {
+      "ode9": {
+        "katavasia": "Magnify, O my soul, the most pure Virgin Theotokos,\nmore honorable and more glorious than the heavenly hosts!\nI behold a strange, most glorious mystery:\nheaven—the cave;\nthe cherubic throne—the Virgin;\nthe manger—the place where Christ lay:\nthe uncontainable God, Whom we magnify in song."
+      },
+      "sedalenAfterOde3": [
+        {
+          "text": "Calling the Magi by a star,\nheaven brought the first fruits of the gentiles to You,\na Babe lying in the manger:\nThey were amazed to see neither sceptre nor throne, but only utter poverty.\nFor what is meaner than a cave,\nwhat is more humble than swaddling clothes?\nYet there shone forth the wealth of Your divinity://\nGlory to You, O Lord!",
+          "tone": 8,
+          "label": "Hypakoe"
+        },
+        {
+          "text": "Let the heavens rejoice and let the earth be glad!\nThe Lamb of God has been born on earth, granting redemption to the world.\nThe Word, Who rests in the bosom of the Father, has come forth without seed from the Virgin.\nThe Wise Men were struck with amazement, seeing Him born as an infant in Bethlehem.//\nLet all creation glorify Him!",
+          "tone": 8,
+          "label": "Kathisma Hymn",
+          "melody": "Troparion melody"
+        }
+      ]
+    },
+    "lauds": {
+      "stichera": [
+        {
+          "verse": "Praise Him for His mighty deeds; praise Him according to His exceeding greatness! (Ps. 150:2)",
+          "text": "Celebrate, O righteous; rejoice greatly, O heavens;\ndance for joy, O mountains, for Christ is born;\nand like a cherubim the Virgin makes a throne,\ncarrying at her bosom God the Word made flesh.\nShepherds glorify the new-born Child,\nMagi offer the Master gifts.//\nAngels sing praises saying: Lord past understanding, glory to You!",
+          "tone": 4,
+          "melody": "by Andrew of Jerusalem"
+        },
+        {
+          "verse": "Praise Him with trumpet sound; praise Him with lute and harp! (Ps. 150:3)",
+          "text": "It was the good pleasure of the Father:\nThe Word became flesh, and the Virgin bore God made Man.\nA star spreads abroad the tidings:\nThe Magi worship, the shepherds stand amazed//\nand the creation is filled with mighty joy!",
+          "tone": 4
+        },
+        {
+          "verse": "Praise Him with timbrel and dance; praise Him with strings and pipe! (Ps. 150:4)",
+          "text": "O Virgin Theotokos, you have borne the Savior\nand have overthrown the curse of Eve.\nFor you have become the mother of Him in whom the Father was well pleased,\nand have carried at your bosom God the incarnate Word.\nWe cannot fathom the mystery:\nBut we all glorify it by faith alone,\nand crying out with You we say://\nO Lord past all understanding, glory to You!",
+          "tone": 4
+        },
+        {
+          "verse": "Praise Him with sounding cymbals; praise Him with loud clashing cymbals! Let everything that breathes praise the Lord! (Ps. 150:5)",
+          "text": "Come, let us sing the praises of the Mother of the Savior,\nwho after bearing Child still remained Virgin.\nRejoice, living city of the King in which Christ has dwelt,\nbringing to pass our salvation.\nWith Gabriel we sing your praises;\nWith the shepherds we glorify You, crying://\nTheotokos, intercede for our salvation with Him who took flesh from you!",
+          "tone": 4
+        }
+      ],
+      "doxastikon": {
+        "text": "When it was time for Your coming on earth,\nthe first taxation of the world was held;\nand then You made ready to enroll the names of all who believed in Your birth.\nFor this cause Caesar published such a decree,\nsince Your timeless and eternal kingdom was newly made manifest.\nTherefore as we pay our earthly tribute money,\nwe offer You also the wealth of our Orthodox Faith//\nO God and Savior of our souls!"
+      },
+      "theotokion": {
+        "text": "Today Christ is born of the Virgin in Bethlehem!\nToday He who knows no beginning begins to be;\nToday is the Word made flesh!\nThe powers of heaven greatly rejoice,\nand the earth with mankind makes glad.\nThe Magi offer gifts,\nthe shepherds proclaim the marvel,\nand we cry aloud without ceasing:\nGlory to God in the highest,//\nand on earth peace, good will towards men!"
+      }
+    },
+    "troparionAfterDoxology": {
+      "text": "Thy Nativity, O Christ our God,\ndawned upon the world the light of wisdom.\nFor by it those who worshipped the stars\nwere taught by a star to adore Thee,\nthe Sun of Righteousness,\nand to know Thee, the Orient from on high.//\nO Lord, glory to Thee!"
+    }
+  }
+}

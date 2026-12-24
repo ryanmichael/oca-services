@@ -1,6 +1,7 @@
 'use strict';
 
 const { applyServicePropers } = require('../overlays/jurisdiction-propers');
+const { applyParishTexts } = require('../overlays/parish-texts');
 const { attributionField } = require('../overlays/attribution');
 
 const { routePronoun } = require('../overlays/route-pronoun');
@@ -87,7 +88,8 @@ function handle(req, res, ctx) {
 
       let blocks;
       try {
-        blocks = assembleRoyalHours(getOverlayFixed(KIND.service, translation) || KIND.fixed,
+        blocks = assembleRoyalHours(
+          applyParishTexts(KIND.service, getOverlayFixed(KIND.service, translation) || KIND.fixed, translation),
           { rubrics: getOverlayRubrics(translation) });
       } catch (err) {
         console.error('assembleRoyalHours error:', err);

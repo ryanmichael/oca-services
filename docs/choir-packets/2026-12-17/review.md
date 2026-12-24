@@ -126,3 +126,10 @@ Vesperal Liturgy Hymn to the Theotokos (our **Tyler** text "In thee rejoiceth al
   are telling… His handiwork" / "Day to day…". Ours had "All the earth shall worship Thee…" and
   "The heavens declare… the work of His hands". Switched to OCA's wording.
 - **Entrance verse:** the OCA text is that file's "Entrance Verse" (Ps. 109:3-4); added.
+
+## Tyler wording applied 2026-12-23 (Ryan: "use her wording")
+
+Every row under "Tyler parish practice" for the Royal Hours, Vesperal Liturgy and Matins is applied for
+Tyler, except the Matins canon irmoi, Ode 9 refrain and "We praise, we bless" (p8-19): that setting is the
+licensed Holy Transfiguration Monastery translation and cannot be committed here. Correction to the row above:
+the irmoi are not Raphaela wording, and of the sessional hymns only the Ypakoe is printed.

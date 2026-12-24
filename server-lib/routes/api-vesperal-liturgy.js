@@ -1,5 +1,6 @@
 'use strict';
 
+const { applyParishTexts } = require('../overlays/parish-texts');
 const { applyServicePropers } = require('../overlays/jurisdiction-propers');
 const { attributionField } = require('../overlays/attribution');
 
@@ -99,7 +100,8 @@ function handle(req, res, ctx) {
           opts.dismissalSpec = { dayPatron: (propersFor(translation).DAY_PATRONS?.[dow]) || null };
         }
         // Its own file through the cascade too (GL-085); no overlay → the base.
-        const vfResolved = getOverlayFixed(KIND.service, translation) || KIND.fixed;
+        const vfResolved = applyParishTexts(KIND.service,
+          getOverlayFixed(KIND.service, translation) || KIND.fixed, translation);
         blocks = assembleVesperalLiturgy(vfResolved, vespersFixedResolved, liturgyFixedResolved, opts);
       } catch (err) {
         console.error('assembleVesperalLiturgy error:', err);

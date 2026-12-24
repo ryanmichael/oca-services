@@ -704,7 +704,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
 
   let menaionData = null;
   if (fs.existsSync(menaionPath)) {
-    menaionData = loadJSON(`variable-sources/menaion/${menaionKey}.json`);
+    menaionData = readVariableSource(`menaion/${menaionKey}.json`, stack);
   }
 
   const isSunday = dow === 'sunday';

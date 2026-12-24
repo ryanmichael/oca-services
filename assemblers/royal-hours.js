@@ -21,6 +21,10 @@ function assembleRoyalHours(f, opts = {}) {
   const S = (id, section, type, speaker, text, extras) =>
     makeBlock(id, section, type, speaker, text, extras);
   const psalter = getPsalter();
+  // Read TO the people: psalms, prophecy, Epistle, Gospel step down
+  // (features/booklet-density-tiers.md). What is sung, the prayers the people
+  // know and the short cues between them stay at body size.
+  const READ = { density: 'compact' };
 
   // ── Opening Prayers ───────────────────────────────────────────────────────
   {
@@ -62,7 +66,7 @@ function assembleRoyalHours(f, opts = {}) {
         blocks.push(S(`${pfx}-ps${psNum}-title`, psSection, 'rubric', null,
           `Psalm ${psNum}`));
         blocks.push(S(`${pfx}-ps${psNum}`, psSection, 'prayer', 'reader',
-          ps.verses.join('\n')));
+          ps.verses.join('\n'), READ));
       }
     }
 
@@ -125,11 +129,13 @@ function assembleRoyalHours(f, opts = {}) {
 
     // Prokeimenon
     const prokSection = `${name} — Prokeimenon`;
-    blocks.push(S(`${pfx}-prok-refrain`, prokSection, 'hymn', 'reader',
+    // The choir sings the refrain (Tyler packet 2026-12-17 prints its music);
+    // the reader chants the verse.
+    blocks.push(S(`${pfx}-prok-refrain`, prokSection, 'hymn', 'choir',
       hour.prokeimenon.refrain, { tone: hour.prokeimenon.tone }));
     blocks.push(S(`${pfx}-prok-verse`, prokSection, 'verse', 'reader',
       hour.prokeimenon.verse));
-    blocks.push(S(`${pfx}-prok-refrain2`, prokSection, 'hymn', 'reader',
+    blocks.push(S(`${pfx}-prok-refrain2`, prokSection, 'hymn', 'choir',
       hour.prokeimenon.refrain));
 
     // Prophecy (OT reading)
@@ -137,7 +143,7 @@ function assembleRoyalHours(f, opts = {}) {
     blocks.push(S(`${pfx}-proph-intro`, readSection, 'rubric', null,
       `The Reading from the Prophecy of ${hour.prophecy.book} (${hour.prophecy.pericope})`));
     blocks.push(S(`${pfx}-prophecy`, readSection, 'prayer', 'reader',
-      hour.prophecy.text));
+      hour.prophecy.text, READ));
 
     // Epistle
     blocks.push(S(`${pfx}-ep-intro`, readSection, 'rubric', null,
@@ -145,7 +151,7 @@ function assembleRoyalHours(f, opts = {}) {
       // announcement (royal-hours-theophany-fixed.json).
       `The Reading from ${hour.epistle.announce || `the Epistle of the Holy Apostle Paul to the ${hour.epistle.book}`} (${hour.epistle.pericope})`));
     blocks.push(S(`${pfx}-epistle`, readSection, 'prayer', 'reader',
-      hour.epistle.text));
+      hour.epistle.text, READ));
 
     // Gospel
     blocks.push(S(`${pfx}-gos-intro`, readSection, 'rubric', null,
@@ -163,7 +169,7 @@ function assembleRoyalHours(f, opts = {}) {
       blocks.push(S(`${pfx}-gos-attend`, readSection, 'prayer', 'priest', gd.letUsAttend));
     }
     blocks.push(S(`${pfx}-gospel`, readSection, 'prayer', gd ? 'priest' : 'deacon',
-      hour.gospel.text));
+      hour.gospel.text, READ));
     if (gd) {
       blocks.push(S(`${pfx}-gos-glory-after`, readSection, 'response', 'choir', gd.gloryToThee));
     }

@@ -105,9 +105,10 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
       }
       for (const id of ['trop-0', 'dt-trop']) assert.ok(trop.some(b => b.id === id), `${q || 'base'}: ${id} is the feast troparion`);
       const kont = r.json.blocks.filter(b => ['kont-0', 'dt-kont'].includes(b.id));
-      assert.equal(kont.length, 2, `${q || 'base'}: kontakion at the Little Entrance and at the dismissal`);
+      // Tyler's sheet (p9, p21) has "is born", and ends on the troparion alone.
+      assert.equal(kont.length, q ? 1 : 2, `${q || 'base'}: kontakion at the Little Entrance, and (base) at the dismissal`);
       for (const b of kont) {
-        assert.match(norm(b.text), /the eternal God was born as a little Child!$/, `${q || 'base'} ${b.id}`);
+        assert.match(norm(b.text), q ? /the Eternal God is born as a little Child!$/ : /the eternal God was born as a little Child!$/, `${q || 'base'} ${b.id}`);
       }
     }
   });
@@ -190,7 +191,7 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
     });
   }
 
-  it('INV-6: the Nativity entrance verse precedes the entrance hymn on 12-25 only', async () => {
+  it('INV-6: the Nativity entrance verse leads straight into the troparion, on 12-25 only', async () => {
     const VERSE = require(path.join(ROOT, 'variable-sources/great-feast-variants.json')).nativity.entranceVerse;
     assert.match(VERSE || '', /^Out of the womb before the morning star have I begotten Thee\./);
     for (const q of TRANSLATIONS) {
@@ -199,8 +200,10 @@ describe('Nativity Matins + Festal Liturgy (Tyler packet 2026-12-17)', () => {
       assert.ok(v > 0, `${q || 'base'}: entrance verse present`);
       assert.equal(norm(bs[v].text), norm(VERSE));
       assert.equal(bs[v].speaker, 'priest');
-      assert.equal(bs[v + 1].id, 'entrance-hymn', `${q || 'base'}: the hymn follows the verse`);
-      assert.match(bs[v + 1].text, /born of the Virgin/);
+      // OCA 2025-1225 divlit and the packet's p7 ("Introit → Troparion"): no "Come, let us worship".
+      assert.equal(at(bs, 'entrance-hymn'), -1, `${q || 'base'}: no entrance hymn after the verse`);
+      const next = bs.slice(v + 1).find(b => b.type === 'hymn');
+      assert.equal(next.id, 'trop-0', `${q || 'base'}: the troparion follows`);
       const after = (await get(`/api/liturgy?date=2026-12-26${q}`)).json.blocks;
       assert.equal(after.filter(b => /morning star/.test(b.text || '') && /entrance/.test(b.id)).length, 0,
         `${q || 'base'}: no Nativity entrance verse on the afterfeast`);

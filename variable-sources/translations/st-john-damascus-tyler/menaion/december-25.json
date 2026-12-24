@@ -1,7 +1,7 @@
 {
   "_meta": {
     "_note": "Sparse overlay onto variable-sources/menaion/december-25.json for St John of Damascus (Tyler). Objects deep-merge; arrays replace wholesale (see ../../README.md).",
-    "_source": "docs/choir-packets/2026-12-17/pdf/matins-2026-12-25.pdf, read against the scans: troparion p2 and p25, prokeimenon p5, post-Gospel p7, Ypakoe p10, Praises p22-24. Ode 9 katavasia: refrain and irmos again (p19, \"x2\" by pen), in OCA words.",
+    "_source": "docs/choir-packets/2026-12-17/pdf/matins-2026-12-25.pdf, read against the scans: troparion p2 and p25, prokeimenon p5, post-Gospel p7, kontakion p14, Ypakoe p10, Praises p22-24. Ode 9 katavasia: refrain and irmos again (p19, \"x2\" by pen), in OCA words.",
     "_notTaken": "The irmoi, the Ode 9 refrain and \"We praise, we bless\" on p8-19 are the Holy Transfiguration Monastery translation (licensed; the repo is public), so Tyler reads OCA there. To serve them, use the private root (server-lib/overlays/private-root.js). Not on the sheet, so OCA: the canon troparia and the other sessional hymns."
   },
   "troparion": {
@@ -35,7 +35,10 @@
           "label": "Kathisma Hymn",
           "melody": "Troparion melody"
         }
-      ]
+      ],
+      "kontakion": {
+        "text": "Today the Virgin gives birth to the Transcendent One,\nand the earth offers a cave to the Unapproachable One!\nAngels with shepherds glorify Him,\nthe wise men journey with a star,//\nsince for our sake the Eternal God is born as a little Child!"
+      }
     },
     "lauds": {
       "stichera": [

@@ -336,6 +336,26 @@ describe('density tiers', () => {
       assert.equal(b.density, undefined, `${b.id} is sung — body size`));
   });
 
+  it('INV-11 — Royal Hours: what is read to the people steps down, what is sung does not', async () => {
+    for (const date of ['2026-12-24', '2027-01-05', '2026-04-10']) {
+      for (const q of ['', TYLER]) {
+        const bl = await blocks(`/api/royal-hours?date=${date}${q}`);
+        const read = bl.filter(b => b.type === 'prayer'
+          && (/^(fi|th|si|ni)-(prophecy|epistle|gospel)$/.test(b.id) || /^(fi|th|si|ni)-ps\d+$/.test(b.id)));
+        assert.equal(read.length, 24, `${date}: 12 psalms and 12 readings`);
+        assert.deepEqual(read.filter(b => b.density !== 'compact').map(b => b.id), [], `${date}: read at body size`);
+        assert.deepEqual(bl.filter(b => b.density && (b.type === 'hymn' || b.speaker === 'choir')).map(b => b.id), [],
+          `${date}: a sung block was stepped down`);
+        for (const h of ['fi', 'th', 'si', 'ni']) {
+          for (const id of [`${h}-prok-refrain`, `${h}-prok-refrain2`]) {
+            assert.equal(bl.find(b => b.id === id).speaker, 'choir', `${date} ${id}: the choir sings the prokeimenon`);
+          }
+          assert.equal(bl.find(b => b.id === `${h}-our-father`).density, undefined, `${date}: Our Father at body size`);
+        }
+      }
+    }
+  });
+
   it('INV-7 — what the pew sings or says is NEVER stepped down', async () => {
     const bl = await blocks(`/api/service?date=2026-10-31&pronoun=tt${TYLER}`);
     // Hymns carry no density at all — a sticheron is the reason the booklet

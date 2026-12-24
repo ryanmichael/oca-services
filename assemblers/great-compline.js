@@ -61,6 +61,7 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
   const parishFeast = parish?.feasts?.[feast] || null;
   // The parish's own setting of the feast troparion, wherever it is sung.
   const troparion       = parishFeast?.troparion || propers.troparion;
+  const kontakion       = parishFeast?.kontakion || propers.kontakion;
   const troparionThrice = parishFeast?.troparion || propers.troparionThrice;
   const o = gc.ordinary;
   const psalter = getPsalter(opts.translation ?? null);
@@ -174,8 +175,8 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
     for (const n of o.partTwoPsalms) psalm('p2', sec, n);
     B('p2-manasseh', sec, 'rubric', null, gc.rubrics.manasseh);
     trisagionPrayers('p2-tri', sec);
-    B('p2-kontakion', sec, 'hymn', 'choir', propers.kontakion.text,
-      { tone: propers.kontakion.tone, label: 'Kontakion of the Feast', ...OCA, src: srcOf(propers.kontakion) });
+    B('p2-kontakion', sec, 'hymn', 'choir', kontakion.text,
+      { tone: propers.kontakion.tone, label: 'Kontakion of the Feast', ...(parishFeast?.kontakion ? {} : OCA), src: srcOf(kontakion) });
     partEnding('p2', sec, gc.rubrics.partTwoPrayer);
   }
 

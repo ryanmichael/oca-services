@@ -1309,7 +1309,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // intoned before the entrance hymn — Transfiguration: "Send out Thy light
     // and Thy truth…" (Ps. 42:3). Only feasts that carry `entranceVerse` get
     // one; the rest render the entrance hymn alone as before.
-    entranceHymn = textAt({ text: feast.entranceHymn, verse: feast.entranceVerse || null, source: 'feast',
+    entranceHymn = textAt({ text: feast.entranceHymn, verse: feast.entranceVerse || null,
+      verseOnly: feast.entranceVerseOnly === true, source: 'feast',
       // The verse's own address (GL-134), beside the hymn's; read by entrance.js.
       [Symbol.for('gladsomelight.src.entranceVerse')]: feast.entranceVerse ? srcAt(feast, ['entranceVerse']) : null },
       feast, 'entranceHymn');
@@ -1791,7 +1792,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     // - Otherwise: fall back to liturgy-saint troparion + default Theotokion
     //   (rendered inside _litDismissalTroparia).
     dismissalTroparia: feast
-      ? { troparion: tagged(feast.troparia?.[0], 'feast') || null, kontakion: tagged(feast.kontakia?.[0], 'feast') || null }
+      ? { troparion: tagged(feast.troparia?.[0], 'feast') || null, 
+          // Tyler, Nativity: the troparion alone (the sheet strikes Glory/Now).
+          kontakion: feast.dismissalTroparionOnly ? null : tagged(feast.kontakia?.[0], 'feast') || null }
       : pentOverride?.troparia
         ? { troparia: troparia, kontakia: kontakia }
         : null,

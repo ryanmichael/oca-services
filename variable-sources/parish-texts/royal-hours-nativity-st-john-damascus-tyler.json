@@ -1,0 +1,107 @@
+{
+  "_meta": {
+    "description": "St. John of Damascus (Tyler) hymns of the Royal Hours of the Nativity, as its choir sheet prints them.",
+    "rule": "Tyler follows the choir director packet in text, tone and register (memory feedback_tyler_match_connie). Read only for ?translation=st-john-damascus-tyler, merged by server-lib/overlays/parish-texts.js; the OCA base never sees this file.",
+    "source": "docs/choir-packets/2026-12-17/pdf/royal-hours-2026-12-24.pdf, read against the scans (typed pages: Raphaela Menaion; prokeimena p4, 10, 16, 24 and \"Herod was filled with alarm\" p20-21 from the music). Each sticheron is printed once, with one verse; the third under one \"Glory... Now and ever\". p9: the choir director added the \"O\" in \"Tell us, O Joseph\" by pen. The \"//\" cues are dropped, as in the base file. The Theotokia are not printed on the sheet and stay OCA."
+  },
+  "hours": {
+    "first": {
+      "troparion": {
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born, raising up the image that fell of old!"
+      },
+      "stichera": [
+        {
+          "tone": 8,
+          "text": "Make ready, Bethlehem.\nLet the manger be prepared.\nLet the cave show its welcome,\nthe Truth comes and the shadow flees.\nGod is born of a Virgin and revealed to men.\nHe is clothed in our flesh, and makes it divine.\nTherefore Adam is renewed, and cries out with Eve:\nYour favor has appeared on earth, O Lord,\nfor the salvation of the human race!",
+          "label": "by Sophronius, Patriarch of Jerusalem"
+        },
+        {
+          "verse": "God shall come from Teman, and the Holy One from the mountain overshadowed by the forest.",
+          "tone": 3,
+          "text": "Now the prophecy approaches its fulfillment,\nfor it had mystically proclaimed:\nYou, O Bethlehem, in the land of Judah,\nare by no means the least among Judah's rulers!\nPrepare your cave!\nFrom you the Ruler of the nations comes to me in the flesh:\nChrist our God, born of a young Virgin!\nHe will feed His flock, the new Israel.\nLet us give Him glory!"
+        },
+        {
+          "doxology": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.",
+          "tone": 8,
+          "text": "Joseph said to the Virgin:\nWhat has happened to you, O Mary?\nI am troubled; what can I say to you?\nDoubt clouds my mind; depart from me!\nWhat has happened to you, O Mary?\nInstead of honor, you bring me shame.\nInstead of joy, you fill me with grief.\nMen who praised me will blame me.\nI cannot bear condemnation from every side.\nI received you, a pure Virgin in the sight of the Lord.\nWhat is this that I now see?"
+        }
+      ],
+      "prokeimenon": {
+        "refrain": "The Lord said unto me, Thou art My Son, this day have I begotten Thee!"
+      }
+    },
+    "third": {
+      "troparion": {
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born, raising up the image that fell of old!"
+      },
+      "stichera": [
+        {
+          "tone": 6,
+          "text": "He is our God:\nThere is no other to compare with Him.\nBorn of a Virgin, He comes to live with mankind.\nThe only-begotten Son appears as a mortal Man.\nHe rests in a lowly manger.\nThe Lord of glory is wrapped in swaddling clothes.\nA star leads the wise men to worship Him,\nand with them we sing:\nHoly Trinity, save our souls!"
+        },
+        {
+          "verse": "God shall come from Teman, and the Holy One from the mountain overshadowed by the forest.",
+          "tone": 8,
+          "text": "Before Your birth, O Lord,\nthe hosts of angels already perceived the mystery.\nThey were struck with wonder and trembled,\nfor though You adorn the heavens with stars,\nYou are now well-pleased to be born as a Babe.\nYou hold the ends of the earth in Your hands,\nbut now You are laid in a manger of dumb beasts.\nYet all these things fulfilled Your saving plan,\nby which Your compassion was revealed to us.\nO Christ of great mercy, glory to Thee!"
+        },
+        {
+          "doxology": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.",
+          "tone": 3,
+          "text": "Tell us, O Joseph:\nWhy do you bring a Maiden great with child to Bethlehem?\nI have searched the prophets, he said.\nI have been instructed by an angel.\nI am convinced that Mary will give birth to God,\nin a manner beyond understanding.\nWise men from the east will come to worship Him\noffering precious gifts in adoration.\nO Lord, incarnate for us, glory to You!"
+        }
+      ],
+      "prokeimenon": {
+        "refrain": "For unto us a child is born, unto us a son is given!"
+      }
+    },
+    "sixth": {
+      "troparion": {
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born, raising up the image that fell of old!"
+      },
+      "stichera": [
+        {
+          "tone": 1,
+          "text": "Come, O God-inspired faithful,\narise and behold the descent of God from on high!\nHe manifests Himself to us in Bethlehem!\nLet us cleanse our minds, and offer Him a life of virtue instead of myrrh.\nLet us prepare with faith to celebrate His Nativity,\nstoring up spiritual treasure and crying:\nGlory in the highest to God in Trinity!\nHis good pleasure is now revealed to men:\nAs the Lover of mankind He sets Adam free from the ancestral curse."
+        },
+        {
+          "verse": "God shall come from Teman, and the Holy One from the mountain overshadowed by the forest.",
+          "tone": 4,
+          "text": "Listen, heaven! Give ear, O earth!\nLet the foundations of the earth be shaken!\nLet trembling seize the regions beneath the earth,\nfor our God and Creator has clothed Himself in created flesh;\nHe fashioned all creation, yet reveals Himself in the womb of her that He formed.\nO the depth of the riches of the wisdom and knowledge of God!\nHow incomprehensible are His judgments;\nand how unsearchable His ways!"
+        },
+        {
+          "doxology": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.",
+          "tone": 5,
+          "text": "Come, Christ-bearing people!\nLet us behold wonders that will amaze every mind.\nAs we worship in faith, let us sing praises.\nToday a Maiden great with Child goes up to Bethlehem,\nwhere she will give birth to the Lord.\nChoirs of angels go before her.\nJoseph, her husband, cried out when he saw these things:\nWhat is this strange mystery in you, O Virgin?\nHow will you bear a Child,\nO calf who never bore the yoke of man?"
+        }
+      ],
+      "prokeimenon": {
+        "refrain": "Out of the womb before the morning star have I begotten Thee!"
+      }
+    },
+    "ninth": {
+      "troparion": {
+        "text": "Mary was of David's seed,\nso she went with Joseph to register in Bethlehem.\nShe bore in her womb the Fruit not sown by man.\nThe time for the birth was at hand.\nSince there was no room at the inn,\nthe cave became a beautiful palace for the Queen.\nChrist is born, raising up the image that fell of old!"
+      },
+      "stichera": [
+        {
+          "tone": 7,
+          "text": "Herod was filled with alarm\nwhen he saw the righteous wise men.\nOvercome by fury,\nhe determined precisely when the Child was born.\nMothers were robbed of their infants:\nTheir tender lives were reaped as a bitter harvest.\nMilk stopped flowing and breasts dried up.\nGreat was the suffering!\nTherefore, O faithful, assemble in holy fear\nto worship the birth of Christ!"
+        },
+        {
+          "verse": "God shall come from Teman, and the Holy One from the mountain overshadowed by the forest.",
+          "tone": 2,
+          "text": "When Joseph went up to Bethlehem,\nhis heart was filled with sadness.\nBut you cried out to him, O Virgin:\nWhy are you so troubled?\nWhy are you in misery seeing me with child?\nDo you not understand at all?\nI bear a fearful mystery!\nCast your fears away, and learn a strange wonder:\nGod in His mercy descends from heaven to earth.\nWithin my womb He has taken flesh!\nWhen He is pleased to be born, you will see Him.\nYou will rejoice, and worship Him your Creator.\nThe angels ceaselessly praise Him in song,\nglorifying Him with the Father and the Holy Spirit."
+        },
+        {
+          "doxology": "Glory to the Father, and to the Son, and to the Holy Spirit, now and ever, and unto ages of ages. Amen.",
+          "tone": 6,
+          "text": "Today He Who holds the whole creation in His hands\nis born of a Virgin.\nHe Whose essence none can touch\nis bound in swaddling-clothes as a mortal Man.\nGod, Who in the beginning fashioned the heavens, lies in a manger.\nHe Who rained manna on His people in the wilderness\nis fed on milk from His Mother's breast.\nThe Bridegroom of the Church summons the wise men;\nthe Son of the Virgin accepts their gifts.\nWe worship Thy birth, O Christ.\nWe worship Thy birth, O Christ.\nWe worship Thy birth, O Christ.\nShow us also Thy holy Theophany!",
+          "rubric": "The canonarch stands in the middle of the church and in a loud voice chants this entire sticheron."
+        }
+      ],
+      "prokeimenon": {
+        "refrain": "Zion is my mother, a man shall say, and such a man was born in her!"
+      }
+    }
+  }
+}

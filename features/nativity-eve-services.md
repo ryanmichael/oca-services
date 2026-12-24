@@ -95,7 +95,12 @@ After the Ninth Hour comes the Typika. Only its rubric and kontakion are rendere
   (`scripts/lib/antiochian-vespers.js`, `test/contracts/antiochian-weekend-eve-vespers.test.js`;
   notes `projects/antiochian-liturgy/notes/GL-153.md`). The base's weekend Eve keeps its Vigil Vespers.
 - **Theophany Eve:** built 2026-12-22, see below.
-- **Tyler:** hears the OCA texts. Mother Raphaela's Menaion (Tyler's Menaion source) also has the Royal Hours; whether Tyler takes it waits on Connie.
+- **Tyler (12-23, Ryan: "use her wording"):** sings the hymns its choir sheets print, from
+  `variable-sources/parish-texts/{royal-hours,vesperal-liturgy}-nativity-st-john-damascus-tyler.json`
+  (merged by `server-lib/overlays/parish-texts.js`) and, for Matins,
+  `variable-sources/translations/st-john-damascus-tyler/menaion/december-25.json`. At the Royal Hours each
+  sticheron is sung once. What the sheets do not print stays OCA. The Matins irmoi on the sheet are a licensed
+  translation, so they stay OCA too. Contract: `test/contracts/tyler-nativity-eve-wording.test.js`.
 
 ## Theophany Eve (built 2026-12-22)
 

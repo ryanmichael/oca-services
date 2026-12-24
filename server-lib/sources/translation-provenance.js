@@ -371,9 +371,10 @@ function index(opts = {}) {
   //    (untagged, "the Sergius source") — at 'unknown' rather than OCA.
   //    `ikos` values are bare strings, not `text` nodes, so the Lash ikoi the
   //    Pentecostarion file mentions are never attributed by its OCA citation.
-  for (const f of ['great-feast-variants.json', 'great-feasts-liturgy.json',
-                   'pentecostarion-sunday-overrides.json', 'cocelebrated-overlays.json',
-                   'liturgy-defaults.json']) {
+  const PROPERS_FILES = ['great-feast-variants.json', 'great-feasts-liturgy.json',
+                         'pentecostarion-sunday-overrides.json', 'cocelebrated-overlays.json',
+                         'liturgy-defaults.json'];
+  for (const f of PROPERS_FILES) {
     let data;
     try { data = require(path.join(ROOT, 'variable-sources', f)); } catch (_) { continue; }
     const meta = data?._meta || {};
@@ -381,6 +382,22 @@ function index(opts = {}) {
     for (const [k, v] of Object.entries(data)) {
       if (k === '_meta' || !v || typeof v !== 'object') continue;
       walkTagged(v, tag, familyOfProse);
+    }
+  }
+
+  // 6. The committed parish overlays of those same files. A parish's own
+  //    wording of a feast hymn is in no base table, so without this it reads
+  //    'unknown' and is labelled OCA by default. Attributed by the NODE's
+  //    `_source` alone: an overlay mixes the sheets' translations, so it has no
+  //    file-wide one, and a node that names none stays 'unknown'.
+  const overlayRoot = path.join(ROOT, 'variable-sources', 'translations');
+  for (const id of fs.existsSync(overlayRoot) ? fs.readdirSync(overlayRoot) : []) {
+    for (const f of PROPERS_FILES) {
+      let data;
+      try { data = JSON.parse(fs.readFileSync(path.join(overlayRoot, id, f), 'utf8')); } catch (_) { continue; }
+      for (const [k, v] of Object.entries(data)) {
+        if (k !== '_meta' && v && typeof v === 'object') walkTagged(v, '', familyOfProse);
+      }
     }
   }
 

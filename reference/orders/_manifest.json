@@ -1386,6 +1386,12 @@
       "via": "index",
       "sha256": "59ae0caa9ab4d9d07693342a4275a07790b2f62520ffbe6510a015b29d405742",
       "bytes": 29126
+    },
+    "2027-0124-order-services.docx": {
+      "url": "https://www.oca.org/PDF/Music/Rubrics/2027-0124-order-services-VenXenia.docx",
+      "via": "index",
+      "sha256": "d2912c699e8991e470acec10ae6c15e54ee08bb2209e41c8f35ee6647b021bc7",
+      "bytes": 28710
     }
   }
 }

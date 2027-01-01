@@ -3,8 +3,8 @@
 Connie's blast of 2026-12-31 was pulled, reviewed against our renders, applied, and promoted. It covers the weekend of
 2027-01-02/03 and the Theophany (2027-01-05 evening, 2027-01-06). Written in a cloud session, which could not write the local memory folder.
 
-**State: main = staging = `2f3c6a6`, CI green on both, Railway production deploy succeeded (2027-01-01 04:54 UTC).**
-This file and a one-line fix to the packet review are on `claude/magical-sagan-dt4e7v`, not merged.
+**State: main = `2f3c6a6`; staging = that plus this docs-only merge. CI green on `2f3c6a6`, Railway production deploy succeeded (2027-01-01 04:54 UTC).**
+The docs merge (this file, a one-line fix to the packet review) needs no promotion.
 
 ## READ FIRST
 
@@ -70,7 +70,7 @@ Tyler's files are under `variable-sources/translations/st-john-damascus-tyler/`.
 
 ## Lanes
 
-- `claude/magical-sagan-dt4e7v`: code merged and live; only this handoff is left. Merge it, then the branch can go.
+- `claude/magical-sagan-dt4e7v`: merged, code live. The branch can go.
 - No worktrees left from this session.
 
 ## Cloud environment

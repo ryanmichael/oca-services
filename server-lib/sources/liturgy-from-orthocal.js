@@ -320,6 +320,7 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     FOUNDING_CHURCH_PROPER,
     FOREFATHERS_SUNDAY_PROPER,
     SUNDAY_BEFORE_NATIVITY_PROPER,
+    SUNDAY_BEFORE_THEOPHANY_PROPER,
     SUNDAY_AFTER_NATIVITY_PROPER,
     GENERAL_MENAION_PROPERS,
   } = propersFor(opts.stack);
@@ -572,8 +573,15 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
   // Found 2026-12-11: 2026-12-20 sang "O how magnified are Thy works".
   const sundayBeforeNativity = isSunday && !feast && !pentOverride
     && (orthocalData.feasts || []).some(t => /^sunday before (the )?nativity\s*$/i.test(t || ''));
+  // The Sunday before the Theophany: its prokeimenon and alleluia replace the
+  // Sunday pair too, but it prescribes no second koinonikon (orders 2027-0103,
+  // 2026-0104; 2025-0105 prints the same on the Eve itself, orthocal's "– Eve of
+  // Theophany"). Found 2027-01-01: 2027-01-03 sang the Tone 6 alleluia for Tone 8.
+  const sundayBeforeTheophany = isSunday && !feast && !pentOverride
+    && (orthocalData.feasts || []).some(t => /^sunday before (the )?theophany\b/i.test(t || ''));
   const forefathersPropersKey = forefathersSunday ? 'forefathersSundayProper'
-    : sundayBeforeNativity ? 'sundayBeforeNativityProper' : null;
+    : sundayBeforeNativity ? 'sundayBeforeNativityProper'
+    : sundayBeforeTheophany ? 'sundayBeforeTheophanyProper' : null;
   // Per field: a stack may reword one of the three and leave the rest.
   const forefathersPropersTag = (field) => (forefathersPropersKey
     && stackSupplied('daily-propers.json', opts.stack, d => d?.[forefathersPropersKey]?.[field]))
@@ -583,7 +591,9 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
     ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.forefathersSundayProper || FOREFATHERS_SUNDAY_PROPER)
     : sundayBeforeNativity
       ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.sundayBeforeNativityProper || SUNDAY_BEFORE_NATIVITY_PROPER)
-      : null;
+      : sundayBeforeTheophany
+        ? (loadVariableSourceJSON('daily-propers.json', opts.stack)?.sundayBeforeTheophanyProper || SUNDAY_BEFORE_THEOPHANY_PROPER)
+        : null;
 
   // Sunday AFTER the Exaltation (orthocal feast "Sunday after Elevation") — a
   // different set from the Sunday Before in two ways that matter:
@@ -920,6 +930,8 @@ function buildLiturgyFromOrthocal(orthocalData, dateStr, srcs, style = 'new', op
              ...coCommemorations.filter(c => !c.liturgyBeforeWindow)];
       const groups = new Map();  // key -> { tone, text, titles: [], comms: [], _source, sourceRef }
       for (const comm of sourceComms) {
+        // 1-3 on a Sunday: the Prophet brings his kontakion alone (FEAST_WINDOW_COCOMMEMORATIONS).
+        if (isSunday && comm.sundayLiturgyTroparion === false) continue;
         const trop = comm.troparia.find(t => t.type === 'troparion');
         if (!trop) continue;
         const ovrEntry = MENAION_HYMN_OVERRIDES[comm.title];

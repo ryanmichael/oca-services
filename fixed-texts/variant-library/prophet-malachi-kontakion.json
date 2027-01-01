@@ -1,0 +1,61 @@
+{
+  "key": "prophet-malachi-kontakion",
+  "_version": 1,
+  "_label": "Kontakion of the Prophet Malachi (January 3), Tone 4",
+  "_target": {
+    "kind": "menaion",
+    "service": "liturgy",
+    "commemoration": {
+      "month": 1,
+      "day": 3,
+      "title": "Holy Prophet Malachi"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "kontakion"
+    },
+    "expect": [
+      "f1ae42031c33d51d0d1248bbb68c39d3115fd5dd8315fab089fb1cb8d096e94a",
+      "ab929924aa8cc5924408b22967acfe617e3013189e4f80f1a3f278d9ea32af75",
+      "ed5ae15d43c9da4c68824b40fcd531d76b3e323ecbcfe3ca0aedc83e2291d5bf",
+      "3d1d026091c0f35ae804d89b3b492dcdd77759b245c8809ae32120c99f48814f"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet: \"you clearly proclaimed\". Our served row is the same OCA text put through the you-to-thee pass. Added 2027-01-01 from the 2026-12-31 packet.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2027-01-01",
+        "source_citation": "oca.db troparia.id=23 (oca-menaion) and 36857 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Endowed with the gift of prophecy, O Malachi,\nthou didst clearly proclaim the saving coming of Christ to the world.\nHis brightness has brought light to the whole universe."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2027-01-01",
+        "source_citation": "docs/choir-packets/2026-12-31/pdf/liturgy-2027-01-03.pdf p.7. Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Word for word the OCA Menaion row before the algorithmic you-to-thee pass."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Endowed with the gift of prophecy, O Malachi,\nyou clearly proclaimed the saving coming of Christ to the world.\nHis brightness has brought light to the whole universe."
+      }
+    }
+  ]
+}

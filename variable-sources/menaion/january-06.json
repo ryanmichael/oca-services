@@ -32,25 +32,25 @@
         "text": "When Thou didst shine forth in the Jordan, O Savior,\nwhen Thou wast baptized, O Christ, by the Forerunner,\nThou didst receive testimony as the beloved Son.\nThus Thou wast revealed as co-eternal with the Father,\nand the Holy Spirit descended on Thee.\nWe who are also enlightened by the Spirit cry aloud://\n\"Glory to the God in Trinity!\"",
         "tone": 3,
         "label": "Sessional Hymn (after Kathisma 1)",
-        "melody": "Awed by the beauty"
-      },
-      {
-        "text": "Thou didst sanctify the streams of the Jordan\nshattering the power of sin, O Christ our God.\nThou didst submit to the hands of the Forerunner\nand didst save the race of man from error.//\nTherefore we beseech Thee: Save Thy world!",
-        "tone": 4,
-        "label": "Sessional Hymn (after Kathisma 1, Glory/Now)",
-        "melody": "Go quickly"
+        "melody": "Awed by the beauty",
+        "gloryNow": {
+          "text": "Thou didst sanctify the streams of the Jordan\nshattering the power of sin, O Christ our God.\nThou didst submit to the hands of the Forerunner\nand didst save the race of man from error.//\nTherefore we beseech Thee: Save Thy world!",
+          "tone": 4,
+          "label": "Sessional Hymn (after Kathisma 1, Glory/Now)",
+          "melody": "Go quickly"
+        }
       },
       {
         "text": "Thou didst wrap Thyself in the streams of the Jordan,\nWho dost clothe Thyself in light as with a garment;\nin the waters, O Word of God, Thou didst renew the nature of Adam\nbroken by wicked disobedience.//\nTherefore we praise Thee and glorify Thy holy Epiphany.",
         "tone": 5,
         "label": "Sessional Hymn (after Kathisma 2)",
-        "melody": "The Word Who is equally"
-      },
-      {
-        "text": "What hast thou seen, O river Jordan?\nWhy art thou amazed?\nI saw Him Whom no man can see standing naked,\nand I trembled with fear.\nHow could I not tremble and turn away?\nSeeing Him, the Angels trembled,\nheaven wondered and the earth shook,\nthe sea drew back with all things visible and invisible.//\nChrist has appeared in the Jordan to sanctify the waters.",
-        "tone": 4,
-        "label": "Sessional Hymn (after Kathisma 2, Glory/Now)",
-        "melody": "Joseph marvelled"
+        "melody": "The Word Who is equally",
+        "gloryNow": {
+          "text": "What hast thou seen, O river Jordan?\nWhy art thou amazed?\nI saw Him Whom no man can see standing naked,\nand I trembled with fear.\nHow could I not tremble and turn away?\nSeeing Him, the Angels trembled,\nheaven wondered and the earth shook,\nthe sea drew back with all things visible and invisible.//\nChrist has appeared in the Jordan to sanctify the waters.",
+          "tone": 4,
+          "label": "Sessional Hymn (after Kathisma 2, Glory/Now)",
+          "melody": "Joseph marvelled"
+        }
       }
     ],
 

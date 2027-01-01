@@ -206,6 +206,16 @@ function windowClaimsNowAndEver(title) {
 //   9-21 (2025 text, Sunday)   Resurrection / Glory now: Feast — no Quadratus → false
 // Shared by the Liturgy (liturgy-from-orthocal.js) and Vespers (for-date.js).
 const FEAST_WINDOW_COCOMMEMORATIONS = new Map([
+  // Forefeast of the Theophany + Prophet Malachi.
+  // reference/orders/2027-0103-order-services.txt: the Vespers troparia and the
+  // Liturgy troparia name no Prophet (Resurrection / Forefeast / Church), but the
+  // Liturgy kontakia are Resurrection / Church / "Glory… Prophet, Tone 4" / "Now
+  // and ever… Forefeast". The Tyler packet (docs/choir-packets/2026-12-31,
+  // Divine Liturgy pp.5–8) prints the same sheets. So on a
+  // Sunday he brings his kontakion alone: `sundayLiturgyTroparion: false`. (On a
+  // weekday the OCA text prints the saint's troparion after the Forefeast's.)
+  // Added 2027-01-01.
+  ['1-3', { match: 'Malachi', vespersTroparion: false, sundayLiturgyTroparion: false }],
   // Forefeast of the Theophany + Synaxis of the Seventy Apostles.
   // reference/orders/2026-0104-order-services.txt, "Or, if Great Vespers alone
   // is served": Resurrectional Troparion, Tone 5 / Glory… Troparion of the
@@ -291,6 +301,7 @@ function feastWindowCoCommemorations(rankedAll, principal, mo, dy) {
   return (rankedAll || [])
     .filter(c => c.id !== principal.id && (c.title || '').includes(entry.match))
     .map(c => ({ ...c, vespersTroparion: !!entry.vespersTroparion,
+                     sundayLiturgyTroparion: entry.sundayLiturgyTroparion !== false,
                      liturgyBeforeWindow: !!entry.liturgyBeforeWindow }));
 }
 

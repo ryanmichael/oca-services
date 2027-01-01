@@ -1,0 +1,59 @@
+{
+  "key": "forefeast-jan3-troparion",
+  "_version": 1,
+  "_label": "Troparion of the Forefeast of the Theophany (January 3), Tone 4",
+  "_target": {
+    "kind": "menaion",
+    "service": "vespers",
+    "commemoration": {
+      "month": 1,
+      "day": 3,
+      "title": "Forefeast of the Theophany of our Lord and Savior Jesus Christ"
+    },
+    "hymn": {
+      "table": "troparia",
+      "type": "troparion"
+    },
+    "expect": [
+      "ae52c6c80b8e87fdec809ede437c46bebfb3e95c6374d3c7da219b3970129a37",
+      "edd7fee182dcad0fbec1d7b0bfebf18779be3bffda98dab0eb58e6ba8d8ee1c4"
+    ]
+  },
+  "_contract": "see fixed-texts/variant-library/CONTRACT.md",
+  "_note": "The parish sings the OCA engraved sheet, addressed to Naphtali and Adam as \"you\" (\"adorn yourself\", \"as you did of old\", \"having seen you naked\"). Our served row is the same OCA text put through the you-to-thee pass. Added 2027-01-01 from the 2026-12-31 packet.",
+  "variants": [
+    {
+      "id": "oca-service-texts",
+      "label": "OCA Menaion text, as in oca.db (current default)",
+      "_provenance": {
+        "origin": "seed",
+        "contributor": "admin",
+        "date": "2027-01-01",
+        "source_citation": "oca.db troparia.id=20 (oca-menaion) and 36856 (algorithmic-yy2tt)",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Identical to the troparia row it stands in for."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Prepare, O Zebulon,\nand adorn thyself, O Naphtali;\nRiver Jordan, cease flowing\nand receive with joy the Master coming to be baptized.\nAdam, rejoice with our First Mother\nand do not hide thyself as thou didst of old in Paradise;\nfor having seen thee naked,\nHe has appeared to clothe thee with the first garment.\nChrist has appeared to renew all creation."
+      }
+    },
+    {
+      "id": "oca-music",
+      "label": "OCA engraved-music setting, as the parish sings it",
+      "_provenance": {
+        "origin": "transcribed",
+        "parish_id": "st-john-damascus-tyler",
+        "contributor": "Connie Russell, choir director",
+        "date": "2027-01-01",
+        "source_citation": "docs/choir-packets/2026-12-31/pdf/great-vespers-2027-01-02.pdf pp.12-13 and docs/choir-packets/2026-12-31/pdf/liturgy-2027-01-03.pdf pp.2-3, \"© 2004 The Orthodox Church in America\". Read VISUALLY from the scan.",
+        "translation_family": "oca-menaion",
+        "family_note": "OCA. Word for word the OCA Menaion row before the algorithmic you-to-thee pass."
+      },
+      "value": {
+        "tone": 4,
+        "text": "Prepare, O Zebulon,\nand adorn yourself, O Naphtali;\nRiver Jordan, cease flowing\nand receive with joy the Master coming to be baptized.\nAdam, rejoice with our First Mother\nand do not hide yourself as you did of old in Paradise;\nfor having seen you naked,\nHe has appeared to clothe you with the first garment.\nChrist has appeared to renew all creation."
+      }
+    }
+  ]
+}

@@ -61,6 +61,29 @@ function getMenaionPrimary(month, day) {
 }
 
 /**
+ * A fixed day whose Sunday sings another Lord I Call set than its weekday keeps
+ * both on one commemoration, the Sunday's tagged group_role 'sunday-set'
+ * (1-3: the Sunday before the Theophany sings 3 Forefeast + 3 Malachi and sets
+ * St Gordius aside — reference/orders/2027-0103; a weekday sings Malachi and
+ * Gordius). On a Sunday that set is the day's whole Lord I Call, beside its own
+ * commemoration's Glory; on any other day, or when the caller names no weekday,
+ * it is left out. Edits `map` (commemoration id → rows) in place.
+ */
+const isSundaySet = (s) => s.groupRole === 'sunday-set';
+function pickSundaySet(map, weekday) {
+  const hosts = Object.keys(map).filter(id => map[id].some(isSundaySet));
+  if (!hosts.length) return map;
+  const sunday = weekday === 0 || /^sunday$/i.test(String(weekday)); // callers pass a number or a name
+  for (const id of Object.keys(map)) {
+    map[id] = map[id].filter(s => (!sunday
+      ? !isSundaySet(s)
+      : s.section !== 'lordICall' || (hosts.includes(id) && (isSundaySet(s) || s.order <= 0))));
+    if (!map[id].length) delete map[id];
+  }
+  return map;
+}
+
+/**
  * Returns all Lord I Call stichera for a given month/day from oca.db.
  * Shape: [{ commemoration, stichera: [{ order, tone, label, text }] }]
  */
@@ -74,7 +97,7 @@ function getSticheraDay(month, day, opts = {}) {
              s."order", s.section, s.tone, s.label, s.text, s.group_role
       FROM stichera s
       JOIN commemorations c ON c.id = s.commemoration_id
-      WHERE c.month = ? AND c.day = ?
+      WHERE c.month = ? AND c.day = ? AND COALESCE(s.group_role, '') <> 'sunday-set'
       ORDER BY c.id, s.section, s."order"
     `).all(month, day);
     if (rows.length === 0) return null;
@@ -196,6 +219,7 @@ function getMenaionRanked(month, day, opts = {}) {
       sticheraMap[c.id] = sticheraMap[c.id].filter(s => rowSungOn(c.title, s, month, day));
       if (!sticheraMap[c.id].length) delete sticheraMap[c.id];
     }
+    pickSundaySet(sticheraMap, opts.weekday);
     // opts.paschalTroparionSung: the caller's service already sings the
     // movable day's own troparion from the Triodion. A pascha-keyed row that
     // brings nothing else — no stichera, as Lazarus Saturday's — would only

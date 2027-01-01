@@ -301,6 +301,22 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
   blocks.push(...tropBlocks);
 
   // ── 6. Kathisma Readings ────────────────────────────────────────────────────
+  // The hymn after Kathisma k+1, with its own "Glory… now and ever…" hymn when
+  // the day has one (`gloryNow`; Theophany prints a second after each Kathisma).
+  const sessionalHymn = (k) => {
+    const sed = spec.sedalion?.[k];
+    if (!sed) return [];
+    const sec = `Kathisma ${k + 1}`;
+    const out = [S(`sedalen-${k}`, sec, 'hymn', 'choir',
+      sed.text, { tone: sed.tone, source: sed.source, label: sed.label, src: itemSrc(spec.sedalion, k) })];
+    if (sed.gloryNow) {
+      out.push(S(`sedalen-${k}-glory-now`, sec, 'doxology', null, vespersFixed.doxology.gloryNow));
+      out.push(S(`sedalen-${k}-now-hymn`, sec, 'hymn', 'choir', sed.gloryNow.text,
+        { tone: sed.gloryNow.tone, label: sed.gloryNow.label, src: hymnSrc(sed.gloryNow) }));
+    }
+    return out;
+  };
+
   if (mr.omitPsalterKathismata) {
     // No Psalter kathismata: "If the Psalms are omitted, the 3 poetic kathisma
     // are read together" (Antiochian typikon, IV "The Psalter and the
@@ -315,11 +331,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       if (amomos && (spec.kathismaNumbers || [])[k] === 17) {
         blocks.push(...assembleKathismaReading(17, `Kathisma ${k + 1}`), ...departedAfterAmomos());
       }
-      if (spec.sedalion && spec.sedalion[k]) {
-        const sed = spec.sedalion[k];
-        blocks.push(S(`sedalen-${k}`, `Kathisma ${k + 1}`, 'hymn', 'choir',
-          sed.text, { tone: sed.tone, source: sed.source, label: sed.label, src: itemSrc(spec.sedalion, k) }));
-      }
+      blocks.push(...sessionalHymn(k));
     }
   } else {
     const kathismaCount = spec.kathismaCount || (isSunday ? 3 : 2);
@@ -352,11 +364,7 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
       }
 
       // Sessional hymn (sedalen) after each kathisma — variable
-      if (spec.sedalion && spec.sedalion[k]) {
-        const sed = spec.sedalion[k];
-        blocks.push(S(`sedalen-${k}`, `Kathisma ${k + 1}`, 'hymn', 'choir',
-          sed.text, { tone: sed.tone, source: sed.source, label: sed.label, src: itemSrc(spec.sedalion, k) }));
-      }
+      blocks.push(...sessionalHymn(k));
     }
   }
 
@@ -395,6 +403,14 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
         blocks.push(S(`mag-v${i}`, section, 'verse', 'reader', verses[i], { src: itemSrc(verseList, i) }));
         blocks.push(S(`mag-r${i}`, section, 'hymn', 'choir', mag.refrain, { tone: magTone, src: magRefrainSrc }));
       }
+    }
+
+    // "Glory… now and ever…" and the magnification once more, where the day's
+    // text asks for it (`magnification.gloryNow`; the Tyler Theophany sheets).
+    if (spec.magnification?.gloryNow) {
+      const mag = spec.magnification;
+      blocks.push(S('mag-glory-now', section, 'doxology', null, vespersFixed.doxology.gloryNow));
+      blocks.push(S('mag-final', section, 'hymn', 'choir', mag.refrain, { tone: mag.tone, src: fieldSrc(mag, 'refrain') }));
     }
 
     // Little Litany after Polyeleios
@@ -643,6 +659,12 @@ function assembleMatins(calendarDay, matinsFixed, vespersFixed, sources, opts = 
     if (laudsSpec.read) {
       blocks.push(S('lauds-rubric', section, 'rubric', null,
         'The Praises are read, not sung.'));
+    }
+
+    // The choir's sung intonation, where the day's text asks for it.
+    if (laudsSpec.sungOpening && matinsFixed.lauds?.sungOpening) {
+      matinsFixed.lauds.sungOpening.verses.forEach((v, i) => blocks.push(
+        S(`lauds-opening-${i}`, section, 'hymn', 'choir', v, { tone: laudsSpec.tone })));
     }
 
     // Stichera

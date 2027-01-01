@@ -182,7 +182,8 @@ describe('Great Compline at the Nativity and Theophany Vigils', () => {
       assert.match(bs[at(bs, 'gc-litya-hymn-0')].text, /^He Who covers Himself with light as with a garment/);
       const gn = at(bs, 'gc-apost-glory-now-label');
       assert.ok(gn > 0, `${who(q)}: one Glory… now and ever… at the Aposticha`);
-      assert.match(bs[gn + 1].text, /^When the Son Who was born of a Virgin/);
+      // Tyler sings its own sheet's translation (packet 2026-12-31, Compline p.8).
+      assert.match(bs[gn + 1].text, q ? /^Seeing the sun that came from a Virgin/ : /^When the Son Who was born of a Virgin/);
       assert.equal(bs[gn + 1].tone, 6);
       assert.ok(!bs.some(b => /Thy Nativity, O Christ our God/.test(b.text || '') && b.id.startsWith('gc-')),
         `${who(q)}: no Nativity text`);

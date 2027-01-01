@@ -8,7 +8,8 @@
       "litya": "packet p5: the two stichera the sheet prints (Raphaela Menaion, December 25, Litya, Tone 1, by John the Monk). The sheet stops after these two and goes straight to the Prayers of the Litya (p6), so Tyler sings no third or fourth sticheron and no Glory/Now here.",
       "aposticha": "packet p7-p10 (Raphaela Menaion, December 25, Apostikha), checked line by line against the scans; p9 reads \"looses the bonds of sin\" where the Raphaela corpus has \"bands\": the sheet wins.",
       "troparion": "packet p3 and the end (the parish setting, \"dawned upon the world\"), the same music as Matins p2"
-    }
+    },
+    "theophany": "docs/choir-packets/2026-12-31/pdf/_unclassified/Compline 01.05.27.pdf, read against the scans 2027-01-01: Litya p.6 (three stichera in OCA words, the third under the director's \"GNE\", Glory/Now and ever: no others are sung), Aposticha pp.7-8 (the Raphaela family, as the Nativity set). Slips corrected: \"have have appeared\"; kept as printed: \"Seeing the sun that came from a Virgin\" (OCA: \"the Son\"; asked of the director). The troparion and kontakion are the OCA text already."
   },
   "intercessions": [
     "All holy Lady Theotokos, intercede for us sinners!",
@@ -75,6 +76,52 @@
       },
       "kontakion": {
         "text": "Today the Virgin gives birth to the Transcendent One,\nand the earth offers a cave to the Unapproachable One!\nAngels with shepherds glorify Him,\nthe wise men journey with a star,//\nsince for our sake the Eternal God is born as a little Child!"
+      }
+    },
+    "theophany": {
+      "provenance": "raphaela",
+      "litya": {
+        "provenance": "OCA",
+        "stichera": [
+          {
+            "tone": 4,
+            "text": "He Who covers Himself with light as with a garment\nfor our sake saw fit to become like us.\nToday He covers Himself with the streams of the Jordan.\nHe has no need of their cleansing,\nbut He secures new birth for us.\nO the wonder!\nWithout fire He re-forges,\nWithout breaking He re-forms.\nHe saves those enlightened in Him://\nChrist God, the Savior of our souls."
+          },
+          {
+            "tone": 4,
+            "text": "By fire and the Spirit,\nThou dost wash away the sin of the world.\nWhen the Baptist saw Thee coming, he was afraid.\nHe trembled and cried out, saying:\n“I dare not hold Thy spotless head.//\nSanctify me with Thine Theophany, O Master Who lovest mankind!”"
+          }
+        ],
+        "gloryNow": {
+          "tone": 4,
+          "text": "Christ is baptized.\nHe comes up from the water.\nWith Himself He raises up the world.\nHe sees the heavens opened which Adam had shut\nagainst himself and his posterity.\nThe Spirit affirms the divinity,\nsince He rushes to join Him Who is also divine.\nA voice comes from heaven,\nfor from heaven comes Him Whom the Spirit affirms://\nHe is the Savior of our souls."
+        }
+      },
+      "aposticha": {
+        "stichera": [
+          {
+            "tone": 2,
+            "attribution": "Anatolius",
+            "text": "Seeing You, O Christ our God,\ndraw near to him in the river Jordan,\nJohn said: Why have You, the undefiled One,\ncome to Your servant, O Lord?\nIn whose name shall I baptize You?\nOf the Father? But You bear Him in Yourself.\nOf the Son? But You are Yourself this Son made flesh.\nOf the Holy Spirit?\nBut You know that through Your own mouth You give Him to the faithful.//\nO God, You have appeared! Have mercy on us."
+          },
+          {
+            "tone": 2,
+            "text": "The waters saw You, O God,\nthe waters saw You and were afraid!\nFor the cherubim cannot lift their eyes upon Your glory,\nnor can the seraphim gaze on You:\nBut standing by You in fear,\nthe one carries You, and the other gives glory to Your might.\nWith them, O merciful Lord, we proclaim Your praises and say://\nO God, You have appeared! Have mercy on us!"
+          },
+          {
+            "tone": 2,
+            "text": "Today the Maker of heaven and earth\ncomes in the flesh to the Jordan.\nHe Who is sinless asks for Baptism,\nthat He may cleanse the world from the error of the enemy.\nHe Who is the Master of all is baptized by a servant,\nand He gives mankind cleansing through water.\nLet us cry aloud to Him://\nO God, You have appeared to us! Glory to You."
+          }
+        ],
+        "verses": [
+          "The sea looked and fled; Jordan turned back!",
+          "What ails you, sea, that you flee? Jordan, that you turn back?"
+        ],
+        "gloryNow": {
+          "tone": 6,
+          "attribution": "Theophanes",
+          "text": "Seeing the sun that came from a Virgin\nasking for Baptism in the Jordan,\nthe shining lamp that was born of a barren woman\ncried to Him in fear and joy://\nSanctify me, O Master, by Your divine Theophany."
+        }
       }
     }
   }

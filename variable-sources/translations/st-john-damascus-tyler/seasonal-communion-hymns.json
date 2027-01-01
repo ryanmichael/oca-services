@@ -66,5 +66,33 @@
         "text": "O holy Father!\nHaving from thy childhood fervently studied virtue,\nthou wast revealed as an organ of the Holy Spirit,\nand having obtained from Him the gift of working miracles,\nthou didst admonish thy people to shun the sweet things of life.\nBeing now most clearly illumined with the divine light, //\nenlighten also our thoughts, O our Father John."
       }
     ]
+  },
+  "theophany": {
+    "_provenance": "docs/choir-packets/2026-12-31/pdf/liturgy-2027-01-06.pdf pp.18-19, a \"Vespers: Lord, I have cried, Tone Two\" sheet headed by the director in pen \"Preparation for Communion\"; every \"(twice)\" and the \"Glory... Now and ever...\" are struck. Read VISUALLY. The sheet names no translator. Its typing slips are corrected (strems, \"in the from of a dove\", \"that thy may glorify\"); \"foundation\" is kept as printed (OCA: \"their Source\"). Added 2027-01-01.",
+    "from": "01-06",
+    "to": "01-06",
+    "label": "Stichera of the Theophany",
+    "hymns": [
+      {
+        "tone": 2,
+        "text": "The Forerunner beheld our Enlightenment,\nWho has brought light to all mankind, draw near for baptism:\nand he rejoiced in soul while his hand trembled,\nand he showed Him to the people, saying:\n“Behold, the Redeemer of Israel,\nWho sets us free from corruption.”//\nO sinless Christ our God, glory to Thee!"
+      },
+      {
+        "tone": 2,
+        "text": "The host of angels were filled with fear,\nas they saw our Deliverer baptized by a servant\nand receiving witness through the coming of the Spirit.\nAnd the Father's voice was heard from on high:\n“He upon whom the Forerunner lays his hand,\nthe same is My beloved Son in Whom I am well pleased.”//\nO Christ our God, glory to Thee!"
+      },
+      {
+        "tone": 2,
+        "text": "The streams of the Jordan received Thee\nWho art the foundation,\nand the Comforter descended in the form of a dove.\nHe Who bowed the heavens, bowed His head,\nand the clay cried aloud to Him that formed him:\n“Why dost Thou command of me what lies beyond my power?\nFor I have need to be baptized of Thee.”//\nO sinless Christ our God, glory to Thee!"
+      },
+      {
+        "tone": 2,
+        "text": "Wishing to save man gone astray,\nThou hast not disdained\nto clothe Thyself in the form of a servant.\nFor it befitted Thee, as Master and God,\nto take upon Thyself our nature for our sakes.\nFor Thou, O Deliverer, hast been baptized in the flesh,\nmaking us worthy of forgiveness.\nTherefore we cry unto Thee://\nO Christ our God and Benefactor, glory to Thee!"
+      },
+      {
+        "tone": 2,
+        "text": "Thou hast bowed Thine head before the Forerunner\nand hast crushed the heads of the dragons.\nThou hast descended into the waters\nand hast given light to all things,\nthat they may glorify Thee, O Savior,//\nthe Enlightenment of our souls."
+      }
+    ]
   }
 }

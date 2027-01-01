@@ -196,7 +196,7 @@ function assembleGreatCompline(gc, feast, vf, lf, opts = {}) {
   {
     const sec = 'The Litya';
     const litya = parishFeast?.litya || propers.litya;
-    const prov = parishFeast?.litya ? parishFeast.provenance : 'OCA';
+    const prov = parishFeast?.litya ? (parishFeast.litya.provenance || parishFeast.provenance) : 'OCA';
     const hymn = (id, h) => B(id, sec, 'hymn', 'choir', h.text,
       { tone: h.tone, label: h.attribution ? `By ${h.attribution}` : undefined, provenance: prov, src: srcOf(h) });
     litya.stichera.forEach((h, i) => hymn(`litya-hymn-${i}`, h));

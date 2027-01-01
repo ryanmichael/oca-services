@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "_note": "Sparse overlay onto variable-sources/menaion/january-06.json for St John of Damascus (Tyler). Objects deep-merge; arrays replace wholesale (see ../../README.md).",
+    "_source": "docs/choir-packets/2026-12-31/pdf/matins-2027-01-06.pdf, read against the scans 2027-01-01: Glory/Now and the last magnification p.6 (the Alleluias struck), post-Gospel p.9, irmoi pp.10-19 ((c) 2005 OCA; every refrain struck), Ode 9 irmos again \"after Rdr verses\" p.19 (pen), exapostilarion p.20 (Tone 2; the pen count reads 1x written over 3x), sung opening and Praises pp.21-24 (six stichera; the sheet prints one hymn the base has no row for, \"He who covers the heavens with clouds\").",
+    "_notTaken": "\"shown forth\" for \"shone forth\" in the kontakion (p.15). Not on the sheets, so OCA: the sessional hymns, canon troparia, second canon and ikos."
+  },
+  "matins": {
+    "magnification": {
+      "gloryNow": true
+    },
+    "postGospelDoxasticon": {
+      "text": "God the Word appeared to mankind in the flesh.\nReady for Baptism, He stood in the Jordan,\nand the Forerunner said to Him:\nHow shall I stretch out my hand\nand touch the head of the Ruler of all?\nAlthough You are the child of Mary,\nI know You to be the pre-eternal God!\nAlthough You walk upon the earth,\nYou are hymned by the seraphim!\nI am but a servant; I do not know how to baptize the Master!//\nO Lord past all understanding, glory to Thee!"
+    },
+    "canon": {
+      "ode1": {
+        "irmos": "The Lord uncovered the floor of the deep.\nAnd on the dry ground He drew His people out.\nBut His enemies He covered in the deep.\nThe Lord did this, the Lord mighty in battle;\nfor He has been glorified."
+      },
+      "ode3": {
+        "irmos": "The Lord gives strength to our kings;\nHe exalts the horn of His Anointed.\nNow He is born of a Virgin\nand comes to be baptized.\nTherefore let us the faithful cry:\n\"No one is holy as our God,\nand no one is righteous but You, O Lord.\""
+      },
+      "ode4": {
+        "irmos": "He whom You called \"The voice of one crying in the wilderness\"\nheard Your voice, O Lord,\nwhen You thundered upon many waters\nand bore witness to Your Son.\nWholly filled with the Spirit Who had come, he cried:\n\"You are Christ, the Wisdom and the Power of God.\""
+      },
+      "ode7": {
+        "irmos": "By the descent of an angel of God and by the whistling wind of dew,\nthe holy Youths walked in the fiery furnace free from harm;\nrefreshed with dew in the flames, in thanksgiving they sang:\n\"You are blessed and highly exalted,\nO Lord God of our fathers.\""
+      },
+      "ode9": {
+        "irmos": "No tongue knows how to praise you worthily, O Theotokos;\neven angels are overcome with awe praising you.\nBut since you are good, accept our faith;\nfor you know our love inspired by God.\nYou are the defender of Christians\nand we magnify you.",
+        "katavasia": "No tongue knows how to praise you worthily, O Theotokos;\neven angels are overcome with awe praising you.\nBut since you are good, accept our faith;\nfor you know our love inspired by God.\nYou are the defender of Christians\nand we magnify you."
+      }
+    },
+    "exapostilarion": {
+      "text": "The Savior Who is grace and truth hath appeared in the streams of the Jordan,\nand enlightened them that sleep in darkness and shadow.\nFor the Light that no man can approach has come and is made manifest.",
+      "tone": 2,
+      "repeat": 1
+    },
+    "lauds": {
+      "sungOpening": true,
+      "stichera": [
+        {
+          "verse": "To execute on them the judgment written. This is glory for all His faithful ones. (Ps. 149:9)",
+          "text": "Light from light, Christ our God has shone on the world,\nGod made manifest://\nPeoples, let us worship Him!",
+          "tone": 1,
+          "melody": "by Patriarch Germanus"
+        },
+        {
+          "verse": "Praise God in His sanctuary; praise Him in His mighty firmament! (Ps. 150:1)",
+          "repeat": true
+        },
+        {
+          "verse": "Praise Him for His mighty deeds; praise Him according to His exceeding greatness! (Ps. 150:2)",
+          "text": "Christ our Master,\nhow shall we Your servants give You worthy honor?//\nFor You have renewed us all in the waters.",
+          "tone": 1
+        },
+        {
+          "verse": "Praise Him with trumpet sound; praise Him with lute and harp! (Ps. 150:3)",
+          "text": "You were baptized in the Jordan, our Savior,\nto sanctify the waters.\nYou accepted a servant's hand on Your head\nto heal the passions of the world.\nGreat is the mystery of Your dispensation://\nO Lord and Lover of mankind, glory to You!",
+          "tone": 1
+        },
+        {
+          "verse": "Praise Him with timbrel and dance; praise Him with strings and pipe! (Ps. 150:4)",
+          "text": "The true light has appeared and bestows enlightenment on all!\nChrist Who is above all purity is baptized with us!\nHe brings sanctification to the water\nand it becomes cleansing for our souls.\nThat which is outward and visible is earthly,\nthat which is inwardly understood is higher than heaven.\nSalvation comes through washing,\nand through water the Spirit:\nBy descending into the water we ascend to God.//\nWonderful are Thy works, O Lord: glory to Thee!",
+          "tone": 1
+        },
+        {
+          "verse": "Praise Him with sounding cymbals; praise Him with loud clashing cymbals! Let everything that breathes praise the Lord! (Ps. 150:5)",
+          "text": "He Who covers the heavens with clouds\nis Himself covered today by the streams of Jordan!\nHe Who takes away the sin of the world is cleansed,\nthat I may be made clean!\nFrom above, the only-begotten Son of the most high Father\nreceives the testimony of the consubstantial Spirit!\nLet us cry aloud to Him://\nChrist our God, Thou manifested Thyself and saved us; glory to Thee!",
+          "tone": 1
+        }
+      ],
+      "doxastikon": {
+        "text": "Savior, You clothe Yourself with light as with a garment,\nyet You have clothed Yourself in the waters of Jordan!\nYou measured heaven with a span,\nyet You have bowed Your head before the Forerunner,//\nto turn back the world from error and to save our souls!"
+      },
+      "theotokion": {
+        "text": "Today Christ has come to be baptized in Jordan;\ntoday John touches the head of the Master.\nThe powers of heaven are amazed as they behold the wondrous mystery.\nThe sea looked and fled:\nJordan at the sight was driven back.\nAnd we who have been enlightened cry aloud:\nGlory to God made manifest,//\nWho has appeared on earth and brought light to the world."
+      }
+    }
+  }
+}

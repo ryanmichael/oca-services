@@ -1,7 +1,8 @@
 {
   "_meta": {
     "_note": "Sparse overlay onto variable-sources/great-feast-variants.json for St John of Damascus (Tyler). Arrays replace wholesale.",
-    "_source": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-25.pdf, read against the scans: antiphons p1-7 (the first half of Ps 109:1 joined to the second by pen), troparion p8 (p7 strikes the \"has shone\" text: \"New Version\"), kontakion p9, last troparion p21 (Glory/Now struck). The Ode 9 hymn and the Communion irmoi are a licensed translation: not taken."
+    "_source": "docs/choir-packets/2026-12-17/pdf/liturgy-2026-12-25.pdf, read against the scans: antiphons p1-7 (the first half of Ps 109:1 joined to the second by pen), troparion p8 (p7 strikes the \"has shone\" text: \"New Version\"), kontakion p9, last troparion p21 (Glory/Now struck). The Ode 9 hymn and the Communion irmoi are a licensed translation: not taken.",
+    "_source_theophany": "docs/choir-packets/2026-12-31/pdf/liturgy-2027-01-06.pdf, read against the scans 2027-01-01: antiphons pp.1-7 and 9 (no refrain between the second Glory and \"Only-begotten Son\", p.6-7; p.9 strikes the house-of-Aaron verse and numbers three troparia), entrance verse p.9, prokeimenon p.14, hymn to the Theotokos pp.15-16 ((c) 2005 OCA), last troparion alone pp.20-21. Not taken: p.14 heads its Alleluia \"Tone 4\" on a pasted general strip with no verses; the base Tone 1 stays until the director confirms."
   },
   "nativity": {
     "antiphons": {
@@ -39,5 +40,51 @@
       }
     ],
     "dismissalTroparionOnly": true
+  },
+  "theophany": {
+    "antiphons": {
+      "first": {
+        "refrain": "Through the prayers of the Theotokos, save us, O Savior!",
+        "verses": [
+          "When Israel went out of Egypt, the house of Jacob from a people of strange language.",
+          "Judah was His sanctuary, and Israel His dominion.",
+          "The sea saw it and fled, Jordan was driven back."
+        ],
+        "glory": "Glory to the Father, and to the Son, and to the Holy Spirit, both now and ever, and unto ages of ages. Amen."
+      },
+      "second": {
+        "refrain": "O Son of God, baptized by John in the Jordan, save us who sing to Thee: Alleluia!",
+        "gloryRefrain": false,
+        "verses": [
+          "I am well pleased, for the Lord will hear the voice of my prayer. He inclined His ear unto me; therefore I will call upon Him as long as I live.",
+          "The sorrows of death compassed me, and the pains of hell took hold of me. I found trouble and sorrow, and I called upon the name of the Lord.",
+          "Gracious is the Lord, and righteous. Yea, our God is merciful."
+        ]
+      },
+      "third": {
+        "verses": [
+          "Give thanks to the Lord, for He is good, for His steadfast love endures forever!",
+          "Let the house of Israel now say that He is good, for His steadfast love endures forever!",
+          "Let all who fear the Lord now say that He is good, for His steadfast love endures forever!"
+        ]
+      }
+    },
+    "entranceHymn": "Blessed is He Who comes in the name of the Lord! We have blessed you from the house of the Lord! God is the Lord and has revealed Himself to us!",
+    "prokeimenon": {
+      "refrain": "Blessed is He that cometh in the Name of the Lord. God is the Lord that hath revealed Himself unto us.",
+      "verse": "Confess unto the Lord, for He is good, for His mercy is forever."
+    },
+    "megalynarion": "Magnify, O my soul, the most pure Virgin Theotokos, more honorable than the heavenly hosts! No tongue knows how to praise you worthily, O Theotokos; even angels are overcome with awe praising you. But since you are good, accept our faith; for you know our love inspired by God. You are the defender of Christians, and we magnify you.",
+    "dismissalTroparionOnly": true,
+    "postAmbonRite": {
+      "blessingOfWaters": true,
+      "_source": "The parish serves the Great Blessing of Waters after this Liturgy (the director's email of 2026-12-31; OCA 2025-0106 text, \"After the prayer before the ambo at the end of Liturgy\"). `order` is the director's pen, docs/choir-packets/2026-12-31/pdf/_unclassified/Great Blessing of Waters 01.06.27.pdf p.6 and p.9: \"when the priest plunges the cross into the waters we sing the troparion of the Feast\"; \"Father starts\" / \"Repeat until all have been splashed\" / GNE / Kont / Dismissal, with the Tone 6 sticheron bracketed and arrowed below the kontakion with a question mark (asked of her; here it follows her arrow).",
+      "order": {
+        "plungeRubric": "When the priest plunges the cross into the waters, we sing the troparion of the Feast:",
+        "troparionRubric": "The priest begins the troparion. It is repeated until all have been sprinkled.",
+        "gloryNowBeforeKontakion": true,
+        "closingSticheronLast": true
+      }
+    }
   }
 }

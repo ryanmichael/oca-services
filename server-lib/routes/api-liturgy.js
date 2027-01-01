@@ -35,7 +35,7 @@ function handle(req, res, ctx) {
     buildMatinsSpec, buildLiturgyFromOrthocal,
     buildDbSource, getDbBlocks, mapDbBlocks,
     openDb, ensureOrthocalCacheTable, fetchOrthocalDay,
-    fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
+    vesperalLiturgyTheophanyFixed, fixedTextRegistry, getOverlayFixed, getLiturgyFixed, getOverlayRubrics,
     getTranslationManifests, tagBlocksWithOverlay, diffOverlay, resolveTranslation, resolveStyle,
     resolveOctoechos, resolveTriodion,
     assembleForDate, applyYouYour, resolvePronoun, getDayLabel,
@@ -390,7 +390,11 @@ function handle(req, res, ctx) {
         let blocks;
         try {
           blocks = assembleLiturgy(calendarEntry, liturgyFixedResolved, reqSources,
-            { rubrics: overlayRubrics, hierarchical });
+            { rubrics: overlayRubrics, hierarchical,
+              blessingOfWaters: calendarEntry.liturgy?.postAmbonRite?.blessingOfWaters
+                ? ((translation && getOverlayFixed('vesperal-liturgy-theophany', translation))
+                  || vesperalLiturgyTheophanyFixed).greatBlessingOfWaters
+                : null });
         } catch (err) {
           console.error('assembleLiturgy error:', err);
           res.writeHead(500, { 'Content-Type': 'application/json' });

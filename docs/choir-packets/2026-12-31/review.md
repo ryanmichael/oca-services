@@ -4,7 +4,7 @@ Services: Great Vespers 01-02 (content 01-03), Divine Liturgy 01-03, Great Compl
 Great Blessing of Waters 01-06. Renders compared: base + `?translation=st-john-damascus-tyler`, 2027-01-01.
 Oracles: `reference/orders/2027-0103-order-services.txt`; the OCA texts already held for 01-05 and 01-06.
 Every page read visually; the scans stay out of git. The 01-02 Akathist (9 AM) has no sheet and was not reviewed.
-`Applied` means on the session's branch. Nothing is live until it is merged to staging and promoted.
+`Applied` means live: promoted to production as `2f3c6a6` on 2027-01-01.
 
 ## Our defects (all parishes) — applied
 

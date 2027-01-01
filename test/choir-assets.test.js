@@ -217,3 +217,12 @@ test('superseded sheets never surface in search', () => {
 test('the limit is honoured', () => {
   assert.ok(searchMusic('tone 8', { limit: 3 }).length <= 3);
 });
+
+test('a rebuild in a later year leaves the July 2026 sheets in 2026', (t) => {
+  // Found 2027-01-01: the builder took the year of year-less filenames from today.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2031-03-01T00:00:00Z') });
+  const { build } = require('../scripts/choir-index-build.js');
+  const inferred = build().bindings.filter(b => b.yearInferred);
+  assert.ok(inferred.length > 0, 'precondition: the folder is indexed');
+  assert.deepEqual([...new Set(inferred.map(b => b.contentDate.slice(0, 4)))], ['2026']);
+});

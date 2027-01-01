@@ -35,8 +35,10 @@ const INDEX_PATH  = path.join(PACKET_ROOT, 'index.json');
 // `scope` records which service family the folder's material belongs to, so a
 // lookup never offers a Vespers sticheron sheet for Matins or Liturgy. Recorded
 // at build time because it is a fact about the folder, not about the query.
+// `year` is the year the folder's year-less filenames belong to. Not today's: a
+// rebuild on 2027-01-01 moved all 117 July 2026 bindings to 2027.
 const THEMATIC = [
-  { dir: 'docs/Vespers-july',                  packet: 'vespers-july',  parse: 'perHymn', scope: 'vespers' },
+  { dir: 'docs/Vespers-july',                  packet: 'vespers-july',  parse: 'perHymn', scope: 'vespers', year: 2026 },
   { dir: 'docs/LIC',                           packet: 'lic',           parse: 'licTone', scope: 'vespers' },
   { dir: 'docs/Fixed Divine Liturgy - St John', packet: 'fixed-liturgy', parse: 'fixed',   scope: 'liturgy' },
 ];
@@ -197,7 +199,6 @@ function build() {
   }
 
   // 2. thematic folders, via the director's filename conventions
-  const year = new Date().getUTCFullYear();
   for (const t of THEMATIC) {
     const abs = path.join(REPO, t.dir);
     if (!fs.existsSync(abs)) continue;
@@ -207,7 +208,7 @@ function build() {
       const id   = note(sha256(full), rel, f, fs.statSync(full).size);
 
       let parsed = null;
-      if      (t.parse === 'perHymn') parsed = parsePerHymn(f, year);
+      if      (t.parse === 'perHymn') parsed = parsePerHymn(f, t.year);
       else if (t.parse === 'licTone') parsed = parseLicTone(f);
       else if (t.parse === 'fixed')   parsed = { kind: 'standing', service: 'liturgy',
                                                  role: 'fixed-sections', title: f.replace(/\.pdf$/i, '') };

@@ -26,6 +26,7 @@ const { _litPreCommunion, _litCommunionPrayer, _litCommunionHymn,
 const { _litThanksgiving, _litBlessedBeTheName,
         _litClosingDoxology, _litPsalm33 }                                  = require('./liturgy-parts/thanksgiving');
 const { _litDismissalTroparia, _litDismissal }                              = require('./liturgy-parts/dismissal');
+const { assembleBlessingOfWaters }                                          = require('./liturgy-parts/blessing-of-waters');
 const { _litPrayersOfThanksgiving }                                        = require('./liturgy-parts/prayers-of-thanksgiving');
 
 /**
@@ -383,7 +384,19 @@ function assembleLiturgy(calendarDay, liturgyFixed, sources, opts = {}) {
 
   // 32b. Feast rite appended after the Prayer behind the Ambon (Transfiguration:
   //      Blessing of Grapes and Fruit). Flows into "Blessed be the Name" below.
-  blocks.push(..._litPostAmbonRite(spec.postAmbonRite, liturgyFixed));
+  //      Theophany, where the parish blesses the waters after this Liturgy
+  //      (`postAmbonRite.blessingOfWaters`): the route hands in the Eve's own
+  //      text (fixed-texts/vesperal-liturgy-theophany-fixed.json).
+  if (spec.postAmbonRite?.blessingOfWaters) {
+    if (opts.blessingOfWaters) {
+      blocks.push(...assembleBlessingOfWaters(opts.blessingOfWaters, makeBlock, spec.postAmbonRite.order));
+    } else {
+      warnings.push({ source: 'spec', key: 'liturgy.postAmbonRite', scope: 'The Great Blessing of Waters',
+        detail: 'appointed after this Liturgy, but the caller supplied no text for it' });
+    }
+  } else {
+    blocks.push(..._litPostAmbonRite(spec.postAmbonRite, liturgyFixed));
+  }
 
   // 33. Blessed be the Name (×3) — OCA order: Psalm 33 follows before the blessing.
   blocks.push(..._litBlessedBeTheName(liturgyFixed));

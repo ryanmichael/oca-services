@@ -93,6 +93,7 @@ function dailyTables(dp) {
     FOUNDING_CHURCH_PROPER:         dp.foundingChurchResurrectionProper,
     FOREFATHERS_SUNDAY_PROPER:      dp.forefathersSundayProper,
     SUNDAY_BEFORE_NATIVITY_PROPER:  dp.sundayBeforeNativityProper,
+    SUNDAY_BEFORE_THEOPHANY_PROPER: dp.sundayBeforeTheophanyProper,
     SUNDAY_AFTER_NATIVITY_PROPER:   dp.sundayAfterNativityProper,
   };
 }

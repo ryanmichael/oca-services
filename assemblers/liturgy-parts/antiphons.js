@@ -30,9 +30,13 @@ function _litFeastAntiphon(antiphon, sectionName, prefix) {
   }
   if (antiphon.glory) {
     blocks.push(makeBlock(`${prefix}-glory`, sectionName, 'doxology', 'choir', antiphon.glory));
-    blocks.push(makeBlock(`${prefix}-grefrain`, sectionName, 'response', 'choir',
-      antiphon.gloryRefrain || antiphon.refrain,
-      { ...prov, src: fieldSrc(antiphon, antiphon.gloryRefrain ? 'gloryRefrain' : 'refrain') }));
+    // `gloryRefrain: false` — the Glory runs straight on (into "Only-begotten
+    // Son", on the Tyler Theophany sheets), with no refrain after it.
+    if (antiphon.gloryRefrain !== false) {
+      blocks.push(makeBlock(`${prefix}-grefrain`, sectionName, 'response', 'choir',
+        antiphon.gloryRefrain || antiphon.refrain,
+        { ...prov, src: fieldSrc(antiphon, antiphon.gloryRefrain ? 'gloryRefrain' : 'refrain') }));
+    }
   }
   return blocks;
 }

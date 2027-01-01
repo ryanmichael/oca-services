@@ -45,11 +45,12 @@ const DEC25 = require(path.join(ROOT, 'variable-sources/menaion/december-25.json
 const JAN06 = require(path.join(ROOT, 'variable-sources/menaion/january-06.json')).matins;
 const JUN29 = require(path.join(ROOT, 'variable-sources/menaion/june-29.json')).matins;
 
-// Tyler sings its own sheet's words at some of these places (12-23): the shape is
+// Tyler sings its own sheet's words at some of these places (12-23, 12-31): the shape is
 // the same for both, the words come from each one's own resolved file.
 const { loadVariableSourceJSON } = require(path.join(ROOT, 'server-lib/sources/variable-source-overlay.js'));
-const own = (src, q) => q && src === DEC25
-  ? loadVariableSourceJSON('menaion/december-25.json', 'st-john-damascus-tyler').matins : src;
+const OWN_FILE = new Map([[DEC25, 'menaion/december-25.json'], [JAN06, 'menaion/january-06.json']]);
+const own = (src, q) => q && OWN_FILE.has(src)
+  ? loadVariableSourceJSON(OWN_FILE.get(src), 'st-john-damascus-tyler').matins : src;
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const bare = (id) => id.replace(/^mt-/, '');

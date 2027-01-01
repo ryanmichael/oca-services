@@ -1,0 +1,153 @@
+{
+  "emailDate": "2026-12-31",
+  "sender": "cjruss63@gmail.com",
+  "subject": "St John Choir Email Blast 12/31/26",
+  "messages": [
+    {
+      "subject": "St John Choir Email Blast 12/31/26",
+      "sourceDir": "../../../tmp/claude-0/s/887966280385/scratchpad/drop",
+      "fetchedAt": "2027-01-01T03:34:40.861Z",
+      "attachments": 6
+    }
+  ],
+  "source": "manual",
+  "fetchedAt": "2027-01-01T03:34:40.861Z",
+  "weekTone": null,
+  "attachments": [
+    {
+      "original": "Compline 01.05.27.pdf",
+      "kind": "unclassified",
+      "service": null,
+      "serviceLabel": null,
+      "apiDate": null,
+      "contentDate": null,
+      "apiPath": null,
+      "tone": null,
+      "confidence": "low",
+      "reasons": [
+        "date 2027-01-05 recognised but no service keyword"
+      ],
+      "stored": "pdf/_unclassified/Compline 01.05.27.pdf",
+      "sha256": "ca3b986a56ba4b9016861e578e7b1827cd322d5deaa9446d5e2d493fb4d2e664",
+      "bytes": 5149794,
+      "pages": 10,
+      "hasTextLayer": false,
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    },
+    {
+      "original": "Divine Liturgy 01.03.27.pdf",
+      "kind": "service",
+      "service": "liturgy",
+      "serviceLabel": "Divine Liturgy",
+      "apiDate": "2027-01-03",
+      "contentDate": "2027-01-03",
+      "apiPath": "/api/liturgy",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/liturgy-2027-01-03.pdf",
+      "sha256": "39abadc160e700fbcad186ee1bee5f43482b75e456ccb45767adf398dab373b0",
+      "bytes": 5952702,
+      "pages": 11,
+      "hasTextLayer": false,
+      "apiUrl": "/api/liturgy?date=2027-01-03",
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    },
+    {
+      "original": "Festal Liturgy 01.06.27.pdf",
+      "kind": "service",
+      "service": "liturgy",
+      "serviceLabel": "Divine Liturgy",
+      "apiDate": "2027-01-06",
+      "contentDate": "2027-01-06",
+      "apiPath": "/api/liturgy",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/liturgy-2027-01-06.pdf",
+      "sha256": "3751e592ed28ca9e0032601268d4ace4c9deaca5bd6f191c2ff17ee6f32b1812",
+      "bytes": 12622211,
+      "pages": 21,
+      "hasTextLayer": false,
+      "apiUrl": "/api/liturgy?date=2027-01-06",
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    },
+    {
+      "original": "Great Blessing of Waters 01.06.27.pdf",
+      "kind": "unclassified",
+      "service": null,
+      "serviceLabel": null,
+      "apiDate": null,
+      "contentDate": null,
+      "apiPath": null,
+      "tone": null,
+      "confidence": "low",
+      "reasons": [
+        "date 2027-01-06 recognised but no service keyword"
+      ],
+      "stored": "pdf/_unclassified/Great Blessing of Waters 01.06.27.pdf",
+      "sha256": "ded430bafffb5053d707a2dfc0308b17743c3a66a59ddcf92387dc217f4edc1c",
+      "bytes": 6173748,
+      "pages": 10,
+      "hasTextLayer": false,
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    },
+    {
+      "original": "Great Vespers 01.02.27.pdf",
+      "kind": "service",
+      "service": "greatVespers",
+      "serviceLabel": "Great Vespers",
+      "apiDate": "2027-01-02",
+      "contentDate": "2027-01-03",
+      "apiPath": "/api/service",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/great-vespers-2027-01-02.pdf",
+      "sha256": "e406cf0140f188e4866d0d8e2459a98ff81c17cdd257107d72abcb6ca7f5dbf7",
+      "bytes": 6205442,
+      "pages": 13,
+      "hasTextLayer": false,
+      "apiUrl": "/api/service?date=2027-01-02",
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    },
+    {
+      "original": "Matins 01.06.27.pdf",
+      "kind": "service",
+      "service": "matins",
+      "serviceLabel": "Matins",
+      "apiDate": "2027-01-06",
+      "contentDate": "2027-01-06",
+      "apiPath": "/api/matins",
+      "tone": null,
+      "confidence": "high",
+      "reasons": [],
+      "stored": "pdf/matins-2027-01-06.pdf",
+      "sha256": "9ce407265b920e60c69f955e5747caf4cbfecc5467dec339d01bf334b02408a0",
+      "bytes": 15699505,
+      "pages": 27,
+      "hasTextLayer": false,
+      "apiUrl": "/api/matins?date=2027-01-06",
+      "messageSubject": "St John Choir Email Blast 12/31/26"
+    }
+  ],
+  "directives": [],
+  "unresolved": [
+    {
+      "filename": "Compline 01.05.27.pdf",
+      "stored": "pdf/_unclassified/Compline 01.05.27.pdf",
+      "reasons": [
+        "date 2027-01-05 recognised but no service keyword"
+      ]
+    },
+    {
+      "filename": "Great Blessing of Waters 01.06.27.pdf",
+      "stored": "pdf/_unclassified/Great Blessing of Waters 01.06.27.pdf",
+      "reasons": [
+        "date 2027-01-06 recognised but no service keyword"
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded": []
+}

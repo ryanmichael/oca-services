@@ -432,6 +432,23 @@
       "text": "Rejoice in the Lord, O ye righteous; praise befits the just. Alleluia, Alleluia, Alleluia!"
     }
   },
+  "sundayBeforeTheophanyProper": {
+    "_meta": "Liturgy propers for the movable Sunday before the Theophany (orthocal feast \"Sunday before Theophany\", or \"… – Eve of Theophany\" on 01-05). The prokeimenon and alleluia REPLACE the Sunday-cycle pair: orders 2025-0105, 2026-0104 and 2027-0103 print only \"Prokeimenon: Sunday Before, Tone 6: O Lord, save Thy people…\" and \"Alleluia: Sunday Before, Tone 8\". Communion has \"Praise the Lord from the heavens…\" alone, so no communionHymn here. The prokeimenon text is the Tone 6 Sunday one (the same verses, Ps. 27:9, 1). The orders do not print the alleluia VERSES: they are Ps. 66:1 (MT 67:1), per the St Jonah variable texts (saintjonah.org/lit/lit_january05_sun.htm) and the Archdiocese of Pittsburgh Sunday booklet for 2026-01-04; the English is the OCA wording of that verse already held in menaion/january-06.json (Magnification). NOT yet compared with the OCA DLMT text for the day (files.oca.org 2027-0103-texts-tt.docx). Added 2027-01-01.",
+    "prokeimenon": {
+      "tone": 6,
+      "label": "Sunday before the Theophany",
+      "refrain": "O Lord, save Thy people, and bless Thine inheritance!",
+      "verse": "To Thee, O Lord, will I call. O my God, be not silent to me!"
+    },
+    "alleluia": {
+      "tone": 8,
+      "label": "Sunday before the Theophany",
+      "verses": [
+        "May God be gracious to us and bless us.",
+        "May He make His face to shine upon us, and have mercy on us."
+      ]
+    }
+  },
   "sundayAfterNativityProper": {
     "_meta": "Liturgy propers for the movable Sunday after the Nativity, the Holy Righteous David, Joseph and James (orthocal feast \"Sunday after Nativity\", the Sunday between Dec 26 and 31). Unlike the Forefathers, these ATTACH as the second set: the orders print \"Prokeimenon: Resurrection … and Righteous Ones, Tone 4: God is wonderful in His saints\", \"Alleluia: Resurrection … and Righteous Ones, Tone 4\", \"Instead of 'It is truly meet…': 'Magnify, O my soul…' and 'I behold a strange…'\" and \"Praise the Lord from the heavens…\" AND \"Rejoice in the Lord, O you righteous…\" (2024-1229, 2025-1228, 2026-1227; 2023-1231, the Leavetaking, takes the Feast's prokeimenon instead). Texts verbatim from the OCA DLMT texts reference/scrape/2025-12-28.docx and 2024-12-29.docx (identical), except the koinonikon, which takes the base's thee/thy wording of the same verse, as forefathersSundayProper does. A second prokeimenon prints refrain only (the texts give no verse). Added 2026-12-13.",
     "label": "Righteous Ones",

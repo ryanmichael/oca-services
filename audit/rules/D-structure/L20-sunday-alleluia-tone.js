@@ -28,7 +28,11 @@ module.exports = {
     return true;
   },
   check: (ctx) => {
-    const expectedTone = ctx.assembled?.tone;
+    // The Sunday before the Theophany (Jan 2-5) has its own Tone-8 alleluia in
+    // place of the Octoechos pair (orders 2025-0105, 2026-0104, 2027-0103).
+    const md = (ctx.date || '').slice(5);
+    const beforeTheophany = md >= '01-02' && md <= '01-05';
+    const expectedTone = beforeTheophany ? 8 : ctx.assembled?.tone;
     if (!expectedTone) return [];
 
     const label = (ctx.assembled?.liturgicalLabel || '').toLowerCase();
@@ -43,7 +47,7 @@ module.exports = {
     if (allHymns.some(b => b.tone === expectedTone)) return [];
     const tones = allHymns.map(b => b.tone).join(', ');
     return [{
-      message: `Sunday Alleluia section has no hymn at the Octoechos tone (expected tone ${expectedTone}, got tone(s) ${tones}).`,
+      message: `Sunday Alleluia section has no hymn at the ${beforeTheophany ? 'Sunday before Theophany\'s' : 'Octoechos'} tone (expected tone ${expectedTone}, got tone(s) ${tones}).`,
       hint:    'Alleluia selector is reading a different tone than the Octoechos selector — check the liturgy alleluia builder.',
     }];
   },

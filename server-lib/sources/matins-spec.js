@@ -1047,6 +1047,7 @@ function buildMatinsSpec(dateStr, date, dow, season, tone, sources, style = 'new
       read: isLentenWeekday, // read on Lenten weekdays, sung otherwise
       tone: mat.lauds.stichera?.[0]?.tone || spec.tone,
       stichera: mat.lauds.stichera,
+      sungOpening: mat.lauds.sungOpening,
       doxastikon: mat.lauds.doxastikon,
       theotokion: mat.lauds.theotokion,
     };
